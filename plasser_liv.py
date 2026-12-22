@@ -78,13 +78,14 @@ def befolk(M, G, ov, names):
         for _ in range(n):
             p = P.sjo(omr, 62, 90)
             if not p: continue
-            h = hopp and r.random() < .5; sett(kind, p[0], M.SEA - (5.2 if kind == "knolhval" else 6.0), p[1], r.uniform(0, 360), ["rs_liv", "rs_hval", "rs_dykk", f"rs_f{r.choice((0, 20, 40, 60))}"] + (["rs_hopp"] if h else []), ["rs_blas"] + (["rs_hopprot"] if h else []), "Knølhval" if kind == "knolhval" else "Finnhval")
+            h = hopp and r.random() < .5; f = r.choice((0, 20, 40, 60)); oppe = 4 if f == 40 else 0       # fase 40 er midt i pusten, da ligger hvalen allerede oppe
+            sett(kind, p[0], M.SEA - (5.2 if kind == "knolhval" else 6.0) + oppe, p[1], r.uniform(0, 360), ["rs_liv", "rs_hval", "rs_dykk", f"rs_f{f}"] + (["rs_hopp"] if h else []), ["rs_blas"] + (["rs_hopprot"] if h else []), "Knølhval" if kind == "knolhval" else "Finnhval")
     for omr, n in ((ROGNSUND, 3), (SOROYSUND, 2), (ALTAFJORD, 2)):
         for _ in range(n):
             p = P.sjo(omr, 95, 120)
             if not p: continue
             yaw, f = r.uniform(0, 360), r.choice((0, 20, 40, 60))
-            for k in range(r.randint(4, 6)): sett("spekkhogger", p[0] + r.uniform(-9, 9), M.SEA - 4.9, p[1] + r.uniform(-9, 9), yaw, ["rs_liv", "rs_flokk", "rs_dykk", f"rs_f{f}"] + (["rs_hopp"] if k == 0 else []), ["rs_blas"] + (["rs_hopprot"] if k == 0 else []), "Spekkhoggere" if k == 0 else None)
+            for k in range(r.randint(4, 6)): sett("spekkhogger", p[0] + r.uniform(-9, 9), M.SEA - 4.9 + (4 if f == 40 else 0), p[1] + r.uniform(-9, 9), yaw, ["rs_liv", "rs_flokk", "rs_dykk", f"rs_f{f}"] + (["rs_hopp"] if k == 0 else []), ["rs_blas"] + (["rs_hopprot"] if k == 0 else []), "Spekkhoggere" if k == 0 else None)
     # båter: (modell, område, antall, klaring, fart, største lengde)
     navn = dict(ferge="Ferge", kystskip="Kystskip", frakteskip="Frakteskip", bronnbat="Brønnbåt", hurtigbat="Hurtigbåt", seilbat="Seilbåt", sjark_bla="Sjark", sjark_hvit="Sjark", sjark_rod="Sjark"); fart = {1: .6, 2: 1.1, 3: 1.9}
     for kind, omr, n, klar, v, maks in (("ferge", [(70.255, 23.150, 2500)], 1, 16, 2, 600), ("ferge", [(70.235, 23.290, 3000)], 1, 16, 2, 600), ("kystskip", SOROYSUND, 1, 40, 2, 1200), ("kystskip", ALTAFJORD, 1, 40, 2, 1200), ("frakteskip", SOROYSUND, 2, 40, 1, 900), ("bronnbat", ROGNSUND, 1, 24, 1, 500),
@@ -160,6 +161,7 @@ def fullfor(M, G, ov, names, world, tmp, stat):
             if not c: continue
             m = P.T.transform(22.95, 70.33); c = min(c, key=lambda q: math.hypot(q[0] - m[0], q[1] - m[1])); x, z = (float(v) for v in G.cell(c[0], c[1]))
         else: x, z = P.blokk(la, lo)
+        if not (20 < x < G.W - 20 and 20 < z < G.H - 20): continue
         i, j = int(z) // 2, int(x) // 2; y = int(max(ov["ground"][i - 3:i + 4, j - 3:j + 4].max(), ov["water"][i, j])) + 7; steder.append((navn, int(x), y, int(z)))
     f = {n: (x, z) for n, x, z in reversed(livkart)}; ekstra = [(q, int(f[q][0]) - 25, M.SEA + 14, int(f[q][1])) for q in ("Knølhval", "Spekkhoggere", "Oppdrettsanlegg", "Kystskip") if q in f]
     flyt = baater_ved_land(M, P, [(n, x, z) for n, x, _, z in steder[:16]], P.r); E += flyt; antall["robåt"] = len(flyt)
@@ -171,5 +173,24 @@ def fullfor(M, G, ov, names, world, tmp, stat):
     liv.write_entities(M, world, E); log("  " + ", ".join(f"{v} {k}" for k, v in sorted(antall.items(), key=lambda q: -q[1])))
     x, z = P.blokk(*M.SPAWN[1:]); i, j = int(z) // 2, int(x) // 2; q = 60; g, w = ov["ground"][i - q:i + q, j - q:j + q], ov["water"][i - q:i + q, j - q:j + q]; ok = (w <= g) & (g > M.SEA) & (np.abs(ndi.maximum_filter(g, 3) - ndi.minimum_filter(g, 3)) < 2); zz, xx = np.nonzero(ok)
     k = np.argmin((zz - q) ** 2 + (xx - q) ** 2); sx, sz = int(xx[k] + j - q) * 2, int(zz[k] + i - q) * 2; sp = (sx, int(g[zz[k], xx[k]]) + 3, sz)
-    M.level_dat(world, "Rognsund", sp, -64, 320, 40, G.W, G.H, False, [liv.DP]); M.manifest(world, G, sp, {"antall": {**antall, "trær": int(sum(v[0] for v in stat.values())), "hus": int(sum(v[1] for v in stat.values())), "skilt": int(sum(v[2] for v in stat.values()))}})
+    M.level_dat(world, "Rognsund", sp, -64, 320, 40, G.W, G.H, False, [liv.DP]); M.manifest(world, G, sp, {"antall": {**antall, "trær": int(sum(v[0] for v in stat.values())), "skilt": int(sum(v[2] for v in stat.values()))}})
     (Path(tmp) / "kart.json").write_text(json.dumps(dict(steder=steder, liv=[(n, round(x), round(z)) for n, x, z in livkart]), ensure_ascii=False), encoding="utf8"); return sp
+
+
+def oversikt(M, G, cg, dem, ov, names, world, ut, tmp):
+    """Kartbilde, panorama, ikon, kildeliste og data til det interaktive kartet."""
+    from PIL import Image
+    import lag_kart
+    g, w, s = ov["ground"], ov["water"], ov["surf"]; H, W = g.shape; st = 2; img = np.empty((H // st, W // st, 3), np.uint8)
+    for z in range(0, H, 1024):
+        a, b = max(0, z - st), min(H, z + 1024 + st); q = np.asarray(g[a:b:st, ::st]).astype(np.float32); v = np.asarray(w[a:b:st, ::st]); c = M.CMAP[s[a:b:st, ::st]]; wet = v > q; d = np.clip((v - q) / 60, 0, 1)[..., None]
+        c = np.where(wet[..., None], np.float32([70, 125, 165]) * (1 - d) + np.float32([18, 38, 80]) * d, c); gz, gx = np.gradient(np.where(wet, v, q)); c = c * np.clip(1 + .32 * (gx + gz) / np.sqrt(1 + (gx * gx + gz * gz) / 4), .45, 1.45)[..., None]
+        n = min(1024, H - z) // st; img[z // st:z // st + n] = np.clip(c, 0, 255).astype(np.uint8)[(z - a) // st:(z - a) // st + n]
+    png = Path(ut) / "Rognsund_1-4_kart.png"; im = Image.fromarray(img); im.save(png); k = 4; x, z = (int(v) // (2 * st) for v in G.cell(*M.to_local().transform(22.95, 70.34))); im.crop((x - 500, z - 500, x + 500, z + 500)).resize((64, 64)).save(Path(world) / "icon.png")
+    top = np.maximum(g[::st, ::st], w[::st, ::st]).astype(np.float32) / k; hav, M.SEA = M.SEA, M.SEA / k - 1 + 1 / k
+    try:
+        P = lambda la, lo, y: (*(float(v) / k for v in G.cell(*M.to_local().transform(lo, la))), y / k)
+        M.panorama(top, img, Path(ut) / "Rognsund_panorama.jpg", P(70.205, 23.02, 430), P(70.33, 22.96, 150), far=6000); M.panorama(top, img, Path(ut) / "Altafjorden_panorama.jpg", P(70.30, 23.03, 520), P(70.10, 23.12, 130), far=6000)
+    finally: M.SEA = hav
+    d = json.loads((Path(tmp) / "kart.json").read_text(encoding="utf8")); lag_kart.skriv("rognsund", G, cg, dem, names, png, tillegg=d["liv"])
+    (Path(world) / "KILDER.txt").write_text("Rognsund 1:4. Stjernøya, Seiland og Sørøya med Altafjorden, Rognsundet og Sørøysundet. Nord er opp (negativ Z).\n\nTerreng, kyst, vann, trær, hus, stedsnavn: © Kartverket, CC BY 4.0\nBilde: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)\nDybder: EMODnet Bathymetry Consortium, CC BY 4.0. Ikke for navigasjon.\nHvaler, båter, dyr og oppdrettsanlegg er oppdiktet.\nKode: https://github.com/egkristi/Minecraft-worlds\n", encoding="utf8")

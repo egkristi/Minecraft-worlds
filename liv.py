@@ -160,7 +160,7 @@ def reisebok(world, steder, sider):
     esc = lambda s: "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'"
     (fn / "bok_ny.mcfunction").write_text(f'give @s minecraft:written_book[minecraft:written_book_content={{title:"Reisebok",author:"Rognsund",pages:{js(side(True))}}}]\n', encoding="utf8")
     (fn / "bok_gammel.mcfunction").write_text('give @s minecraft:written_book[minecraft:written_book_content={title:"Reisebok",author:"Rognsund",pages:[' + ",".join(esc(js(s)) for s in side(False)) + "]}]\n", encoding="utf8")
-    (fn / "bok.mcfunction").write_text(f"function {DP}:bok_ny\nfunction {DP}:bok_gammel\n")
+    (fn / "bok.mcfunction").write_text(f"function {DP}:bok_ny\nexecute unless items entity @s container.* minecraft:written_book run function {DP}:bok_gammel\n")
 
 
 def write_entities(M, world, ents):

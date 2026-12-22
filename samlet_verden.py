@@ -85,7 +85,7 @@ def main():
     a.hoydefaktor, a.naboland, a.utsnitt, a.kantdyp = 1.0, True, True, 160.0
     M.ISLES["rognsund"] = VERDEN; M.use("rognsund"); root = Path(a.cache); cache = root / "rognsund"; cache.mkdir(parents=True, exist_ok=True); finn = Finn(root)
     W, H = round((X1 - X0) / S / 512) * 512, round((Y1 - Y0) / S / 512) * 512; G = M.Grid(X0, Y1, W, H, S); M.log(f"Verden: {W} x {H} blokker, {W // 512} x {H // 512} regioner")
-    P = cg, _, isl, keep, taper, vekt = plan(cache)
+    P = cg, dem50, isl, keep, taper, vekt = plan(cache)
     world = Path(a.ut) / "Rognsund_1-4"; tmp = Path(a.ut) / "_samlet"; (world / "region").mkdir(parents=True, exist_ok=True); tmp.mkdir(exist_ok=True)
 
     M.log("Stedsnavn"); names = M.fetch_names(G, cache)
@@ -133,7 +133,7 @@ def main():
         for v in ov.values(): v.flush()
     (tmp / "stat.json").write_text(json.dumps(stat)); M.log("Terrenget er ferdig: " + json.dumps(np.sum(list(stat.values()), axis=0).tolist()))
     ov["vekt"] = upsample(vekt, cg, M.Grid(X0, Y1, W // 2, H // 2, 2 * S)) > .02
-    sp = plasser_liv.fullfor(M, G, ov, names, world, tmp, stat); M.log(f"Ferdig: {world}. Du starter ved {sp}")
+    sp = plasser_liv.fullfor(M, G, ov, names, world, tmp, stat); plasser_liv.oversikt(M, G, cg, dem50, ov, names, world, a.ut, tmp); M.log(f"Ferdig: {world}. Du starter ved {sp}")
 
 
 if __name__ == "__main__": main()
