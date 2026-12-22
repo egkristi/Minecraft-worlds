@@ -930,7 +930,10 @@ def main():
     if W * H > 2e8: sys.exit("For stort for minnet. Bruk --skala 2 for hele øya, eller 1:1 med --utsnitt.")
     near = near_grid(cl if a.naboland else isl, g, cg, 400)
     dem, chm, frac, flat, roofs = load_terrain(g, cache, [f for p in a.dem for f in (glob.glob(p) or [p])] if a.dem else None, near)
-    if roofs: osm.poly["building"] = roofs
+    if roofs:                                                                     # registrerte hus beholdes, laserdata fyller på med resten
+        from shapely.strtree import STRtree
+        kjent = osm.poly.get("building", []); tre = STRtree(kjent) if kjent else None
+        osm.poly["building"] = kjent + [p for p in roofs if tre is None or not len(tre.query(p, "intersects"))]
     try: sea = load_sea(g, cache)
     except Exception as ex: log(f"Uten dybdedata ({ex}); bruker avstand fra land."); sea = np.full(g.shape, np.nan, np.float32)
     rgb = load_rgb(g, cache, a.bildelag, a.ortofoto, near); D = dict(dem=dem, chm=chm, frac=frac, flat=flat, sea=sea.astype(np.float16), rgb=compact_rgb(rgb)); del dem, chm, frac, flat, sea, rgb
