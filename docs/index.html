@@ -26,7 +26,7 @@ li button:hover,li button:focus-visible{background:var(--sjo)}li small{display:b
 <script src="lib/leaflet.js"></script>
 <script src="lib/proj4.js"></script>
 <script>
-const VERDENER={rognsund:"Rognsund (alle tre øyene)",stjernoya:"Stjernøya",seiland:"Seiland",soroya:"Sørøya"},$=i=>document.getElementById(i);
+const VERDENER={stjernoya:"Stjernøya",seiland:"Seiland",soroya:"Sørøya"},$=i=>document.getElementById(i);
 const kart=L.map("kart",{crs:L.CRS.Simple,minZoom:-5,maxZoom:2,zoomSnap:.25,attributionControl:true});kart.attributionControl.setPrefix(false).addAttribution("© Kartverket, Copernicus/EOX, EMODnet");
 let d,bilde,lag=L.layerGroup().addTo(kart),punkt;
 const ll=(x,z)=>[-z,x],esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -41,5 +41,5 @@ function tegn(){lag.clearLayers();if(!d)return;const z=kart.getZoom(),b=kart.get
 function finn(){const q=$("sok").value.trim().toLowerCase(),u=$("liste");u.replaceChildren();if(!d)return;for(const t of d.steder.filter(t=>q?(t[0]+" "+t[1]).toLowerCase().includes(q):t[6]<=2).slice(0,120)){const l=document.createElement("li"),b=document.createElement("button");b.innerHTML=esc(t[0])+`<small>${esc([t[1],t[2].trim()].filter(Boolean).join(" · "))}</small>`;b.onclick=()=>velg(t[0]+(t[1]?" / "+t[1]:""),t[3],t[4],t[5],true);l.append(b);u.append(l)}}
 async function last(v){const r=await fetch(`kart/${v}.json`);d=await r.json();if(bilde)bilde.remove();if(punkt)punkt.remove();const b=[[-d.hoyde,0],[0,d.bredde]];bilde=L.imageOverlay(`kart/${v}.jpg`,b).addTo(kart);kart.setMaxBounds(L.latLngBounds(b).pad(.3));kart.fitBounds(b);tegn();finn();history.replaceState(null,"","#"+v)}
 kart.on("moveend",tegn).on("click",e=>{const x=Math.floor(e.latlng.lng),z=Math.floor(-e.latlng.lat);if(d&&x>=0&&z>=0&&x<d.bredde&&z<d.hoyde)velg("Valgt punkt",x,318,z)});
-for(const [k,t] of Object.entries(VERDENER))$("verden").add(new Option(t,k));$("verden").onchange=e=>last(e.target.value);$("sok").oninput=finn;const h=location.hash.slice(1);$("verden").value=VERDENER[h]?h:"rognsund";last($("verden").value);
+for(const [k,t] of Object.entries(VERDENER))$("verden").add(new Option(t,k));$("verden").onchange=e=>last(e.target.value);$("sok").oninput=finn;const h=location.hash.slice(1);$("verden").value=VERDENER[h]?h:"stjernoya";last($("verden").value);
 </script></body></html>
