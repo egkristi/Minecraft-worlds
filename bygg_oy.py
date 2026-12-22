@@ -606,7 +606,10 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
     surf = np.full(shape, B["stone"], np.uint8)
     rock = land & ~veg
     if rock.any():
-        rk = ranked(lum, rock, .10, rng); surf[rock] = pick(rk, ROCKS[ISLE["berg"]]); full = np.zeros(shape, np.float32); full[rock] = rk; del rk
+        felt = ndi.zoom(rng.standard_normal((g.H // 24 + 2, g.W // 24 + 2), np.float32), 24, order=1)[:g.H, :g.W]        # sammenhengende partier i stedet for prikker
+        rk = ranked(lum, rock, .03, rng) + .05 * blob[rock] + .09 * felt[rock]; del felt
+        hr = h[rock]; rk = np.clip(rk + np.where(slope[rock] > 36, .16 * np.sin(hr / 9 + 2 * np.sin(hr / 31)), 0), 0, .99999).astype(np.float32); del hr      # lagdeling i bratte vegger
+        surf[rock] = pick(rk, ROCKS[ISLE["berg"]]); full = np.zeros(shape, np.float32); full[rock] = rk; del rk
         for zone in ISLE["soner"]:
             line, rad, pal = zone if len(zone) == 3 else ([zone[:2]], zone[2], zone[3])
             pt = [tuple(float(v) for v in g.cell(*to_local().transform(lo, la))) for la, lo in line]; R = rad / s; q = int(R * 1.4) + 4
@@ -621,7 +624,8 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
             m = rock[sl] & (dist < R * (1 + .16 * wob) + rng.normal(0, min(3, R * .1), dist.shape))
             surf[sl][m] = pick(full[sl][m], ROCKS[pal])
         del full
-        scree = rock & (slope > 24) & (slope < 37) & (blob > .55); surf[scree] = np.where(rng.random(scree.sum()) < .6, B["gravel"], B["cobblestone"])
+        scree = rock & (slope > 22) & (slope < 40) & (blob > -.4) & ndi.maximum_filter(slope > 47, max(3, round(36 / s) | 1));      # ur ligger under fjellvegger
+        surf[scree] = np.where(rng.random(scree.sum()) < .6, B["gravel"], B["cobblestone"])
     vv = land & veg
     if vv.any():
         surf[vv] = pick(ranked(green, vv, .09, rng), [("gravel", .03), ("coarse_dirt", .09), ("podzol", .09), ("moss_block", .11), ("grass_block", .68)])
