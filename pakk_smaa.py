@@ -16,13 +16,37 @@ from pathlib import Path
 AAPNE = {1: gzip.decompress, 2: zlib.decompress, 3: bytes}                         # Minecrafts chunkformater. LZ4 (4) og eksterne chunker gir feil i stedet for ødelagt verden
 
 
-def unpacked(path):
+LUFT = b"\x0a\x00\x0cblock_states\x09\x00\x07palette\x0a\x00\x00\x00\x01\x08\x00\x04Name\x00\x0dminecraft:air\x00\x00"
+
+
+def slank(d):
+    """Fjerner alle luftseksjoner over den nederste. Spillet fyller dem inn selv. Gjelder chunker skrevet av bygg_oy.py."""
+    a = d.find(LUFT)
+    if a < 0: return d
+    st = a - 5; slutt = d.find(b"\x09\x00\x0eblock_entities", a); h = d.find(b"\x09\x00\x08sections\x0a") + 12; n = struct.unpack(">i", d[h:h + 4])[0]; k = d.count(LUFT, a, slutt)
+    if k < 2 or d[st:st + 4] != b"\x01\x00\x01Y" or (slutt - st) % k: return d
+    return d[:h] + struct.pack(">i", n - k + 1) + d[h + 4:st + (slutt - st) // k] + d[slutt:]
+
+
+def lz4blokk(d):
+    """Samme rammeformat som Minecraft bruker (LZ4BlockOutputStream i lz4-java)."""
+    import lz4.block, xxhash
+    ut = b""
+    for i in range(0, len(d), 65536):
+        b = d[i:i + 65536]; c = lz4.block.compress(b, mode="high_compression", compression=12, store_size=False); m = 0x26
+        if len(c) >= len(b): c, m = b, 0x16
+        ut += b"LZ4Block" + bytes([m]) + struct.pack("<iiI", len(c), len(b), xxhash.xxh32(b, seed=0x9747B28C).intdigest() & 0xFFFFFFF) + c
+    return ut + b"LZ4Block" + bytes([0x16]) + struct.pack("<iiI", 0, 0, 0)
+
+
+def unpacked(path, ny=3):
+    """Regionfilen med chunkene lagret upakket (ny=3) eller som LZ4 (ny=4)."""
     b = Path(path).read_bytes(); loc, body, sect = bytearray(b[:8192]), [], 2
     for i in range(0, 4096, 4):
         v = struct.unpack(">I", b[i:i + 4])[0]
         if not v: continue
         p = (v >> 8) * 4096; n, kind = struct.unpack(">IB", b[p:p + 5]); d = b[p + 5:p + 4 + n]; d = AAPNE[kind](d)
-        d = struct.pack(">IB", len(d) + 1, 3) + d; k = -(-len(d) // 4096); assert k < 256
+        d = lz4blokk(slank(d)) if ny == 4 else d; d = struct.pack(">IB", len(d) + 1, ny) + d; k = -(-len(d) // 4096); assert k < 256
         body.append(d.ljust(k * 4096, b"\0")); struct.pack_into(">I", loc, i, sect << 8 | k); sect += k
     return bytes(loc) + b"".join(body)
 
@@ -40,7 +64,10 @@ def write_part(job):
 
 
 def seven(world, dst, limit):
-    """Hver del er et eget 7z-arkiv med et sammenhengende stykke av verdenen. For store deler deles videre."""
+    """Hver del er et eget 7z-arkiv med et sammenhengende stykke av verdenen. For store deler deles videre.
+
+    Chunkene lagres som LZ4 (Minecraft 1.20.5 og nyere): nesten like godt å pakke som upakkede, men en tredel av plassen på disken.
+    Krever 7z og Python-pakkene lz4 og xxhash."""
     files = sorted((p for p in world.rglob("*") if p.is_file()), key=lambda p: (p.suffix == ".mca", [int(v) for v in p.stem.split(".")[1:]] if p.suffix == ".mca" else [], str(p)))
     igjen, tett = files, 1 / 25                                                   # tett: pakket størrelse per byte regionfil, læres underveis
     ko = []
@@ -53,7 +80,7 @@ def seven(world, dst, limit):
         g = ko.pop(0)
         with tempfile.TemporaryDirectory(dir=dst) as t:
             for p in g:
-                q = Path(t) / p.relative_to(world.parent); q.parent.mkdir(parents=True, exist_ok=True); q.write_bytes(unpacked(p) if p.suffix == ".mca" else p.read_bytes())
+                q = Path(t) / p.relative_to(world.parent); q.parent.mkdir(parents=True, exist_ok=True); q.write_bytes(unpacked(p, 4) if p.suffix == ".mca" and p.parent.name == "region" else p.read_bytes())
             a = Path(t) / "x.7z"; subprocess.run(["7z", "a", "-bd", "-bso0", "-mx=5", "-md=128m", "-mmt=2", str(a.resolve()), world.name], cwd=t, check=True)
             tett = a.stat().st_size / sum(p.stat().st_size for p in g)
             if a.stat().st_size > limit:
