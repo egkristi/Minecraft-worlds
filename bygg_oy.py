@@ -888,6 +888,15 @@ def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack):
             monster_spawn_light_level={"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7}, monster_spawn_block_light_limit=0), indent=1), encoding="utf8")
 
 
+def manifest(world, g, spawn, extra=None):
+    """verden.json: hvor verdenen ligger på kloden, og hva den er bygget av. Brukes av gps.py og kartet."""
+    import hashlib
+    kode = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]
+    d = dict(navn=ISLE["navn"], meter_per_blokk=g.s, projeksjon=LOCAL, nordvest=[g.w, g.n], storrelse=[g.W, g.H], havnivaa_y=SEA, start=list(spawn), minecraft=MCNAME, bygget=time.strftime("%Y-%m-%d"), generator=kode,
+             kilder={"terreng og overflate": WCS_DTM, "dybder": WCS_SEA, "bilde": EOX, "stedsnavn": NAVN}, **(extra or {}))
+    (Path(world) / "verden.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf8")
+
+
 def preview(L, objs, path):
     from PIL import Image
     H, W = L["ground"].shape; img = np.empty((H, W, 3), np.uint8); o = objs[~np.isin(objs[:, 3], [B["kelp"], B["kelp_plant"]])]; o = o[np.argsort(o[:, 1], kind="stable")]
@@ -992,7 +1001,7 @@ def main():
     ok = land & (L["water"] <= L["ground"]) & (L["surf"] != B["cobblestone"]); z, x = np.nonzero(ok); i = np.argmin((z - cz) ** 2 + (x - cx) ** 2); sx, sz = int(x[i]), int(z[i])
     col = objs[(objs[:, 0] == sx) & (objs[:, 2] == sz), 1]; sy = max(int(L["ground"][sz, sx]), int(col.max()) if len(col) else -999) + 1
     level_dat(world, f"{ISLE['navn']} 1:{s:g}", (sx, sy, sz), miny, maxy, min(round(a.kantdyp / s), SEA - miny - 3), W, H, pack)
-    full = preview(L, objs, Path(a.ut) / f"{folder}_kart.png"); q = min(full.size); full.crop(((full.width - q) // 2, (full.height - q) // 2, (full.width + q) // 2, (full.height + q) // 2)).resize((64, 64)).save(world / "icon.png")
+    manifest(world, g, (sx, sy, sz)); full = preview(L, objs, Path(a.ut) / f"{folder}_kart.png"); q = min(full.size); full.crop(((full.width - q) // 2, (full.height - q) // 2, (full.width + q) // 2, (full.height + q) // 2)).resize((64, 64)).save(world / "icon.png")
     if a.panorama:
         ex, ez, ey, lx, lz, ly = map(float, a.panorama.split(",")); arr = np.asarray(full); tt = np.maximum(L["ground"], L["water"])
         panorama(tt, arr, Path(a.ut) / f"{folder}_panorama.jpg", (ex * W, ez * H, ey), (lx * W, lz * H, ly))
