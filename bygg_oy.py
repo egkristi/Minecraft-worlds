@@ -12,7 +12,7 @@
 Kilder: Kartverket (Nasjonal høydemodell DTM/DOM, stedsnavn, CC BY 4.0), Sentinel-2 cloudless by EOX
 (Copernicus), EMODnet Bathymetry (CC BY 4.0) og, når tjenesten svarer, OpenStreetMap (ODbL).
 """
-import argparse, glob, gzip, io, json, math, os, shutil, struct, sys, time, urllib.parse, urllib.request, zlib
+import argparse, glob, gzip, io, json, math, os, shutil, struct, sys, tempfile, time, urllib.parse, urllib.request, zlib
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
@@ -950,8 +950,7 @@ def main():
     log(f"Høyder i spillet: y {ylo} til {hi}" + (f", utvidet byggehøyde {miny}..{maxy} (spill i {MCNAME})" if pack else ", vanlig byggehøyde"))
 
     folder = f"{ISLE['mappe']}_1-{s:g}" + ("_utsnitt" if a.utsnitt else ""); world = Path(a.ut) / folder
-    if world.exists(): shutil.rmtree(world)
-    (world / "region").mkdir(parents=True); tmp = Path(a.ut) / "_tmp"; shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir()
+    ferdig = world; Path(a.ut).mkdir(parents=True, exist_ok=True); tmp = Path(tempfile.mkdtemp(prefix="_bygg_", dir=a.ut)); world = tmp / folder; (world / "region").mkdir(parents=True)     # egen mappe per bygg
     for k, v in L.items(): np.save(tmp / f"{k}.npy", v)
     json.dump(signs, open(tmp / "signs.json", "w", encoding="utf8"))
     objs = objs[(objs[:, 0] >= 0) & (objs[:, 2] >= 0) & (objs[:, 0] < W) & (objs[:, 2] < H)]
@@ -972,7 +971,9 @@ def main():
         panorama(tt, arr, Path(a.ut) / f"{folder}_panorama.jpg", (ex * W, ez * H, ey), (lx * W, lz * H, ly))
     (world / "KILDER.txt").write_text(f"{ISLE['navn']} 1:{s:g}. {W} x {H} blokker. Nord er opp (negativ Z).\n\nTerreng, kyst, vann, trær, hus, stedsnavn: © Kartverket, Nasjonal høydemodell DTM/DOM og Sentralt stedsnavnregister, CC BY 4.0\nBilde: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data), lag {a.bildelag}\n"
         "Dybder: EMODnet Bathymetry Consortium, CC BY 4.0. Ikke for navigasjon.\n" + ("Veier, navn m.m.: © OpenStreetMap-bidragsytere, ODbL\n" if osm.line else ""), encoding="utf8")
-    shutil.rmtree(tmp, ignore_errors=True); zf = shutil.make_archive(str(Path(a.ut) / folder), "zip", a.ut, folder)
+    if ferdig.exists():                                                           # først nå byttes en eldre verden ut, og den blir liggende
+        kopi = ferdig.with_name(f"{folder}_gammel_{time.strftime('%Y%m%d-%H%M%S')}"); ferdig.rename(kopi); log(f"Forrige bygg er flyttet til {kopi}")
+    world.rename(ferdig); world = ferdig; shutil.rmtree(tmp, ignore_errors=True); zf = shutil.make_archive(str(Path(a.ut) / folder), "zip", a.ut, folder)
     if a.saves:
         d = Path(os.environ.get("APPDATA", Path.home())) / ".minecraft/saves" if a.saves == "auto" else Path(a.saves)
         if sys.platform == "darwin" and a.saves == "auto": d = Path.home() / "Library/Application Support/minecraft/saves"
