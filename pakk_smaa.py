@@ -7,9 +7,12 @@ naboer ligner på hverandre. Spillet leser formatet direkte og pakker chunkene i
 
 Alle delene pakkes ut i samme mappe (saves). Hver del er en gyldig zip.
 """
-import struct, sys, zlib, zipfile
+import gzip, struct, sys, zlib, zipfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
+
+AAPNE = {1: gzip.decompress, 2: zlib.decompress, 3: bytes}                         # Minecrafts chunkformater. LZ4 (4) og eksterne chunker gir feil i stedet for ødelagt verden
 
 
 def unpacked(path):
@@ -17,7 +20,7 @@ def unpacked(path):
     for i in range(0, 4096, 4):
         v = struct.unpack(">I", b[i:i + 4])[0]
         if not v: continue
-        p = (v >> 8) * 4096; n, kind = struct.unpack(">IB", b[p:p + 5]); d = b[p + 5:p + 4 + n]; d = zlib.decompress(d) if kind == 2 else d
+        p = (v >> 8) * 4096; n, kind = struct.unpack(">IB", b[p:p + 5]); d = b[p + 5:p + 4 + n]; d = AAPNE[kind](d)
         d = struct.pack(">IB", len(d) + 1, 3) + d; k = -(-len(d) // 4096); assert k < 256
         body.append(d.ljust(k * 4096, b"\0")); struct.pack_into(">I", loc, i, sect << 8 | k); sect += k
     return bytes(loc) + b"".join(body)
