@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["numpy>=1.26", "scipy>=1.11", "pillow>=10", "rasterio>=1.3", "pyproj>=3.6", "shapely>=2.0"]
+# dependencies = ["numpy>=2", "scipy>=1.11", "pillow>=10", "rasterio>=1.3", "pyproj>=3.6", "shapely>=2.0"]
 # ///
 """Norske øyer i Minecraft (Java Edition), bygget av åpne kartdata.
 
