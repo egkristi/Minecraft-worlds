@@ -78,7 +78,7 @@ for k, c in dict(air=(0, 0, 0), stone=(126, 126, 126), deepslate=(80, 80, 83), b
                  diorite=(189, 188, 189), snow_block=(249, 254, 254), mud=(60, 57, 61), oak_planks=(162, 131, 79), polished_andesite=(132, 135, 134), blackstone=(42, 36, 41), basalt=(80, 81, 86),
                  granite=(149, 103, 86), dripstone_block=(134, 107, 92), brown_terracotta=(77, 51, 36), calcite=(223, 224, 220),
                  packed_ice=(141, 180, 250), blue_ice=(116, 167, 253), amethyst_block=(133, 97, 191), iron_ore=(136, 129, 122),
-                 gray_concrete=(55, 58, 62), white_concrete=(207, 213, 214), red_terracotta=(143, 61, 47),
+                 gray_concrete=(55, 58, 62), glass=(190, 215, 225), white_concrete=(207, 213, 214), red_terracotta=(143, 61, 47),
                  yellow_terracotta=(186, 133, 35), light_gray_concrete=(125, 125, 115), deepslate_tiles=(54, 54, 55),
                  short_grass=(110, 140, 80), fern=(100, 130, 75), seagrass=(50, 110, 40)).items():
     blk(k, k, c)
@@ -677,8 +677,13 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
         if fp.sum() < 4: fp[:] = True
         y = max(SEA, int(np.median(ground[z0:z1, x0:x1]))); inner = ndi.binary_erosion(fp); zz, xx = np.nonzero(fp); zz += z0; xx += x0
         ground[zz, xx] = y; water[zz, xx] = NOWATER; fall[zz, xx] = 0; surf[zz, xx] = B["cobblestone"]; occupied[zz, xx] = True
-        wl = walls[k % len(walls)]; wz, wx = np.nonzero(fp & ~inner)
+        wz, wx = np.nonzero(fp & ~inner); q = max(1, round(28 / s)); strand = see[max(0, z0 - q):z1 + q, max(0, x0 - q):x1 + q].any()
+        if p.area < 140 and strand: wl = B["red_terracotta"]                      # naust og sjøhus
+        elif p.area > 350: wl = B["light_gray_concrete"]                          # industri, haller, fjøs
+        else: wl = walls[int(abs(p.centroid.x) * 7 + abs(p.centroid.y) * 13) % len(walls)]      # fargen følger huset, ikke rekkefølgen
         for i in range(1, hw + 1): add(wx + x0, y + i, wz + z0, wl)
+        if s < 1.6:                                                               # i 1:1 er det plass til vinduer
+            m = (wx + wz) % 4 == 1; add(wx[m] + x0, y + 2, wz[m] + z0, B["glass"])
         lay, i = fp, hw + 1
         while lay.any() and i <= hw + 4:                                          # saltak bygget innover, lag for lag
             rz, rx = np.nonzero(lay); add(rx + x0, y + i, rz + z0, B["deepslate_tiles"]); lay = ndi.binary_erosion(lay); i += 1
