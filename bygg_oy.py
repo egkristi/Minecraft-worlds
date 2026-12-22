@@ -470,7 +470,8 @@ def dist_to(mask):
     if not mask.any(): return np.full(mask.shape, 1e6, np.float32)
     if mask.size <= 1.5e7: return ndi.distance_transform_edt(~mask).astype(np.float32)
     f = math.ceil(math.sqrt(mask.size / 1.5e7)); H, W = mask.shape; pad, st = 64, 2048
-    far = ndi.distance_transform_edt(~mask[::f, ::f]).astype(np.float32) * f; out = np.repeat(np.repeat(far, f, 0), f, 1)[:H, :W]; del far
+    h, w = -(-H // f), -(-W // f); grov = np.zeros((h, w), bool); zz, xx = np.nonzero(mask); grov[zz // f, xx // f] = True; del zz, xx      # også én enkelt celle teller
+    far = ndi.distance_transform_edt(~grov).astype(np.float32) * f; out = np.repeat(np.repeat(far, f, 0), f, 1)[:H, :W]; del far
     for z in range(0, H, st):
         for x in range(0, W, st):
             a, c = max(0, z - pad), max(0, x - pad); m = mask[a:z + st + pad, c:x + st + pad]
