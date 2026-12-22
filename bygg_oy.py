@@ -241,6 +241,23 @@ def main_island(land, g):
     return lab == (l or np.argmax(np.bincount(lab.ravel())[1:]) + 1)
 
 
+def overrides(osm, path):
+    """Egne rettelser fra GeoJSON (lengde/breddegrad). egenskapen "type" styrer: hus, fjern_hus, vann, skog, myr, berg, veg, sti, bekk, kai, skilt."""
+    from shapely.geometry import shape
+    from shapely.ops import transform
+    if not Path(path).exists(): return []
+    T = to_local(); fjern = []; n = 0
+    flate = dict(hus="building", vann="water", skog="wood", myr="wetland", berg="bare_rock"); linje = dict(veg={"highway": "tertiary"}, sti={"highway": "path"}, bekk={"waterway": "stream"}, kai={"man_made": "pier"})
+    for f in json.loads(Path(path).read_text(encoding="utf8"))["features"]:
+        t = f["properties"].get("type"); p = transform(T.transform, shape(f["geometry"])); n += 1
+        if t in flate: osm.poly.setdefault(flate[t], []).append(p)
+        elif t in linje: osm.line.append((p, linje[t]))
+        elif t == "fjern_hus": fjern.append(p)
+        elif t == "skilt": osm.pts.append((p.x, p.y, {"name": f["properties"]["navn"], "sami": f["properties"].get("samisk", "")}))
+        else: raise ValueError(f"Ukjent type i {path}: {t}")
+    log(f"{n} egne rettelser fra {path}"); return fjern
+
+
 # ---------------------------------------------------------------- raster inn i rutenettet
 def warp_into(dst, src, src_tr, src_crs, g, how, nodata=np.nan):
     """Projiserer ett kildebilde inn i dst, bare i vinduet det dekker."""
@@ -544,7 +561,7 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
 
     log("Innsjøer og elver")
     lake = np.zeros(shape, bool)
-    wm = osm.mask(["water"], g) if flat is None else grow_water(flat > .5, h, land & (rgb[1] < 170), s)
+    wm = osm.mask(["water"], g) | (False if flat is None else grow_water(flat > .5, h, land & (rgb[1] < 170), s))
     lab, npond = ndi.label(wm & land)
     if npond:
         idx = np.flatnonzero(np.bincount(lab.ravel())[1:] * s * s >= max(150, 3 * s * s)) + 1; ok = np.zeros(npond + 1, bool); ok[idx] = True; lab[~ok[lab]] = 0
@@ -941,6 +958,7 @@ def main():
     if W * H > 2e8: sys.exit("For stort for minnet. Bruk --skala 2 for hele øya, eller 1:1 med --utsnitt.")
     near = near_grid(cl if a.naboland else isl, g, cg, 400)
     dem, chm, frac, flat, roofs = load_terrain(g, cache, [f for p in a.dem for f in (glob.glob(p) or [p])] if a.dem else None, near)
+    fjern = overrides(osm, Path(__file__).parent / "rettelser" / f"{a.oy}.geojson"); roofs = [p for p in roofs if not any(q.intersects(p) for q in fjern)]
     if roofs:                                                                     # registrerte hus beholdes, laserdata fyller på med resten
         from shapely.strtree import STRtree
         kjent = osm.poly.get("building", []); tre = STRtree(kjent) if kjent else None
