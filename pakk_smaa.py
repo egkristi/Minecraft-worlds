@@ -63,28 +63,31 @@ def write_part(job):
     return out, Path(out).stat().st_size
 
 
+def til_lz4(p, q):
+    q.write_bytes(unpacked(p, 4) if p.suffix == ".mca" and p.parent.name == "region" else p.read_bytes())
+
+
 def seven(world, dst, limit):
     """Hver del er et eget 7z-arkiv med et sammenhengende stykke av verdenen. For store deler deles videre.
 
     Chunkene lagres som LZ4 (Minecraft 1.20.5 og nyere): nesten like godt å pakke som upakkede, men en tredel av plassen på disken.
     Krever 7z og Python-pakkene lz4 og xxhash."""
     files = sorted((p for p in world.rglob("*") if p.is_file()), key=lambda p: (p.suffix == ".mca", [int(v) for v in p.stem.split(".")[1:]] if p.suffix == ".mca" else [], str(p)))
-    igjen, tett = files, 1 / 25                                                   # tett: pakket størrelse per byte regionfil, læres underveis
-    ko = []
+    igjen, tett = files, 1 / 14                                                   # tett: pakket størrelse per byte regionfil, læres underveis
     ut = []
-    while ko or igjen:
-        if not ko:
-            g, n = [], 0
-            while igjen and (not g or (n + igjen[0].stat().st_size) * tett < limit * .86): n += igjen[0].stat().st_size; g.append(igjen[0]); igjen = igjen[1:]
-            ko.append(g)
-        g = ko.pop(0)
+    with ProcessPoolExecutor() as ex:
+      while igjen:
+        g, n = [], 0
+        while len(g) < len(igjen) and (not g or (n + igjen[len(g)].stat().st_size) * tett < limit * .93): n += igjen[len(g)].stat().st_size; g.append(igjen[len(g)])
         with tempfile.TemporaryDirectory(dir=dst) as t:
-            for p in g:
-                q = Path(t) / p.relative_to(world.parent); q.parent.mkdir(parents=True, exist_ok=True); q.write_bytes(unpacked(p, 4) if p.suffix == ".mca" and p.parent.name == "region" else p.read_bytes())
+            maal = [Path(t) / p.relative_to(world.parent) for p in g]
+            for q in maal: q.parent.mkdir(parents=True, exist_ok=True)
+            list(ex.map(til_lz4, g, maal))
             a = Path(t) / "x.7z"; subprocess.run(["7z", "a", "-bd", "-bso0", "-mx=5", "-md=128m", "-mmt=2", str(a.resolve()), world.name], cwd=t, check=True)
             tett = a.stat().st_size / sum(p.stat().st_size for p in g)
             if a.stat().st_size > limit:
-                assert len(g) > 1, g; ko[:0] = [g[:len(g) // 2], g[len(g) // 2:]]; continue
+                assert len(g) > 1, g; continue                                    # prøv igjen med færre filer, nå som tettheten er kjent
+            igjen = igjen[len(g):]
             f = dst / f"_{world.name}_{len(ut)}.7z"; a.rename(f); ut.append(f); print(len(ut), len(g), "filer", round(f.stat().st_size / 1e6, 2), "MB", flush=True)
     for i, f in enumerate(ut, 1): f.rename(dst / f"{world.name}_del{i:0{len(str(len(ut)))}d}av{len(ut)}.7z")
 
