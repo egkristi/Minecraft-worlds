@@ -565,9 +565,11 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
     for k, wd in (("stream", 2), ("river", 9)):
         ls = [l.buffer(wd / 2) if wd > s else l for l, t in osm.line if t.get("waterway") == k and t.get("tunnel") is None]
         if ls: riv |= rasterize(ls, shape, transform=g.tr, all_touched=wd <= s, dtype="uint8").astype(bool)
-    if not any("waterway" in t for _, t in osm.line):
+    if land.any():
         from shapely.geometry import LineString
         seg = streams(h, land, lake, g)
+        if riv.any():                                                             # beregnede bekker bare der ingen kartlagt bekk går i nærheten
+            nær = dist_to(riv) * s < 60; ij = lambda p: tuple(int(np.clip(v, 0, m - 1)) for v, m in zip(g.cell(*p)[::-1], shape)); seg = [q for q in seg if not nær[ij(q[0])]]
         ls = [LineString((p, q)) if ac < 6 or s >= 8 else LineString((p, q)).buffer(max(s * .75, min(6, ac / 4))) for p, q, ac in seg]
         if ls: riv |= rasterize(ls, shape, transform=g.tr, dtype="uint8").astype(bool)
         log(f"  {len(idx) if npond else 0} innsjøer og tjern, {sum(math.dist(p, q) for p, q, _ in seg) / 1000:.0f} km bekker beregnet fra terrenget")
