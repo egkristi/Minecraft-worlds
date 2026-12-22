@@ -256,3 +256,44 @@ Jeg ville særlig prioritert:
 | **v3.0** | Historiske rekonstruksjoner og undervisningsinnhold |
 
 **Min langsiktige ambisjon for prosjektet ville vært å kunne generere et hvilket som helst område i Norge automatisk, samtidig som Stjernøya og Seiland blir referanseområdene med høyest detaljnivå og lokalhistorisk kvalitet.**
+
+---
+
+## 10. Status per 22. desember 2026
+
+Gjennomgang av ideene over mot koden. Tallene for pilotområdet i kapittel 2 stemmer: Pollen havner på 688 / 1175 og Hakkstabben på 3395 / 2917. Alle sju feilene i kapittel 6 var reelle.
+
+### Ferdig
+
+| Idé | Løsning |
+|---|---|
+| Én sammenhengende verden (2) | `samlet_verden.py`: Rognsund, med alle tre øyene og hele Altafjorden, ikke bare piloten |
+| De sju feilene (6) | Rettet, én commit for hver. Snø, holmer, gzip og rettelser har egne tester |
+| Sammenhengende berg, lag i fjellvegger, ur (5) | Stedbundet støy i stedet for tilfeldige blokker |
+| Bygningstyper (4) | Røde naust ved sjøen, egne farger for store bygg, vinduer i 1:1 |
+| Manuelle korreksjoner (4, 8) | GeoJSON i `rettelser/` |
+| GPS til Minecraft (8) | `gps.py` |
+| Interaktivt kart med teleportering (1) | `docs/` |
+| Guidebok med teleportering (7) | Reisebok i Rognsund-verdenen |
+| Flisbasert bygging, gjenopptakelse, byggemanifest (8) | `samlet_verden.py` og `verden.json` |
+| Automatiske tester (8) | GitHub Actions |
+
+### Mulig, men mangler noe
+
+| Idé | Hva som trengs |
+|---|---|
+| Veier, stier og kaier (3) | Nedlastet NVDB eller N50. Koden tegner dem allerede fra OpenStreetMap og GeoJSON |
+| Matrikkelens bygningspunkt (3, 4) | Nedlastet datasett. Gir bygningstype i stedet for gjetting på størrelse |
+| Ekte bergartsgrenser (3, 5) | Nedlastet berggrunnskart fra NGU |
+| Breer (3) og elvenett (3) | NVEs breatlas og ELVIS. I dag brukes satellittbilde og beregnet avrenning |
+| Skog, myr og beite (3) | NIBIO AR5 |
+| GitHub Releases (8) | Må opprettes av eieren av repoet |
+
+### Ikke nå
+
+| Idé | Hvorfor |
+|---|---|
+| Bygdene før 1944 (7) | Krever dokumenterte kilder og lokale bidrag. Skal ikke gjettes |
+| Hele Altafjorden i 1:1 (1) | Seksten ganger så mange blokker som i dag |
+| Oppdeling i pakker (8) | Gir ingen synlig gevinst nå, og bør gjøres samlet når nye datakilder kommer inn |
+| Egne varianter for overlevelse og undervisning (7) | Naturlig neste steg når veier og bygninger er på plass |
