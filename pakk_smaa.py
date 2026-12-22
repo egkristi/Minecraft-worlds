@@ -3,15 +3,17 @@
 Minecraft pakker hver chunk for seg. Her lagres chunkene upakket i regionfilen, slik at zip kan utnytte at
 naboer ligner på hverandre. Spillet leser formatet direkte og pakker chunkene igjen når de lagres.
 
-    python pakk_smaa.py ut/Stjernoya_1-4 pakket/      -> pakket/Stjernoya_1-4_del1av3.zip ...
+    python pakk_smaa.py ut/Stjernoya_1-4 pakket/          -> pakket/Stjernoya_1-4_del1av8.zip ...
+    python pakk_smaa.py ut/Rognsund_1-4 pakket/ --7z      -> pakket/Rognsund_1-4_del01.7z ... (mye mindre, trenger 7-Zip eller Windows 11)
 
-Alle delene pakkes ut i samme mappe (saves). Hver del er en gyldig zip.
+Alle delene pakkes ut i samme mappe (saves). Hver del er et gyldig arkiv for seg.
 """
-import gzip, struct, sys, zlib, zipfile
+import gzip, struct, subprocess, sys, tempfile, zlib, zipfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 
+BUNKE = 1.35e8                                # byte med ferdige regionfiler per 7z-del, blir 4-7 MB
 AAPNE = {1: gzip.decompress, 2: zlib.decompress, 3: bytes}                         # Minecrafts chunkformater. LZ4 (4) og eksterne chunker gir feil i stedet for ødelagt verden
 
 
@@ -38,7 +40,29 @@ def write_part(job):
     return out, Path(out).stat().st_size
 
 
+def seven(world, dst, limit):
+    """Hver del er et eget 7z-arkiv med et sammenhengende stykke av verdenen. For store deler deles videre."""
+    files = sorted((p for p in world.rglob("*") if p.is_file()), key=lambda p: (p.suffix == ".mca", [int(v) for v in p.stem.split(".")[1:]] if p.suffix == ".mca" else [], str(p)))
+    vekt = [p.stat().st_size for p in files]; ko = []; cur, n = [], 0
+    for p, v in zip(files, vekt):
+        cur.append(p); n += v
+        if n > BUNKE: ko.append(cur); cur, n = [], 0
+    if cur: ko.append(cur)
+    ut = []
+    while ko:
+        g = ko.pop(0)
+        with tempfile.TemporaryDirectory(dir=dst) as t:
+            for p in g:
+                q = Path(t) / p.relative_to(world.parent); q.parent.mkdir(parents=True, exist_ok=True); q.write_bytes(unpacked(p) if p.suffix == ".mca" else p.read_bytes())
+            a = Path(t) / "x.7z"; subprocess.run(["7z", "a", "-bd", "-bso0", "-mx=5", "-md=128m", "-mmt=2", str(a.resolve()), world.name], cwd=t, check=True)
+            if a.stat().st_size > limit:
+                assert len(g) > 1, g; ko[:0] = [g[:len(g) // 2], g[len(g) // 2:]]; continue
+            f = dst / f"_{world.name}_{len(ut)}.7z"; a.rename(f); ut.append(f); print(len(ut), len(g), "filer", round(f.stat().st_size / 1e6, 2), "MB", flush=True)
+    for i, f in enumerate(ut, 1): f.rename(dst / f"{world.name}_del{i:0{len(str(len(ut)))}d}av{len(ut)}.7z")
+
+
 def main():
+    if "--7z" in sys.argv: sys.argv.remove("--7z"); dst = Path(sys.argv[2]); dst.mkdir(parents=True, exist_ok=True); return seven(Path(sys.argv[1]), dst, 6.9e6)
     world, dst = Path(sys.argv[1]), Path(sys.argv[2]); limit = float(sys.argv[3] if len(sys.argv) > 3 else 6.9) * 1e6; dst.mkdir(parents=True, exist_ok=True)
     files = sorted(str(p) for p in world.rglob("*") if p.is_file())
     with ProcessPoolExecutor() as ex:
