@@ -590,7 +590,7 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
     th, sd = otsu(smp), smp.std() + 1e-6
     veg = green + .12 * sd * blob > th + sd * np.clip((h - 350) / 400, 0, 1.5)
     veg &= slope < 42 + 3 * blob
-    snow = land & (lum0 > max(195, np.percentile(lum0[dry], 97) * 1.15)) & (sat < 28) & (h > 200) & (slope < 50)
+    snow = land & (lum0 > min(215, max(195, np.percentile(lum0[dry], 97) * 1.15))) & (sat < 28) & (h > 200) & (slope < 50)
     del lum0, sat, dry, smp
     wood = osm.mask(["wood"], g) & land; wet = osm.mask(["wetland"], g) & land
     bare = osm.mask(["bare_rock", "scree"], g) & land; veg = (veg & ~bare) | wood | wet
