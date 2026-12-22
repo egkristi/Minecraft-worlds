@@ -78,7 +78,7 @@ for k, c in dict(air=(0, 0, 0), stone=(126, 126, 126), deepslate=(80, 80, 83), b
                  diorite=(189, 188, 189), snow_block=(249, 254, 254), mud=(60, 57, 61), oak_planks=(162, 131, 79), polished_andesite=(132, 135, 134), blackstone=(42, 36, 41), basalt=(80, 81, 86),
                  granite=(149, 103, 86), dripstone_block=(134, 107, 92), brown_terracotta=(77, 51, 36), calcite=(223, 224, 220),
                  packed_ice=(141, 180, 250), blue_ice=(116, 167, 253), amethyst_block=(133, 97, 191), iron_ore=(136, 129, 122),
-                 gray_concrete=(55, 58, 62), glass=(190, 215, 225), white_concrete=(207, 213, 214), red_terracotta=(143, 61, 47),
+                 gray_concrete=(55, 58, 62), black_concrete=(8, 10, 15), red_concrete=(142, 33, 33), sea_lantern=(172, 199, 190), oak_fence=(162, 131, 79), spruce_planks=(114, 84, 48), glass=(190, 215, 225), white_concrete=(207, 213, 214), red_terracotta=(143, 61, 47),
                  yellow_terracotta=(186, 133, 35), light_gray_concrete=(125, 125, 115), deepslate_tiles=(54, 54, 55),
                  short_grass=(110, 140, 80), fern=(100, 130, 75), seagrass=(50, 110, 40)).items():
     blk(k, k, c)
@@ -340,7 +340,7 @@ def find_roofs(a, chm, tr):
     return out
 
 
-def load_terrain(g, cache, files, near, use_dom=True):
+def load_terrain(g, cache, files, near, use_dom=True, low=None, low_res=4.0, find=None):
     """Terreng, trehøyde, landandel og vannflate i rutenettet, og takflater som polygoner. Alt fra 1 m laserdata."""
     import rasterio
     dem, chm, frac, flat = (np.full(g.shape, np.nan, np.float32) for _ in range(4)); roofs = []
@@ -349,9 +349,20 @@ def load_terrain(g, cache, files, near, use_dom=True):
             with rasterio.open(f) as d:
                 a = clean_dem(d.read(1), d.nodata); warp_into(dem, a, d.transform, d.crs, g, "average" if g.s > d.res[0] * 1.2 else "bilinear")
         return dem, None, (dem > .15).astype(np.float32), None, []
+    find = find or (lambda kind, q, res: wcs_tile(cache, kind, q, res))
+    if low is not None:                                                           # omgivelser med færre målepunkter, øyene legges oppå
+        lj = tiles(g, low_res, low); log(f"Omgivelser: {len(lj)} ruter à {low_res:g} m")
+        with ThreadPoolExecutor(3) as ex:
+            for pa, pb in ex.map(lambda q: (find("dtm", q, low_res), find("dom", q, low_res)), lj):
+                with rasterio.open(pa) as d: a, tr, crs = clean_dem(d.read(1), d.nodata), d.transform, d.crs
+                with rasterio.open(pb) as d: b = clean_dem(d.read(1), d.nodata)
+                a0 = np.nan_to_num(a); how = "average" if g.s > low_res * 1.2 else "bilinear"; warp_into(dem, a, tr, crs, g, how)
+                warp_into(frac, (a0 > .05).astype(np.float32), tr, crs, g, how); fl = (ndi.maximum_filter(a0, 3) - ndi.minimum_filter(a0, 3) < .06) & (a0 > .5)
+                warp_into(flat, ndi.binary_dilation(fl, np.ones((3, 3))).astype(np.float32), tr, crs, g, how)
+                warp_into(chm, np.where(a0 > .05, np.clip(np.nan_to_num(b - a), 0, 40), 0).astype(np.float32), tr, crs, g, "nearest")
     jobs = tiles(g, 1.0, near); log(f"Høydedata: {len(jobs)} ruter à 2 x 2 km, 1 m, terreng{' og overflate' if use_dom else ''}")
 
-    def get(q): return [wcs_tile(cache, k, q, 1.0) for k in (("dtm", "dom") if use_dom else ("dtm",))]
+    def get(q): return [find(k, q, 1.0) for k in (("dtm", "dom") if use_dom else ("dtm",))]
     with ThreadPoolExecutor(3) as ex:
         for k, ps in enumerate(ex.map(get, jobs), 1):
             with rasterio.open(ps[0]) as d: a, tr, crs = clean_dem(d.read(1), d.nodata), d.transform, d.crs
@@ -380,7 +391,7 @@ def compact_rgb(rgb):
 def streams(h, land, lake, g):
     """Bekker der terrenget samler vann: oversvømming fra havet innover gir hver celle ett avløp."""
     import heapq
-    f = max(1, round(16 / g.s)); H, W = g.H // f, g.W // f
+    f = max(1, round((16 if g.s < 16 else 32) / g.s)); H, W = g.H // f, g.W // f
     def blocks(a): return a[:H * f, :W * f].reshape(H, f, W, f).transpose(0, 2, 1, 3).reshape(H, W, f * f)
     hb = blocks(np.where(land, h, 0)); arg = hb.argmin(2); z = hb.min(2); z[~blocks(land).all(2)] = 0; del hb
     dry = (z > 0).ravel().tolist(); z = z.ravel().tolist(); n = W * H; down = [-1] * n; seen = bytearray(n); order = []; hp = []
@@ -497,6 +508,16 @@ def dist_to(mask):
     return out
 
 
+def stoy(g, celle, nr):
+    """Myk støy som er bundet til stedet, slik at naboruter i en stor verden passer sammen."""
+    c = celle * g.s; x = (g.w + (np.arange(g.W) + .5) * g.s) / c; z = -(g.n - (np.arange(g.H) + .5) * g.s) / c; ix, iz = math.floor(x[0]), math.floor(z[0]); X, Z = np.arange(ix, math.floor(x[-1]) + 2), np.arange(iz, math.floor(z[-1]) + 2)
+    k = (X[None].astype(np.int64) * 73856093 ^ Z[:, None].astype(np.int64) * 19349663 ^ nr * 83492791).astype(np.uint64)
+    def u(k, m): k = (k ^ (k >> np.uint64(30))) * np.uint64(m); k = (k ^ (k >> np.uint64(27))) * np.uint64(0x94D049BB133111EB); return ((k ^ (k >> np.uint64(31))) >> np.uint64(11)).astype(np.float64) / 2 ** 53
+    a = (np.sqrt(-2 * np.log(u(k, 0xBF58476D1CE4E5B9) + 1e-12)) * np.cos(2 * np.pi * u(k + np.uint64(7919), 0xD6E8FEB86659FD93))).astype(np.float32)
+    xi, zi = np.floor(x).astype(int), np.floor(z).astype(int); fx, fz = (x - xi).astype(np.float32)[None], (z - zi).astype(np.float32)[:, None]; xi -= ix; zi -= iz
+    top = a[zi] * (1 - fz) + a[zi + 1] * fz; return top[:, xi] * (1 - fx) + top[:, xi + 1] * fx
+
+
 def otsu(v):
     if np.ptp(v) < 1e-6: return float(v[0])
     h, e = np.histogram(v, 256); c = (e[1:] + e[:-1]) / 2; w = np.cumsum(h); m = np.cumsum(h * c)
@@ -504,14 +525,40 @@ def otsu(v):
         return c[np.nanargmax((m[-1] * w / w[-1] - m) ** 2 / (w * (w[-1] - w)))]
 
 
-def ranked(v, sel, noise, rng):
+REF = {}                                      # felles terskler når en stor verden bygges i flere deler
+SAMLE = None                                  # settes til {} for å samle dem inn
+
+
+def felles(key, fn):
+    if key in REF: return REF[key]
+    v = fn()
+    if SAMLE is not None: SAMLE[key] = v
+    return v
+
+
+def ranked(v, sel, noise, rng, key=None):
     """Rangerer v (0..1) blant de valgte cellene, med litt støy så overgangene ikke blir striper."""
-    x = v[sel]; s = np.sort(x[rng.integers(0, x.size, min(200000, x.size))])
+    x = v[sel]; s = felles(key, lambda: np.sort(x[rng.integers(0, x.size, min(200000, x.size))]))
     return np.clip(np.searchsorted(s, x) / len(s) + rng.normal(0, noise, x.size), 0, .99999)
 
 
 def pick(rank, table):
     return np.array([B[k] for k, _ in table], np.uint8)[np.searchsorted(np.cumsum([p for _, p in table])[:-1], rank, side="right")]
+
+
+def snap(seg, h, g, r=5):
+    """Flytter bekkepunkter fra et grovt nett til bunnen av dalen i det fine."""
+    seen, out = {}, []; w, s, e, n = g.bounds
+
+    def low(p):
+        if p not in seen:
+            x, z = (int(v) for v in g.cell(*p)); z0, x0 = max(0, z - r), max(0, x - r); win = h[z0:z + r + 1, x0:x + r + 1]
+            if not win.size: seen[p] = p; return p
+            i = divmod(int(win.argmin()), win.shape[1]); seen[p] = (g.w + (x0 + i[1] + .5) * g.s, g.n - (z0 + i[0] + .5) * g.s)
+        return seen[p]
+    for p, q, a in seg:
+        if w < p[0] < e and s < p[1] < n and w < q[0] < e and s < q[1] < n: out.append((low(p), low(q), a))
+    return out
 
 
 def grow_water(seed, h, ok, s):
@@ -527,7 +574,7 @@ def grow_water(seed, h, ok, s):
 
 
 def build(g, osm, D, main_c, other_c, cg, a, rng):
-    dem, chm, frac, flat, sea_d, rgb = (D.pop(k) for k in ("dem", "chm", "frac", "flat", "sea", "rgb"))
+    dem, chm, frac, flat, sea_d, rgb = (D.pop(k) for k in ("dem", "chm", "frac", "flat", "sea", "rgb")); vekt = D.pop("vekt", None); extra = D.pop("ekstra", None)
     from rasterio.features import rasterize
     s = g.s; shape = g.shape
     log("Kystlinje og øyer")
@@ -554,7 +601,7 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
     dl = dist_to(land) * s
     d = np.where(np.isfinite(sea_d), sea_d, np.minimum(dl * .25, 150)).astype(np.float32)
     d = np.clip(d, np.minimum(1.5 + dl * .10, 12), 1.5 + dl * 1.1)
-    ex, ez = (np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / 64, 0, 1).astype(np.float32) for n in (g.W, g.H)); t = np.minimum(ex[None], ez[:, None]); d = np.minimum(d * t + a.kantdyp * (1 - t), (SEA + 58) * s); del dl, sea_d, t
+    ex, ez = (np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / 64, 0, 1).astype(np.float32) for n in (g.W, g.H)); t = np.minimum(ex[None], ez[:, None]) if vekt is None else vekt; d = np.minimum(d * t + a.kantdyp * (1 - t), (SEA + 58) * s); del dl, sea_d, t, vekt
 
     ground = np.where(land, SEA + np.round(h * a.hoydefaktor / s), SEA - np.maximum(1, np.round(d * a.hoydefaktor / s))).astype(np.int16)
     water = np.where(land, NOWATER, SEA).astype(np.int16)
@@ -584,7 +631,8 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
         if ls: riv |= rasterize(ls, shape, transform=g.tr, all_touched=wd <= s, dtype="uint8").astype(bool)
     if land.any():
         from shapely.geometry import LineString
-        seg = streams(h, land, lake, g)
+        seg = felles("bekker", lambda: streams(h, land, lake, g))
+        if "bekker" in REF: seg = snap(seg, h, g)
         if riv.any():                                                             # beregnede bekker bare der ingen kartlagt bekk går i nærheten
             nær = dist_to(riv) * s < 60; ij = lambda p: tuple(int(np.clip(v, 0, m - 1)) for v, m in zip(g.cell(*p)[::-1], shape)); seg = [q for q in seg if not nær[ij(q[0])]]
         ls = [LineString((p, q)) if ac < 6 or s >= 8 else LineString((p, q)).buffer(max(s * .75, min(6, ac / 4))) for p, q, ac in seg]
@@ -604,14 +652,16 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
     lum0 = .3 * R_ + .59 * G_ + .11 * B_
     lum = lum0 / np.clip(ill / math.sin(se), .25, 1.6) ** .6                      # fjellskygge regnes ut av bildet
     green = (G_ - (R_ + B_) / 2) / (R_ + G_ + B_ + 1); sat = np.maximum(np.maximum(R_, G_), B_) - np.minimum(np.minimum(R_, G_), B_); del R_, G_, B_, ill
-    blob = ndi.zoom(rng.standard_normal((g.H // 6 + 2, g.W // 6 + 2), np.float32), 6, order=1)[:g.H, :g.W]
+    blob = stoy(g, 6, 1)
     dry = land & ~lake
-    smp = green[dry]; smp = smp[rng.integers(0, smp.size, min(300000, smp.size))]
-    th, sd = otsu(smp), smp.std() + 1e-6
+
+    def split():
+        v = green[dry]; v = v[rng.integers(0, v.size, min(300000, v.size))]; return otsu(v), v.std() + 1e-6
+    th, sd = felles("skille", split)
     veg = green + .12 * sd * blob > th + sd * np.clip((h - 350) / 400, 0, 1.5)
     veg &= slope < 42 + 3 * blob
-    snow = land & (lum0 > min(215, max(195, np.percentile(lum0[dry], 97) * 1.15))) & (sat < 28) & (h > 200) & (slope < 50)
-    del lum0, sat, dry, smp
+    snow = land & (lum0 > felles("sno", lambda: min(215, max(195, np.percentile(lum0[dry], 97) * 1.15)))) & (sat < 28) & (h > 200) & (slope < 50)
+    del lum0, sat, dry
     wood = osm.mask(["wood"], g) & land; wet = osm.mask(["wetland"], g) & land
     bare = osm.mask(["bare_rock", "scree"], g) & land; veg = (veg & ~bare) | wood | wet
     if chm is not None: wood |= (ndi.uniform_filter((chm > 1.8).astype(np.float32), max(3, round(28 / s) | 1)) > .22) & land & (slope < 48)
@@ -623,8 +673,8 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
     surf = np.full(shape, B["stone"], np.uint8)
     rock = land & ~veg
     if rock.any():
-        felt = ndi.zoom(rng.standard_normal((g.H // 24 + 2, g.W // 24 + 2), np.float32), 24, order=1)[:g.H, :g.W]        # sammenhengende partier i stedet for prikker
-        rk = ranked(lum, rock, .03, rng) + .05 * blob[rock] + .09 * felt[rock]; del felt
+        felt = stoy(g, 24, 2)        # sammenhengende partier i stedet for prikker
+        rk = ranked(lum, rock, .03, rng, "berg") + .05 * blob[rock] + .09 * felt[rock]; del felt
         hr = h[rock]; rk = np.clip(rk + np.where(slope[rock] > 36, .16 * np.sin(hr / 9 + 2 * np.sin(hr / 31)), 0), 0, .99999).astype(np.float32); del hr      # lagdeling i bratte vegger
         surf[rock] = pick(rk, ROCKS[ISLE["berg"]]); full = np.zeros(shape, np.float32); full[rock] = rk; del rk
         for zone in ISLE["soner"]:
@@ -645,7 +695,7 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
         surf[scree] = np.where(rng.random(scree.sum()) < .6, B["gravel"], B["cobblestone"])
     vv = land & veg
     if vv.any():
-        surf[vv] = pick(ranked(green, vv, .09, rng), [("gravel", .03), ("coarse_dirt", .09), ("podzol", .09), ("moss_block", .11), ("grass_block", .68)])
+        surf[vv] = pick(ranked(green, vv, .09, rng, "gront"), [("gravel", .03), ("coarse_dirt", .09), ("podzol", .09), ("moss_block", .11), ("grass_block", .68)])
     f = wood & (surf != B["grass_block"]); surf[f] = pick(rng.random(int(f.sum())), [("grass_block", .72), ("podzol", .14), ("moss_block", .14)])
     f = wet & (rng.random(shape, np.float32) < .45); surf[f] = np.where(rng.random(f.sum()) < .3, B["mud"], B["moss_block"])
     surf[snow] = B["snow_block"]
@@ -653,7 +703,7 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
     bre = big[lb] & ~lake; del lb; snow |= bre; surf[bre] = np.where(blob > 1.1, B["packed_ice"], B["snow_block"])[bre]     # bre: is under snøen
     if bre.any(): log(f"  bre og store snøfonner: {bre.sum() * s * s / 1e6:.1f} km²")
     beach = land & ndi.binary_dilation(~land, np.ones((3, 3)), iterations=max(1, round(12 / s))) & (h < 3.5) & (slope < 14)
-    surf[beach] = pick(ranked(lum, beach, .15, rng), [("cobblestone", .15), ("gravel", .55), ("sand", .30)]) if beach.any() else 0
+    surf[beach] = pick(ranked(lum, beach, .15, rng, "strand"), [("cobblestone", .15), ("gravel", .55), ("sand", .30)]) if beach.any() else 0
     for nm, la, lo, bl in ISLE.get("funn", []):                                   # mineralfunn i strandsonen
         cx, cz = (int(v) for v in g.cell(*to_local().transform(lo, la))); q = int(600 / s)
         if not (q < cx < g.W - q and q < cz < g.H - q): continue
@@ -760,6 +810,7 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
         signs.append((cx, int(ground[cz, cx]) + 1, cz, nm, f"{round(float(h[cz, cx]))} moh." if tg.get("natural") == "peak" or tg.get("kind") in ("Fjell", "Topp") else "", tg.get("sami", ""))); plant[cz, cx] = 0
     if signs: add(np.array([q[0] for q in signs]), np.array([q[1] for q in signs]), np.array([q[2] for q in signs]), B["sign"])
     signs = list({q[:3]: q for q in signs}.values())
+    if extra is not None and len(extra): objs.append(extra)
     objs = np.concatenate(objs) if objs else np.zeros((0, 4), np.int32)
     log(f"  {len(tz)} trær, {nh} hus, {len(signs)} stedsskilt, skog kartlagt på {share:.1%} av landet")
     return dict(ground=ground, water=water, surf=surf, sub=sub, skin=skin, plant=plant, fall=fall, biome=biome), objs, signs, land, h
@@ -771,6 +822,7 @@ class I16(int): pass
 class I64(int): pass
 class F32(float): pass
 class LA(bytes): pass                      # long-array, big endian
+class IA(tuple): pass                      # int-array
 
 
 def tag(v):
@@ -781,6 +833,7 @@ def tag(v):
     if isinstance(v, F32): return 5, struct.pack(">f", v)
     if isinstance(v, float): return 6, struct.pack(">d", v)
     if isinstance(v, str): e = v.encode("utf8"); return 8, struct.pack(">H", len(e)) + e
+    if isinstance(v, IA): return 11, struct.pack(f">i{len(v)}i", len(v), *v)
     if isinstance(v, LA): return 12, struct.pack(">i", len(v) // 8) + v
     if isinstance(v, dict): return 10, b"".join(named(k, x) for k, x in v.items()) + b"\0"
     if isinstance(v, (list, tuple)):
@@ -819,7 +872,7 @@ def biomes(b4):
 
 
 def write_region(job):
-    tmp, out, rx, rz, miny, maxy = job
+    tmp, out, rx, rz, miny, maxy, ox, oz = (*job, 0, 0)[:8]
     A = {k: np.load(f"{tmp}/{k}.npy", mmap_mode="r")[rz * 512:rz * 512 + 512, rx * 512:rx * 512 + 512] for k in ("ground", "water", "surf", "sub", "skin", "plant", "fall", "biome")}
     try: ob = np.load(f"{tmp}/obj_{rx}_{rz}.npy")
     except FileNotFoundError: ob = np.zeros((0, 4), np.int32)
@@ -856,23 +909,23 @@ def write_region(job):
                         if L[-1] and len(L[-1]) + len(w) > 14: L.append(w)
                         else: L[-1] = (L[-1] + " " + w).strip()
                     return {"messages": [json.dumps(t, ensure_ascii=False) for t in (L[:3] + [ex] + ["", "", ""])[:4]], "color": "black", "has_glowing_text": I8(0)}
-                ents.append({"id": "minecraft:sign", "x": x, "y": y, "z": z, "keepPacked": I8(0), "is_waxed": I8(1), "front_text": side(nm), "back_text": side(sami or nm)})
-        root = {"DataVersion": DATAVERSION, "xPos": rx * 32 + cx, "yPos": miny >> 4, "zPos": rz * 32 + cz, "Status": "minecraft:full", "LastUpdate": I64(0), "InhabitedTime": I64(0),
+                ents.append({"id": "minecraft:sign", "x": x + ox * 512, "y": y, "z": z + oz * 512, "keepPacked": I8(0), "is_waxed": I8(1), "front_text": side(nm), "back_text": side(sami or nm)})
+        root = {"DataVersion": DATAVERSION, "xPos": (rx + ox) * 32 + cx, "yPos": miny >> 4, "zPos": (rz + oz) * 32 + cz, "Status": "minecraft:full", "LastUpdate": I64(0), "InhabitedTime": I64(0),
                 "sections": secs, "block_entities": ents, "block_ticks": [], "fluid_ticks": [], "PostProcessing": [[] for _ in range((maxy - miny) >> 4)],
                 "Heightmaps": {}, "structures": {"References": {}, "starts": {}}}
         d = zlib.compress(nbt(root), 5); d = struct.pack(">IB", len(d) + 1, 2) + d; n = -(-len(d) // 4096); body.append(d.ljust(n * 4096, b"\0"))
         struct.pack_into(">I", loc, c * 4, sect << 8 | n); struct.pack_into(">I", loc, 4096 + c * 4, now); sect += n
-    Path(f"{out}/r.{rx}.{rz}.mca").write_bytes(bytes(loc) + b"".join(body))
+    Path(f"{out}/r.{rx + ox}.{rz + oz}.mca").write_bytes(bytes(loc) + b"".join(body))
     return rx, rz
 
 
-def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack):
+def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack, packs=()):
     fy = SEA - edge
     layers = [{"block": "minecraft:bedrock", "height": 1}, {"block": "minecraft:stone", "height": fy - miny - 1}, {"block": "minecraft:gravel", "height": 1}, {"block": "minecraft:water", "height": SEA - fy}]
     dims = {"minecraft:overworld": {"type": "minecraft:overworld", "generator": {"type": "minecraft:flat", "settings": {"layers": layers, "biome": "minecraft:cold_ocean", "features": I8(0), "lakes": I8(0), "structure_overrides": []}}},
             "minecraft:the_nether": {"type": "minecraft:the_nether", "generator": {"type": "minecraft:noise", "settings": "minecraft:nether", "biome_source": {"type": "minecraft:multi_noise", "preset": "minecraft:nether"}}},
             "minecraft:the_end": {"type": "minecraft:the_end", "generator": {"type": "minecraft:noise", "settings": "minecraft:end", "biome_source": {"type": "minecraft:the_end"}}}}
-    on = ["vanilla"] + (["file/oy_hoyde"] if pack else [])
+    on = ["vanilla"] + (["file/oy_hoyde"] if pack else []) + [f"file/{q}" for q in packs]
     data = {"DataVersion": DATAVERSION, "version": 19133, "Version": {"Id": DATAVERSION, "Name": MCNAME, "Series": "main", "Snapshot": I8(0)}, "LevelName": name, "GameType": 1, "allowCommands": I8(1),
             "Difficulty": I8(0), "DifficultyLocked": I8(0), "hardcore": I8(0), "initialized": I8(1), "SpawnX": spawn[0], "SpawnY": spawn[1], "SpawnZ": spawn[2], "SpawnAngle": F32(0),
             "Time": I64(0), "DayTime": I64(5000), "LastPlayed": I64(int(time.time() * 1000)), "raining": I8(0), "thundering": I8(0), "rainTime": 0, "thunderTime": 0, "clearWeatherTime": 240000, "WasModded": I8(0),
