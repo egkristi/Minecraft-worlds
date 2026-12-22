@@ -1,0 +1,5 @@
+ut/
+cache/
+pakket/
+__pycache__/
+*.pyc
