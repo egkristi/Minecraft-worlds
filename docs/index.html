@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rognsund i Minecraft – kart</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{--natt:#0f2030;--sjo:#1f4a6b;--skum:#eaf2f4;--lyng:#c9793f}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--natt);color:var(--skum);font:16px/1.45 system-ui,sans-serif}
+body{display:grid;grid-template-columns:320px 1fr}
+#kart{background:#12213f;height:100vh}
+aside{padding:20px;display:flex;flex-direction:column;gap:14px;height:100vh;min-width:0}
+h1{font-size:22px;line-height:1.2;margin:0}label{font-size:14px;display:block;margin-bottom:4px}
+select,input{width:100%;font:inherit;padding:9px 10px;border-radius:6px;border:1px solid #47687f;background:#16304a;color:inherit}
+ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:80px}
+li button{width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid #24435b;color:inherit;padding:8px 4px;cursor:pointer}
+li button:hover,li button:focus-visible{background:var(--sjo)}li small{display:block;color:#a9c3cf}
+#valgt{background:#16304a;border-left:4px solid var(--lyng);border-radius:4px;padding:10px 12px;min-height:92px}
+#valgt code{display:block;overflow-wrap:anywhere;font-size:15px;margin:4px 0}#kopier{font:inherit;padding:7px 12px;border:0;border-radius:6px;background:var(--lyng);color:#1b1005;cursor:pointer}
+.merke{background:none;border:0;color:#fff;font:600 13px system-ui;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000;white-space:nowrap}.merke i{font-weight:400;color:#ffd8a8}
+.leaflet-container{font:inherit}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:55vh auto}#kart{height:55vh;order:-1}aside{height:auto}ul{max-height:40vh}}
+</style></head><body>
+<aside><h1>Rognsund i Minecraft</h1>
+<div><label for="verden">Verden</label><select id="verden"></select></div>
+<div><label for="sok">Finn et sted, på norsk eller samisk</label><input id="sok" type="search" autocomplete="off"></div>
+<div id="valgt" aria-live="polite">Trykk i kartet eller på et sted, så får du kommandoen som tar deg dit i spillet.</div>
+<ul id="liste"></ul></aside><div id="kart"></div>
+<script src="lib/leaflet.js"></script>
+<script src="lib/proj4.js"></script>
+<script>
+const VERDENER={rognsund:"Rognsund (alle tre øyene)",stjernoya:"Stjernøya",seiland:"Seiland",soroya:"Sørøya"},$=i=>document.getElementById(i);
+const kart=L.map("kart",{crs:L.CRS.Simple,minZoom:-5,maxZoom:2,zoomSnap:.25,attributionControl:true});kart.attributionControl.setPrefix(false).addAttribution("© Kartverket, Copernicus/EOX, EMODnet");
+let d,bilde,lag=L.layerGroup().addTo(kart),punkt;
+const ll=(x,z)=>[-z,x],esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function gps(x,z){const p=proj4(d.proj,"WGS84",[d.nv[0]+(x+.5)*d.s,d.nv[1]-(z+.5)*d.s]);return p[1].toFixed(5)+", "+p[0].toFixed(5)}
+function velg(navn,x,y,z,flytt){const tp=`/tp @s ${x} ${y} ${z}`;$("valgt").innerHTML=`<strong>${esc(navn)}</strong><code>${tp}</code>${gps(x,z)}<br><button id="kopier">Kopier kommandoen</button>`;
+ $("kopier").onclick=async e=>{try{await navigator.clipboard.writeText(tp);e.target.textContent="Kopiert"}catch{e.target.textContent="Marker og kopier teksten over"}};
+ if(punkt)punkt.remove();punkt=L.circleMarker(ll(x,z),{radius:8,color:"#c9793f",weight:4,fill:false}).addTo(kart);if(flytt)kart.setView(ll(x,z),Math.max(kart.getZoom(),-1.5))}
+function tegn(){lag.clearLayers();if(!d)return;const z=kart.getZoom(),b=kart.getBounds(),tatt=[];const maks=z<-3.5?1:z<-2.5?2:z<-1.5?3:z<-.5?4:6;
+ for(const [n,s,k,x,y,zz,v] of d.steder){if(v>maks)continue;const p=ll(x,zz);if(!b.contains(p))continue;const q=kart.latLngToContainerPoint(p),w=n.length*7.5;if(tatt.some(t=>Math.abs(t[0]-q.x)<(t[2]+w)/2+8&&Math.abs(t[1]-q.y)<20))continue;tatt.push([q.x,q.y,w]);if(tatt.length>160)break;
+  L.marker(p,{icon:L.divIcon({className:"merke",html:esc(n),iconSize:[w,16]}),title:s||n}).on("click",()=>velg(n+(s?" / "+s:""),x,y,zz)).addTo(lag)}
+ if(z>=-3)for(const [n,x,zz] of d.liv)if(b.contains(ll(x,zz)))L.marker(ll(x,zz),{icon:L.divIcon({className:"merke",html:"<i>"+esc(n)+"</i>",iconSize:[90,16]})}).on("click",()=>velg(n,x,60,zz)).addTo(lag)}
+function finn(){const q=$("sok").value.trim().toLowerCase(),u=$("liste");u.replaceChildren();if(!d)return;for(const t of d.steder.filter(t=>q?(t[0]+" "+t[1]).toLowerCase().includes(q):t[6]<=2).slice(0,120)){const l=document.createElement("li"),b=document.createElement("button");b.innerHTML=esc(t[0])+`<small>${esc([t[1],t[2].trim()].filter(Boolean).join(" · "))}</small>`;b.onclick=()=>velg(t[0]+(t[1]?" / "+t[1]:""),t[3],t[4],t[5],true);l.append(b);u.append(l)}}
+async function last(v){const r=await fetch(`kart/${v}.json`);d=await r.json();if(bilde)bilde.remove();if(punkt)punkt.remove();const b=[[-d.hoyde,0],[0,d.bredde]];bilde=L.imageOverlay(`kart/${v}.jpg`,b).addTo(kart);kart.setMaxBounds(L.latLngBounds(b).pad(.3));kart.fitBounds(b);tegn();finn();history.replaceState(null,"","#"+v)}
+kart.on("moveend",tegn).on("click",e=>{const x=Math.floor(e.latlng.lng),z=Math.floor(-e.latlng.lat);if(d&&x>=0&&z>=0&&x<d.bredde&&z<d.hoyde)velg("Valgt punkt",x,318,z)});
+for(const [k,t] of Object.entries(VERDENER))$("verden").add(new Option(t,k));$("verden").onchange=e=>last(e.target.value);$("sok").oninput=finn;const h=location.hash.slice(1);$("verden").value=VERDENER[h]?h:"rognsund";last($("verden").value);
+</script></body></html>
