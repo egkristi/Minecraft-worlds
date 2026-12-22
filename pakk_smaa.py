@@ -13,7 +13,6 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 
-BUNKE = 1.35e8                                # byte med ferdige regionfiler per 7z-del, blir 4-7 MB
 AAPNE = {1: gzip.decompress, 2: zlib.decompress, 3: bytes}                         # Minecrafts chunkformater. LZ4 (4) og eksterne chunker gir feil i stedet for ødelagt verden
 
 
@@ -43,18 +42,20 @@ def write_part(job):
 def seven(world, dst, limit):
     """Hver del er et eget 7z-arkiv med et sammenhengende stykke av verdenen. For store deler deles videre."""
     files = sorted((p for p in world.rglob("*") if p.is_file()), key=lambda p: (p.suffix == ".mca", [int(v) for v in p.stem.split(".")[1:]] if p.suffix == ".mca" else [], str(p)))
-    vekt = [p.stat().st_size for p in files]; ko = []; cur, n = [], 0
-    for p, v in zip(files, vekt):
-        cur.append(p); n += v
-        if n > BUNKE: ko.append(cur); cur, n = [], 0
-    if cur: ko.append(cur)
+    igjen, tett = files, 1 / 25                                                   # tett: pakket størrelse per byte regionfil, læres underveis
+    ko = []
     ut = []
-    while ko:
+    while ko or igjen:
+        if not ko:
+            g, n = [], 0
+            while igjen and (not g or (n + igjen[0].stat().st_size) * tett < limit * .86): n += igjen[0].stat().st_size; g.append(igjen[0]); igjen = igjen[1:]
+            ko.append(g)
         g = ko.pop(0)
         with tempfile.TemporaryDirectory(dir=dst) as t:
             for p in g:
                 q = Path(t) / p.relative_to(world.parent); q.parent.mkdir(parents=True, exist_ok=True); q.write_bytes(unpacked(p) if p.suffix == ".mca" else p.read_bytes())
             a = Path(t) / "x.7z"; subprocess.run(["7z", "a", "-bd", "-bso0", "-mx=5", "-md=128m", "-mmt=2", str(a.resolve()), world.name], cwd=t, check=True)
+            tett = a.stat().st_size / sum(p.stat().st_size for p in g)
             if a.stat().st_size > limit:
                 assert len(g) > 1, g; ko[:0] = [g[:len(g) // 2], g[len(g) // 2:]]; continue
             f = dst / f"_{world.name}_{len(ut)}.7z"; a.rename(f); ut.append(f); print(len(ut), len(g), "filer", round(f.stat().st_size / 1e6, 2), "MB", flush=True)
