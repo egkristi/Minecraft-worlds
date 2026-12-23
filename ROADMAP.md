@@ -370,6 +370,7 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 | Ingen trær over 420 moh. | Tregrensen leses av trehøyden i laserdataene |
 | Alle trær er bjørk | Treslag fra [AP-15](#ap-15-skog-myr-og-elver) der det finnes. Ellers en standard i landprofilen |
 | Snø bare over 200 m, fjellbiom over 250 m | Verdi per område |
+| Alt som er helt flatt, er vann | Kontrolleres mot kartlagt vann. I Grimstad ga regelen 38 vann der N50 har ett |
 | Hav utenfor kartkanten | `hav`, `tomt` eller `fortsett terrenget` |
 | Havnivået er y 62 eller 44 | Regnes ut fra høyeste punkt og målestokk når det ikke er satt |
 | Land er alt over 0,05 m | Terreng under 0 m, målt til −3,5 m i Oslo sentrum, skilles fra sjø med kartlagt kystlinje |
