@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 """Pakker en ferdig verden, enten som én vanlig zip eller i små deler for tjenester med lav filgrense.
 
-    minecraft-worlds pakk ut/Rognsund_1-4 pakket/ --en      -> pakket/Rognsund_1-4.zip, som alle maskiner kan åpne
+    minecraft-worlds pakk ut/Verden_1-4 pakket/ --en      -> pakket/Verden_1-4.zip, som alle maskiner kan åpne
 
 Uten --en blir det deler på under 6,9 MB.
 
 Minecraft pakker hver chunk for seg. Her lagres chunkene upakket i regionfilen, slik at zip kan utnytte at
 naboer ligner på hverandre. Spillet leser formatet direkte og pakker chunkene igjen når de lagres.
 
-    minecraft-worlds pakk ut/Stjernoya_1-4 pakket/          -> pakket/Stjernoya_1-4_del1av8.zip ...
-    minecraft-worlds pakk ut/Rognsund_1-4 pakket/ --7z      -> pakket/Rognsund_1-4_del01.7z ... (mye mindre, trenger 7-Zip eller Windows 11)
+    minecraft-worlds pakk ut/Verden_1-4 pakket/          -> pakket/Verden_1-4_del1av8.zip ...
+    minecraft-worlds pakk ut/Verden_1-4 pakket/ --7z      -> pakket/Verden_1-4_del01.7z ... (mye mindre, trenger 7-Zip eller Windows 11)
 
 Alle delene pakkes ut i samme mappe (saves). Hver del er et gyldig arkiv for seg.
 """

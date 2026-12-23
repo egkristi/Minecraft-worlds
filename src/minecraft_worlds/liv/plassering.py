@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Finner steder til hvaler, båter og dyr i en ferdig Rognsund-verden, og skriver enheter, datapakke, kart og level.dat."""
+"""Finner steder til hvaler, båter og dyr i en ferdig verden, og skriver enheter, datapakke, kart og level.dat."""
 
 import json
 import math
@@ -17,20 +17,23 @@ from ..minecraft.niva import level_dat
 from ..minecraft.region import write_entities
 from ..motor.rutenett import til_lokal
 from . import datapakke, modeller, ruter as R
+from .definisjon import Innhold
 
-# (navn, breddegrad, lengdegrad, radius i m) for områdene livet samles i. Rognsund får mest.
-ROGNSUND = [(70.345, 22.945, 3500), (70.316, 22.993, 2500), (70.285, 23.045, 2500), (70.375, 22.900, 3000)]
-SOROYSUND = [(70.444, 22.503, 7000), (70.500, 22.850, 6000), (70.560, 23.200, 5000), (70.430, 22.250, 6000)]
-LOPPA = [(70.300, 21.600, 6000), (70.390, 21.600, 6000), (70.300, 21.950, 5000)]
-ALTAFJORD = [
-    (70.200, 23.070, 5000),
-    (70.120, 23.080, 5000),
-    (70.060, 23.150, 5000),
-    (70.010, 23.300, 4000),
-    (70.245, 22.750, 4000),
-    (70.390, 23.550, 4000),
-]
 SNU = (60, 100, 160, 240, 360, 520)
+KLARING = {"knolhval": 62, "finnhval": 175}  # blokker dypt vann rundt hvalen, så hele ringen den svømmer i, får plass
+HVALDYP = {"knolhval": 5.2, "finnhval": 6.0}  # blokker under havflaten
+MERKE = {"knolhval": "rs_hval", "finnhval": "rs_finn"}
+FARTSKLASSE = {0.6: 1, 1.1: 2, 1.9: 3}  # blokker per halve sekund -> klassen i datapakken
+NAVN = {
+    "knolhval": "Knølhval",
+    "finnhval": "Finnhval",
+    "frakteskip": "Frakteskip",
+    "bronnbat": "Brønnbåt",
+    "seilbat": "Seilbåt",
+    "sjark_bla": "Sjark",
+    "sjark_hvit": "Sjark",
+    "sjark_rod": "Sjark",
+}
 
 
 class Plass:
@@ -113,10 +116,13 @@ class Plass:
         return None
 
 
-def befolk(G, ov, hav, names, linjer):
+def befolk(G, ov, hav, names, linjer, inn: Innhold):
+    """Alle enhetene, antallet av hvert slag, merkene til kartet, rutene og startstegene. Rekkefølgen avgjør hva som trekkes."""
     P = Plass(G, ov, hav)
     r = P.r
-    E, antall, kart = [], {}, []
+    E: list = []
+    antall: dict = {}
+    kart: list = []
     H = hav + 0.8
     start, kaier, maaker = [], {}, []
 
@@ -127,17 +133,10 @@ def befolk(G, ov, hav, names, linjer):
             kart.append(utsikt(P, navn, x, y, z))
 
     # hvaler
-    for kind, omr, n, hopp in (
-        ("knolhval", ROGNSUND, 6, True),
-        ("knolhval", SOROYSUND, 4, True),
-        ("knolhval", ALTAFJORD, 6, True),
-        ("knolhval", LOPPA, 4, True),
-        ("finnhval", SOROYSUND, 3, False),
-        ("finnhval", ALTAFJORD, 3, False),
-        ("finnhval", LOPPA, 2, False),
-    ):
-        for _ in range(n):
-            p = P.sjo(omr, 62 if kind == "knolhval" else 175, 90)
+    for q, omr in inn.i_omrader("hvaler"):
+        kind, hopp = q["art"], q.get("hopper", False)
+        for _ in range(q["antall"]):
+            p = P.sjo(omr, KLARING[kind], 90)
             if not p:
                 continue
             h = hopp and r.random() < 0.5
@@ -146,16 +145,15 @@ def befolk(G, ov, hav, names, linjer):
             sett(
                 kind,
                 p[0],
-                hav - (5.2 if kind == "knolhval" else 6.0) + oppe,
+                hav - HVALDYP[kind] + oppe,
                 p[1],
                 r.uniform(0, 360),
-                ["rs_liv", "rs_hval" if kind == "knolhval" else "rs_finn", "rs_dykk", f"rs_f{f}"]
-                + (["rs_hopp"] if h else []),
+                ["rs_liv", MERKE[kind], "rs_dykk", f"rs_f{f}"] + (["rs_hopp"] if h else []),
                 ["rs_blas"] + (["rs_hopprot"] if h else []),
-                "Knølhval" if kind == "knolhval" else "Finnhval",
+                NAVN[kind],
             )
-    for omr, n in ((ROGNSUND, 3), (SOROYSUND, 2), (ALTAFJORD, 2), (LOPPA, 2)):
-        for _ in range(n):
+    for q, omr in inn.i_omrader("spekkhoggere"):
+        for _ in range(q["flokker"]):
             p = P.sjo(omr, 95, 120)
             if not p:
                 continue
@@ -171,8 +169,8 @@ def befolk(G, ov, hav, names, linjer):
                     ["rs_blas"] + (["rs_hopprot"] if k == 0 else []),
                     "Spekkhoggere" if k == 0 else None,
                 )
-    for omr, n in ((ROGNSUND, 4), (ALTAFJORD, 4), (SOROYSUND, 3), (LOPPA, 3)):  # niser i små grupper
-        for _ in range(n):
+    for q, omr in inn.i_omrader("niser"):  # i små grupper
+        for _ in range(q["grupper"]):
             p = P.sjo(omr, 24, 40)
             if not p:
                 continue
@@ -190,7 +188,7 @@ def befolk(G, ov, hav, names, linjer):
                 )
     sjo = R.Sjokart(ov["ground"], ov["water"], hav, 8)
     log("Båtruter")
-    rut = R.lag(linjer, G, P.T, sjo, log)
+    rut = R.lag(inn.ruter, linjer, G, P.T, sjo, log)
     for i, (nv, modell, n, plan, runde, stopp) in enumerate(rut):
         for k in range(n):
             t = int(runde * k / n)
@@ -198,39 +196,24 @@ def befolk(G, ov, hav, names, linjer):
             sett(modell, x, H, z, yaw, ["rs_liv", f"rs_rute{i}", f"rs_s{t}"], ["rs_kjolvann"], nv if k == 0 else None)
             start.append(t)
         kaier.update({s[0]: s[1:] for s in stopp})
-    # frie båter: (modell, område, antall, klaring, fart, største lengde)
-    navn = dict(
-        frakteskip="Frakteskip",
-        bronnbat="Brønnbåt",
-        seilbat="Seilbåt",
-        sjark_bla="Sjark",
-        sjark_hvit="Sjark",
-        sjark_rod="Sjark",
-    )
-    fart = {1: 0.6, 2: 1.1, 3: 1.9}
-    for kind, omr, n, klar, v, maks in (
-        ("frakteskip", SOROYSUND, 2, 40, 1, 900),
-        ("bronnbat", ROGNSUND, 1, 24, 1, 500),
-        ("seilbat", LOPPA, 2, 16, 1, 400),
-        ("sjark_bla", LOPPA, 3, 16, 1, 300),
-        ("sjark_rod", LOPPA, 2, 16, 1, 300),
-        ("seilbat", ROGNSUND, 3, 16, 1, 400),
-        ("seilbat", ALTAFJORD, 4, 16, 1, 400),
-        ("seilbat", SOROYSUND, 2, 16, 1, 400),
-        ("sjark_bla", ROGNSUND, 3, 16, 1, 300),
-        ("sjark_hvit", ROGNSUND, 3, 16, 1, 300),
-        ("sjark_rod", ROGNSUND, 3, 16, 1, 300),
-        ("sjark_bla", SOROYSUND, 3, 16, 1, 300),
-        ("sjark_hvit", ALTAFJORD, 4, 16, 1, 300),
-        ("sjark_rod", SOROYSUND, 3, 16, 1, 300),
-    ):
-        for _ in range(n):
-            q = P.rute(omr, klar, fart[v], maks)
+    for b, omr in inn.i_omrader("bater"):  # frie båter
+        kind, fart = b["modell"], b["fart"]
+        for _ in range(b["antall"]):
+            q = P.rute(omr, b["klaring_blokker"], fart, b["strekning_blokker"])
             if q:
-                sett(kind, q[0], H, q[1], q[2], ["rs_liv", f"rs_fart{v}", f"rs_snu{q[3]}"], ["rs_kjolvann"], navn[kind])
+                sett(
+                    kind,
+                    q[0],
+                    H,
+                    q[1],
+                    q[2],
+                    ["rs_liv", f"rs_fart{FARTSKLASSE[fart]}", f"rs_snu{q[3]}"],
+                    ["rs_kjolvann"],
+                    NAVN[kind],
+                )
     # oppdrettsanlegg: to rekker merder og en brønnbåt ved siden av. Plasseringen er oppdiktet.
-    for omr, n in ((ROGNSUND, 2), (ALTAFJORD, 2), (SOROYSUND, 1)):
-        for _ in range(n):
+    for q, omr in inn.i_omrader("oppdrett"):
+        for _ in range(q["anlegg"]):
             p = P.sjo(omr, 48, 110)
             if not p:
                 continue
@@ -245,8 +228,8 @@ def befolk(G, ov, hav, names, linjer):
                     sett("merd", x, H - 0.1, z, 0, [])
                     for _s in range(3):
                         E.append(modeller.animal("salmon", (x + r.uniform(-2, 2), hav - 3, z + r.uniform(-2, 2)), r))
-    for omr, n in ((ROGNSUND, 14), (SOROYSUND, 10), (ALTAFJORD, 14)):  # ekte Minecraft-dyr i sjøen
-        for i in range(n):
+    for q, omr in inn.i_omrader("fisk"):  # ekte Minecraft-dyr i sjøen
+        for i in range(q["stimer"]):
             p = P.sjo(omr, 20, 30)
             if not p:
                 continue
@@ -254,7 +237,6 @@ def befolk(G, ov, hav, names, linjer):
                 kd = "dolphin" if i % 2 else "cod"
                 E.append(modeller.animal(kd, (p[0] + r.uniform(-4, 4), hav - 3, p[1] + r.uniform(-4, 4)), r))
                 antall[kd] = antall.get(kd, 0) + 1
-    # ørn, rein og husdyr på begge sider av Rognsundet, og litt ellers
     ROCK = {
         int(B[k])
         for k in (
@@ -270,17 +252,9 @@ def befolk(G, ov, hav, names, linjer):
         )
     }
     GRONN = {int(B[k]) for k in ("grass_block", "moss_block", "podzol")}
-    for la, lo, rad, n in (
-        (70.34, 22.80, 6000, 5),
-        (70.31, 23.15, 6000, 5),
-        (70.56, 22.70, 14000, 3),
-        (70.12, 22.95, 9000, 2),
-        (70.45, 23.25, 9000, 3),
-        (70.24, 21.95, 11000, 3),
-        (70.33, 21.74, 3000, 1),
-    ):
-        for _ in range(n):
-            q = P.land(la, lo, rad, lambda h, s: 25 < h < 110 and s in ROCK)
+    for flokk in inn.liv.get("rein", []):
+        for _ in range(flokk["flokker"]):
+            q = P.land(flokk["lat"], flokk["lon"], flokk["radius_m"], lambda h, s: 25 < h < 110 and s in ROCK)
             if q:
                 f = r.randint(5, 9)
                 fase = [0, 20, 40, 60]
@@ -299,14 +273,9 @@ def befolk(G, ov, hav, names, linjer):
                             (),
                             "Reinflokk" if k == 0 else None,
                         )
-    for la, lo, rad, n in (
-        (70.335, 22.90, 7000, 8),
-        (70.45, 22.9, 16000, 6),
-        (70.15, 23.1, 14000, 5),
-        (70.33, 21.65, 9000, 5),
-    ):
-        for _ in range(n):
-            x, z = (c + r.uniform(-1, 1) * rad / G.s for c in P.blokk(la, lo))
+    for q in inn.liv.get("orn", []):
+        for _ in range(q["antall"]):
+            x, z = (c + r.uniform(-1, 1) * q["radius_m"] / G.s for c in P.blokk(q["lat"], q["lon"]))
             g = max(
                 P.bakke(min(max(x + a, 0), G.W - 1), min(max(z + b, 0), G.H - 1))[0]
                 for a in range(-48, 49, 16)
@@ -315,10 +284,9 @@ def befolk(G, ov, hav, names, linjer):
             y = max(g, hav) + r.uniform(10, 26)
             if y < 316 and 60 < x < G.W - 60 and 60 < z < G.H - 60:
                 sett("orn", x, y, z, r.uniform(0, 360), ["rs_liv", "rs_orn"])
-    for x, z in [
-        G.cell(a, b) for a, b, t in names if t["kind"] in ("Grend", "Bygdelag (bygd)", "Tettsted", "Tettbebyggelse")
-    ]:
-        if not (40 < x < G.W - 40 and 40 < z < G.H - 40) or r.random() > 0.5:
+    husdyr = inn.liv.get("husdyr", {"ved": [], "andel": 0})
+    for x, z in [G.cell(a, b) for a, b, t in names if t["kind"] in husdyr["ved"]]:
+        if not (40 < x < G.W - 40 and 40 < z < G.H - 40) or r.random() > husdyr["andel"]:
             continue
         for _ in range(r.randint(2, 4)):
             xx, zz = x + r.uniform(-30, 30), z + r.uniform(-30, 30)
@@ -336,15 +304,16 @@ def befolk(G, ov, hav, names, linjer):
     sj = ndi.uniform_filter((ov["water"] == hav).astype(np.float32), 9) > 0.8
     zz, xx = np.nonzero(lavt & sj)
     del lavt, sj
-    for k in r.sample(range(zz.size), min(45, zz.size)):  # sel på små skjær
+    skjar = inn.liv.get("sel", {}).get("skjar", 0)
+    for k in r.sample(range(zz.size), min(skjar, zz.size)):  # sel på små skjær
         x, z = float(xx[k] * 2 + 1), float(zz[k] * 2 + 1)
-        for q in range(r.randint(1, 3)):
-            a, b = x + r.uniform(-1, 1) * q, z + r.uniform(-1, 1) * q
+        for nr in range(r.randint(1, 3)):
+            a, b = x + r.uniform(-1, 1) * nr, z + r.uniform(-1, 1) * nr
             g, w, _s = P.bakke(a, b)
             if w <= g:
-                sett("sel", a, g + 1.0, b, r.uniform(0, 360), [], (), "Sel" if q == 0 else None)
+                sett("sel", a, g + 1.0, b, r.uniform(0, 360), [], (), "Sel" if nr == 0 else None)
     for a, b, t in names:  # fyrlyktene står der de faktisk står
-        if t["kind"] != "Fyrlykt":
+        if t["kind"] != "Fyrlykt" or not inn.liv.get("fyrlykter"):
             continue
         x, z = (float(v) for v in G.cell(a, b))
         if 10 < x < G.W - 10 and 10 < z < G.H - 10 and ov["vekt"][int(z) // 2, int(x) // 2]:
@@ -391,52 +360,16 @@ def baater_ved_land(P_, steder, r):
     return ut
 
 
-# Reisemål i reiseboka: (navn i boka, Kartverkets stedsnummer). Nummeret er entydig, navnet er det ikke.
-STEDER = [
-    ("Hakkstabben", 141926),
-    ("Pollen", 565888),
-    ("Altneset", 565906),
-    ("Store Kvalfjord", 80908),
-    ("Lille Kvalfjord", 383921),
-    ("Lillebukt", 141109),
-    ("Store Bekkarfjord", 154613),
-    ("Storekorsnes", 19539),
-    ("Nyvoll", 201537),
-    ("Årøya", 868601),
-    ("Talvik", 19801),
-    ("Kåfjord", 930448),
-    ("Alta", 625468),
-    ("Langfjordbotn", 201574),
-    ("Øksfjord", 929466),
-    ("Nuvsvåg", 688251),
-    ("Bergsfjord", 201340),
-    ("Langfjordhamn", 808266),
-    ("Sør-Tverrfjord", 930392),
-    ("Sandland", 686266),
-    ("Loppa", 46151),
-    ("Andsnes", 19121),
-    ("Hasvik", 808300),
-    ("Breivikbotn", 202353),
-    ("Sørvær", 384697),
-    ("Hammerfest", 445004),
-    ("Øksfjordjøkelen", 564260),
-    ("Seilandsjøkelen", 504025),
-    ("Seilandstuva", 626073),
-    ("Kommagaksla", 262099),
-]
-EKSTRA = [("Rognsundet", 70.316, 22.9926), ("Ametysthula", 70.5128, 22.125)]
-
-
-def reisemaal(P, names):
+def reisemal(P, names, steder, punkter):
     """(navn, x, y, z) for alle reisemålene, med fri plass over bakken. Et sted som ikke finnes, stopper byggingen."""
     nr = {t.get("id"): (x, y) for x, y, t in names}
     ut = []
     G, ov = P.G, P.ov
-    mangler = [n for n, k in STEDER if k not in nr]
+    mangler = [q["navn"] for q in steder if q["stedsnummer"] not in nr]
     if mangler:
         raise RuntimeError(f"Reisemål uten treff i stedsnavnregisteret: {', '.join(mangler)}")
-    for navn, x, z in [(n, *(float(v) for v in G.cell(*nr[k]))) for n, k in STEDER] + [
-        (n, *P.blokk(la, lo)) for n, la, lo in EKSTRA
+    for navn, x, z in [(q["navn"], *(float(v) for v in G.cell(*nr[q["stedsnummer"]]))) for q in steder] + [
+        (q["navn"], *P.blokk(q["lat"], q["lon"])) for q in punkter
     ]:
         if not (20 < x < G.W - 20 and 20 < z < G.H - 20):
             raise RuntimeError(f"{navn} ligger utenfor verdenen")
@@ -447,62 +380,43 @@ def reisemaal(P, names):
     return ut
 
 
-def fullfor(omr, oppsett, G, ov, names, world, tmp, tall, linjer):
+def fullfor(omr, oppsett, inn: Innhold, G, ov, names, world, tmp, tall, linjer):
     hav = omr.hav
     world = Path(world)
     log("Setter ut hvaler, båter og dyr")
-    E, antall, livkart, rut, start = befolk(G, ov, hav, names, linjer)
+    E, antall, livkart, rut, start = befolk(G, ov, hav, names, linjer, inn)
     P = Plass(G, ov, hav, 7)
-    steder = reisemaal(P, names)
+    registrert, punkter = inn.reisemal.get("steder", []), inn.reisemal.get("punkter", [])
+    steder = reisemal(P, names, registrert, punkter)
     f = {q[0]: q for q in reversed(livkart)}
-    ekstra = [
-        (n, *(int(v) for v in f[n][3:]))
-        for n in ("Knølhval", "Spekkhoggere", "Reinflokk", "Oppdrettsanlegg", "AltafjordXpressen")
-        if n in f
-    ]
-    flyt = baater_ved_land(P, [(n, x, z) for n, x, _, z in steder[:26]], P.r)
+    merker = inn.reisemal.get("liv", [])
+    ekstra = [(n, *(int(v) for v in f[n][3:])) for n in merker if n in f]
+    if mangler := [n for n in merker if n not in f]:
+        log(f"  ikke i reiseboka, for de fikk ikke plass: {', '.join(mangler)}")
+    ved_sjoen = [(n, x, z) for q, (n, x, _, z) in zip(registrert, steder) if q.get("robat")]
+    flyt = baater_ved_land(P, ved_sjoen, P.r)
     E += flyt
     antall["robåt"] = len(flyt)
     turns = sorted({int(t[6:]) for e in E for t in e.get("Tags", []) if t.startswith("rs_snu")})
-    datapakke.datapack(world, turns, oppsett.versjon.datapakke, [(q[3], q[4]) for q in rut], start)
-    B_ = lambda t: (t, True, "dark_blue")
-    T_ = lambda t: (t, False, "black")
-    datapakke.reisebok(
-        world,
-        steder + ekstra,
-        [
-            [
-                B_("Rognsund\n\n"),
-                T_(
-                    "Stjernøya, Seiland, Sørøya og Loppa, med Altafjorden mellom fjellene.\n\n1 blokk er 4 meter.\n\nTrykk mellomrom to ganger for å fly. Bla om for å reise."
-                ),
-            ],
-            [
-                B_("I sjøen\n\n"),
-                T_(
-                    "Knølhval, finnhval og spekkhogger går i ring og puster hvert 40. sekund. Noen hopper.\n\nAltafjordXpressen, fergene og kystskipet følger de virkelige rutene."
-                ),
-            ],
-            [
-                B_("På land\n\n"),
-                T_(
-                    "Rein på vidda, ørn over sundet, sel på skjærene og sau i bygdene.\n\nSkiltene har norsk navn foran og samisk bak.\n\nDyr og anlegg er oppdiktet. Fjell, vann, veier og fyrlykter er ekte."
-                ),
-            ],
-        ],
-    )
+    dp = f"{oppsett.verden}_liv"
+    datapakke.datapack(world, dp, omr.navn, turns, oppsett.versjon.datapakke, [(q[3], q[4]) for q in rut], start)
+    sider = [
+        [(q["overskrift"] + "\n\n", True, "dark_blue"), (q["tekst"], False, "black")]
+        for q in inn.tekster.get("reisebok", [])
+    ]
+    datapakke.reisebok(world, dp, omr.navn, steder + ekstra, sider)
     write_entities(world, E, oppsett.versjon.data)
     log("  " + ", ".join(f"{v} {k}" for k, v in sorted(antall.items(), key=lambda q: -q[1])))
-    x, z = P.blokk(oppsett["start.lat"], oppsett["start.lon"])
+    x, z = P.blokk(*_start(oppsett))
     i, j = int(z) // 2, int(x) // 2
-    q = 60
-    g, w = ov["ground"][i - q : i + q, j - q : j + q], ov["water"][i - q : i + q, j - q : j + q]
+    n = 60
+    g, w = ov["ground"][i - n : i + n, j - n : j + n], ov["water"][i - n : i + n, j - n : j + n]
     ok = (w <= g) & (g > hav) & (np.abs(ndi.maximum_filter(g, 3) - ndi.minimum_filter(g, 3)) < 2)
     zz, xx = np.nonzero(ok)
-    k = np.argmin((zz - q) ** 2 + (xx - q) ** 2)
-    sx, sz = int(xx[k] + j - q) * 2, int(zz[k] + i - q) * 2
-    sp = (sx, int(g[zz[k], xx[k]]) + 3, sz)
-    level_dat(world, "Rognsund", sp, -64, 320, 40, G.W, G.H, False, [datapakke.DP], hav=hav, versjon=oppsett.versjon)
+    nr = np.argmin((zz - n) ** 2 + (xx - n) ** 2)
+    sx, sz = int(xx[nr] + j - n) * 2, int(zz[nr] + i - n) * 2
+    sp = (sx, int(g[zz[nr], xx[nr]]) + 3, sz)
+    level_dat(world, omr.navn, sp, -64, 320, 40, G.W, G.H, False, [dp], hav=hav, versjon=oppsett.versjon)
     manifest(world, omr, G, sp, oppsett, {"antall": {**antall, "trær": tall[0], "hus": tall[1], "skilt": tall[2]}})
     (Path(tmp) / "kart.json").write_text(
         json.dumps(
@@ -523,3 +437,9 @@ def fullfor(omr, oppsett, G, ov, names, world, tmp, tall, linjer):
         encoding="utf8",
     )
     return sp
+
+
+def _start(o):
+    """Breddegrad og lengdegrad der spilleren starter. Uten start er det midt i utsnittet."""
+    q = o.data.get("start") or o["utsnitt.senter"]
+    return q["lat"], q["lon"]

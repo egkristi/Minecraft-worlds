@@ -1,13 +1,21 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Båtruter og reisemål."""
+"""Dyr, båter, ruter og reisemål."""
 
-from types import SimpleNamespace
+from pathlib import Path
 
 import numpy as np
 import pytest
 
-from minecraft_worlds.liv import plassering, ruter
+from minecraft_worlds.konfigurasjon import Konfigurasjonsfeil, les_oppsett
+from minecraft_worlds.konfigurasjon.skjema import validator
+from minecraft_worlds.liv import modeller, plassering, ruter
+from minecraft_worlds.liv.definisjon import Innhold
+from minecraft_worlds.minecraft.blokker import B
 from minecraft_worlds.motor.landskap import NOWATER
+from minecraft_worlds.motor.rutenett import Grid, til_lokal
+from oppdiktet import STED
+
+ROT = Path(__file__).resolve().parents[2]
 
 
 def test_ruter_gaar_utenom_land():
@@ -21,8 +29,104 @@ def test_ruter_gaar_utenom_land():
     assert s.ok(*q.T).all() and np.hypot(*np.diff(q, axis=0).T).max() < 3
 
 
-def test_reisemaal_bruker_stedsnummer():
-    ids = [n for _, n in plassering.STEDER]
-    assert len(set(ids)) == len(ids)
-    with pytest.raises(RuntimeError, match="Kvalfjord"):
-        plassering.reisemaal(SimpleNamespace(G=None, ov=None), [(0, 0, {"id": 1})])
+def test_reisemaal_finnes_paa_stedsnummeret():
+    """Flere steder kan ha samme navn, så nummeret avgjør. Et sted som ikke finnes, stopper byggingen."""
+    P = plassering.Plass(*verden())
+    names = [(400.0, -400.0, {"id": 1, "kind": "Grend"}), (800.0, -400.0, {"id": 2, "kind": "Grend"})]
+    steder = [{"navn": "Bygda", "stedsnummer": 2}]
+    assert [q[:2] for q in plassering.reisemal(P, names, steder, [])] == [("Bygda", 200)]
+    with pytest.raises(RuntimeError, match="stedsnavnregisteret: Kaien"):
+        plassering.reisemal(P, names, [{"navn": "Kaien", "stedsnummer": 3}], [])
+
+
+def verden():
+    """En øy midt i 4 x 4 km dyp sjø, i halv oppløsning som i en ferdig verden."""
+    g = Grid(0, 0, 1024, 1024, 4.0, STED.proj)
+    ground, water = np.full((512, 512), 10, np.int16), np.full((512, 512), 62, np.int16)
+    ground[230:280, 230:280], water[230:280, 230:280] = 100, NOWATER
+    surf = np.full((512, 512), B["grass_block"], np.uint8)
+    return g, {"ground": ground, "water": water, "surf": surf, "vekt": np.ones((512, 512), bool)}, 62
+
+
+def innhold(**liv):
+    lon, lat = til_lokal(STED.proj).transform(2048, -2048, direction="INVERSE")
+    return Innhold({"midten": [(lat, lon, 1900)]}, liv, (), {}, {})
+
+
+def test_livet_kommer_fra_definisjonen():
+    g, ov, hav = verden()
+    uten = plassering.befolk(g, ov, hav, [], [], innhold())
+    assert uten[0] == [] and uten[1] == {}, "uten definisjon skal ingenting settes ut"
+    inn = innhold(
+        hvaler=[{"art": "knolhval", "omrade": "midten", "antall": 2}],
+        bater=[
+            {"modell": "seilbat", "omrade": "midten", "antall": 1}
+            | {"klaring_blokker": 16, "fart": 1.1, "strekning_blokker": 200}
+        ],
+    )
+    E, antall, kart, _, _ = plassering.befolk(g, ov, hav, [], [], inn)
+    assert antall == {"knolhval": 2, "seilbat": 1} and [q[0] for q in kart] == ["Knølhval", "Knølhval", "Seilbåt"]
+    assert any("rs_fart2" in e.get("Tags", []) for e in E)
+    assert plassering.befolk(g, ov, hav, [], [], inn)[0] == E, "samme definisjon skal gi samme liv"
+
+
+# ---------------------------------------------------------------- filene
+@pytest.fixture
+def prosjekt(tmp_path):
+    (tmp_path / "configuration.yaml").write_text((ROT / "configuration.yaml").read_text("utf8"), encoding="utf8")
+    m = tmp_path / "verdener/a"
+    m.mkdir(parents=True)
+
+    def lag(nokkel, innhold):
+        (m / "f.yaml").write_text("skjema: 1\n" + innhold, encoding="utf8")
+        (m / "verden.yaml").write_text(
+            f"skjema: 1\nnavn: A\n{nokkel}: f.yaml\n"
+            "utsnitt: {type: ramme, senter: {lat: 58, lon: 8}, ramme_m: {vest: -9, ost: 9, sor: -9, nord: 9}}\n",
+            encoding="utf8",
+        )
+        return Innhold.fra(les_oppsett(tmp_path / "configuration.yaml", "a"))
+
+    return lag
+
+
+@pytest.mark.parametrize(
+    ("nokkel", "innhold", "ventet"),
+    [
+        ("liv", "niser: [{omrade: fjorden, grupper: 2}]\n", "niser[0].omrade er «fjorden», som ikke er definert"),
+        ("liv", "niser: [{omrade: fjorden}]\n", "verdener/a/f.yaml, linje 2: «niser[0].grupper» mangler"),
+        ("liv", "hvalar: []\n", "ukjent nøkkel «hvalar». Mente du «hvaler»?"),
+        ("batruter", "stopp: {}\nruter: []\nfart: 2\n", "linje 4: ukjent nøkkel «fart»"),
+        (
+            "batruter",
+            "stopp:\n  a: {navn: A, lat: 58, lon: 8}\n"
+            "ruter: [{navn: R, modell: ferge, fart: 1, antall: 1, stopp: [a, b]}]\n",
+            "ruter[0].stopp er «b», som ikke er definert. Du kan bruke a.",
+        ),
+        ("reisemal", "steder: [{navn: A}]\n", "«steder[0].stedsnummer» mangler"),
+        ("tekster", "reisebok: [{overskrift: A}]\n", "«reisebok[0].tekst» mangler"),
+    ],
+)
+def test_feil_stopper_foer_byggingen(prosjekt, nokkel, innhold, ventet):
+    with pytest.raises(Konfigurasjonsfeil) as e:
+        prosjekt(nokkel, innhold)
+    assert ventet in str(e.value)
+
+
+def test_modellene_i_skjemaene_finnes():
+    liv, rute = (validator(n).schema["properties"] for n in ("liv", "ruter"))
+    navn = [
+        *liv["hvaler"]["items"]["properties"]["art"]["enum"],
+        *liv["bater"]["items"]["properties"]["modell"]["enum"],
+        *rute["ruter"]["items"]["properties"]["modell"]["enum"],
+    ]
+    assert set(navn) <= set(modeller.MODELS)
+    assert liv["bater"]["items"]["properties"]["fart"]["enum"] == list(plassering.FARTSKLASSE)
+
+
+@pytest.mark.parametrize("navn", sorted(p.parent.name for p in (ROT / "verdener").glob("*/verden.yaml")))
+def test_innholdet_i_repoet_er_gyldig(navn):
+    inn = Innhold.fra(les_oppsett(ROT / "configuration.yaml", navn))
+    numre = [q["stedsnummer"] for q in inn.reisemal.get("steder", [])]
+    assert len(set(numre)) == len(numre)
+    kjente = {*plassering.NAVN.values(), "Spekkhoggere", "Niser", "Oppdrettsanlegg", "Reinflokk", "Sel"}
+    assert set(inn.reisemal.get("liv", [])) <= kjente | {q.navn for q in inn.ruter}

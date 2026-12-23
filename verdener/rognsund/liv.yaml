@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0
+# Hvaler, båter og dyr. Antall og område er valgt, og stedene trekkes. Bare fyrlyktene står der de virkelig står.
+skjema: 1
+
+omrader:                            # sirkler det trekkes steder i. Rognsund får mest
+  rognsundet:
+    - {lat: 70.345, lon: 22.945, radius_m: 3500}
+    - {lat: 70.316, lon: 22.993, radius_m: 2500}
+    - {lat: 70.285, lon: 23.045, radius_m: 2500}
+    - {lat: 70.375, lon: 22.900, radius_m: 3000}
+  soroysundet:
+    - {lat: 70.444, lon: 22.503, radius_m: 7000}
+    - {lat: 70.500, lon: 22.850, radius_m: 6000}
+    - {lat: 70.560, lon: 23.200, radius_m: 5000}
+    - {lat: 70.430, lon: 22.250, radius_m: 6000}
+  loppa:
+    - {lat: 70.300, lon: 21.600, radius_m: 6000}
+    - {lat: 70.390, lon: 21.600, radius_m: 6000}
+    - {lat: 70.300, lon: 21.950, radius_m: 5000}
+  altafjorden:
+    - {lat: 70.200, lon: 23.070, radius_m: 5000}
+    - {lat: 70.120, lon: 23.080, radius_m: 5000}
+    - {lat: 70.060, lon: 23.150, radius_m: 5000}
+    - {lat: 70.010, lon: 23.300, radius_m: 4000}
+    - {lat: 70.245, lon: 22.750, radius_m: 4000}
+    - {lat: 70.390, lon: 23.550, radius_m: 4000}
+
+hvaler:
+  - {art: knolhval, omrade: rognsundet, antall: 6, hopper: true}
+  - {art: knolhval, omrade: soroysundet, antall: 4, hopper: true}
+  - {art: knolhval, omrade: altafjorden, antall: 6, hopper: true}
+  - {art: knolhval, omrade: loppa, antall: 4, hopper: true}
+  - {art: finnhval, omrade: soroysundet, antall: 3}
+  - {art: finnhval, omrade: altafjorden, antall: 3}
+  - {art: finnhval, omrade: loppa, antall: 2}
+spekkhoggere:
+  - {omrade: rognsundet, flokker: 3}
+  - {omrade: soroysundet, flokker: 2}
+  - {omrade: altafjorden, flokker: 2}
+  - {omrade: loppa, flokker: 2}
+niser:
+  - {omrade: rognsundet, grupper: 4}
+  - {omrade: altafjorden, grupper: 4}
+  - {omrade: soroysundet, grupper: 3}
+  - {omrade: loppa, grupper: 3}
+
+bater:                              # går fram og tilbake. De i rute står i ruter.yaml. fart er blokker per halve sekund
+  - {modell: frakteskip, omrade: soroysundet, antall: 2, klaring_blokker: 40, fart: 0.6, strekning_blokker: 900}
+  - {modell: bronnbat, omrade: rognsundet, antall: 1, klaring_blokker: 24, fart: 0.6, strekning_blokker: 500}
+  - {modell: seilbat, omrade: loppa, antall: 2, klaring_blokker: 16, fart: 0.6, strekning_blokker: 400}
+  - {modell: sjark_bla, omrade: loppa, antall: 3, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
+  - {modell: sjark_rod, omrade: loppa, antall: 2, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
+  - {modell: seilbat, omrade: rognsundet, antall: 3, klaring_blokker: 16, fart: 0.6, strekning_blokker: 400}
+  - {modell: seilbat, omrade: altafjorden, antall: 4, klaring_blokker: 16, fart: 0.6, strekning_blokker: 400}
+  - {modell: seilbat, omrade: soroysundet, antall: 2, klaring_blokker: 16, fart: 0.6, strekning_blokker: 400}
+  - {modell: sjark_bla, omrade: rognsundet, antall: 3, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
+  - {modell: sjark_hvit, omrade: rognsundet, antall: 3, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
+  - {modell: sjark_rod, omrade: rognsundet, antall: 3, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
+  - {modell: sjark_bla, omrade: soroysundet, antall: 3, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
+  - {modell: sjark_hvit, omrade: altafjorden, antall: 4, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
+  - {modell: sjark_rod, omrade: soroysundet, antall: 3, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
+oppdrett:                           # merder. Plasseringen er oppdiktet
+  - {omrade: rognsundet, anlegg: 2}
+  - {omrade: altafjorden, anlegg: 2}
+  - {omrade: soroysundet, anlegg: 1}
+fisk:                               # torsk og delfiner fra spillet
+  - {omrade: rognsundet, stimer: 14}
+  - {omrade: soroysundet, stimer: 10}
+  - {omrade: altafjorden, stimer: 14}
+
+rein:
+  - {lat: 70.34, lon: 22.8, radius_m: 6000, flokker: 5}
+  - {lat: 70.31, lon: 23.15, radius_m: 6000, flokker: 5}
+  - {lat: 70.56, lon: 22.7, radius_m: 14000, flokker: 3}
+  - {lat: 70.12, lon: 22.95, radius_m: 9000, flokker: 2}
+  - {lat: 70.45, lon: 23.25, radius_m: 9000, flokker: 3}
+  - {lat: 70.24, lon: 21.95, radius_m: 11000, flokker: 3}
+  - {lat: 70.33, lon: 21.74, radius_m: 3000, flokker: 1}
+orn:
+  - {lat: 70.335, lon: 22.9, radius_m: 7000, antall: 8}
+  - {lat: 70.45, lon: 22.9, radius_m: 16000, antall: 6}
+  - {lat: 70.15, lon: 23.1, radius_m: 14000, antall: 5}
+  - {lat: 70.33, lon: 21.65, radius_m: 9000, antall: 5}
+husdyr: {ved: [Grend, Bygdelag (bygd), Tettsted, Tettbebyggelse], andel: 0.5}   # hvor stor del av stedene som får sauer og kaniner
+sel: {skjar: 45}                    # skjær med sel på
+fyrlykter: true                     # etter stedsnavnene fra Kartverket

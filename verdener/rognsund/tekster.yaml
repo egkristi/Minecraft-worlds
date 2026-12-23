@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+# Tekstene i spillet, i KILDER.txt og i kvalitetsrapporten.
+skjema: 1
+
+beskrivelse: Stjernøya, Seiland, Sørøya og Loppa med Altafjorden, Rognsundet og Sørøysundet.
+oppdiktet: Hvaler, dyr, småbåter og oppdrettsanlegg er oppdiktet.
+
+reisebok:                           # sidene først i boka. Reisemålene kommer etter
+  - overskrift: Rognsund
+    tekst: |-
+      Stjernøya, Seiland, Sørøya og Loppa, med Altafjorden mellom fjellene.
+
+      1 blokk er 4 meter.
+
+      Trykk mellomrom to ganger for å fly. Bla om for å reise.
+  - overskrift: I sjøen
+    tekst: |-
+      Knølhval, finnhval og spekkhogger går i ring og puster hvert 40. sekund. Noen hopper.
+
+      AltafjordXpressen, fergene og kystskipet følger de virkelige rutene.
+  - overskrift: På land
+    tekst: |-
+      Rein på vidda, ørn over sundet, sel på skjærene og sau i bygdene.
+
+      Skiltene har norsk navn foran og samisk bak.
+
+      Dyr og anlegg er oppdiktet. Fjell, vann, veier og fyrlykter er ekte.
+
+kjente_mangler:
+  - Bergartene er omtrentlige soner, ikke NGUs kartgrenser.
+  - Overflaten følger satellittbilder fra 2016 med 10 meters oppløsning.
+  - Troms er ikke med. Landet slutter ved fylkesgrensen.
+  - Utenfor kanten i øst, der innlandet er kuttet bort, har sjøbunnen trappetrinn mellom byggerutene.
+  - Dyr, småbåter og oppdrettsanlegg er plassert på måfå.

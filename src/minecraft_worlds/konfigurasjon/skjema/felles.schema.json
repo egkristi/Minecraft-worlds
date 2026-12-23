@@ -203,6 +203,16 @@
           "$ref": "#/$defs/linje"
         }
       }
+    },
+    "yamlfil": {
+      "type": "string",
+      "description": "Navnet på en YAML-fil i samme mappe.",
+      "pattern": "^[^/\\\\]+\\.yaml$"
+    },
+    "nokkelnavn": {
+      "type": "string",
+      "description": "Små bokstaver a-z, tall og understrek.",
+      "pattern": "^[a-z0-9_]+$"
     }
   }
 }

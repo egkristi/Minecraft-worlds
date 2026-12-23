@@ -402,7 +402,7 @@
     },
     "start": {
       "type": "object",
-      "description": "Startpunktet skrives {navn: Pollen, lat: 70.34, lon: 22.84}. Uten denne starter spilleren midt i utsnittet.",
+      "description": "Startpunktet skrives {navn: Kaien, lat: 58.34, lon: 8.59}. Uten denne starter spilleren midt i utsnittet.",
       "properties": {
         "navn": {
           "type": "string",
@@ -501,6 +501,97 @@
             "overlapp_blokker"
           ],
           "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "liv": {
+      "$ref": "felles.schema.json#/$defs/yamlfil",
+      "description": "Navnet på en YAML-fil i samme mappe. Hvaler, båter og dyr. Virker for verdener av typen ramme."
+    },
+    "batruter": {
+      "$ref": "felles.schema.json#/$defs/yamlfil",
+      "description": "Navnet på en YAML-fil i samme mappe. Båter i rute. Virker for verdener av typen ramme."
+    },
+    "reisemal": {
+      "$ref": "felles.schema.json#/$defs/yamlfil",
+      "description": "Navnet på en YAML-fil i samme mappe. Stedene i reiseboka. Virker for verdener av typen ramme."
+    },
+    "tekster": {
+      "$ref": "felles.schema.json#/$defs/yamlfil",
+      "description": "Navnet på en YAML-fil i samme mappe. Tekstene i spillet, i KILDER.txt og i kvalitetsrapporten. Virker for verdener av typen ramme."
+    },
+    "kart": {
+      "type": "object",
+      "description": "Bildene som lages. Virker for verdener av typen ramme.",
+      "properties": {
+        "ikon": {
+          "$ref": "felles.schema.json#/$defs/punkt",
+          "description": "Midten av ikonet i spillet, skrevet {lat: 58.34, lon: 8.59}."
+        },
+        "panoramaer": {
+          "type": "array",
+          "description": "Perspektivbilder.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "fil": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_]+$",
+                "description": "Navnet på bildefilen, uten .jpg."
+              },
+              "fra": {
+                "type": "object",
+                "description": "Der øyet er.",
+                "properties": {
+                  "lat": {
+                    "$ref": "felles.schema.json#/$defs/lat"
+                  },
+                  "lon": {
+                    "$ref": "felles.schema.json#/$defs/lon"
+                  },
+                  "y": {
+                    "type": "number",
+                    "description": "Høyden i blokker."
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lon",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              "mot": {
+                "type": "object",
+                "description": "Det det ses på.",
+                "properties": {
+                  "lat": {
+                    "$ref": "felles.schema.json#/$defs/lat"
+                  },
+                  "lon": {
+                    "$ref": "felles.schema.json#/$defs/lon"
+                  },
+                  "y": {
+                    "type": "number",
+                    "description": "Høyden i blokker."
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lon",
+                  "y"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "fil",
+              "fra",
+              "mot"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": false

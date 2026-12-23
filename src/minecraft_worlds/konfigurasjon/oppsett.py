@@ -16,10 +16,30 @@ from .skjema import standarder, valider
 from .yamlfil import Fil, Konfigurasjonsfeil, Sti, les
 
 FILNAVN = "configuration.yaml"
-ARVES_IKKE = ("skjema", "navn", "mappe", "arver", "utsnitt", "kommuner", "kontroll", "start")  # gjelder ett sted
+ARVES_IKKE = (  # gjelder ett sted
+    "skjema",
+    "navn",
+    "mappe",
+    "arver",
+    "utsnitt",
+    "kommuner",
+    "kontroll",
+    "start",
+    "liv",
+    "batruter",
+    "reisemal",
+    "tekster",
+    "kart",
+)
 # nøkler som viser til filer i samme mappe, og skjemaet de kontrolleres med
 FILLISTER: dict[Sti, str] = {("geologi", "soner"): "soner", ("geologi", "funn"): "funn", ("rettelser",): "rettelser"}
-FILER: dict[Sti, str] = {("utsnitt", "polygon"): "polygon"}
+FILER: dict[Sti, str] = {
+    ("utsnitt", "polygon"): "polygon",
+    ("liv",): "liv",
+    ("batruter",): "ruter",
+    ("reisemal",): "reisemal",
+    ("tekster",): "tekster",
+}
 FELLES = ("skjema", "landprofil", "mapper", "minecraft", "bygging", "nett")  # nøklene i configuration.yaml
 LANDPROFILER = Path(__file__).parents[1] / "landprofiler"
 
@@ -56,6 +76,10 @@ class Oppsett:
     def andre(self, verden: str) -> "Oppsett":
         """Konfigurasjonen for en annen verden i samme prosjekt."""
         return les_oppsett(self.fil, verden)
+
+    def innhold(self, nokkel: str) -> dict:
+        """Innholdet i filen en nøkkel viser til. Tomt når den ikke er satt."""
+        return les(Path(self.data[nokkel]), nokkel).data if nokkel in self.data else {}
 
     def mappe(self, navn: str) -> Path:
         """En av mappene, regnet fra configuration.yaml."""

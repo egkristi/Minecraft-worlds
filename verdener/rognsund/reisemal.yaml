@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# Stedene spilleren kan reise til fra reiseboka.
+skjema: 1
+
+steder:                             # stedsnummeret hos Kartverket er entydig, navnet er det ikke
+  - {navn: Hakkstabben, stedsnummer: 141926, robat: true}
+  - {navn: Pollen, stedsnummer: 565888, robat: true}
+  - {navn: Altneset, stedsnummer: 565906, robat: true}
+  - {navn: Store Kvalfjord, stedsnummer: 80908, robat: true}
+  - {navn: Lille Kvalfjord, stedsnummer: 383921, robat: true}
+  - {navn: Lillebukt, stedsnummer: 141109, robat: true}
+  - {navn: Store Bekkarfjord, stedsnummer: 154613, robat: true}
+  - {navn: Storekorsnes, stedsnummer: 19539, robat: true}
+  - {navn: Nyvoll, stedsnummer: 201537, robat: true}
+  - {navn: Årøya, stedsnummer: 868601, robat: true}
+  - {navn: Talvik, stedsnummer: 19801, robat: true}
+  - {navn: Kåfjord, stedsnummer: 930448, robat: true}
+  - {navn: Alta, stedsnummer: 625468, robat: true}
+  - {navn: Langfjordbotn, stedsnummer: 201574, robat: true}
+  - {navn: Øksfjord, stedsnummer: 929466, robat: true}
+  - {navn: Nuvsvåg, stedsnummer: 688251, robat: true}
+  - {navn: Bergsfjord, stedsnummer: 201340, robat: true}
+  - {navn: Langfjordhamn, stedsnummer: 808266, robat: true}
+  - {navn: Sør-Tverrfjord, stedsnummer: 930392, robat: true}
+  - {navn: Sandland, stedsnummer: 686266, robat: true}
+  - {navn: Loppa, stedsnummer: 46151, robat: true}
+  - {navn: Andsnes, stedsnummer: 19121, robat: true}
+  - {navn: Hasvik, stedsnummer: 808300, robat: true}
+  - {navn: Breivikbotn, stedsnummer: 202353, robat: true}
+  - {navn: Sørvær, stedsnummer: 384697, robat: true}
+  - {navn: Hammerfest, stedsnummer: 445004, robat: true}
+  - {navn: Øksfjordjøkelen, stedsnummer: 564260}
+  - {navn: Seilandsjøkelen, stedsnummer: 504025}
+  - {navn: Seilandstuva, stedsnummer: 626073}
+  - {navn: Kommagaksla, stedsnummer: 262099}
+
+punkter:                            # steder uten eget stedsnummer
+  - {navn: Rognsundet, lat: 70.316, lon: 22.9926}
+  - {navn: Ametysthula, lat: 70.5128, lon: 22.125}
+
+liv: [Knølhval, Spekkhoggere, Reinflokk, Oppdrettsanlegg, AltafjordXpressen]   # den første av hver

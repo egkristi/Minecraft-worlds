@@ -22,10 +22,9 @@ Koden og definisjonene skilles i [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver
 |---|---|---|
 | Kode | `src/minecraft_worlds/` | Som i dag |
 | Tester | `tests/`: `enhet/`, `fasit/` og `nett/` | Som i dag |
-| Områder | `omrader.py`, og konstanter i `samlet.py`, `liv/plassering.py` og `liv/ruter.py` | `verdener/<navn>/` |
+| Områder | `verdener/<navn>/` | Som i dag |
 | Felles konfigurasjon | `configuration.yaml` | Som i dag |
 | Kartkilder | `src/minecraft_worlds/landprofiler/norge/kilder.yaml` | Som i dag, med lag og oversettelser |
-| Rettelser | `rettelser/` | `verdener/<navn>/rettelser.geojson` |
 | Dokumentasjon | `docs/` | `docs/` |
 | Nettsted | `index.html`, `side/`, `bilder/`, `docs/` | `docs/` |
 | Data og resultater | `cache/`, `ut/`, ikke i git | Som i dag |
@@ -33,7 +32,7 @@ Koden og definisjonene skilles i [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver
 - Flytt bare det pakken du arbeider med, sier at skal flyttes.
 - `motor/` kjenner ingen steder og ingen kilder. Alt den trenger, sendes inn. En test kontrollerer det.
 - Ingen `.py`-filer i roten.
-- Legg ikke til nye konstanter for ett bestemt sted i koden, heller ikke nå. Trenger du en, gjør pakken i `verdener/` først.
+- Alt som gjelder ett sted, står i `verdener/`. Koden, hjelpetekstene og skjemaene nevner ingen steder. En test kontrollerer det.
 - Oppdater tabellen over når en pakke endrer den.
 
 ## Kommandoer
@@ -43,13 +42,14 @@ Slik det virker i dag:
 ```bash
 uv sync                                    # bibliotekene fra uv.lock
 uv run python tests/testgrunnlag.py        # henter det frosne testgrunnlaget, én gang
-uv run pytest -m "not nett and not treg"   # raske tester, og Pollen mot fasiten. Rundt 20 sekunder
+uv run pytest -m "not nett and not treg"   # raske tester, og Pollen mot fasiten. Rundt ett minutt
 uv run pytest                              # også en oppdiktet øy. Rundt fem minutter
 uv run pytest -m nett                      # spør de ekte karttjenestene. Sjelden nødvendig
 uv run ruff check && uv run ruff format    # regler og formatering
 uv run mypy                                # typesjekk
 
 uv run minecraft-worlds vis stjernoya      # konfigurasjonen, og hvor hver verdi kom fra
+uv run minecraft-worlds ny <navn> --punkt <lat>,<lon>    # mappen for et nytt sted
 uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # lite utsnitt, under et halvt minutt når cachen er fylt
 ```
 

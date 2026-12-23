@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Bygger en verden som er definert i verdener/.
 
-uv run minecraft-worlds bygg stjernoya                 hele stedet, i målestokken som står i konfigurasjonen
-uv run minecraft-worlds bygg stjernoya --saves auto    rett inn i Minecraft
-uv run minecraft-worlds bygg stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000    1:1 rundt et punkt
-uv run minecraft-worlds bygg stjernoya --ortofoto bilde.tif    eget georeferert flyfoto oppå satellittbildet
+uv run minecraft-worlds bygg <verden>                  hele stedet, i målestokken som står i konfigurasjonen
+uv run minecraft-worlds bygg <verden> --saves auto     rett inn i Minecraft
+uv run minecraft-worlds bygg <verden> --skala 1 --utsnitt 58.3405,8.5934,1000    1:1 rundt et punkt
+uv run minecraft-worlds bygg <verden> --ortofoto bilde.tif     eget georeferert flyfoto oppå satellittbildet
 """
 
 import argparse
@@ -15,6 +15,7 @@ from .konfigurasjon import Konfigurasjonsfeil
 from .valg import FELLES, legg_til, nett, oppsett_fra
 
 I_ETT = ("skala", "margin", "bildelag", "utsnitt", "dem", "ortofoto", "naboland", "spawn", "saves", "panorama")
+BARE_RAMME = ("liv", "batruter", "reisemal", "tekster", "kart")  # nøkler som ennå bare brukes for store verdener
 I_RUTER = ("bare_terreng", "bare_ruter")
 
 
@@ -51,6 +52,11 @@ def main(argv=None) -> None:
     a = argumenter().parse_args(argv)
     o = oppsett_fra(a, a.verden)
     ramme = o["utsnitt.type"] == "ramme"
+    if not ramme and (uvirksom := [n for n in BARE_RAMME if n in o.data]):
+        raise Konfigurasjonsfeil(
+            f"{o.opphav[(uvirksom[0],)]}: {uvirksom[0]} virker bare når utsnitt.type er ramme. "
+            f"{o['navn']} har {o['utsnitt.type']}."
+        )
     galt = [n for n in (I_ETT if ramme else I_RUTER) if getattr(a, n)]
     if galt:
         hva = "bygges i ruter" if ramme else "bygges i ett stykke"

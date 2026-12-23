@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "liv.schema.json",
+  "title": "Hvaler, båter og dyr",
+  "type": "object",
+  "properties": {
+    "skjema": {
+      "const": 1,
+      "description": "Versjonen av formatet. Bare 1 finnes."
+    },
+    "omrader": {
+      "type": "object",
+      "description": "Navngitte områder. Et område er én eller flere sirkler det trekkes steder i.",
+      "propertyNames": {
+        "$ref": "felles.schema.json#/$defs/nokkelnavn"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "description": "Minst én sirkel.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "lat": {
+              "$ref": "felles.schema.json#/$defs/lat"
+            },
+            "lon": {
+              "$ref": "felles.schema.json#/$defs/lon"
+            },
+            "radius_m": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Radius i meter."
+            }
+          },
+          "required": [
+            "lat",
+            "lon",
+            "radius_m"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      }
+    },
+    "hvaler": {
+      "type": "array",
+      "description": "Store hvaler, en og en.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "art": {
+            "enum": [
+              "knolhval",
+              "finnhval"
+            ],
+            "description": "Hvalene som har en modell."
+          },
+          "omrade": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn",
+            "description": "Navnet på et område i omrader."
+          },
+          "antall": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hvor mange."
+          },
+          "hopper": {
+            "type": "boolean",
+            "description": "Om noen av dem hopper."
+          }
+        },
+        "required": [
+          "art",
+          "omrade",
+          "antall"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "spekkhoggere": {
+      "type": "array",
+      "description": "Spekkhoggere i flokk.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "omrade": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn",
+            "description": "Navnet på et område i omrader."
+          },
+          "flokker": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hvor mange flokker, med fire til seks i hver."
+          }
+        },
+        "required": [
+          "omrade",
+          "flokker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "niser": {
+      "type": "array",
+      "description": "Niser i små grupper.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "omrade": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn",
+            "description": "Navnet på et område i omrader."
+          },
+          "grupper": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hvor mange grupper, med to til fire i hver."
+          }
+        },
+        "required": [
+          "omrade",
+          "grupper"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bater": {
+      "type": "array",
+      "description": "Båter som går fram og tilbake på en rett strekning.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "modell": {
+            "enum": [
+              "frakteskip",
+              "bronnbat",
+              "seilbat",
+              "sjark_bla",
+              "sjark_hvit",
+              "sjark_rod"
+            ],
+            "description": "Båtene som går fram og tilbake."
+          },
+          "omrade": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn",
+            "description": "Navnet på et område i omrader."
+          },
+          "antall": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hvor mange."
+          },
+          "klaring_blokker": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Minste avstand til land og grunner, i blokker."
+          },
+          "fart": {
+            "enum": [
+              0.6,
+              1.1,
+              1.9
+            ],
+            "description": "Blokker per halve sekund."
+          },
+          "strekning_blokker": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Lengste strekning, i blokker."
+          }
+        },
+        "required": [
+          "modell",
+          "omrade",
+          "antall",
+          "klaring_blokker",
+          "fart",
+          "strekning_blokker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "oppdrett": {
+      "type": "array",
+      "description": "Oppdrettsanlegg.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "omrade": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn",
+            "description": "Navnet på et område i omrader."
+          },
+          "anlegg": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hvor mange anlegg, med åtte merder i hvert."
+          }
+        },
+        "required": [
+          "omrade",
+          "anlegg"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fisk": {
+      "type": "array",
+      "description": "Torsk og delfiner fra spillet.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "omrade": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn",
+            "description": "Navnet på et område i omrader."
+          },
+          "stimer": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hvor mange stimer. Annenhver er delfiner."
+          }
+        },
+        "required": [
+          "omrade",
+          "stimer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rein": {
+      "type": "array",
+      "description": "Reinflokker.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "$ref": "felles.schema.json#/$defs/lat"
+          },
+          "lon": {
+            "$ref": "felles.schema.json#/$defs/lon"
+          },
+          "radius_m": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Radius i meter."
+          },
+          "flokker": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hvor mange flokker."
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "radius_m",
+          "flokker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "orn": {
+      "type": "array",
+      "description": "Ørn i lufta.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "$ref": "felles.schema.json#/$defs/lat"
+          },
+          "lon": {
+            "$ref": "felles.schema.json#/$defs/lon"
+          },
+          "radius_m": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Radius i meter."
+          },
+          "antall": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hvor mange."
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "radius_m",
+          "antall"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "husdyr": {
+      "type": "object",
+      "description": "Sauer og kaniner ved bygdene.",
+      "properties": {
+        "ved": {
+          "type": "array",
+          "description": "Navneobjekttypene hos Kartverket, for eksempel Grend.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "andel": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Hvor stor del av stedene, fra 0 til 1."
+        }
+      },
+      "required": [
+        "ved",
+        "andel"
+      ],
+      "additionalProperties": false
+    },
+    "sel": {
+      "type": "object",
+      "description": "Sel på små skjær.",
+      "properties": {
+        "skjar": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Hvor mange skjær det ligger sel på."
+        }
+      },
+      "required": [
+        "skjar"
+      ],
+      "additionalProperties": false
+    },
+    "fyrlykter": {
+      "type": "boolean",
+      "description": "Fyrlykter der Kartverket har en."
+    }
+  },
+  "required": [
+    "skjema"
+  ],
+  "additionalProperties": false
+}

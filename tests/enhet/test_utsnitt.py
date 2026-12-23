@@ -137,3 +137,15 @@ def test_ny_etterlater_ingenting_naar_noe_er_feil(prosjekt, capsys, arg, ventet)
 def test_flagg_som_ikke_passer(verden, flagg):
     with pytest.raises(Konfigurasjonsfeil, match=f"{flagg[0]} kan ikke brukes"):
         bygging.main([verden, *flagg, "--konfigurasjon", str(ROT / "configuration.yaml")])
+
+
+def test_nokler_som_ikke_virker_ennaa_stopper(prosjekt):
+    """En nøkkel som blir oversett i stillhet, er verre enn en feil."""
+    m = prosjekt / "verdener/a"
+    m.mkdir(parents=True)
+    (m / "verden.yaml").write_text(
+        "skjema: 1\nnavn: A\nutsnitt: {type: radius, punkt: {lat: 58, lon: 8}, radius_m: 9}\nliv: liv.yaml\n", "utf8"
+    )
+    (m / "liv.yaml").write_text("skjema: 1\n", "utf8")
+    with pytest.raises(Konfigurasjonsfeil, match="linje 4: liv virker bare når utsnitt.type er ramme"):
+        bygging.main(["a", "--konfigurasjon", str(prosjekt / "configuration.yaml")])

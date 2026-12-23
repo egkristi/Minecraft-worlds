@@ -19,8 +19,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-39 Områdene ut av koden](#ap-39-områdene-ut-av-koden) | v2.2 | Stor | Klar |
-| [AP-40 Kilderegister og Norgesprofil](#ap-40-kilderegister-og-norgesprofil) | v2.2 | Stor | Etter AP-39 |
+| [AP-40 Kilderegister og Norgesprofil](#ap-40-kilderegister-og-norgesprofil) | v2.2 | Stor | Klar |
 | [AP-41 Lokal cache med kontroll](#ap-41-lokal-cache-med-kontroll) | v2.2 | Stor | Etter AP-40 |
 | [AP-42 Hente og bygge hver for seg](#ap-42-hente-og-bygge-hver-for-seg) | v2.2 | Middels | Etter AP-41 |
 | [AP-01 Parameterne inn i byggemanifestet](#ap-01-parameterne-inn-i-byggemanifestet) | v2.2 | Liten | Etter AP-42 |
@@ -61,11 +60,11 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Etter AP-01 |
 
-**Foreslått start:** [AP-39](#ap-39-områdene-ut-av-koden), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
+**Foreslått start:** [AP-40](#ap-40-kilderegister-og-norgesprofil), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
 
 ## v2.2: Kode og definisjoner hver for seg
 
-**Dette gjøres først.** I dag ligger koden, de norske kartkildene og beskrivelsen av Stjernøya i de samme filene. Målet er at et nytt område i Norge skal være én mappe uten kode, og at en ny kilde skal være en oppføring og ikke en omskriving.
+**Dette gjøres først.** Målet er at et nytt område i Norge skal være én mappe uten kode, og at en ny kilde skal være en oppføring og ikke en omskriving.
 
 Ingen verden skal se annerledes ut når dette er ferdig. Det er slik vi vet at det er gjort riktig.
 
@@ -75,14 +74,11 @@ Tallene og vilkårene planen bygger på, er målt eller lest hos kilden 23. dese
 
 | Hva | Hvor | Skal til |
 |---|---|---|
-| Øyene: utsnitt, startpunkt, bergartssoner, funn | `omrader.py` | `verdener/` |
 | Fra N50, NVDB og Matrikkelen til egne typer | `kilder/geonorge.py` | Landprofilen |
 | Bjørk overalt, trær under 16 m og under 420 moh., snø over 200 m | `motor/overflate.py`, `motor/vegetasjon.py` | Landskapsregler med verdi per område |
 | Hav utenfor kartkanten | `minecraft/niva.py` | Valg per område |
-| Rognsund: ramme, fylke, belte, demping over 1000 m | `omrader.py`, `samlet.py` | `verdener/rognsund/` |
-| Dyr, båter og reisemål | `liv/plassering.py` | `verdener/rognsund/` |
-| Båtruter og stopp | `liv/ruter.py` | `verdener/rognsund/` |
-| Kreditering som fast tekst | `oy.py`, `kart/oversikt.py` | Lages av kildene som ble brukt |
+| Demping av topper over 1000 m på fastlandet | `samlet.py` | `verdener/rognsund/` |
+| Kreditering som fast tekst | `enkel.py`, `kart/oversikt.py` | Lages av kildene som ble brukt |
 | Listen over verdener i kartet | `docs/index.html` 34 | Lages av `verdener/` |
 
 ### Tre lag
@@ -120,7 +116,7 @@ Minecraft-worlds/
 ├── verdener/
 │   ├── stjernoya/                   verden.yaml, geologi.geojson, rettelser.geojson
 │   ├── seiland/  soroya/
-│   └── rognsund/                    + liv.yaml, ruter.yaml, reisemaal.yaml, tekster/
+│   └── rognsund/                    + liv.yaml, ruter.yaml, reisemal.yaml, tekster.yaml
 ├── tests/                           enhet/, fasit/, nett/, data/
 ├── docs/                            dokumentasjon og nettstedet
 └── cache/  ut/                      ikke i git
@@ -158,25 +154,11 @@ At dette lønner seg, er målt: N50 for Alta er 55 MB, og kontrollen er på én 
 
 Formatet, og hvilken verdi som vinner, er beskrevet i [docs/konfigurasjon.md](docs/konfigurasjon.md), med Grimstad og Stjernøya som eksempler. Resten av planen bygger på dette:
 
-**Rognsund** arver geologi, funn og rettelser fra øyene:
+**[Rognsund](verdener/rognsund/verden.yaml)** arver geologi, funn og rettelser fra øyene. Dette kommer i tillegg i AP-43, og er fast i koden i dag:
 
 ```yaml
-# verdener/rognsund/verden.yaml
-skjema: 1
-navn: Rognsund
-arver: [stjernoya, seiland, soroya]
-utsnitt:
-  type: ramme
-  senter: {lat: 70.36, lon: 22.95}
-  ramme_m: {vest: -72220, ost: 38372, sor: -52844, nord: 55700}
-  full_detalj: {oyer: [stjernoya, seiland, soroya], kommuner: ["5614"], punkter: [{lat: 70.3338, lon: 21.4507}, {lat: 70.3216, lon: 21.7398}]}
-  fastland: {belte_m: 4500, avrunding_m: 1000, utelat_fylker: ["55"]}
-minecraft:
-  havniva_y: 44
-landskap:                           # kommer i AP-43
+landskap:
   demp_topper: {over_moh: 1000, faktor: 0.36, gjelder: fastland}
-bygging:
-  ruter: {regioner: 10, overlapp_blokker: 256}
 ```
 
 **Felles valg** ligger i [`configuration.yaml`](configuration.yaml). Disse nøklene kommer når det finnes kode som bruker dem. Fristene er forslag, og valgt etter hvor ofte kildene sier at de oppdateres:
@@ -229,8 +211,8 @@ lag:                                # første kilde som dekker stedet, brukes. N
 | Bestemt av eier | Kode i `src/`, tester i `tests/`, dokumentasjon i `docs/`, verdener i `verdener/`, felles valg i `configuration.yaml` | |
 | Bestemt av eier | Henting og bygging er to steg, med lokal cache mellom | Skåner kildene |
 | Gjort | YAML 1.2 lest med `ruamel.yaml`, og JSON Schema | Vanlig lesing gjør `no` til usann og Oslos `0301` til 193. Målt, se [docs/kilder.md](docs/kilder.md#målt-hvordan-konfigurasjon-leses) |
-| Foreslått | Grenser og soner i GeoJSON | [Alltid WGS84, lengde før bredde](https://www.rfc-editor.org/rfc/rfc7946). Kan tegnes i geojson.io |
-| Foreslått | Områder defineres med geometri. Kommunenumre slås opp | Alta har hatt tre numre siden 2019 |
+| Gjort | Grenser og soner i GeoJSON | [Alltid WGS84, lengde før bredde](https://www.rfc-editor.org/rfc/rfc7946). Kan tegnes i geojson.io |
+| Gjort | Områder defineres med geometri. Kommunenumre slås opp når de ikke er oppgitt | Alta har hatt tre numre siden 2019 |
 | Gjort | Kommunenumre er tekst i anførselstegn, og skjemaet krever det | Nullen foran forsvinner ellers |
 | Foreslått | Ett repo til den nye oppdelingen har vist seg å virke | To repoer gjør hver endring dobbelt |
 | Bestemt av eier | Apache-2.0 for koden og definisjonene, CC BY 4.0 for verdenene, kartene og bildene | Se [README](README.md#-lisens-og-kilder) |
@@ -245,7 +227,7 @@ lag:                                # første kilde som dekker stedet, brukes. N
 
 ```mermaid
 flowchart LR
-    A39[AP-39<br/>Områder] --> A40[AP-40<br/>Kilder] --> A41[AP-41<br/>Cache] --> A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
+    A40[AP-40<br/>Kilder] --> A41[AP-41<br/>Cache] --> A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
     A42 --> A01[AP-01<br/>Manifest]
     A46[AP-46<br/>Nettstedet]
 ```
@@ -268,31 +250,11 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 - [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
 
-### AP-39 Områdene ut av koden
-
-**Mål:** Alt som gjelder ett sted, ligger i mappen til stedet.
-
-**Størrelse:** Stor. Deles i to: først øyene, så Rognsund. **Status:** Klar.
-
-**Leveranse**
-
-- `verdener/` for Stjernøya, Seiland, Sørøya og Rognsund, med dagens verdier uendret.
-- Utsnitt som `oy`, `radius`, `boks`, `kommuner`, `polygon` og `ramme`.
-- Bergartssonene som GeoJSON. En sirkel blir et punkt med `radius_m`, et bånd en linje med `halv_bredde_m`. Koordinatene snus til lengde før bredde.
-- Dyr, båter, ruter, reisemål og tekster for Rognsund som data. `rettelser/` flyttes hit.
-- `minecraft-worlds ny <navn>` lager mappen med en gyldig `verden.yaml`.
-
-**Ferdig når**
-
-- [ ] Et søk etter «Stjernøya», «Rognsund» og kommunenumre i `src/` gir ingen treff.
-- [ ] Rognsund får geologi og rettelser fra øyene uten kopier.
-- [ ] Fasiten er uendret.
-
 ### AP-40 Kilderegister og Norgesprofil
 
 **Mål:** Motoren ber om et lag. Landprofilen avgjør hvor det kommer fra.
 
-**Størrelse:** Stor. **Status:** Etter [AP-39](#ap-39-områdene-ut-av-koden).
+**Størrelse:** Stor. **Status:** Klar.
 
 **Leveranse**
 

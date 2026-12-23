@@ -108,9 +108,16 @@ uv run minecraft-worlds bygg seiland --ortofoto flyfoto.tif
 
 Første kjøring laster ned noen gigabyte kartdata til `cache/`, rundt 30 GB for Rognsund. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`, og en eldre verden blir aldri slettet. Se alle valg med `--help`, og hva som gjelder for én verden, med `uv run minecraft-worlds vis stjernoya`. Mapper, Minecraft-versjon og annet som er felles, står i [`configuration.yaml`](configuration.yaml).
 
-**Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [docs/rettelser.md](docs/rettelser.md). De gjelder både øya de hører til og Rognsund-verdenen.
+**Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [docs/rettelser.md](docs/rettelser.md). De gjelder både øya de hører til og Rognsund-verdenen, som arver fra øyene.
 
-**En ny øy** legges til med én oppføring i `src/minecraft_worlds/omrader.py`: navn, kartutsnitt, et punkt på øya, forventet areal, havnivå og startpunkt.
+**Et nytt sted i Norge** er en mappe i [`verdener/`](verdener/), uten kode:
+
+```bash
+uv run minecraft-worlds ny grimstad --punkt 58.3405,8.5934 --radius 1000
+uv run minecraft-worlds bygg grimstad
+```
+
+Et sted kan være en øy, en sirkel, en boks, et polygon eller hele kommuner, se [docs/konfigurasjon.md](docs/konfigurasjon.md#et-nytt-sted). Landskapsreglene er foreløpig laget for Finnmark, så lenger sør blir ikke alt riktig ennå.
 
 ## 🔬 Slik blir den til
 
@@ -154,32 +161,32 @@ flowchart LR
 
 | Fil | |
 |---|---|
-| `src/minecraft_worlds/oy.py`, `samlet.py` | Bygger én øy, eller Rognsund-verdenen i ruter |
+| [`verdener/`](verdener/) | Stedene som kan bygges, én mappe for hvert: utsnitt, geologi, rettelser, dyr, båtruter og reisemål |
+| `src/minecraft_worlds/enkel.py`, `samlet.py` | Bygger ett sted i ett stykke, eller en stor verden i ruter |
 | … `motor/` | Terreng, vann, bergarter, vegetasjon, veier, hus og skilt. Kjenner ingen steder og ingen kartkilder |
 | … `kilder/` | Henter fra Kartverket, EMODnet, EOX og OpenStreetMap, gjennom en lokal cache |
 | … `minecraft/` | Blokker, NBT, regionfiler og `level.dat` |
 | … `liv/` | Dyr, båter, datapakken og reiseboka, og tidsplanene båtene følger |
 | … `kart/` | Kartbilder, data til nettkartet, og omregning mellom GPS og Minecraft |
 | … `konfigurasjon/`, `landprofiler/` | Leser og kontrollerer konfigurasjonen, og beskriver kartkildene |
-| … `omrader.py` | Stedene som kan bygges |
 | [`configuration.yaml`](configuration.yaml) | Felles valg: mapper, Minecraft-versjon, målestokk og nettbruk |
 | … `kvalitet.py`, `fasit.py`, `pakking.py` | Måler en verden mot kartdata, sier om den er uendret, og pakker den |
 | `docs/` | Det interaktive kartet og dokumentasjonen |
 | `index.html`, `side/` | Forsiden på nett |
-| `rettelser/` | Egne rettelser fra GeoJSON |
 | `tests/` | Kjøres automatisk på GitHub |
 | [`IDEAS.md`](IDEAS.md) | Ideer til hva prosjektet kan bli |
 | [`ROADMAP.md`](ROADMAP.md) | Det som skal gjøres, i arbeidspakker |
 | [`CHANGELOG.md`](CHANGELOG.md) | Det som er gjort, etter versjon |
 | [`docs/fasit.md`](docs/fasit.md) | Slik kontrolleres det at en verden er uendret |
 | [`docs/konfigurasjon.md`](docs/konfigurasjon.md) | Hva som kan velges, og hvilken verdi som vinner |
+| [`docs/rettelser.md`](docs/rettelser.md) | Slik retter du et hus, en vei eller et skilt |
 | [`docs/kilder.md`](docs/kilder.md) | Kartkildene: vilkår, oppløsning og hva som er målt |
 | [`AGENTS.md`](AGENTS.md) | Regler for KI-agenter som arbeider i repoet |
 | [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), `LICENSES/` | Lisensene, og hvem som skal krediteres |
 
 ```bash
 uv sync                                     # nøyaktig de versjonene som er prøvd
-uv run pytest -m "not nett and not treg"    # rundt 20 sekunder
+uv run pytest -m "not nett and not treg"    # rundt ett minutt
 uv run pytest                               # også en oppdiktet øy. Rundt fem minutter
 uv run pytest -m nett                       # spør de ekte karttjenestene
 ```

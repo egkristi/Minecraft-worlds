@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ruter.schema.json",
+  "title": "Båter i rute",
+  "type": "object",
+  "properties": {
+    "skjema": {
+      "const": 1,
+      "description": "Versjonen av formatet. Bare 1 finnes."
+    },
+    "stopp": {
+      "type": "object",
+      "description": "Kaiene. Navnet foran brukes i ruter.",
+      "propertyNames": {
+        "$ref": "felles.schema.json#/$defs/nokkelnavn"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "navn": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Navnet på kaien."
+          },
+          "lat": {
+            "$ref": "felles.schema.json#/$defs/lat"
+          },
+          "lon": {
+            "$ref": "felles.schema.json#/$defs/lon"
+          }
+        },
+        "required": [
+          "navn",
+          "lat",
+          "lon"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ruter": {
+      "type": "array",
+      "description": "Rutene. Båtene går fram og tilbake mellom første og siste stopp.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "navn": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Navnet på ruten."
+          },
+          "modell": {
+            "enum": [
+              "hurtigbat",
+              "ferge",
+              "kystskip"
+            ],
+            "description": "Båtene som går i rute."
+          },
+          "fart": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 5,
+            "description": "Største fart, i blokker per halve sekund."
+          },
+          "antall": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Hvor mange båter som går i ruten."
+          },
+          "stopp": {
+            "type": "array",
+            "description": "Minst to kaier fra stopp.",
+            "items": {
+              "$ref": "felles.schema.json#/$defs/nokkelnavn"
+            },
+            "minItems": 2
+          }
+        },
+        "required": [
+          "navn",
+          "modell",
+          "fart",
+          "antall",
+          "stopp"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "skjema",
+    "stopp",
+    "ruter"
+  ],
+  "additionalProperties": false
+}

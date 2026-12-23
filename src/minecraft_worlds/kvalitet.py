@@ -136,7 +136,9 @@ def main(argv=None):
         f"# Kvalitetsrapport for {o['navn']}\n\nMålt {time.strftime('%d.%m.%Y')} på byggeversjon `{v['generator']}`. Lages av `kvalitet.py`.\n\n{W} × {H} blokker, {an['trær']} trær, {an['hus']} hus og {an['skilt']} skilt. Én blokk er {G.s:g} meter.\n\n| Kontroll | Omfang | Resultat |\n|---|---|---|\n"
         + "".join(f"| {' | '.join(q)} |\n" for q in r)
     )
-    t += "\nHøydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. Høydepunkter over 1000 meter er utelatt, fordi fastlandstoppene er dempet for å få plass.\n\n## Kjente mangler\n\n- Bergartene er omtrentlige soner, ikke NGUs kartgrenser.\n- Overflaten følger satellittbilder fra 2016 med 10 meters oppløsning.\n- Troms er ikke med. Landet slutter ved fylkesgrensen.\n- Utenfor kanten i øst, der innlandet er kuttet bort, har sjøbunnen trappetrinn mellom byggerutene.\n- Dyr, småbåter og oppdrettsanlegg er plassert på måfå.\n"
+    t += "\nHøydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. Høydepunkter over 1000 meter er utelatt, fordi fastlandstoppene er dempet for å få plass.\n"
+    if mangler := o.innhold("tekster").get("kjente_mangler"):
+        t += "\n## Kjente mangler\n\n" + "".join(f"- {m}\n" for m in mangler)
     (o.mappe("dokumentasjon") / "kvalitet.md").write_text(t, encoding="utf8")
     print(t)
     sys.exit(bool(feil))

@@ -5,10 +5,8 @@ Alt som kan velges, står i YAML-filer. Feil i dem oppdages før noe lastes ned,
 | Fil | Innhold |
 |---|---|
 | [`configuration.yaml`](../configuration.yaml) | Felles valg: mapper, Minecraft-versjon, målestokk og hvor hardt kildene spørres |
-| `verdener/<navn>/verden.yaml` | Ett sted. Kan leses og kontrolleres nå, og bygges fra [AP-39](../ROADMAP.md#ap-39-områdene-ut-av-koden) |
+| [`verdener/<navn>/verden.yaml`](../verdener/stjernoya/verden.yaml) | Ett sted: hva som er med, geologi og rettelser |
 | [`landprofiler/norge/kilder.yaml`](../src/minecraft_worlds/landprofiler/norge/kilder.yaml) | Kartkildene i Norge: adresser, datasett, projeksjon, lisens og kreditering |
-
-Til AP-39 er ferdig, ligger Stjernøya, Seiland, Sørøya og Rognsund i `src/minecraft_worlds/omrader.py`.
 
 ## Se hva som gjelder
 
@@ -17,7 +15,7 @@ uv run minecraft-worlds vis stjernoya --skala 2
 ```
 
 ```text
-navn                       Stjernøya   omrader.py
+navn                       Stjernøya   verdener/stjernoya/verden.yaml, linje 3
 bygging.meter_per_blokk    2           kommandolinjen
 bygging.fro                960         configuration.yaml, linje 23
 minecraft.versjon          1.21.1      configuration.yaml, linje 16
@@ -32,13 +30,20 @@ Det siste stedet en verdi er satt, gjelder:
 
 - Standardverdiene står i skjemaene. Adresser, versjoner og mapper har ingen standard og må stå i en fil.
 - Lister erstattes. Unntaket er `geologi.soner`, `geologi.funn` og `rettelser`: der settes filene fra verdenene det arves fra, etter de egne.
-- `navn`, `mappe`, `arver`, `utsnitt`, `kommuner`, `kontroll` og `start` gjelder ett sted og arves ikke. Ellers ville Rognsund fått arealkontrollen til Sørøya.
+- `navn`, `mappe`, `arver`, `utsnitt`, `kommuner`, `kontroll`, `start`, `liv`, `batruter`, `reisemal`, `tekster` og `kart` gjelder ett sted og arves ikke. Ellers ville Rognsund fått arealkontrollen til Sørøya.
 - Får `utsnitt` en ny `type`, byttes hele blokken ut.
 - Mappene er regnet fra `configuration.yaml`. Det du gir på kommandolinjen, er regnet fra mappen du står i.
 
 `configuration.yaml` finnes i mappen du står i, eller i den nærmeste over. En annen fil velges med `--konfigurasjon`.
 
-## Et sted
+## Et nytt sted
+
+```bash
+uv run minecraft-worlds ny grimstad --punkt 58.3405,8.5934 --radius 1000
+uv run minecraft-worlds bygg grimstad
+```
+
+`ny` lager mappen `verdener/grimstad/` med en gyldig `verden.yaml`, og endrer aldri en mappe som finnes. Grimstad er prøvd og tok ett minutt, med nedlasting. Landskapsreglene er laget for Finnmark til [AP-44](../ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) er ferdig, så lenger sør mangler det blant annet høye trær, og noen flate plasser blir til vann.
 
 Det minste som trengs, er et navn og et utsnitt:
 
@@ -52,7 +57,7 @@ utsnitt:
   radius_m: 3000
 ```
 
-Stjernøya, med verdiene som står i koden i dag:
+Stjernøya har også eget startpunkt, en kontroll av arealet, og bergartssoner:
 
 ```yaml
 # verdener/stjernoya/verden.yaml
@@ -73,6 +78,7 @@ minecraft:
 geologi:
   standard: gabbro
   soner: [geologi.geojson]
+rettelser: [rettelser.geojson]
 ```
 
 | `utsnitt.type` | Andre nøkler |
@@ -80,10 +86,34 @@ geologi:
 | `oy` | `punkt`, `sokeboks`, og eventuelt `margin_m` |
 | `radius` | `punkt`, `radius_m` |
 | `boks` | `boks`, og eventuelt `margin_m` |
-| `kommuner` | `kommuner`, og eventuelt `margin_m` |
+| `kommuner` | `kommuner`, og eventuelt `margin_m`. Land i andre kommuner blir hav |
+| `polygon` | `polygon`, en GeoJSON-fil, og eventuelt `margin_m`. Land utenfor blir hav |
 | `ramme` | `senter`, `ramme_m`, og eventuelt `full_detalj` og `fastland` |
 
+Uten `kommuner` øverst i filen slås de opp hos Kartverket. Uten `start` begynner spilleren midt i utsnittet. Uten `geologi` er fjellet vanlig grå stein, uten at noen bergart er påstått.
+
+En `ramme` er for store områder med flere øyer, og bygges i ruter. [Rognsund](../verdener/rognsund/verden.yaml) er eksempelet.
+
 Alle nøklene er beskrevet i [`verden.schema.json`](../src/minecraft_worlds/konfigurasjon/skjema/verden.schema.json). Redigeringsprogrammer som forstår JSON Schema, kan bruke filen til å foreslå nøkler.
+
+## Filene i mappen
+
+Navnene velger du selv, og de må stå i `verden.yaml`.
+
+| Nøkkel | Innhold | Skjema |
+|---|---|---|
+| `geologi.soner` | GeoJSON. Et punkt med `radius_m`, eller en linje med `halv_bredde_m`, og en `bergart`. De siste tegnes oppå | [`soner`](../src/minecraft_worlds/konfigurasjon/skjema/soner.schema.json) |
+| `geologi.funn` | GeoJSON. Punkter med `navn` og `blokk`. Blokken settes ved nærmeste strand | [`funn`](../src/minecraft_worlds/konfigurasjon/skjema/funn.schema.json) |
+| `rettelser` | GeoJSON. Egne hus, veier, kaier og skilt, se [rettelser.md](rettelser.md) | [`rettelser`](../src/minecraft_worlds/konfigurasjon/skjema/rettelser.schema.json) |
+| `utsnitt.polygon` | GeoJSON. Én eller flere flater | [`polygon`](../src/minecraft_worlds/konfigurasjon/skjema/polygon.schema.json) |
+| `liv` | YAML. Hvaler, båter og dyr, og områdene de trekkes i | [`liv`](../src/minecraft_worlds/konfigurasjon/skjema/liv.schema.json) |
+| `batruter` | YAML. Kaier, og båtene som går mellom dem | [`ruter`](../src/minecraft_worlds/konfigurasjon/skjema/ruter.schema.json) |
+| `reisemal` | YAML. Stedene i reiseboka, etter stedsnummer | [`reisemal`](../src/minecraft_worlds/konfigurasjon/skjema/reisemal.schema.json) |
+| `tekster` | YAML. Sidene først i reiseboka, og teksten i `KILDER.txt` | [`tekster`](../src/minecraft_worlds/konfigurasjon/skjema/tekster.schema.json) |
+
+De fire siste, og `kart`, virker bare når `utsnitt.type` er `ramme`. Andre verdener stopper med en feil hvis de er satt. Rekkefølgen i `liv` er en del av resultatet: flyttes en linje, trekkes nye steder for alt som kommer etter.
+
+GeoJSON skriver lengdegrad før breddegrad. Ligger noe mer enn 500 km fra stedet, stopper byggingen og sier fra om at de kan være byttet om.
 
 ## Vanlige feil
 
@@ -101,3 +131,5 @@ Filene leses som YAML 1.2. Da er `no` og `ja` vanlig tekst, og bare `true` og `f
 1. Skriv den inn i skjemaet, med beskrivelse. Enheten står i navnet: `margin_m`, `areal_km2`, `havniva_y`.
 2. Bruk den i koden. En nøkkel som ikke gjør noe, skal ikke finnes.
 3. Lag en test for en ugyldig verdi i `tests/enhet/test_konfigurasjon.py`.
+
+Ingen steder nevnes i `src/`, heller ikke i skjemaene og hjelpetekstene. En test kontrollerer det.

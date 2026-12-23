@@ -29,6 +29,7 @@ from .kilder.cache import Cache
 from .konfigurasjon import Konfigurasjonsfeil, Oppsett
 from .konfigurasjon.definisjon import omrade
 from .liv import plassering
+from .liv.definisjon import Innhold
 from .logg import log
 from .manifest import kildehash
 from .minecraft.blokker import B
@@ -217,7 +218,7 @@ def byggeversjon(o: Oppsett) -> str:
 def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     """Bygger verdenen, eller bare rutene i --bare-ruter. Gir mappen den ligger i."""
     kilder, ut, prosesser = oppsett.kilder, oppsett.mappe("ut"), oppsett.prosesser
-    R = Ramme.fra(oppsett)
+    R, inn = Ramme.fra(oppsett), Innhold.fra(oppsett)
     omr, S, RUTE, PAD, X0, Y1 = R.omr, R.s, R.rute, R.pad, R.x0, R.y1
     valg = Valg(kantdyp=BAKGRUNN_DYP * S, naboland=True, utsnitt=True)
     cache = root.under(oppsett.verden)
@@ -378,8 +379,21 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     if a.bare_terreng:
         return world
     ov["vekt"] = upsample(vekt, cg, Grid(X0, Y1, W // 2, H // 2, 2 * S, omr.proj)) > 0.02
-    sp = plassering.fullfor(omr, oppsett, G, ov, names, world, tmp, tall, kart.ruter)
-    oversikt(omr, G, cg, dem50, ov, names, world, ut, tmp, ut / "kart" if a.bare_ruter else oppsett.mappe("nettkart"))
+    sp = plassering.fullfor(omr, oppsett, inn, G, ov, names, world, tmp, tall, kart.ruter)
+    oversikt(
+        omr,
+        oppsett,
+        inn.tekster,
+        G,
+        cg,
+        dem50,
+        ov,
+        names,
+        world,
+        ut,
+        tmp,
+        ut / "kart" if a.bare_ruter else oppsett.mappe("nettkart"),
+    )
     gammel = ut / f"{navn}.forrige"
     shutil.rmtree(gammel, ignore_errors=True)
     if ferdig.exists():

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Fasit: et avtrykk av innholdet i en verden, og hva som er annerledes i en annen.
 
-    minecraft-worlds fasit lag ut/Stjernoya_1-4 fasit.json.gz                   lager fasiten
-    minecraft-worlds fasit kontroller ut/Stjernoya_1-4 fasit.json.gz            sier hvilke chunker som er ulike
+    minecraft-worlds fasit lag ut/Verden_1-4 fasit.json.gz                   lager fasiten
+    minecraft-worlds fasit kontroller ut/Verden_1-4 fasit.json.gz            sier hvilke chunker som er ulike
     minecraft-worlds fasit kontroller ut/ny fasit.json.gz --mot ut/gammel       sier også hvilke blokker
     minecraft-worlds fasit blokker ut/gammel ut/ny                              sammenligner to verdener blokk for blokk
 

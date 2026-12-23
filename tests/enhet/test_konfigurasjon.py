@@ -255,7 +255,22 @@ def test_bergartene_i_skjemaet_er_de_motoren_har():
 GEOJSON = ("soner", "funn", "polygon", "rettelser")
 
 
-@pytest.mark.parametrize("navn", ["configuration", "verden", "kilder", "soner", "funn", "polygon", "rettelser"])
+@pytest.mark.parametrize(
+    "navn",
+    [
+        "configuration",
+        "verden",
+        "kilder",
+        "soner",
+        "funn",
+        "polygon",
+        "rettelser",
+        "liv",
+        "ruter",
+        "reisemal",
+        "tekster",
+    ],
+)
 def test_skjemaene_er_gyldige_og_strenge(navn):
     v = validator(navn)
     v.check_schema(v.schema)
@@ -286,6 +301,25 @@ def test_en_samlet_verden_faar_geologi_og_rettelser_fra_dem_den_arver():
             for gruppe, liste in (("geologi", "soner"), ("geologi", "funn"), (None, "rettelser")):
                 hent = lambda q: (q.data[gruppe] if gruppe else q.data).get(liste, [])
                 assert set(hent(alle[mor])) <= set(hent(o)), f"{navn} mangler {liste} fra {mor}"
+
+
+def test_ingen_steder_i_koden():
+    """Alt som gjelder ett sted, står i verdener/. Koden, hjelpetekstene og skjemaene nevner ingen av dem."""
+    import re
+
+    ord_ = set()
+    for navn in VERDENER:
+        o = les_oppsett(ROT / "configuration.yaml", navn)
+        ord_ |= {navn, o["navn"], o["mappe"], *o["kommuner"], o["start.navn"]}
+    monster = re.compile(r"\b(" + "|".join(sorted(map(re.escape, ord_))) + r")\b", re.IGNORECASE)
+    treff = [
+        f"{p.relative_to(ROT)}, linje {i}: {linje.strip()[:90]}"
+        for p in sorted((ROT / "src").rglob("*"))
+        if p.suffix in (".py", ".yaml", ".json")
+        for i, linje in enumerate(p.read_text("utf8").splitlines(), 1)
+        if monster.search(linje)
+    ]
+    assert treff == []
 
 
 def test_finner_filen_i_en_mappe_over(prosjekt):

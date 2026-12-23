@@ -12,7 +12,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 - Låste versjoner av bibliotekene i `uv.lock`, og prøvebygg av enkelte byggeruter av Rognsund med `--bare-ruter`. (AP-36)
 - `configuration.yaml` med felles valg, og `kilder.yaml` med adresser, datasett og lisens for de norske kartkildene. Feil oppdages før noe lastes ned, og meldingen sier fil, linje og hva som er ventet. Se `docs/konfigurasjon.md`. (AP-38)
 - `minecraft-worlds vis <verden>` viser hver verdi og hvor den kom fra. (AP-38)
-- Definisjoner i `verdener/<navn>/verden.yaml` kan leses, arve fra hverandre og kontrolleres. De kan bygges fra AP-39. (AP-38)
+- Et nytt sted er en mappe i `verdener/`, uten kode. Det kan være en øy, en radius, en boks, et polygon, kommuner eller en ramme, og `minecraft-worlds ny <navn>` lager mappen. Prøvd i Grimstad. (AP-39)
+- Kommunene i et utsnitt slås opp hos Kartverket når de ikke er oppgitt. (AP-39)
+- Verdener kan arve innstillinger, geologi, funn og rettelser fra hverandre. (AP-38, AP-39)
 - Kommandoen `minecraft-worlds` med `bygg`, `kart`, `gps`, `pakk`, `kontroller` og `fasit`. (AP-37)
 - pytest, Ruff og typesjekk på GitHub. Tester som spør ekte karttjenester, er merket og kjøres ikke som standard. (AP-37)
 - `docs/kilder.md`: vilkår, oppløsning og oppførsel for de norske kartkildene, med målinger.
@@ -21,6 +23,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- Stjernøya, Seiland, Sørøya og Rognsund ligger i `verdener/`, med uendrede verdier. Bergartssoner og funn er GeoJSON, og dyr, båter, ruter, reisemål og tekster for Rognsund er YAML. Egne rettelser er flyttet fra `rettelser/` til mappen til verdenen. Ingen steder nevnes lenger i koden. (AP-39)
+- Et flagg som ikke gjelder for verdenen, stopper byggingen. Før ble `--bare-ruter` avvist for øyene, men uten forklaring. (AP-39)
+- `minecraft-worlds kontroller` må få navnet på verdenen. (AP-39)
 - Koden ligger i `src/minecraft_worlds/`. `bygg_oy.py` er delt i moduler for terreng, vann, geologi, vegetasjon, bygninger, veier, kilder og Minecraft-formatet. Ingen modul endrer globale variabler, så to områder kan bygges i samme prosess. (AP-37)
 - numpy regner likt på alle prosessorer. Før kunne to maskiner få noen få ulike steinblokker av de samme dataene. (AP-36)
 - Høyst tre samtidige spørringer til samme tjener. Satellittbildene ble før hentet med fire. (AP-38)
@@ -31,6 +36,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- En avbrutt bygging av en stor verden fortsatte på det som var ferdig, også når bergartssonene eller havnivået var endret. (AP-39)
 - Rognsund kunne bygges med felles terskler regnet ut på en annen måte enn resten, fordi cachen ikke visste hvilken versjon av numpy som ble brukt. (AP-38)
 - Testen som skulle være uten nett, lastet ned kart over Alta fra Kartverket hver gang den ble kjørt på GitHub. Nå er nettet sperret i testene. (AP-36)
 - Øyer med veier fra Kartverket ble kreditert OpenStreetMap i `KILDER.txt`. Ingen publisert verden er berørt.

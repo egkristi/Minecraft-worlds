@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Lager data til det interaktive kartet i docs/ for en ferdig verden.
 
-minecraft-worlds kart stjernoya ut/Stjernoya_1-4_kart.png
+minecraft-worlds kart <verden> ut/Verden_1-4_kart.png
 """
 
 import argparse

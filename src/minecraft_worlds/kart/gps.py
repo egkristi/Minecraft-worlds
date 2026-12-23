@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Regner mellom GPS-koordinater og Minecraft-koordinater.
 
-uv run minecraft-worlds gps ut/Stjernoya_1-4 70.3415 22.8356        -> blokk og /tp-kommando
-uv run minecraft-worlds gps ut/Stjernoya_1-4 --blokk 5079 1818      -> breddegrad og lengdegrad
+uv run minecraft-worlds gps ut/Verden_1-4 70.3415 22.8356        -> blokk og /tp-kommando
+uv run minecraft-worlds gps ut/Verden_1-4 --blokk 5079 1818      -> breddegrad og lengdegrad
 """
 
 import argparse

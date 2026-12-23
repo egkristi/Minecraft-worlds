@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reisemal.schema.json",
+  "title": "Reisemålene i reiseboka",
+  "type": "object",
+  "properties": {
+    "skjema": {
+      "const": 1,
+      "description": "Versjonen av formatet. Bare 1 finnes."
+    },
+    "steder": {
+      "type": "array",
+      "description": "Steder fra stedsnavnregisteret.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "navn": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Navnet i boka."
+          },
+          "stedsnummer": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Stedsnummeret i stedsnavnregisteret til Kartverket."
+          },
+          "robat": {
+            "type": "boolean",
+            "description": "Om det ligger to robåter i sjøen ved stedet."
+          }
+        },
+        "required": [
+          "navn",
+          "stedsnummer"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "punkter": {
+      "type": "array",
+      "description": "Steder som ikke har eget stedsnummer.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "navn": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Navnet i boka."
+          },
+          "lat": {
+            "$ref": "felles.schema.json#/$defs/lat"
+          },
+          "lon": {
+            "$ref": "felles.schema.json#/$defs/lon"
+          }
+        },
+        "required": [
+          "navn",
+          "lat",
+          "lon"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "liv": {
+      "type": "array",
+      "description": "Dyr, anlegg og ruter det går an å reise til. Den første av hver brukes.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "skjema"
+  ],
+  "additionalProperties": false
+}

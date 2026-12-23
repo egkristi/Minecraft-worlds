@@ -5,15 +5,13 @@ import json
 import math
 from pathlib import Path
 
-DP = "rognsund_liv"
-
 HVAL = 80  # steg i en pustesyklus, à et halvt sekund
 
 
-def datapack(world, turns, pack_format, ruter=(), start=()):
-    """turns: hvor mange steg frie båter går før de snur. ruter: tidsplanene fra ruter.py. start: startsteg for båtene i rute."""
-    p = Path(world) / "datapacks" / DP
-    fn = p / "data" / DP / "function"
+def datapack(world, dp, navn, turns, pack_format, ruter=(), start=()):
+    """dp er navnet på datapakken, og navn er navnet på verdenen. turns: hvor mange steg frie båter går før de snur. ruter: tidsplanene fra ruter.py. start: startsteg for båtene i rute."""
+    p = Path(world) / "datapacks" / dp
+    fn = p / "data" / dp / "function"
     fn.mkdir(parents=True, exist_ok=True)
     tg = p / "data/minecraft/tags/function"
     tg.mkdir(parents=True, exist_ok=True)
@@ -21,7 +19,7 @@ def datapack(world, turns, pack_format, ruter=(), start=()):
         json.dumps(
             {
                 "pack": {
-                    "description": "Liv i Rognsund: hvaler, båter og ørn",
+                    "description": f"Liv i {navn}: hvaler, båter og ørn",
                     "pack_format": pack_format,
                     "supported_formats": {"min_inclusive": pack_format, "max_inclusive": 9999},
                     "min_format": pack_format,
@@ -33,16 +31,16 @@ def datapack(world, turns, pack_format, ruter=(), start=()):
         ),
         encoding="utf8",
     )
-    (tg / "load.json").write_text(json.dumps({"values": [f"{DP}:start"]}))
+    (tg / "load.json").write_text(json.dumps({"values": [f"{dp}:start"]}))
     sel = lambda tag, sc="": f"@e[type=minecraft:block_display,tag={tag}{',scores={rs_t=' + sc + '}' if sc else ''}]"
     (fn / "start.mcfunction").write_text(
-        f"scoreboard objectives add rs_t dummy\nschedule function {DP}:steg 10t replace\n"
+        f"scoreboard objectives add rs_t dummy\nschedule function {dp}:steg 10t replace\n"
     )
-    (fn / "stopp.mcfunction").write_text(f"schedule clear {DP}:steg\n")
+    (fn / "stopp.mcfunction").write_text(f"schedule clear {dp}:steg\n")
     a = [
-        f"schedule function {DP}:steg 10t replace",
+        f"schedule function {dp}:steg 10t replace",
         "# Reiseboka til nye spillere",
-        f"execute as @a[tag=!rs_bok] run function {DP}:bok",
+        f"execute as @a[tag=!rs_bok] run function {dp}:bok",
         "tag @a[tag=!rs_bok] add rs_bok",
         "",
         "# Ulik fase, så ikke alle puster samtidig",
@@ -61,7 +59,7 @@ def datapack(world, turns, pack_format, ruter=(), start=()):
     )
     (fn / "klar.mcfunction").write_text("\n".join(klar) + "\n")
     a += [
-        f"execute if entity @e[type=minecraft:block_display,tag=rs_liv,tag=!rs_klar,limit=1] run function {DP}:klar",
+        f"execute if entity @e[type=minecraft:block_display,tag=rs_liv,tag=!rs_klar,limit=1] run function {dp}:klar",
         "",
         "# Bare det som er lastet inn rundt spillerne beveger seg",
         f"scoreboard players add {sel('rs_liv')} rs_t 1",
@@ -95,7 +93,7 @@ def datapack(world, turns, pack_format, ruter=(), start=()):
         f"execute as {sel('rs_maake')} at @s rotated ~ 0 run tp @s ^ ^ ^0.7 ~7 0",
         "",
         "# Rein: går litt, beiter litt, og følger bakken",
-        f"execute as {sel('rs_rein', '0..30')} at @s run function {DP}:rein",
+        f"execute as {sel('rs_rein', '0..30')} at @s run function {dp}:rein",
         f"scoreboard players set {sel('rs_rein', '80..')} rs_t 0",
         "",
         "# Båter i rute, se ruter.py",
@@ -113,14 +111,14 @@ def datapack(world, turns, pack_format, ruter=(), start=()):
         + "\n"
     )
     for i, (plan, runde) in enumerate(ruter):
-        a.append(f"execute as {sel(f'rs_rute{i}')} at @s run function {DP}:rute/{i}")
+        a.append(f"execute as {sel(f'rs_rute{i}')} at @s run function {dp}:rute/{i}")
         d = fn / "rute"
         d.mkdir(exist_ok=True)
         ro = [f"execute if score @s rs_t matches {runde}.. run scoreboard players set @s rs_t 0"]
         for k in range(0, len(plan), 24):
             b = plan[k : k + 24]
             e = plan[k + 24][0] if k + 24 < len(plan) else runde
-            ro.append(f"execute if score @s rs_t matches {b[0][0]}..{e - 1} run function {DP}:rute/{i}_{k // 24}")
+            ro.append(f"execute if score @s rs_t matches {b[0][0]}..{e - 1} run function {dp}:rute/{i}_{k // 24}")
             de = []
             for q, (t, x, z, yaw, v) in enumerate(b):
                 n = b[q + 1][0] if q + 1 < len(b) else e
@@ -143,21 +141,21 @@ def datapack(world, turns, pack_format, ruter=(), start=()):
     a += [
         "",
         "# Nordlys når det er slått på fra reiseboka",
-        f"execute if score nordlys rs_t matches 1.. as @a at @s run function {DP}:nordlys_tegn",
+        f"execute if score nordlys rs_t matches 1.. as @a at @s run function {dp}:nordlys_tegn",
         "execute if score nordlys rs_t matches 1.. run scoreboard players add nordlys rs_t 1",
         "execute if score nordlys rs_t matches 5.. run scoreboard players set nordlys rs_t 1",
     ]
     (fn / "steg.mcfunction").write_text("\n".join(a) + "\n", encoding="utf8")
-    lys(fn)
+    lys(fn, dp)
 
 
-def lys(fn):
+def lys(fn, dp):
     """Årstider og lys som velges i reiseboka. Spillregelen for døgnet byttet navn i 1.21.11, så begge variantene ligger klare."""
     (fn / "dogn_gammel.mcfunction").write_text("gamerule doDaylightCycle false\n")
     (fn / "dogn_ny.mcfunction").write_text("gamerule advance_time false\n")
     (fn / "gaar_gammel.mcfunction").write_text("gamerule doDaylightCycle true\n")
     (fn / "gaar_ny.mcfunction").write_text("gamerule advance_time true\n")
-    stopp = [f"function {DP}:dogn_gammel", f"function {DP}:dogn_ny"]
+    stopp = [f"function {dp}:dogn_gammel", f"function {dp}:dogn_ny"]
     for navn, tid, nord, vaer in (
         ("midnattssol", 23200, 0, "clear"),
         ("morketid", 13400, 0, "clear"),
@@ -171,7 +169,7 @@ def lys(fn):
             + "\n"
         )
     (fn / "vanlig.mcfunction").write_text(
-        f"function {DP}:gaar_gammel\nfunction {DP}:gaar_ny\ntime set 5000\nweather clear 1000000\nscoreboard players set nordlys rs_t 0\n"
+        f"function {dp}:gaar_gammel\nfunction {dp}:gaar_ny\ntime set 5000\nweather clear 1000000\nscoreboard players set nordlys rs_t 0\n"
     )
     t = ["# Bølgende gardiner av lys mot nord, tegnet på nytt hvert halve sekund"]
     for f in range(4):
@@ -200,9 +198,9 @@ MENY = [
 ]
 
 
-def reisebok(world, steder, sider):
+def reisebok(world, dp, navn, steder, sider):
     """Bok i spillet med klikkbar teleportering. Bokformatet ble endret i 1.21.5, så begge variantene ligger klare og spillet laster den som passer."""
-    fn = Path(world) / "datapacks" / DP / "data" / DP / "function"
+    fn = Path(world) / "datapacks" / dp / "data" / dp / "function"
     per = 11
     bolker = [steder[i : i + per] for i in range(0, len(steder), per)]
 
@@ -210,11 +208,11 @@ def reisebok(world, steder, sider):
         ut = [[{"text": t, "bold": b, "color": c} for t, b, c in s] for s in sider]
         for b in bolker:
             s = [{"text": "Reis til\n", "bold": True, "color": "dark_aqua"}]
-            for navn, x, y, z in b:
+            for sted, x, y, z in b:
                 kom = f"/tp @s {x} {y} {z}"
                 s.append(
                     {
-                        "text": navn + "\n",
+                        "text": sted + "\n",
                         "color": "blue",
                         "bold": False,
                         **(
@@ -226,11 +224,11 @@ def reisebok(world, steder, sider):
                 )
             ut.append(s)
         s = [{"text": "Lys og vær\n\n", "bold": True, "color": "dark_aqua"}]
-        for navn, f in MENY:
-            kom = f"/function {DP}:{f}"
+        for valg, f in MENY:
+            kom = f"/function {dp}:{f}"
             s.append(
                 {
-                    "text": navn + "\n",
+                    "text": valg + "\n",
                     "color": "blue",
                     "bold": False,
                     **(
@@ -245,15 +243,15 @@ def reisebok(world, steder, sider):
     js = lambda v: json.dumps(v, ensure_ascii=False)
     esc = lambda s: "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'"
     (fn / "bok_ny.mcfunction").write_text(
-        f'give @s minecraft:written_book[minecraft:written_book_content={{title:"Reisebok",author:"Rognsund",pages:{js(side(True))}}}]\n',
+        f'give @s minecraft:written_book[minecraft:written_book_content={{title:"Reisebok",author:{js(navn)},pages:{js(side(True))}}}]\n',
         encoding="utf8",
     )
     (fn / "bok_gammel.mcfunction").write_text(
-        'give @s minecraft:written_book[minecraft:written_book_content={title:"Reisebok",author:"Rognsund",pages:['
+        f'give @s minecraft:written_book[minecraft:written_book_content={{title:"Reisebok",author:{js(navn)},pages:['
         + ",".join(esc(js(s)) for s in side(False))
         + "]}]\n",
         encoding="utf8",
     )
     (fn / "bok.mcfunction").write_text(
-        f"function {DP}:bok_ny\nexecute unless items entity @s container.* minecraft:written_book run function {DP}:bok_gammel\n"
+        f"function {dp}:bok_ny\nexecute unless items entity @s container.* minecraft:written_book run function {dp}:bok_gammel\n"
     )

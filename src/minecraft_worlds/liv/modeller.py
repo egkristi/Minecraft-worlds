@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Hvaler, delfiner, båter, ørn og rein til Rognsund-verdenen, uten mods.
+"""Hvaler, delfiner, båter, ørn og rein, uten mods.
 
 Modellene er satt sammen av block_display-enheter. Alle delene i en modell står i samme punkt og er forskjøvet i sin egen
 transformasjon, så hele modellen kan svinge og flyttes som én ting. En liten datapakke flytter dem to ganger i sekundet.

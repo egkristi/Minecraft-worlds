@@ -29,3 +29,16 @@ rettelser: [rettelser.geojson]
 bygging:
   meter_per_blokk: 4
   ruter: {regioner: 10, overlapp_blokker: 256}
+liv: liv.yaml
+batruter: ruter.yaml
+reisemal: reisemal.yaml
+tekster: tekster.yaml
+kart:
+  ikon: {lat: 70.34, lon: 22.95}
+  panoramaer:                       # øye og mål, der y er høyden i blokker
+    - fil: Rognsund_panorama
+      fra: {lat: 70.205, lon: 23.02, y: 430}
+      mot: {lat: 70.33, lon: 22.96, y: 150}
+    - fil: Altafjorden_panorama
+      fra: {lat: 70.30, lon: 23.03, y: 520}
+      mot: {lat: 70.10, lon: 23.12, y: 130}

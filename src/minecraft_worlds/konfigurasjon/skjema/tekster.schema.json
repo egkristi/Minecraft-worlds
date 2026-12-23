@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tekster.schema.json",
+  "title": "Tekstene i spillet, i KILDER.txt og i kvalitetsrapporten",
+  "type": "object",
+  "properties": {
+    "skjema": {
+      "const": 1,
+      "description": "Versjonen av formatet. Bare 1 finnes."
+    },
+    "beskrivelse": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Hva verdenen viser, i én setning."
+    },
+    "oppdiktet": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Hva som er oppdiktet, i én setning."
+    },
+    "reisebok": {
+      "type": "array",
+      "description": "Sidene først i reiseboka.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "overskrift": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Overskriften på siden."
+          },
+          "tekst": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Teksten på siden."
+          }
+        },
+        "required": [
+          "overskrift",
+          "tekst"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "kjente_mangler": {
+      "type": "array",
+      "description": "Det kvalitetsrapporten skal nevne.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "skjema"
+  ],
+  "additionalProperties": false
+}

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Båtruter i Rognsund-verdenen, langs rutelinjene i Kartverkets N50.
+"""Båtruter langs rutelinjene i Kartverkets N50.
 
 En rute er en tidsplan: rette biter med start, retning og fart. Båten legger til ved hver kai, svinger gradvis og holder
 til høyre, så to båter kan møtes. Hele turen fram og tilbake er én runde. Linjene justeres til dypt vann i verdenen.
@@ -11,35 +11,6 @@ from collections import defaultdict
 
 import numpy as np
 
-# navn, modell, største fart (blokker per halve sekund), antall båter, stopp (navn, breddegrad, lengdegrad)
-ALTA, KONGSHUS, KORSNES = ("Alta", 69.9786, 23.3289), ("Kongshus", 70.1435, 23.2727), ("Storekorsnes", 70.2153, 23.1923)
-ALTNESET, KVALFJORD, POLLEN = (
-    ("Altneset", 70.3319, 23.0548),
-    ("Kvalfjord", 70.3174, 22.8893),
-    ("Pollen", 70.3416, 22.8244),
-)
-OKSFJORD, HAMMERFEST = ("Øksfjord", 70.2363, 22.3387), ("Hammerfest", 70.6660, 23.6807)
-RUTER = [
-    ("AltafjordXpressen", "hurtigbat", 1.9, 3, [ALTA, KONGSHUS, KORSNES, ALTNESET, KVALFJORD]),
-    ("Skyssbåt Rognsund", "hurtigbat", 1.5, 2, [KVALFJORD, POLLEN, ALTNESET, KORSNES]),
-    ("VargsundXpressen", "hurtigbat", 1.9, 2, [ALTA, KORSNES, HAMMERFEST]),
-    ("Ferge Øksfjord–Hasvik", "ferge", 1.1, 2, [OKSFJORD, ("Hasvik", 70.4837, 22.1616)]),
-    (
-        "Hurtigbåt Øksfjord–Bergsfjord",
-        "hurtigbat",
-        1.9,
-        2,
-        [OKSFJORD, ("Nuvsvåg", 70.2674, 22.1070), ("Bergsfjord", 70.2519, 21.7844)],
-    ),
-    (
-        "Båt til Loppa",
-        "hurtigbat",
-        1.5,
-        2,
-        [("Sør-Tverrfjord", 70.2331, 21.7430), ("Sandland", 70.2668, 21.6062), ("Loppa", 70.3448, 21.4527)],
-    ),
-    ("Kystskip", "kystskip", 1.1, 2, [OKSFJORD, HAMMERFEST]),
-]
 STOPP, SVING = 40, 12  # steg ved kai, og steg på å snu
 
 
@@ -255,10 +226,11 @@ def stilling(plan, t):
     return x - math.sin(r) * v * (t - t0), z + math.cos(r) * v * (t - t0), yaw
 
 
-def lag(linjer, G, T, sjo, logg=print):
+def lag(ruter, linjer, G, T, sjo, logg=print):
     """Alle rutene: (navn, modell, antall båter, plan, runde, stopp i blokker)."""
     N, ut = nett([q[1] for q in linjer]), []  # linjer: (slag, punkter) fra kartdata.py
-    for navn, modell, v, n, stopp in RUTER:
+    for q in ruter:
+        navn, modell, v, n, stopp = q.navn, q.modell, q.fart, q.antall, q.stopp
         try:
             xy = [T.transform(lo, la) for _, la, lo in stopp]
             et = []

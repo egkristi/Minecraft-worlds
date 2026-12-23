@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+# Båter som går i rute, langs rutelinjene i N50 fra Kartverket. Fart og antall båter er valgt.
+skjema: 1
+
+stopp:
+  alta: {navn: Alta, lat: 69.9786, lon: 23.3289}
+  kongshus: {navn: Kongshus, lat: 70.1435, lon: 23.2727}
+  storekorsnes: {navn: Storekorsnes, lat: 70.2153, lon: 23.1923}
+  altneset: {navn: Altneset, lat: 70.3319, lon: 23.0548}
+  kvalfjord: {navn: Kvalfjord, lat: 70.3174, lon: 22.8893}
+  pollen: {navn: Pollen, lat: 70.3416, lon: 22.8244}
+  hammerfest: {navn: Hammerfest, lat: 70.6660, lon: 23.6807}
+  oksfjord: {navn: Øksfjord, lat: 70.2363, lon: 22.3387}
+  hasvik: {navn: Hasvik, lat: 70.4837, lon: 22.1616}
+  nuvsvag: {navn: Nuvsvåg, lat: 70.2674, lon: 22.1070}
+  bergsfjord: {navn: Bergsfjord, lat: 70.2519, lon: 21.7844}
+  sor_tverrfjord: {navn: Sør-Tverrfjord, lat: 70.2331, lon: 21.7430}
+  sandland: {navn: Sandland, lat: 70.2668, lon: 21.6062}
+  loppa: {navn: Loppa, lat: 70.3448, lon: 21.4527}
+
+ruter:                              # fart er blokker per halve sekund
+  - {navn: AltafjordXpressen, modell: hurtigbat, fart: 1.9, antall: 3, stopp: [alta, kongshus, storekorsnes, altneset, kvalfjord]}
+  - {navn: Skyssbåt Rognsund, modell: hurtigbat, fart: 1.5, antall: 2, stopp: [kvalfjord, pollen, altneset, storekorsnes]}
+  - {navn: VargsundXpressen, modell: hurtigbat, fart: 1.9, antall: 2, stopp: [alta, storekorsnes, hammerfest]}
+  - {navn: Ferge Øksfjord–Hasvik, modell: ferge, fart: 1.1, antall: 2, stopp: [oksfjord, hasvik]}
+  - {navn: Hurtigbåt Øksfjord–Bergsfjord, modell: hurtigbat, fart: 1.9, antall: 2, stopp: [oksfjord, nuvsvag, bergsfjord]}
+  - {navn: Båt til Loppa, modell: hurtigbat, fart: 1.5, antall: 2, stopp: [sor_tverrfjord, sandland, loppa]}
+  - {navn: Kystskip, modell: kystskip, fart: 1.1, antall: 2, stopp: [oksfjord, hammerfest]}
