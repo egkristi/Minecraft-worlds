@@ -11,6 +11,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install "numpy>=2" scipy pillow rasterio pyproj shapely nbtlib
+      - run: pip install "numpy>=2" scipy pillow rasterio pyproj shapely nbtlib lz4 xxhash
       - run: python tests/test_deler.py
       - run: python tests/test_syntetisk.py

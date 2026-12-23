@@ -9,7 +9,7 @@
 ![Målestokk 1:4](https://img.shields.io/badge/Målestokk-1:4-b5651d?style=for-the-badge)
 ![Åpne data](https://img.shields.io/badge/Data-Kartverket_·_Copernicus_·_EMODnet-0a6ebd?style=for-the-badge)
 
-### [⬇️ Last ned verdenene fra Google Drive](https://drive.google.com/drive/folders/1_HKKImS8t0piRZ-qO2lmL3mVDnQBgf7D)
+### [🏠 Forside](https://egkristi.github.io/Minecraft-worlds/) &nbsp; [🗺️ Interaktivt kart](https://egkristi.github.io/Minecraft-worlds/docs/) &nbsp; [⬇️ Last ned](https://drive.google.com/drive/folders/1_HKKImS8t0piRZ-qO2lmL3mVDnQBgf7D)
 
 <img src="bilder/Rognsund_panorama.jpg" alt="Rognsundet sett fra Altafjorden, med Stjernøya til venstre, Seiland til høyre og Sørøya bakerst" width="100%">
 
@@ -23,11 +23,13 @@
 
 <img align="right" src="bilder/Rognsund_kart_liten.jpg" alt="Kart over Rognsund-verdenen" width="380">
 
-Stjernøya, Seiland og Sørøya ligger der de skal i forhold til hverandre, med **Rognsundet**, **Sørøysundet** og hele **Altafjorden** inn til Alta mellom seg. Du kan ta båten fra Pollen, krysse sundet til Hakkstabben og fortsette til Alta eller Hammerfest.
+Stjernøya, Seiland og Sørøya ligger der de skal i forhold til hverandre, med **Rognsundet**, **Sørøysundet** og hele **Altafjorden** inn til Alta og Kåfjord mellom seg. I vest er hele **Loppa** med, ut til Brynnilen og grensen mot Troms. Du kan ta båten fra Pollen, krysse sundet til Hakkstabben og fortsette til Alta eller Hammerfest.
 
-- **19 968 × 25 600 blokker**, 80 × 102 km i virkeligheten
-- **3576 km² land.** De tre øyene har full detalj. Fastlandet og naboøyene er grovere og følger med i et belte langs fjordene
-- **5,4 millioner trær** og **3316 skilt** på norsk og samisk
+- **27 648 × 27 136 blokker**, 111 × 109 km i virkeligheten
+- **4106 km² land.** Stjernøya, Seiland, Sørøya, Loppa og Silda har full detalj. Fastlandet er grovere og følger med i et belte langs fjordene
+- **4,7 millioner trær**, **24 296 hus** og **3850 skilt** på norsk og samisk
+- **Veier, broer, kaier og moloer** fra Kartverket
+- **Rutebåter i virkelige ruter**, blant dem AltafjordXpressen
 - **Reisebok** i sekken fra start, med klikkbar teleportering
 - Liv i sjøen og på land, uten mods
 
@@ -35,7 +37,11 @@ Stjernøya, Seiland og Sørøya ligger der de skal i forhold til hverandre, med 
 
 <img src="bilder/liv.jpg" alt="Modellene: knølhval, finnhval, spekkhogger, rein, havørn, sjark, seilbåt, ferge, kystskip, frakteskip, hurtigbåt og oppdrettsmerd" width="100%">
 
-Hvalene svømmer i ring, kommer opp for å puste og blåser. Noen knølhvaler og spekkhoggere hopper. Ferger, sjarker, seilbåter, hurtigbåter og kystskip går fram og tilbake, ørna sirkler over sundet, og reinen beiter på vidda. Alt er plassert på måfå og er **oppdiktet**, mens fjell, vann og fyrlykter står der de står i virkeligheten. Stopp bevegelsen med `/function rognsund_liv:stopp`, og start igjen med `/function rognsund_liv:start`.
+Hvalene svømmer, kommer opp for å puste og blåser. Noen knølhvaler og spekkhoggere hopper. Niser går i små grupper, sel hviler på skjærene, måker kretser over kaiene, ørna sirkler over sundet, og reinen går og beiter på vidda.
+
+AltafjordXpressen, Skyssbåt Rognsund, VargsundXpressen, fergen mellom Øksfjord og Hasvik, båtene i Loppa og kystskipet følger **rutelinjene i Kartverkets N50** og legger til ved kaiene. Dyr, sjarker, seilbåter og oppdrettsanlegg er **plassert på måfå**.
+
+Reiseboka har også en side for lys og vær: midnattssol, mørketid, nordlys og uvær. Dyrene og båtene stoppes med `/function rognsund_liv:stopp` og startes igjen med `/function rognsund_liv:start`. Bare det som er lastet inn rundt deg, beveger seg.
 
 ## 🗺️ Øyene hver for seg
 
@@ -59,15 +65,15 @@ Hvalene svømmer i ring, kommer opp for å puste og blåser. Noen knølhvaler og
 
 ## 🎮 Spill
 
-1. Last ned **alle** delene for verdenen du vil ha fra [Drive-mappen](https://drive.google.com/drive/folders/1_HKKImS8t0piRZ-qO2lmL3mVDnQBgf7D). Høyreklikk på mappen og velg «Last ned», så får du alt samlet.
-2. Pakk ut alle delene rett i `saves`-mappen, så de havner i én og samme mappe. `.zip` åpnes av alle maskiner. `.7z` åpnes av Windows 11 eller [7-Zip](https://www.7-zip.org/).
+1. Last ned verdenen du vil ha fra [Drive-mappen](https://drive.google.com/drive/folders/1_HKKImS8t0piRZ-qO2lmL3mVDnQBgf7D).
+2. Pakk den ut i `saves`-mappen. Alle maskiner kan åpne zip-filen.
    - Windows: `%APPDATA%\.minecraft\saves`
    - macOS: `~/Library/Application Support/minecraft/saves`
 3. Start Minecraft Java Edition (1.21.1 eller nyere) og velg verdenen. Nyere versjoner spør om å oppgradere den: svar ja.
 
 | Verden | Plass på disken |
 |---|---|
-| Rognsund | ca. 6,5 GB |
+| Rognsund | ca. 8 GB |
 | Stjernøya / Seiland / Sørøya | ca. 1,5 / 3,6 / 7,2 GB |
 
 De tre øyene krymper til omtrent en tredel hvis du velger *Rediger → Optimaliser verden* i Minecraft.
@@ -75,13 +81,7 @@ Verdenene åpner i kreativ modus. Trykk mellomrom to ganger for å fly, og sett 
 
 ### 🧭 Interaktivt kart
 
-I [`docs/`](docs/) ligger et kart over alle verdenene. Søk på norsk eller samisk, trykk på et sted og kopier kommandoen som tar deg dit. Åpne det slik:
-
-```bash
-python -m http.server -d docs      # og gå til http://localhost:8000
-```
-
-Kartet kan også legges på nett med GitHub Pages: *Settings → Pages → Deploy from a branch → main, /docs*.
+[Kartet](https://egkristi.github.io/Minecraft-worlds/docs/) dekker alle verdenene. Søk på norsk eller samisk navn, GPS eller blokk, og kopier kommandoen som tar deg dit. Du kan også måle avstander, se båtrutene, dele lenke til et sted og **melde feil**: marker et hus, en kai eller et navn som ikke stemmer, og send det rett til GitHub.
 
 Fra GPS til Minecraft og tilbake:
 
@@ -107,9 +107,9 @@ uv run bygg_oy.py stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000
 uv run bygg_oy.py seiland --ortofoto flyfoto.tif
 ```
 
-Første kjøring laster ned noen gigabyte kartdata til `cache/`, rundt 25 GB for Rognsund. Resultatet havner i `ut/`, og en eldre verden blir aldri slettet. Se alle valg med `--help`.
+Første kjøring laster ned noen gigabyte kartdata til `cache/`, rundt 30 GB for Rognsund. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`, og en eldre verden blir aldri slettet. Se alle valg med `--help`.
 
-**Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [`rettelser/`](rettelser/LESMEG.md).
+**Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [`rettelser/`](rettelser/LESMEG.md). De gjelder både øya de hører til og Rognsund-verdenen.
 
 **En ny øy** legges til med én oppføring i `ISLES` øverst i `bygg_oy.py`: navn, kartutsnitt, et punkt på øya, forventet areal, havnivå og startpunkt.
 
@@ -124,29 +124,32 @@ flowchart LR
     D["EMODnet<br/>havdybder"] --> S[Sjøbunn]
     E["Stedsnavnregisteret"] --> N[Skilt]
     F["Faglitteratur<br/>om geologien"] --> G[Bergarter]
-    H & V & T & O & S & N & G --> M(["🌍 Minecraft-verden"])
+    K["N50, NVDB og Matrikkelen"] --> I[Veier, kaier, breer, hustyper og båtruter]
+    H & V & T & O & S & N & G & I --> M(["🌍 Minecraft-verden"])
 ```
 
 | Lag | Metode |
 |---|---|
 | **Terreng** | 1 m laserdata, snittet til blokkstørrelsen |
 | **Trær** | Forskjellen mellom overflate og terreng. Hver topp blir en bjørk med høyde etter målingen |
-| **Hus** | Glatte, plane takflater i overflatemodellen, skilt fra ujevne trekroner |
+| **Hus** | Glatte, plane takflater i overflatemodellen, koblet med bygningspunktene i Matrikkelen. Naust, hytter, gammer, fjøs og kirker får egen utforming |
+| **Veier og broer** | NVDB Vegnett Pluss, med broer i kartlagt høyde. Stier og traktorveier fra N50. Tunneler vises ikke |
 | **Vann** | Helt flate områder i laserdataene, utvidet til alt på samme nivå |
 | **Bekker** | Beregnet fra hvor terrenget samler vann. Fall i bratt terreng blir fosser |
 | **Berg** | Lyst og mørkt fjell fra satellittbildet, i sammenhengende partier. Lag i bratte vegger og ur under stupene |
 | **Overflate** | Farger fra satellittbildet, der fjellskygge er regnet ut |
-| **Bre** | Store, sammenhengende snøflater får snø over blå is |
+| **Bre** | Kartlagt utbredelse fra N50, med snø over blå is |
 
 ### Hva som ikke er nøyaktig
 
 - **Bergartene er forenklet.** Lillebukt-komplekset på Stjernøya, peridotitten ved Bumannsfjordan på Seiland, og gabbroene, karbonatitten og marmoren på Sørøya er lagt inn som omtrentlige soner, ikke etter NGUs kartgrenser.
 - **Overflaten følger 10 m satellittbilder fra 2016**, ikke flyfoto. Den åpne flyfototjenesten til Norge i bilder ble stengt i 2026.
-- **Veier mangler.** De hentes fra OpenStreetMap når tjenesten svarer, og det gjorde den ikke da verdenene ble bygget.
-- **Hus og bekker er tolket automatisk.** Noen hus kan mangle, og enkelte steinblokker kan ha blitt hus.
+- **Hus og bekker er tolket automatisk.** Hus uten målt tak får vanlig størrelse for typen, og kan stå med feil retning.
 - **I enkeltverdenene er naboøyene utelatt**, så sjøbunnen der de skulle ligget, er anslått.
-- **I Rognsund-verdenen** slutter fastlandet noen kilometer inn fra fjorden. Fastlandstopper over 1000 meter er dempet for å få plass.
-- **De tre enkeltverdenene er bygget før forbedringene av berg og naust.** Rognsund-verdenen har dem.
+- **I Rognsund-verdenen** slutter fastlandet noen kilometer inn fra fjorden, og ved fylkesgrensen mot Troms. Fastlandstopper over 1000 meter er dempet for å få plass.
+- **De tre enkeltverdenene er bygget før** veiene, bygningstypene og forbedringene av berg og naust. Rognsund-verdenen har alt.
+
+[Kvalitetsrapporten](docs/kvalitet.md) viser hvor godt Rognsund stemmer med uavhengige kartdata.
 
 ## 📁 Innhold
 
@@ -154,16 +157,20 @@ flowchart LR
 |---|---|
 | `bygg_oy.py` | Henter data, tolker terrenget og skriver en verden |
 | `samlet_verden.py` | Bygger Rognsund-verdenen i ruter |
+| `kartdata.py` | Henter veier, bygninger, breer, kaier og båtruter fra Geonorge |
+| `ruter.py` | Gjør rutelinjene om til tidsplaner båtene følger |
+| `kvalitet.py` | Måler verdenen mot kartdata som ikke er brukt i byggingen |
 | `liv.py`, `plasser_liv.py` | Modellene og datapakken som gir liv, og hvor alt skal stå |
 | `gps.py` | Regner mellom GPS og Minecraft |
 | `lag_kart.py`, `docs/` | Det interaktive kartet |
-| `pakk_smaa.py` | Pakker en verden i små filer uten tap |
+| `index.html`, `side/` | Forsiden på nett |
+| `pakk_smaa.py` | Pakker en verden som én zip, eller i små deler, uten tap |
 | `rettelser/` | Egne rettelser fra GeoJSON |
 | `tests/` | Kjøres automatisk på GitHub |
 | [`IDEAS.md`](IDEAS.md) | Ideer til videre arbeid, med status |
 
 ```bash
-pip install "numpy>=2" scipy pillow rasterio pyproj shapely nbtlib
+pip install "numpy>=2" scipy pillow rasterio pyproj shapely nbtlib lz4 xxhash
 python tests/test_deler.py && python tests/test_syntetisk.py
 ```
 
@@ -171,10 +178,11 @@ Alle verdenene er åpnet i de offisielle serverne for Minecraft 1.21.1 og 26.4.1
 
 ## 📜 Kilder og lisenser
 
-- Terreng, overflate og stedsnavn: © Kartverket, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Terreng, overflate, veier, bygninger, arealdekke, båtruter og stedsnavn: © Kartverket, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Bilde: [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)
 - Dybder: EMODnet Bathymetry Consortium, CC BY 4.0. **Ikke for navigasjon.**
 - Geologi, som grunnlag for de omtrentlige sonene: [NGU-rapport 2009.061](https://hdl.handle.net/11250/2664712) om Lillebukt, og [Sturt, Speedyman og Griffin](https://researchers.mq.edu.au/en/publications/the-nordre-bumandsfjord-ultramafic-pluton-seiland-north-norway-pa/) om Nordre Bumandsfjord, og [Hasvik kommune](https://www.hasvik.kommune.no/tjenester/idrett-og-friluft/friluftsliv/geologi-og-mineralogi) om Sørøya
+- Forsiden bruker skriften Barlow (OFL), se `side/LISENS-Barlow.txt`
 - Kartet bruker [Leaflet](https://leafletjs.com) og [Proj4js](http://proj4js.org), se lisensene i `docs/lib/`
 
 <sub>Ikke et offisielt Minecraft-produkt. Ikke godkjent av eller tilknyttet Mojang eller Microsoft.</sub>

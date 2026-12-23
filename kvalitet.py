@@ -1,0 +1,53 @@
+"""Måler en ferdig Rognsund-verden mot uavhengige kartdata og skriver docs/kvalitet.md.
+
+    python kvalitet.py ut cache
+
+Høydepunktene og kystlinja i N50 er ikke brukt til å bygge verdenen, så de er en ekte kontroll.
+"""
+import json, sys, time
+from pathlib import Path
+
+import numpy as np
+from scipy import ndimage as ndi
+
+import bygg_oy as M
+import kartdata
+import samlet_verden as S
+
+
+def les(geo, G):
+    """Høydepunkter (x, z, moh.) og kystpunkter (x, z) fra N50, i blokker."""
+    from pyproj import Transformer
+    T = Transformer.from_crs("EPSG:25833", M.LOCAL, always_xy=True).transform; hp, ky = [], []
+    for k in S.KOMMUNER:
+        m = kartdata.hent(geo, "n50", k)
+        for _, e, g in kartdata.objekter(next(m.glob("*Hoyde*.gml")), {"Terrengpunkt", "TrigonometriskPunkt"}):
+            z = next((float(e[q]) for q in ("høyde", "hoyde") if q in e), None); p = next((q[1] for q in g if q[0] == "punkt"), None)
+            if z is not None and p is not None: hp.append((*(float(v) for v in G.cell(*T(p[0], p[1]))), z))
+        for _, _e, g in kartdata.objekter(next(m.glob("*Arealdekke*.gml")), {"Kystkontur"}):
+            for q in g:
+                if q[0] == "linje": x, y = T(q[1][:, 0], q[1][:, 1]); ky.append(np.column_stack(G.cell(x, y)))
+    return np.array(hp), np.concatenate(ky)
+
+
+def main():
+    ut, cache = Path(sys.argv[1]), Path(sys.argv[2]); M.ISLES["rognsund"] = S.VERDEN; M.use("rognsund"); W, H = round((S.X1 - S.X0) / S.S / 512) * 512, round((S.Y1 - S.Y0) / S.S / 512) * 512; G = M.Grid(S.X0, S.Y1, W, H, S.S)
+    tmp = ut / "_samlet"; g, w = (np.load(tmp / f"o_{k}.npy", mmap_mode="r") for k in ("ground", "water")); d = json.loads((tmp / "kart.json").read_text(encoding="utf8")); hp, ky = les(cache / "geonorge", G); r = []; feil = []
+    P = S.plan(cache / "rognsund", cache / "geonorge"); cg, taper, fin = P[0], P[4], P[6]
+    inn = lambda a, m=8: a[(a[:, 0] > m) & (a[:, 1] > m) & (a[:, 0] < W - m) & (a[:, 1] < H - m)]
+    c = lambda lag, a: lag[np.clip(((cg.n - (G.n - a[:, 1] * G.s)) / cg.s).astype(int), 0, cg.H - 1), np.clip(((G.w + a[:, 0] * G.s - cg.w) / cg.s).astype(int), 0, cg.W - 1)]
+    hp = inn(hp); hp = hp[(c(taper, hp) > .99) & (hp[:, 2] < 1000)]; i, j = (hp[:, 1] // 2).astype(int), (hp[:, 0] // 2).astype(int); hoy = np.max([g[i + a, j + b] for a in (-1, 0, 1) for b in (-1, 0, 1)], axis=0); av = (hoy - M.SEA) * G.s - hp[:, 2]; paa = c(fin, hp) > 0
+    for navn, m in (("Øyene, 1 m laserdata", paa), ("Fastlandet, grovere data", ~paa)): a = np.abs(av[m]); r.append((f"Høyde. {navn}", f"{m.sum()} høydepunkter", f"median {np.median(a):.1f} m, 95 % innenfor {np.percentile(a, 95):.1f} m"))
+    ky = inn(ky); ky = ky[(c(taper, ky) > .99)][::3]; sjo = np.asarray(w) == M.SEA; kant = sjo ^ ndi.binary_erosion(sjo); av = ndi.distance_transform_edt(~kant).astype(np.float32) * 2 * G.s; a = av[(ky[:, 1] // 2).astype(int), (ky[:, 0] // 2).astype(int)]; r.append(("Kystlinje", f"{len(ky)} punkter", f"median {np.median(a):.0f} m, 95 % innenfor {np.percentile(a, 95):.0f} m")); del av, kant
+    b = [n for n, x, y, z in d["steder"] if y <= max(g[z // 2, x // 2], w[z // 2, x // 2]) + 1]; feil += b; r.append(("Reisemål i reiseboka", f"{len(d['steder'])} steder", "alle har fri plass over bakken" if not b else "står i bakken: " + ", ".join(b)))
+    b = [q[0] for q in d["liv"] if q[4] <= max(g[q[5] // 2, q[3] // 2], w[q[5] // 2, q[3] // 2]) + 1]; feil += b; r.append(("Dyr og båter i kartet", f"{len(d['liv'])} merker", "alle har et fritt utsiktspunkt" if not b else "feil: " + ", ".join(b)))
+    for q in d["ruter"]: x, z = np.array(q["linje"]).T; n = int((~sjo[z // 2, x // 2]).sum()); feil += [q["navn"]] * (n > 0); r.append((f"Rute: {q['navn']}", f"{len(x)} punkter", "går bare over sjø" if not n else f"{n} punkter over land"))
+    D = np.abs(np.diff(g[::4].astype(np.int32), axis=1)); land = ~sjo[::4]; land = land[:, 1:] & land[:, :-1]; s = np.arange(S.RUTE * 256, W // 2, S.RUTE * 256) - 1; ved = np.r_[s - 9, s + 9]
+    for navn, m in (("på land", land), ("i sjøbunnen", ~land)): r.append((f"Skjøter mellom byggeruter, {navn}", f"{len(s)} skjøter", f"høydesprang {D[:, s][m[:, s]].mean():.2f} blokker, mot {D[:, ved][m[:, ved]].mean():.2f} like ved"))
+    v = json.loads((ut / "Rognsund_1-4" / "verden.json").read_text(encoding="utf8")); an = v["antall"]
+    t = f"# Kvalitetsrapport for Rognsund\n\nMålt {time.strftime('%d.%m.%Y')} på byggeversjon `{v['generator']}`. Lages av `kvalitet.py`.\n\n{W} × {H} blokker, {an['trær']} trær, {an['hus']} hus og {an['skilt']} skilt. Én blokk er {G.s:g} meter.\n\n| Kontroll | Omfang | Resultat |\n|---|---|---|\n" + "".join(f"| {' | '.join(q)} |\n" for q in r)
+    t += "\nHøydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. Høydepunkter over 1000 meter er utelatt, fordi fastlandstoppene er dempet for å få plass.\n\n## Kjente mangler\n\n- Bergartene er omtrentlige soner, ikke NGUs kartgrenser.\n- Overflaten følger satellittbilder fra 2016 med 10 meters oppløsning.\n- Troms er ikke med. Landet slutter ved fylkesgrensen.\n- Utenfor kanten i øst, der innlandet er kuttet bort, har sjøbunnen trappetrinn mellom byggerutene.\n- Dyr, småbåter og oppdrettsanlegg er plassert på måfå.\n"
+    (Path(__file__).parent / "docs/kvalitet.md").write_text(t, encoding="utf8"); print(t); sys.exit(bool(feil))
+
+
+if __name__ == "__main__": main()

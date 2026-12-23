@@ -269,42 +269,24 @@ Gjennomgang av ideene over mot koden. Tallene for pilotområdet i kapittel 2 ste
 
 | Idé | Løsning |
 |---|---|
-| Én sammenhengende verden (2) | `samlet_verden.py`: Rognsund, med alle tre øyene og Altafjorden, ikke bare piloten. Innerst i Kåfjorden mangler, se 11.2 |
+| Én sammenhengende verden (2) | `samlet_verden.py`: Rognsund, med alle tre øyene og Altafjorden, ikke bare piloten, og ut til fylkesgrensen i vest |
 | De sju feilene (6) | Rettet, én commit for hver. Snø, holmer, gzip og rettelser har egne tester |
 | Sammenhengende berg, lag i fjellvegger, ur (5) | Stedbundet støy i stedet for tilfeldige blokker |
 | Bygningstyper (4) | Røde naust ved sjøen, egne farger for store bygg, vinduer i 1:1 |
-| Manuelle korreksjoner (4, 8) | GeoJSON i `rettelser/`. Virker for enkeltøyene, ikke for Rognsund, se 11.2 |
+| Manuelle korreksjoner (4, 8) | GeoJSON i `rettelser/`, for enkeltøyene og Rognsund |
 | GPS til Minecraft (8) | `gps.py` |
 | Interaktivt kart med teleportering (1) | `docs/` |
-| Guidebok med teleportering (7) | Reisebok i Rognsund-verdenen. Kvalfjord er feil, se 11.2 |
+| Guidebok med teleportering (7) | Reisebok i Rognsund-verdenen |
 | Flisbasert bygging, gjenopptakelse, byggemanifest (8) | `samlet_verden.py` og `verden.json` |
 | Automatiske tester (8) | GitHub Actions |
 
-### Mulig, men mangler noe
-
-| Idé | Hva som trengs |
-|---|---|
-| Veier, stier og kaier (3) | Nedlastet NVDB eller N50. Koden tegner dem allerede fra OpenStreetMap og GeoJSON |
-| Matrikkelens bygningspunkt (3, 4) | Nedlastet datasett. Gir bygningstype i stedet for gjetting på størrelse |
-| Ekte bergartsgrenser (3, 5) | Nedlastet berggrunnskart fra NGU |
-| Breer (3) og elvenett (3) | NVEs breatlas og ELVIS. I dag brukes satellittbilde og beregnet avrenning |
-| Skog, myr og beite (3) | NIBIO AR5 |
-| GitHub Releases (8) | Må opprettes av eieren av repoet |
-
-### Ikke nå
-
-| Idé | Hvorfor |
-|---|---|
-| Bygdene før 1944 (7) | Krever dokumenterte kilder og lokale bidrag. Skal ikke gjettes |
-| Hele Altafjorden i 1:1 (1) | Seksten ganger så mange blokker som i dag |
-| Oppdeling i pakker (8) | Gir ingen synlig gevinst nå, og bør gjøres samlet når nye datakilder kommer inn |
-| Egne varianter for overlevelse og undervisning (7) | Naturlig neste steg når veier og bygninger er på plass |
+Det som gjenstår, står i 11.11.
 
 ---
 
 ## 11. Ny gjennomgang, 23. desember 2026
 
-ChatGPT har gått gjennom versjon [`4aff302`](https://github.com/egkristi/Minecraft-worlds/tree/4aff30250e770fbcdf5bce6df861c1c1060cc3f5): kildekode, kartdata, panoramabilder, denne filen og testloggene. Verdenen er ikke åpnet i Minecraft, og ytelsen er ikke målt. Feilene i 11.2 er etterpå kontrollert mot koden, kartdataene og den ferdige verdenen. **Ingen av dem er rettet ennå.**
+ChatGPT har gått gjennom versjon [`4aff302`](https://github.com/egkristi/Minecraft-worlds/tree/4aff30250e770fbcdf5bce6df861c1c1060cc3f5): kildekode, kartdata, panoramabilder, denne filen og testloggene. Verdenen er ikke åpnet i Minecraft, og ytelsen er ikke målt. Feilene i 11.2 er etterpå kontrollert mot koden, kartdataene og den ferdige verdenen. Alle er rettet samme dag, se 11.11.
 
 Hovedrådet er å prioritere geografisk nøyaktighet, naturtro bevegelser og opplevelsen av å utforske området.
 
@@ -344,7 +326,7 @@ Den syntetiske terrengtesten gir et avvik på 0,21 blokker i median, 0,46 i 95-p
 | Lav | `verden.json` har bare hash av `bygg_oy.py` | Bekreftet i koden | Ta med alle kildefilene og parameterne |
 | Lav | 7z-pakkingen har ingen egen test | Bekreftet. Lesing av gzip, zlib og upakkede chunker er testet, men ikke LZ4 og 7z | Test pakking, utpakking og gjenlesing |
 
-**Funnet under kontrollen:** Kåfjord mangler også i reiseboken. Bygda ligger 66 blokker (264 meter) sør for verdenens kant, så den innerste enden av Kåfjorden er ikke med. Verdenen må utvides litt sørover.
+**Funnet under kontrollen:** Kåfjord mangler også i reiseboken. Bygda ligger 66 blokker (264 meter) sør for verdenens kant, så den innerste enden av Kåfjorden er ikke med. Verdenen er nå utvidet sørover, så hele fjorden er med.
 
 **Stedsnavn er ikke entydige.** Kartet har 3583 steder, og 763 av dem har samisk navn ved siden av. 284 navn forekommer flere ganger, blant annet Pollen (4), Storfjellet (10) og Klubben (10). 402 oppføringer deler både navn, samisk navn og type med minst én annen. `stedsnummer` hentes allerede fra Kartverket, men blir ikke med videre.
 
@@ -503,3 +485,29 @@ Denne planen erstatter kapittel 9.
 | **v4.0** | Historiske verdener og lokalhistorisk formidling |
 
 **Målet er et levende og gjenkjennelig Rognsund, der du kan reise med rutebåt, besøke bygdene, gå på fjellet, oppleve dyrelivet og utforske lokalhistorien.** Vanlig Minecraft Java skal fortsatt være nok, og utvidelser skal være valgfrie. På sikt kan generatoren bli generell nok til å lage tilsvarende verdener for hele Norge.
+
+### 11.11 Status etter gjennomgangen
+
+Datakildene fra Kartverket viste seg å være åpne for nedlasting fra Geonorge, så store deler av planen kunne gjennomføres med en gang.
+
+| Kapittel | Gjort |
+|---|---|
+| 11.2 | Alle feilene i tabellen er rettet. Reisemål bruker `stedsnummer`, og byggingen stopper hvis et sted mangler. Verdenen går nå ut til fylkesgrensen i vest og forbi Kåfjord i sør |
+| 11.3 | Simulert trafikk langs de virkelige rutelinjene i N50, med kaianløp, gradvis sving, fart etter avstand til kai og lys på båtene |
+| 11.4 | Nise, sel og måker er nye. Rein går og beiter, finnhvalen svømmer i store ringer, og små deler tegnes bare på kort avstand. En merd er 24 enheter i stedet for 60 |
+| 11.5 | Veier, broer, stier, kaier, moloer, rullebaner, myr, dyrket mark, store elver og breer fra N50 og NVDB. Bygningstyper fra Matrikkelen, med egen utforming for naust, hytter, gammer, fjøs og kirker |
+| 11.6 | Meny i reiseboka for midnattssol, mørketid, nordlys og uvær |
+| 11.8 | Søk på GPS og blokk, lenke til sted, filter, avstandsmåling, båtruter, vanlig kart, og melding av feil som GeoJSON |
+| 11.9 | `kvalitet.py` måler høyder og kystlinje mot N50, og kontrollerer reisemål, ruter, utsiktspunkter og skjøter. Resultatet står i [`docs/kvalitet.md`](docs/kvalitet.md). Pakking, ruter, reisemål og bygningstyper har egne tester |
+
+| Gjenstår | Hvorfor |
+|---|---|
+| Bergartsgrenser fra NGU, AR5 fra NIBIO, ELVIS og breatlas fra NVE | Tjenestene var ikke tilgjengelige der byggingen kjører. N50 dekker breer, myr og store elver |
+| Historisk og direkte skipstrafikk fra AIS | Krever nedlastede data, og en server med eget program for direkte trafikk |
+| Passasjer om bord | Spillet lar ikke spillere sitte trygt på modeller som flyttes av en datapakke |
+| Håndlagde bygninger | Krever tegninger eller bilder av hver bygning. Kirkene har foreløpig en felles utforming |
+| Detaljområder i 1:1 | Kan bygges som egne verdener med `--skala 1 --utsnitt` i dag. Å koble dem til Rognsund som dimensjoner gjenstår |
+| Snødekke, høstfarger, tåke og tidevann | Krever ny bygging per årstid eller en mod |
+| Nyere satellittbilder og høydeprofil i kartet | Ikke startet |
+| De tre enkeltøyene med veier og bygningstyper | Koden er klar, men verdenene er ikke bygget på nytt |
+| Bygdene før 1944 | Krever dokumenterte kilder og lokale bidrag |
