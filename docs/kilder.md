@@ -136,7 +136,7 @@ Dagens motor ble så prøvd på to nye utsnitt på 2 × 2 km, uten endringer i k
 
 | Sted | Resultat |
 |---|---|
-| Grimstad, byen | Bygde. 9077 trær, 2118 hus, 38 vann. N50 har ett vann i samme utsnitt, på 320 m². De andre er flate plasser og baner som koden tar for vann |
+| Grimstad, byen | Bygde. 9077 trær, 2118 hus, 38 vann. N50 har ett av dem. 35 ligger på det N50 kaller åpent område og tettbebyggelse, og ett på 13 000 m² er en idrettsplass |
 | Lom, Bøverdalen | Bygde. **0 trær**, selv om koden selv regnet 82,7 % av landet som skog. Utenfor kartet blir det hav |
 
 Objekttyper i N50 Arealdekke som lastes ned, men ikke brukes:
