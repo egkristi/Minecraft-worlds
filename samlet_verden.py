@@ -148,7 +148,7 @@ def main():
         vc = va[core]; jobs = [(str(tmp), str(world / "region"), x, z, -64, 320, i, j) for z in range(xx) for x in range(ny) if vc[z * 512:z * 512 + 512:8, x * 512:x * 512 + 512:8].max() > .02]   # åpent hav lages av spillet
         lo, hi = int(L["ground"].min()), int(max(L["ground"].max(), objs[:, 1].max() if len(objs) else 0)); assert lo > -64 and hi < 320, (lo, hi)
         m = objs[:, 3] == M.B["birch_log"]; ntre = len(np.unique(objs[m, 0].astype(np.int64) << 20 | objs[m, 2])); hx = [g.cell(p.centroid.x, p.centroid.y) for p in o.poly["building"]]      # én stamme per tre, og hus uten overlappen
-        nhus = sum(PAD <= x < PAD + w and PAD <= z < PAD + h for x, z in hx); del L, objs, so, D
+        nhus = int(sum(PAD <= x < PAD + w and PAD <= z < PAD + h for x, z in hx)); del L, objs, so, D
         with ProcessPoolExecutor(a.prosesser) as ex: list(ex.map(M.write_region, jobs))
         stat[key] = dict(antall=[ntre, nhus, len(json.load(open(tmp / "signs.json", encoding="utf8")))], filer=[(i + q[2], j + q[3], (world / "region" / f"r.{i + q[2]}.{j + q[3]}.mca").stat().st_size) for q in jobs]); (tmp / "stat.json").write_text(json.dumps(st)); M.log(f"    {len(jobs)} regioner skrevet, y {lo}..{hi}")
         for v in ov.values(): v.flush()

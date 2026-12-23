@@ -161,7 +161,9 @@ def datapack(world, turns, ruter=(), start=()):
     a += [f"execute at {sel('rs_hopprot', '48')} run particle minecraft:splash ~ ~3 ~ 3 0.6 3 0.3 250 force", f"execute at {sel('rs_hopprot', '48')} run playsound minecraft:entity.generic.splash neutral @a ~ ~ ~ 6 0.6", f"scoreboard players set {sel('rs_dykk', f'{HVAL}..')} rs_t 0",
           "", "# Ørn i ring", f"execute as {sel('rs_orn')} at @s rotated ~ 0 run tp @s ^ ^ ^1.3 ~4 0", f"execute as {sel('rs_maake')} at @s rotated ~ 0 run tp @s ^ ^ ^0.7 ~7 0",
           "", "# Rein: går litt, beiter litt, og følger bakken", f"execute as {sel('rs_rein', '0..30')} at @s run function {DP}:rein", f"scoreboard players set {sel('rs_rein', '80..')} rs_t 0", "", "# Båter i rute, se ruter.py"]
-    (fn / "rein.mcfunction").write_text("tp @s ^ ^ ^0.25 ~6 0\nexecute at @s unless block ~ ~ ~ #minecraft:replaceable run tp @s ~ ~1 ~\nexecute at @s if block ~ ~-1 ~ #minecraft:replaceable run tp @s ~ ~-1 ~\n")
+    (fn / "rein.mcfunction").write_text("\n".join(["tp @s ^ ^ ^0.25 ~6 0", "# opp og ned med bakken, men ikke opp i trærne",
+        "execute at @s unless block ~ ~ ~ #minecraft:replaceable unless block ~ ~ ~ #minecraft:leaves unless block ~ ~ ~ #minecraft:logs unless block ~ ~ ~ #minecraft:all_signs run return run tp @s ~ ~1 ~",
+        "execute at @s if block ~ ~-1 ~ #minecraft:replaceable unless block ~ ~-1 ~ minecraft:water run tp @s ~ ~-1 ~", "execute at @s if block ~ ~-1 ~ #minecraft:leaves run tp @s ~ ~-1 ~"]) + "\n")
     for i, (plan, runde) in enumerate(ruter):
         a.append(f"execute as {sel(f'rs_rute{i}')} at @s run function {DP}:rute/{i}"); d = fn / "rute"; d.mkdir(exist_ok=True); ro = [f"execute if score @s rs_t matches {runde}.. run scoreboard players set @s rs_t 0"]
         for k in range(0, len(plan), 24):

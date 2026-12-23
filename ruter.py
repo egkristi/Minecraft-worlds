@@ -56,7 +56,8 @@ class Sjokart:
     def __init__(self, ground, water, sea, q=8):
         from scipy import ndimage as ndi
         k = q // 2; H, W = (v // k * k for v in ground.shape); ok = (np.asarray(water[:H, :W]) == sea) & (np.asarray(ground[:H, :W]) < sea - 1)
-        self.dyp = ok.reshape(H // k, k, W // k, k).all((1, 3)); self.q = q; self.fri = ndi.distance_transform_edt(self.dyp).astype(np.float32)
+        self.dyp = ok.reshape(H // k, k, W // k, k).all((1, 3)); self.q = q; lab, _ = ndi.label(self.dyp, np.ones((3, 3))); n = np.bincount(lab.ravel()); n[0] = 0; self.dyp = lab == n.argmax()      # bare havet, ikke stengte havnebasseng
+        self.fri = ndi.distance_transform_edt(self.dyp).astype(np.float32)
 
     def ok(self, x, z, fri=0):
         i, j = np.asarray(z).astype(int) // self.q, np.asarray(x).astype(int) // self.q; inne = (i >= 0) & (j >= 0) & (i < self.dyp.shape[0]) & (j < self.dyp.shape[1])
@@ -145,7 +146,7 @@ def stilling(plan, t):
 
 def lag(linjer, G, T, sjo, logg=print):
     """Alle rutene: (navn, modell, antall båter, plan, runde, stopp i blokker)."""
-    N, ut = nett(linjer), []
+    N, ut = nett([q[1] for q in linjer]), []                                      # linjer: (slag, punkter) fra kartdata.py
     for navn, modell, v, n, stopp in RUTER:
         try:
             xy = [T.transform(lo, la) for _, la, lo in stopp]; et = []
