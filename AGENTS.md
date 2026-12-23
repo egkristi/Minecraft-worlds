@@ -24,7 +24,7 @@ Koden og definisjonene skilles i [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver
 | Tester | `tests/`: `enhet/`, `fasit/` og `nett/` | Som i dag |
 | Områder | `verdener/<navn>/` | Som i dag |
 | Felles konfigurasjon | `configuration.yaml` | Som i dag |
-| Kartkilder | `src/minecraft_worlds/landprofiler/norge/kilder.yaml` | Som i dag, med lag og oversettelser |
+| Kartkilder og tabeller | `src/minecraft_worlds/landprofiler/norge/` | Som i dag |
 | Dokumentasjon | `docs/` | `docs/` |
 | Nettsted | `index.html`, `side/`, `bilder/`, `docs/` | `docs/` |
 | Data og resultater | `cache/`, `ut/`, ikke i git | Som i dag |
@@ -116,7 +116,7 @@ uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # lite 
 - Skriv til en midlertidig fil og bytt navn til slutt.
 - **Ikke omgå en sperre.** Svarer en tjeneste `401` eller `403`, eller er den stengt i miljøet ditt, si fra. Ikke bruk nøkler du finner i feeder eller nettsider.
 - Bruk bare åpne data. FKB, AR5, Norge i bilder og detaljerte dybder er ikke åpne.
-- Enhver ny kilde føres i `docs/kilder.md` med lisens, og krediteres i `KILDER.txt` og README. Kilder med ikke-kommersiell lisens brukes ikke uten at eieren har bestemt det.
+- Enhver ny kilde føres i `docs/kilder.md` med lisens, og krediteres i README. `KILDER.txt` lages av kildene som ble brukt. Hvordan en kilde legges til, står i [docs/lag.md](docs/lag.md#legge-til-et-datasett). Kilder med ikke-kommersiell lisens brukes ikke uten at eieren har bestemt det.
 
 ## Tester
 

@@ -1,47 +1,90 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Nasjonal høydemodell fra Kartverket: terreng (DTM) og overflate (DOM)."""
+"""Høyder som ruter: terreng ("dtm") og overflate ("dom"). Hull i én kilde fylles av den neste."""
 
-import urllib.parse
+import hashlib
+from collections.abc import Sequence
+from pathlib import Path
 
 import numpy as np
 
-from .cache import is_tiff
+from ..logg import log
+from ..motor.terreng import clean_dem
+from .cache import IkkeFunnet
+from .protokoller.lokal_fil import LokalFil, skriv_rute
+from .valg import Kildevalg
+
+SLAG = {"dtm": "terreng", "dom": "overflate"}
 
 
-def is_dem(d):
-    """Tjenesten kan svare med et rutemønster av én og samme høyde. Slike ruter skal ikke lagres."""
-    from rasterio.io import MemoryFile
+class Hoyder:
+    """hoyder("dtm", rute, meter per punkt) gir filen med ruten, i projeksjonen crs."""
 
-    is_tiff(d)
-    with MemoryFile(d) as m, m.open() as r:
-        a = r.read(1)[::3, ::3]
-    v = a[(a > 0.05) & (a < 3000)]
-    if v.size > 2000 and len(np.unique(v)) < min(400, v.size * 0.02):
-        raise RuntimeError("Høydetjenesten svarte med en ødelagt rute. Prøv igjen.")
+    def __init__(self, valg: Kildevalg, andre: Sequence[Path] = ()):
+        self.valg, self.andre = valg, andre  # andre er mapper med ruter som er hentet før, for andre verdener
+        self.kilder = {slag: valg.kilder(lag) for slag, lag in SLAG.items()}
+        self.crs = _projeksjon(self.kilder["dtm"])
+
+    @property
+    def har_overflate(self) -> bool:
+        return bool(self.kilder["dom"])
+
+    def _rute(self, k, q, res) -> Path:
+        navn = f"{k.kilde.cachenavn or k.kilde.navn}_{res:g}m_{q[0]:.0f}_{q[1]:.0f}.tif"
+        for m in self.andre:
+            if (m / navn).exists():
+                return m / navn
+        return k.rute(q, res, self.crs)
+
+    def __call__(self, slag: str, q, res: float) -> Path:
+        funnet: list[tuple[str, Path]] = []
+        a, feil = None, []
+        for k in self.kilder[slag]:
+            try:
+                sti = self._rute(k, q, res)
+            except Exception as ex:
+                feil.append(ex)
+                if len(self.kilder[slag]) > 1:
+                    log(f"  {k.kilde.navn} ga ikke {SLAG[slag]} her: {str(ex)[:100]}")
+                continue
+            self.valg.noter(k, SLAG[slag])
+            if k is self.kilder[slag][-1] and not funnet:
+                return sti
+            b, tr = _les(sti)
+            a = b if a is None else np.where(np.isfinite(a), a, b)
+            funnet.append((k.kilde.navn, sti))
+            if np.isfinite(a).all():
+                break
+        if a is None:
+            if not feil or not all(isinstance(f, IkkeFunnet) for f in feil):
+                raise feil[-1] if feil else RuntimeError(f"Ingen kilde ga {SLAG[slag]}.")
+            return self._tom(q, res)
+        if len(funnet) == 1:
+            return funnet[0][1]
+        merke = hashlib.sha256(repr([(n, p.name) for n, p in funnet]).encode()).hexdigest()[:8]
+        sti = self.valg.rot.under(self.valg.oppsett.verden).mappe / f"flettet_{slag}_{merke}_{res:g}m.tif"
+        if not sti.exists():
+            skriv_rute(sti, a, tr, self.crs)
+        return sti
+
+    def _tom(self, q, res: float) -> Path:
+        """En rute uten data, for steder utenfor egne filer når det ikke er andre kilder."""
+        from rasterio.transform import from_origin
+
+        n = round((q[2] - q[0]) / res)
+        sti = self.valg.rot.under(self.valg.oppsett.verden).mappe / f"tom_{res:g}m_{q[0]:.0f}_{q[1]:.0f}.tif"
+        if not sti.exists():
+            skriv_rute(sti, np.full((n, n), np.nan, np.float32), from_origin(q[0], q[3], res, res), self.crs)
+        return sti
 
 
-def finner(cache, kilder):
-    """En funksjon som gir filen med en rute av terrenget ("dtm") eller overflaten ("dom")."""
-    return lambda kind, q, res: wcs_tile(cache, kilder[f"nhm_{kind}"], kind, q, res)
+def _projeksjon(kilder: list) -> str:
+    """Projeksjonen rutene hentes i. Tjenestene bestemmer, for egne filer kan regnes om."""
+    andre = [k.kilde.projeksjon for k in kilder if not isinstance(k, LokalFil) and k.kilde.projeksjon]
+    return andre[0] if andre else kilder[0].projeksjon()
 
 
-def wcs_tile(cache, kilde, kind, q, res):
-    n = round((q[2] - q[0]) / res)
-    u = (
-        kilde.tjener
-        + "?"
-        + urllib.parse.urlencode(
-            dict(
-                service="WCS",
-                version="1.0.0",
-                request="GetCoverage",
-                coverage=kilde.dekning,
-                crs=kilde.projeksjon,
-                bbox=",".join(f"{v:.0f}" for v in q),
-                width=n,
-                height=n,
-                format="GeoTIFF",
-            )
-        )
-    )
-    return cache.fil(f"{kind}_{res:g}m_{q[0]:.0f}_{q[1]:.0f}.tif", lambda: cache.http(u), is_dem)
+def _les(sti: Path):
+    import rasterio
+
+    with rasterio.open(sti) as d:
+        return clean_dem(d.read(1), d.nodata), d.transform

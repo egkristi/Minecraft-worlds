@@ -1,0 +1,12 @@
+# Fra NVDB Vegnett Pluss til det motoren kjenner. Formatet er beskrevet i docs/lag.md.
+skjema: 1
+filer:
+  - regler:
+      - {type: Veglenke, nar: {medium: [U, B, W]}, utelates: Tunneler og annet som ikke er synlig}
+      - {type: Veglenke, nar: {typeVeg: bilveg, vegkategori: [E, R]}, lag: veier, linje: {highway: primary}}
+      - {type: Veglenke, nar: {typeVeg: bilveg, vegkategori: F}, lag: veier, linje: {highway: secondary}}
+      - {type: Veglenke, nar: {typeVeg: bilveg, vegkategori: K}, lag: veier, linje: {highway: tertiary}}
+      - {type: Veglenke, nar: {typeVeg: bilveg, vegkategori: S}, lag: veier, linje: {highway: track}}
+      - {type: Veglenke, nar: {typeVeg: bilveg}, lag: veier, linje: {highway: service}}
+      - {type: Veglenke, nar: {typeVeg: [gsv, gangveg, gagate]}, lag: veier, linje: {highway: footway}}
+    bro_nar: {medium: L}            # broer får høyden fra kartet

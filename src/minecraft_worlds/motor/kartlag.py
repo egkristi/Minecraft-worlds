@@ -18,7 +18,7 @@ class Kartlag:
         self.poly: dict = {}  # slag -> flater
         self.line: list = []  # (linje, egenskaper)
         self.pts: list = []  # (x, y, egenskaper)
-        self.hustype: list = []  # bygningstype for hver flate i poly["building"], 0 er ukjent
+        self.hustype: list = []  # slags hus for hver flate i poly["building"], se kontrakt.HUS
 
     def mask(self, kinds, g, touched=False):
         from rasterio.features import rasterize

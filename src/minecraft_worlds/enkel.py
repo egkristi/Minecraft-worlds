@@ -6,7 +6,6 @@ Kilder: Kartverket (Nasjonal høydemodell DTM/DOM, stedsnavn, CC BY 4.0), Sentin
 """
 
 import argparse
-import glob
 import json
 import math
 import os
@@ -24,10 +23,14 @@ from shapely.geometry import box
 from shapely.ops import transform
 
 from .kart.bilder import panorama, preview
-from .kilder import bilde, geonorge, hoyde, osm, sjo, stedsnavn
+from .kilder import bilde, sjo, stedsnavn
 from .kilder.cache import Cache
+from .kilder.hoyde import Hoyder
+from .kilder.kart import LAGENE, Kart
+from .kilder.valg import Kildevalg
 from .konfigurasjon import Oppsett
 from .konfigurasjon.definisjon import omrade
+from .kreditering import brukte, kilder_txt
 from .logg import log
 from .manifest import manifest
 from .minecraft.blokker import B
@@ -35,7 +38,9 @@ from .minecraft.niva import level_dat
 from .minecraft.region import lagre_objekter, write_region
 from .motor import terreng
 from .motor.bygg import build, samle_objekter
+from .motor.bygninger import koble
 from .motor.kartlag import Kartlag, rettelser
+from .motor.kontrakt import kontroller
 from .motor.omrade import Valg
 from .motor.rutenett import Grid, main_island, near_grid, til_lokal
 from .utsnitt import les_utsnitt
@@ -43,31 +48,26 @@ from .utsnitt import les_utsnitt
 
 def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
     """Bygger stedet, eller bare det som er innenfor --utsnitt. Gir mappen med verdenen, og rutenettet den ligger i."""
-    s, kilder, ut = o["bygging.meter_per_blokk"], o.kilder, o.mappe("ut")
-    cache, geo = rot.under(o.verden), rot.under("geonorge")
-    u = les_utsnitt(o, lambda nr: geonorge.omrade(geo, kilder["grenser"], "kommuner", nr))
+    s, ut = o["bygging.meter_per_blokk"], o.mappe("ut")
+    valget = Kildevalg(o, rot)
+    u = les_utsnitt(o, lambda nr: valget.krev("grenser", lambda k: k.omrade("kommuner", nr)))
     omr = omrade(o, u.sentrum)
     T = til_lokal(omr.proj)
     ramme = u.ramme(T)
     hele = ramme if u.oy else (ramme[0] - 2000, ramme[1] - 2000, ramme[2] + 2000, ramme[3] + 2000)
     grader = u.boks if u.oy and u.boks else _i_grader(hele, T)
-    finn, crs = hoyde.finner(cache, kilder), kilder["nhm_dtm"].projeksjon
+    kilder = valget.her(grader)
+    finn = Hoyder(kilder)
 
-    log("Veier, bygninger og arealdekke fra Kartverket")
-    kart, lag = None, Kartlag()
-    try:
-        kommuner = o.data.get("kommuner") or geonorge.kommuner_i(geo, kilder["grenser"], box(*grader))
-        kart = geonorge.Kart(geo, kilder, kommuner, omr.proj)
-    except Exception as ex:
-        log(f"  uten Geonorge ({str(ex)[:120]}), prøver OpenStreetMap")
-        try:
-            lag = osm.les(osm.fetch_osm(cache, kilder["osm"], grader), omr.proj)
-        except Exception as ex:
-            log(f"  uten OpenStreetMap: {str(ex)[:160]}")
+    log("Veier, bygninger og arealdekke")
+    kommuner = o.data.get("kommuner") or kilder.forste("grenser", lambda k: k.kommuner_i(box(*grader)))
+    kart = Kart(kilder, kommuner, omr.proj, grader, tuple(n for n in LAGENE if n != "batruter"))
+    if kart.feilet:
+        log(f"  uten {', '.join(sorted(kart.feilet))}")
     c = 50.0
     cg = Grid(hele[0], hele[3], int((hele[2] - hele[0]) / c), int((hele[3] - hele[1]) / c), c, omr.proj)
     log("Oversikt fra høydemodellen")
-    cl = terreng.overview(cg, finn, crs) > 0.3
+    cl = terreng.overview(cg, finn, finn.crs) > 0.3
     isl, other = _finn_oya(cl, cg, u.sentrum, o) if u.oy else (cl, np.zeros(cl.shape, bool))
     innenfor = flate = None
     if u.flate is not None:  # det som er utenfor grensen, tas bort
@@ -96,15 +96,13 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
     if W * H > 2e8:
         sys.exit("For stort for minnet. Bruk et større tall for --skala, eller en del av stedet med --utsnitt.")
     near = near_grid(cl if naboland and innenfor is None else isl, g, cg, 400)
-    dem, chm, frac, flat, roofs = terreng.load_terrain(
-        g, finn, crs, near, [f for p in a.dem for f in (glob.glob(p) or [p])] if a.dem else None
-    )
+    dem, chm, frac, flat, roofs = terreng.load_terrain(g, finn, finn.crs, near, use_dom=finn.har_overflate)
+    kontroller("terreng", dem, g.shape)
     if innenfor is not None:
         frac = (frac >= 0.5) & innenfor(g)
-    if kart:
-        roofs, lag.hustype = geonorge.bygninger(roofs, kart.felt(lag, g))
+    lag = Kartlag()
+    roofs, hustype = koble(roofs, kart.felt(lag, g))
     fjern = [p for fil in o.data.get("rettelser", []) for p in rettelser(lag, fil, omr.proj)]
-    hustype = lag.hustype or [0] * len(roofs)
     behold = [i for i, p in enumerate(roofs) if not any(q.intersects(p) for q in fjern)]
     roofs, hustype = [roofs[i] for i in behold], [hustype[i] for i in behold]
     if roofs:  # registrerte hus beholdes, laserdata fyller på med resten
@@ -114,19 +112,14 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
         tre = STRtree(kjent) if kjent else None
         ny = [i for i, p in enumerate(roofs) if tre is None or not len(tre.query(p, "intersects"))]
         lag.poly["building"] = kjent + [roofs[i] for i in ny]
-        lag.hustype = [0] * len(kjent) + [hustype[i] for i in ny]
-    try:
-        sea = sjo.load_sea(g, cache, kilder["emodnet"])
-    except Exception as ex:
-        log(f"Uten dybdedata ({ex}); bruker avstand fra land.")
-        sea = np.full(g.shape, np.nan, np.float32)
-    rgb = bilde.load_rgb(g, cache, kilder["satellitt"], a.ortofoto, near)
+        lag.hustype = ["ukjent"] * len(kjent) + [hustype[i] for i in ny]
+    sea = sjo.dybder(g, kilder)
+    rgb = bilde.farger(g, kilder, near)
     D = dict(dem=dem, chm=chm, frac=frac, flat=flat, sea=sea.astype(np.float16), rgb=bilde.compact_rgb(rgb))
     del dem, chm, frac, flat, sea, rgb
-    try:
-        lag.pts += stedsnavn.fetch_names(g, cache, kilder["stedsnavn"])
-    except Exception as ex:
-        log(f"Uten stedsnavn: {ex}")
+    if not (navn := stedsnavn.navn(g, kilder)):
+        log("Uten stedsnavn")
+    lag.pts += navn
     if flate is not None:
         lag.klipp(flate)
     valg = Valg(kantdyp=30 * s if s >= 2 else 60, naboland=naboland, utsnitt=bool(a.utsnitt) or not u.oy)
@@ -192,7 +185,7 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
         hav=omr.hav,
         versjon=o.versjon,
     )
-    manifest(world, omr, g, (sx, sy, sz), o)
+    manifest(world, omr, g, (sx, sy, sz), o, brukte(kilder))
     full = preview(L.ferdig(), objs, ut / f"{folder}_kart.png")
     q = min(full.size)
     full.crop(((full.width - q) // 2, (full.height - q) // 2, (full.width + q) // 2, (full.height + q) // 2)).resize(
@@ -203,13 +196,8 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
         arr = np.asarray(full)
         tt = np.maximum(L.ground, L.water)
         panorama(tt, arr, ut / f"{folder}_panorama.jpg", (ox * W, oz * H, oy), (lx * W, lz * H, ly), omr.hav)
-    (world / "KILDER.txt").write_text(
-        f"{omr.navn} 1:{s:g}. {W} x {H} blokker. Nord er opp (negativ Z).\n\nTerreng, kyst, vann, trær, hus, {'veier, ' if kart else ''}stedsnavn: © Kartverket, CC BY 4.0\nBilde: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data), lag {kilder['satellitt'].lag}\n"
-        "Dybder: EMODnet Bathymetry Consortium, CC BY 4.0. Ikke for navigasjon.\n"
-        + ("Veier, navn m.m.: © OpenStreetMap-bidragsytere, ODbL\n" if lag.line and not kart else "")
-        + "Verdener publisert av Minecraft-worlds har lisensen CC BY 4.0. Krediter prosjektet og kildene over: https://github.com/egkristi/Minecraft-worlds\n",
-        encoding="utf8",
-    )
+    ingress = f"{omr.navn} 1:{s:g}. {W} x {H} blokker. Nord er opp (negativ Z)."
+    (world / "KILDER.txt").write_text(kilder_txt(ingress, kilder), encoding="utf8")
     if ferdig.exists():  # først nå byttes en eldre verden ut, og den blir liggende
         kopi = ferdig.with_name(f"{folder}_gammel_{time.strftime('%Y%m%d-%H%M%S')}")
         ferdig.rename(kopi)

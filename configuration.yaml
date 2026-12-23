@@ -21,6 +21,9 @@ bygging:
   prosesser: auto
   fro: 960
 
+lisenser:                                     # kilder med andre lisenser må godtas i verden.yaml
+  tillatt: [CC-BY-4.0, NLOD-1.0, NLOD-2.0, ODbL-1.0]
+
 nett:
   brukeragent: minecraft-worlds/1.0 (github.com/egkristi/Minecraft-worlds)
   samtidige_per_tjener: 3

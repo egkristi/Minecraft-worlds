@@ -595,6 +595,136 @@
         }
       },
       "additionalProperties": false
+    },
+    "lisenser": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Hvilke lisenser kildene kan ha.",
+      "properties": {
+        "tillatt": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/lisens"
+          },
+          "description": "Kilder med andre lisenser blir avvist. Vilkårene følger med når du deler en verden."
+        }
+      }
+    },
+    "kilder": {
+      "type": "object",
+      "description": "Endringer i kildene, eller nye kilder. Skrives som i kilder.yaml i landprofilen.",
+      "propertyNames": {
+        "$ref": "felles.schema.json#/$defs/nokkelnavn"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "description": "En kilde skrives som i kilder.yaml i landprofilen."
+      }
+    },
+    "lag": {
+      "type": "object",
+      "description": "Kildene for hvert kartlag. Den første som dekker stedet, brukes, og de neste fyller hull. En tom liste slår laget av.",
+      "additionalProperties": false,
+      "properties": {
+        "terreng": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "overflate": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "sjobunn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "bilde": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "arealdekke": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "veier": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "stier": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "kaier": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "batruter": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "bygninger": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "stedsnavn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "grenser": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        }
+      }
     }
   },
   "required": [

@@ -19,7 +19,7 @@ import numpy as np
 import rasterio
 from pyproj import Transformer
 
-from minecraft_worlds import oy
+from minecraft_worlds import bygging, enkel
 from minecraft_worlds.kilder.cache import Cache
 from minecraft_worlds.valg import nett, oppsett_fra
 
@@ -116,10 +116,10 @@ def filer_i_bruk(cache, *utsnitt):
     rot = None
     for arg in utsnitt:
         with tempfile.TemporaryDirectory() as t:
-            a = oy.argumenter().parse_args([OY, *arg, "--ut", t])
+            a = bygging.argumenter().parse_args([OY, *arg, "--ut", t])
             o = oppsett_fra(a, OY)
             rot = rot or Cache(cache, nett(o))
-            oy.bygg(a, o, rot)
+            enkel.bygg(a, o, rot)
     return rot.brukt
 
 

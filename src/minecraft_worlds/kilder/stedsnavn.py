@@ -1,51 +1,34 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Offisielle stedsnavn fra Kartverket."""
+"""Stedsnavn i rutenettet til motoren."""
 
-import json
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
 from ..motor.rutenett import til_lokal
+from .valg import Kildevalg
 
 
-def fetch_names(g, cache, kilde):
-    """Offisielle stedsnavn fra Kartverket. Gir (x, y, {name, sami, kind, id}), der id er Kartverkets stedsnummer."""
+def navn(g, valg: Kildevalg) -> list:
+    """Offisielle stedsnavn: (x, y, {name, sami, kind, id}), der id er stedsnummeret. Tom når ingen kilde svarer."""
+    return valg.forste("stedsnavn", lambda k: _fra(k, g)) or []
+
+
+def _fra(k, g) -> list:
     from pyproj import Transformer
 
     T = til_lokal(g.proj)
     inv = Transformer.from_crs(g.proj, "EPSG:4326", always_xy=True)
     w, s, e, n = g.bounds
-    got = {}
-    st = 6500
-
-    def one(q):
-        la, lo = q
-        ut, side = [], 1
-        while True:
-            u = (
-                f"{kilde.tjener}?nord={la:.4f}&ost={lo:.4f}&koordsys=4258&utkoordsys=4258&radius=5000&treffPerSide=500"
-                + (f"&side={side}" if side > 1 else "")
-            )
-            d = json.loads(
-                cache.fil(
-                    f"navn_{la:.4f}_{lo:.4f}{f'_{side}' if side > 1 else ''}.json",
-                    lambda: cache.http(u),
-                    lambda d: json.loads(d),
-                ).read_bytes()
-            )
-            ut += d["navn"]
-            if not d["navn"] or len(ut) >= d["metadata"]["totaltAntallTreff"]:
-                return ut
-            side += 1
-
+    st = k.AVSTAND
     pts = [
         inv.transform(x, y)[::-1]
         for x in np.arange(w + st / 2, e + st / 2, st)
         for y in np.arange(s + st / 2, n + st / 2, st)
     ]
+    got = {}
     with ThreadPoolExecutor(3) as ex:
-        for ns in ex.map(one, pts):
+        for ns in ex.map(lambda q: k.rundt(*q), pts):
             for v in ns:
                 got[v["stedsnummer"]] = v
     out = []

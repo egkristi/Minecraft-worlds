@@ -94,3 +94,11 @@ def test_motoren_kjenner_ikke_kildene():
         for n in ast.walk(ast.parse(p.read_text(encoding="utf8"))):
             if isinstance(n, ast.ImportFrom):
                 assert "kilder" not in (n.module or "") and "konfigurasjon" not in (n.module or ""), p.name
+
+
+def test_verktoyene_i_tests_kan_lastes():
+    """De kjøres sjelden, så en flyttet modul ville ellers ikke blitt oppdaget."""
+    import lag_testgrunnlag
+    import testgrunnlag
+
+    assert callable(lag_testgrunnlag.main) and callable(testgrunnlag.hent)

@@ -1,0 +1,26 @@
+# Fra objekttypene i N50 Kartdata til det motoren kjenner. Formatet er beskrevet i docs/lag.md.
+skjema: 1
+filer:
+  - fil: Arealdekke
+    regler:
+      - {type: Innsjø, lag: arealdekke, flate: innsjo}
+      - {type: InnsjøRegulert, lag: arealdekke, flate: innsjo}
+      - {type: Elv, lag: arealdekke, flate: elv}
+      - {type: Myr, lag: arealdekke, flate: wetland}
+      - {type: Skog, lag: arealdekke, flate: wood}
+      - {type: SnøIsbre, lag: arealdekke, flate: bre}
+      - {type: DyrketMark, lag: arealdekke, flate: dyrket}
+      - {type: Steinbrudd, lag: arealdekke, flate: bare_rock}
+      - {type: Rullebane, lag: arealdekke, flate: rullebane}
+  - fil: BygningerOgAnlegg
+    regler:
+      - {type: KaiBrygge, lag: kaier, linje: {man_made: pier}}
+      - {type: Flytebrygge, lag: kaier, linje: {man_made: pier}}
+      - {type: Pir, lag: kaier, linje: {man_made: pier}}
+      - {type: Molo, lag: kaier, linje: {man_made: breakwater}}
+  - fil: Samferdsel
+    regler:
+      - {type: Veglenke, nar: {typeVeg: [sti, barmarksløype]}, lag: stier, linje: {highway: path}}
+      - {type: Veglenke, nar: {typeVeg: traktorveg}, lag: stier, linje: {highway: track}}
+      - {type: Veglenke, nar: {typeVeg: [passasjerferje, bilferje]}, lag: batruter, rute: true}
+      - {type: Veglenke, utelates: Veiene kommer fra vegnettet}

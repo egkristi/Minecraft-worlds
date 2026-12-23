@@ -9,8 +9,8 @@ import pytest
 from shapely.geometry import Point, box, mapping
 
 from minecraft_worlds import bygging, kommando
-from minecraft_worlds.kilder import geonorge
 from minecraft_worlds.kilder.cache import Cache, IkkeFunnet
+from minecraft_worlds.kilder.protokoller import Kommuneinfo
 from minecraft_worlds.konfigurasjon import Konfigurasjonsfeil, les_oppsett
 from minecraft_worlds.motor.rutenett import til_lokal
 from minecraft_worlds.utsnitt import les_utsnitt
@@ -96,10 +96,10 @@ def kommuneinfo(spurt):
 )
 def test_kommunene_i_en_flate(tmp_path, oppsett, flate, ventet):
     spurt = []
-    cache = Cache(tmp_path, kommuneinfo(spurt))
-    assert geonorge.kommuner_i(cache, oppsett.kilder["grenser"], flate) == ventet
+    grenser = Kommuneinfo(oppsett.kilder["grenser"], Cache(tmp_path, kommuneinfo(spurt)))
+    assert grenser.kommuner_i(flate) == ventet
     n = len(spurt)
-    assert geonorge.kommuner_i(cache, oppsett.kilder["grenser"], flate) == ventet
+    assert grenser.kommuner_i(flate) == ventet
     assert len(spurt) == n < 45, "svaret skal ligge i cachen"
 
 

@@ -16,7 +16,7 @@ import pickle
 import shutil
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -24,10 +24,14 @@ from scipy import ndimage as ndi
 from shapely.geometry import box
 
 from .kart.oversikt import oversikt
-from .kilder import bilde, geonorge, hoyde, sjo, stedsnavn
+from .kilder import bilde, sjo, stedsnavn
 from .kilder.cache import Cache
+from .kilder.hoyde import Hoyder
+from .kilder.kart import Kart
+from .kilder.valg import Kildevalg
 from .konfigurasjon import Konfigurasjonsfeil, Oppsett
 from .konfigurasjon.definisjon import omrade
+from .kreditering import brukte
 from .liv import plassering
 from .liv.definisjon import Innhold
 from .logg import log
@@ -36,7 +40,9 @@ from .minecraft.blokker import B
 from .minecraft.region import lagre_objekter, write_region
 from .motor import terreng
 from .motor.bygg import build, samle_objekter
+from .motor.bygninger import koble
 from .motor.kartlag import Kartlag, rettelser
+from .motor.kontrakt import kontroller
 from .motor.omrade import Omrade, Valg
 from .motor.rangering import Terskler
 from .motor.rutenett import Grid, near_grid, til_lokal, upsample
@@ -83,27 +89,18 @@ class Ramme:
         return Grid(self.x0, self.y1, W, H, self.s, self.omr.proj)
 
 
-class Finn:
-    """Leser kartruter fra alle øyenes cache før noe lastes ned på nytt."""
-
-    def __init__(self, cache: Cache, o: Oppsett):
-        self.kilder = o.kilder
-        self.crs = self.kilder["nhm_dtm"].projeksjon
-        self.own, self.dirs = cache.under(o.verden), [cache.mappe / n for n in _detaljer(o).get("oyer", [])]
-
-    def __call__(self, kind, q, res):
-        n = f"{kind}_{res:g}m_{q[0]:.0f}_{q[1]:.0f}.tif"
-        for d in self.dirs:
-            if (d / n).exists():
-                return d / n
-        return hoyde.wcs_tile(self.own, self.kilder[f"nhm_{kind}"], kind, q, res)
-
-
 def _detaljer(o: Oppsett) -> dict:
     return o["utsnitt"].get("full_detalj", {})
 
 
-def plan(o: Oppsett, R: Ramme, finn, geo):
+def kildene(o: Oppsett, R: Ramme, rot: Cache) -> tuple[Kildevalg, Hoyder]:
+    """Kildene for verdenen. Høyderuter som er hentet for øyene, brukes før noe lastes ned på nytt."""
+    grader = til_lokal(R.omr.proj).transform_bounds(*R.rutenett().bounds, 50, direction="INVERSE")
+    kilder = Kildevalg(o, rot, grader)
+    return kilder, Hoyder(kilder, [rot.mappe / n for n in _detaljer(o).get("oyer", [])])
+
+
+def plan(o: Oppsett, R: Ramme, kilder: Kildevalg, finn: Hoyder):
     """Oversikt på 50 m: hva er land, hvilke øyer er hvilke, og hva skal være med."""
     detaljer, fastland = _detaljer(o), o["utsnitt"].get("fastland", {})
     c, belte, kant = 50.0, fastland.get("belte_m", math.inf), max(fastland.get("avrunding_m", 1000), 1)
@@ -141,12 +138,10 @@ def plan(o: Oppsett, R: Ramme, finn, geo):
     from rasterio.features import rasterize
     from shapely.ops import transform
 
-    flate = lambda slag, nr: rasterize(
-        [transform(T.transform, geonorge.omrade(geo, finn.kilder["grenser"], slag, nr))],
-        cg.shape,
-        transform=cg.tr,
-        dtype="uint8",
-    ).astype(bool)
+    def flate(slag, nr):
+        grense = kilder.krev("grenser", lambda k: k.omrade(slag, nr))
+        return rasterize([transform(T.transform, grense)], cg.shape, transform=cg.tr, dtype="uint8").astype(bool)
+
     for nr in detaljer.get("kommuner", []):
         taper[flate("kommuner", nr)] = 1
     for nr in fastland.get("utelat_fylker", []):  # landet slutter ved fylkesgrensen
@@ -174,10 +169,11 @@ def arbeidsmappe(o: Oppsett) -> str:
     return f"_{o.verden}"
 
 
-def inputs(g, cache, finn, P, detail, low):
+def inputs(g, kilder: Kildevalg, finn: Hoyder, P, detail, low):
     cg, _, isl, keep, taper, vekt, _f = P
     near = near_grid(keep, g, cg, 300)
-    dem, chm, frac, flat, roofs = terreng.load_terrain(g, finn, finn.crs, detail, low=low)
+    dem, chm, frac, flat, roofs = terreng.load_terrain(g, finn, finn.crs, detail, use_dom=finn.har_overflate, low=low)
+    kontroller("terreng", dem, g.shape)
     t = upsample(taper, cg, g)
     top = upsample(isl, cg, g) < 0.5
     dem *= t
@@ -185,14 +181,11 @@ def inputs(g, cache, finn, P, detail, low):
     dem[hi] = 1000 + (dem[hi] - 1000) * 0.36  # fastlandstopper over 1000 m dempes for å få plass
     frac &= t > 0.02
     if t.min() < 0.98:
-        chm[t < 0.5] = 0
+        if chm is not None:
+            chm[t < 0.5] = 0
         flat &= t > 0.98
-    try:
-        sea = sjo.load_sea(g, cache, finn.kilder["emodnet"])
-    except Exception as ex:
-        log(f"  uten dybder: {str(ex)[:100]}")
-        sea = np.full(g.shape, np.nan, np.float32)
-    rgb = bilde.load_rgb(g, cache, finn.kilder["satellitt"], None, near)
+    sea = sjo.dybder(g, kilder)
+    rgb = bilde.farger(g, kilder, near)
     return dict(
         dem=dem,
         chm=chm,
@@ -212,23 +205,32 @@ def byggeversjon(o: Oppsett) -> str:
     bygging = o["bygging.meter_per_blokk"], o["bygging"].get("ruter")
     sted = o["utsnitt"], oyer, bygging, o["minecraft.havniva_y"], o["geologi.standard"], o.data.get("kommuner")
     regnemaate = np.__version__, os.environ.get("NPY_DISABLE_CPU_FEATURES")
-    return kildehash(TERRENG, (sted, egne, o.kilder, o.versjon, regnemaate))
+    return kildehash(TERRENG, (sted, egne, o["lag"], _avtrykk(o), o.versjon, regnemaate))
+
+
+def _avtrykk(o: Oppsett) -> list:
+    """Kildene, med innholdet i filene de viser til og ikke hvor filene ligger."""
+    ut = []
+    for k in o.kilder.values():
+        regler = Path(k.oversettelse).read_text(encoding="utf8") if k.oversettelse else ""
+        filer = tuple(f"{Path(f).name} {Path(f).stat().st_size} {Path(f).stat().st_mtime_ns}" for f in k.filer)
+        ut.append(replace(k, oversettelse=regler, filer=filer))
+    return ut
 
 
 def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     """Bygger verdenen, eller bare rutene i --bare-ruter. Gir mappen den ligger i."""
-    kilder, ut, prosesser = oppsett.kilder, oppsett.mappe("ut"), oppsett.prosesser
+    ut, prosesser = oppsett.mappe("ut"), oppsett.prosesser
     R, inn = Ramme.fra(oppsett), Innhold.fra(oppsett)
     omr, S, RUTE, PAD, X0, Y1 = R.omr, R.s, R.rute, R.pad, R.x0, R.y1
     valg = Valg(kantdyp=BAKGRUNN_DYP * S, naboland=True, utsnitt=True)
     cache = root.under(oppsett.verden)
     cache.mappe.mkdir(parents=True, exist_ok=True)
-    finn = Finn(root, oppsett)
+    kilder, finn = kildene(oppsett, R, root)
     G = R.rutenett()
     W, H = G.W, G.H
     log(f"Verden: {W} x {H} blokker, {W // 512} x {H // 512} regioner")
-    geo = root.under("geonorge")
-    P = cg, dem50, isl, keep, taper, vekt, fin = plan(oppsett, R, finn, geo)
+    P = cg, dem50, isl, keep, taper, vekt, fin = plan(oppsett, R, kilder, finn)
     prove = "_prove" if a.bare_ruter else ""
     navn, tmp = oppsett.verdensmappe + prove, ut / (arbeidsmappe(oppsett) + prove)
     ferdig = ut / navn
@@ -245,7 +247,7 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     log(f"Versjon {versjon}, {len(stat)} ruter ferdige fra før")
 
     log("Stedsnavn")
-    names = stedsnavn.fetch_names(G, cache, kilder["stedsnavn"])
+    names = stedsnavn.navn(G, kilder)
     bygd = np.zeros(cg.shape, bool)
     rad = {"By": 2600, "Tettsted": 1500, "Tettbebyggelse": 900, "Bygdelag (bygd)": 600, "Grend": 600}
     for x, y, t in names:
@@ -262,19 +264,22 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     detalj = fin | bygd
     log(f"  {len(names)} navn, bygder på fastlandet med full detalj: {bygd.sum() * cg.s**2 / 1e6:.0f} km²")
 
-    log("Veier, bygninger, breer og kaier fra Kartverket")
-    kommuner = oppsett.data.get("kommuner")
-    if not kommuner:
-        w, s, e, n = til_lokal(omr.proj).transform_bounds(*G.bounds, 50, direction="INVERSE")
-        kommuner = geonorge.kommuner_i(geo, kilder["grenser"], box(w, s, e, n))
-    kart = geonorge.Kart(geo, kilder, kommuner, omr.proj)
+    log("Veier, bygninger, breer og kaier")
+    boks = kilder.sted
+    assert boks
+    kommuner = oppsett.data.get("kommuner") or kilder.forste("grenser", lambda k: k.kommuner_i(box(*boks)))
+    kart = Kart(kilder, kommuner, omr.proj, boks, stort=True)
+    if kart.feilet:
+        raise RuntimeError(
+            f"Fikk ikke {', '.join(sorted(kart.feilet))}. Prøv igjen senere. Det som er ferdig, brukes da."
+        )
 
     def objekter(g, tak):
         """Alt av kartdata, hus, navn og egne rettelser i ett rutenett."""
         w, s, e, n = g.bounds
         o = Kartlag()
         o.pts = [q for q in names if w < q[0] < e and s < q[1] < n]
-        tak, typ = geonorge.bygninger(tak, kart.felt(o, g))
+        tak, typ = koble(tak, kart.felt(o, g))
         fjern = [p for fil in oppsett.data.get("rettelser", []) for p in rettelser(o, fil, omr.proj)]
         egne = o.poly.get("building", [])
         ok = [
@@ -282,15 +287,14 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
             for i, p in enumerate(tak)
             if not any(q.intersects(p) for q in fjern) and not any(q.intersects(p) for q in egne)
         ]
-        o.poly["building"], o.hustype = egne + [tak[i] for i in ok], [0] * len(egne) + [typ[i] for i in ok]
-        o.poly.setdefault("bre", [])
+        o.poly["building"], o.hustype = egne + [tak[i] for i in ok], ["ukjent"] * len(egne) + [typ[i] for i in ok]
         return o
 
     ref = cache.mappe / f"felles_{versjon}.pkl"
     if not ref.exists():  # felles terskler og bekker fra hele området, fire ganger så grovt
         log(f"Felles terskler på {4 * S:g} m")
         g = Grid(X0, Y1, W // 4, H // 4, 4 * S, omr.proj)
-        D, _r = inputs(g, cache, finn, P, lambda b: False, near_grid(keep, g, cg, 400))
+        D, _r = inputs(g, kilder, finn, P, lambda b: False, near_grid(keep, g, cg, 400))
         felles = Terskler()
         build(g, Kartlag(), D, None, None, cg, omr, valg, np.random.default_rng(1), felles)
         ref.write_bytes(pickle.dumps(felles.funnet))
@@ -326,7 +330,7 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
                 stat[key] = dict(antall=[0, 0, 0], filer=[])
             continue
         log(f"=== Rute {key} ({blocks.index((i, j)) + 1}/{len(blocks)})")
-        D, roofs = inputs(g, cache, finn, P, near_grid(detalj, g, cg, 150), near_grid(keep, g, cg, 300))
+        D, roofs = inputs(g, kilder, finn, P, near_grid(detalj, g, cg, 150), near_grid(keep, g, cg, 300))
         o = objekter(g, roofs)
         L = build(g, o, D, None, None, cg, omr, valg, np.random.default_rng(1000 + i * 100 + j), terskler)
         objs, signs, lagene = samle_objekter(L), L.skilt, L.ferdig()
@@ -379,11 +383,12 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     if a.bare_terreng:
         return world
     ov["vekt"] = upsample(vekt, cg, Grid(X0, Y1, W // 2, H // 2, 2 * S, omr.proj)) > 0.02
-    sp = plassering.fullfor(omr, oppsett, inn, G, ov, names, world, tmp, tall, kart.ruter)
+    sp = plassering.fullfor(omr, oppsett, inn, G, ov, names, world, tmp, tall, kart.ruter, brukte(kilder))
     oversikt(
         omr,
         oppsett,
         inn.tekster,
+        kilder,
         G,
         cg,
         dem50,

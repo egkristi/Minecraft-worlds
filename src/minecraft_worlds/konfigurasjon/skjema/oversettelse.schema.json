@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "oversettelse.schema.json",
+  "title": "Fra objekttypene i et datasett til det motoren kjenner",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "skjema",
+    "filer"
+  ],
+  "properties": {
+    "skjema": {
+      "const": 1,
+      "description": "Versjonen av formatet. Bare 1 finnes."
+    },
+    "filer": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Filene som leses.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "regler"
+        ],
+        "properties": {
+          "fil": {
+            "type": "string",
+            "minLength": 1,
+            "description": "En del av filnavnet. Utelates når datasettet bare har én fil."
+          },
+          "bro_nar": {
+            "type": "object",
+            "description": "Egenskapene en linje på bro har. Da brukes høyden fra kartet.",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "regler": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Den første regelen som passer, gjelder.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Navnet på objekttypen i datasettet."
+                },
+                "nar": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "description": "Egenskapene objektet må ha. En liste betyr én av dem.",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    ],
+                    "description": "Skriv en verdi som tekst, eller en liste med tekster."
+                  }
+                },
+                "lag": {
+                  "enum": [
+                    "arealdekke",
+                    "veier",
+                    "stier",
+                    "kaier",
+                    "batruter",
+                    "bygninger"
+                  ],
+                  "description": "Kartlaget objektet hører til."
+                },
+                "flate": {
+                  "enum": [
+                    "innsjo",
+                    "elv",
+                    "water",
+                    "wetland",
+                    "wood",
+                    "bre",
+                    "dyrket",
+                    "bare_rock",
+                    "scree",
+                    "rullebane"
+                  ],
+                  "description": "Det flaten blir til."
+                },
+                "linje": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 1,
+                  "additionalProperties": false,
+                  "description": "Det linjen blir til.",
+                  "properties": {
+                    "highway": {
+                      "enum": [
+                        "primary",
+                        "secondary",
+                        "tertiary",
+                        "service",
+                        "track",
+                        "footway",
+                        "path"
+                      ],
+                      "description": "Hva slags vei."
+                    },
+                    "man_made": {
+                      "enum": [
+                        "pier",
+                        "breakwater"
+                      ],
+                      "description": "Kai eller molo."
+                    }
+                  }
+                },
+                "rute": {
+                  "const": true,
+                  "description": "Linjen er en båtrute."
+                },
+                "hus": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Egenskapen som har bygningstypen."
+                },
+                "utelates": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Hvorfor objektet ikke er med."
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "lag",
+                    "flate"
+                  ]
+                },
+                {
+                  "required": [
+                    "lag",
+                    "linje"
+                  ]
+                },
+                {
+                  "required": [
+                    "lag",
+                    "rute"
+                  ]
+                },
+                {
+                  "required": [
+                    "lag",
+                    "hus"
+                  ]
+                },
+                {
+                  "required": [
+                    "utelates"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "hus": {
+      "type": "array",
+      "description": "Fra bygningstype til hus. Den første som passer, gjelder.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fra",
+          "til",
+          "blir",
+          "mal_m"
+        ],
+        "properties": {
+          "fra": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Laveste bygningstype."
+          },
+          "til": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Høyeste bygningstype."
+          },
+          "blir": {
+            "enum": [
+              "ukjent",
+              "bolig",
+              "hytte",
+              "gamme",
+              "naust",
+              "fjos",
+              "storbygg",
+              "kirke",
+              "kapell"
+            ],
+            "description": "Slaget hus motoren bygger."
+          },
+          "mal_m": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "description": "Grunnflaten i meter, for eksempel [9, 11]."
+          }
+        }
+      }
+    }
+  }
+}

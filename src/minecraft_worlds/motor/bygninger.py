@@ -61,6 +61,42 @@ def find_roofs(a, chm, tr, crs, proj):
     return out
 
 
+def koble(tak, punkt):
+    """Kobler tak fra laserdata med registrerte bygninger: (flater, slags hus). punkt er (x, y, slags hus, bredde, dybde).
+
+    Tak uten et bygningspunkt innen 45 m er som regel steinblokker og tas bort. Bygninger uten målt tak får grunnflaten som er oppgitt."""
+    from shapely import STRtree
+    from shapely.geometry import Point, box
+
+    if not len(punkt):
+        return list(tak), ["ukjent"] * len(tak)
+    P = [Point(x, y) for x, y, *_ in punkt]
+    tak = list(tak)
+    typ = ["ukjent"] * len(tak)
+    brukt = np.zeros(len(P), bool)
+    if tak:
+        nær = STRtree(P)
+        behold = []
+        for i, p in enumerate(tak):
+            c = nær.query(p, predicate="dwithin", distance=6)
+            if len(c):
+                j = min(c, key=lambda q: P[q].distance(p.centroid))
+                typ[i] = punkt[j][2]
+                brukt[c] = True
+                behold.append(i)
+            elif len(nær.query(p, predicate="dwithin", distance=45)):
+                behold.append(i)
+        tak, typ = [tak[i] for i in behold], [typ[i] for i in behold]
+    for j in np.flatnonzero(~brukt):
+        t, a, b = punkt[j][2:]
+        x, y = P[j].x, P[j].y
+        if j % 2:
+            a, b = b, a
+        tak.append(box(x - a / 2, y - b / 2, x + a / 2, y + b / 2))
+        typ.append(t)
+    return tak, typ
+
+
 def hus(L):
     """Bygger husene med vegger og saltak. Gir antallet."""
     from rasterio.features import rasterize
@@ -101,19 +137,19 @@ def hus(L):
         wz, wx = np.nonzero(fp & ~inner)
         q = max(1, round(28 / s))
         strand = see[max(0, z0 - q) : z1 + q, max(0, x0 - q) : x1 + q].any()
-        ty_ = hustype[k] if k < len(hustype) else 0
-        tak = B["deepslate_tiles"]  # bygningstype fra Matrikkelen
-        if ty_ in (671, 672):
-            wl = B["white_concrete"]  # kirke, kapell
-        elif ty_ == 172:
+        slag = hustype[k] if k < len(hustype) else "ukjent"
+        tak = B["deepslate_tiles"]
+        if slag in ("kirke", "kapell"):
+            wl = B["white_concrete"]
+        elif slag == "gamme":
             wl, tak = B["spruce_planks"], B["moss_block"]  # gamme og koie, med torvtak
-        elif 160 < ty_ < 172:
-            wl = B["spruce_planks"]  # hytte
-        elif ty_ == 183 or 240 < ty_ < 250:
-            wl = B["red_terracotta"]  # naust, sjøhus, fjøs
-        elif ty_ >= 200:
+        elif slag == "hytte":
+            wl = B["spruce_planks"]
+        elif slag in ("naust", "fjos"):
+            wl = B["red_terracotta"]
+        elif slag == "storbygg":
             wl = B["light_gray_concrete"]  # industri, butikk, skole, offentlig
-        elif 100 < ty_ < 160:
+        elif slag == "bolig":
             wl = walls[int(abs(p.centroid.x) * 7 + abs(p.centroid.y) * 13) % len(walls)]
         elif p.area < 140 and strand:
             wl = B["red_terracotta"]  # naust og sjøhus
@@ -134,7 +170,7 @@ def hus(L):
             add(rx + x0, y + i, rz + z0, tak)
             lay = ndi.binary_erosion(lay)
             i += 1
-        if ty_ == 671:  # kirketårn i den ene enden
+        if slag == "kirke":  # kirketårn i den ene enden
             n_ = max(1, round(5 / s)) + 1
             tz_, tx_ = (v[: n_ * n_] for v in np.mgrid[z0 : z0 + n_, x0 : x0 + n_].reshape(2, -1))
             for i in range(1, hw + 5):

@@ -6,7 +6,7 @@ Alt som kan velges, står i YAML-filer. Feil i dem oppdages før noe lastes ned,
 |---|---|
 | [`configuration.yaml`](../configuration.yaml) | Felles valg: mapper, Minecraft-versjon, målestokk og hvor hardt kildene spørres |
 | [`verdener/<navn>/verden.yaml`](../verdener/stjernoya/verden.yaml) | Ett sted: hva som er med, geologi og rettelser |
-| [`landprofiler/norge/kilder.yaml`](../src/minecraft_worlds/landprofiler/norge/kilder.yaml) | Kartkildene i Norge: adresser, datasett, projeksjon, lisens og kreditering |
+| [`landprofiler/norge/kilder.yaml`](../src/minecraft_worlds/landprofiler/norge/kilder.yaml) | Kartkildene i Norge, og hvilke som gir hvert [kartlag](lag.md) |
 
 ## Se hva som gjelder
 
@@ -17,9 +17,9 @@ uv run minecraft-worlds vis stjernoya --skala 2
 ```text
 navn                       Stjernøya   verdener/stjernoya/verden.yaml, linje 3
 bygging.meter_per_blokk    2           kommandolinjen
-bygging.fro                960         configuration.yaml, linje 23
-minecraft.versjon          1.21.1      configuration.yaml, linje 16
-kilder.n50.cachenavn       n50         landprofiler/norge/kilder.yaml, linje 31
+bygging.fro                960         configuration.yaml, linje 22
+minecraft.versjon          1.21.1      configuration.yaml, linje 15
+kilder.n50.cachenavn       n50         landprofiler/norge/kilder.yaml, linje 50
 ```
 
 ## Hvilken verdi som vinner
@@ -29,6 +29,7 @@ Det siste stedet en verdi er satt, gjelder:
 **standard** → **landprofil** → **`configuration.yaml`** → **verdener det arves fra** → **verdenen** → **kommandolinjen**
 
 - Standardverdiene står i skjemaene. Adresser, versjoner og mapper har ingen standard og må stå i en fil.
+- `kilder`, `lag` og `lisenser` kan endres i alle filene, også for én verden. Se [lag.md](lag.md#bruke-en-annen-kilde-ett-sted).
 - Lister erstattes. Unntaket er `geologi.soner`, `geologi.funn` og `rettelser`: der settes filene fra verdenene det arves fra, etter de egne.
 - `navn`, `mappe`, `arver`, `utsnitt`, `kommuner`, `kontroll`, `start`, `liv`, `batruter`, `reisemal`, `tekster` og `kart` gjelder ett sted og arves ikke. Ellers ville Rognsund fått arealkontrollen til Sørøya.
 - Får `utsnitt` en ny `type`, byttes hele blokken ut.

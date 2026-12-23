@@ -37,7 +37,8 @@
               "geonorge_nedlasting",
               "kommuneinfo",
               "stedsnavn",
-              "overpass"
+              "overpass",
+              "lokal_fil"
             ],
             "description": "Hvordan tjenesten snakker."
           },
@@ -88,6 +89,60 @@
             "type": "string",
             "description": "Teksten kilden ber om.",
             "minLength": 1
+          },
+          "gjelder": {
+            "type": "object",
+            "description": "Området kilden dekker, i grader. Utenfor brukes neste kilde.",
+            "properties": {
+              "vest": {
+                "$ref": "felles.schema.json#/$defs/lon"
+              },
+              "sor": {
+                "$ref": "felles.schema.json#/$defs/lat"
+              },
+              "ost": {
+                "$ref": "felles.schema.json#/$defs/lon"
+              },
+              "nord": {
+                "$ref": "felles.schema.json#/$defs/lat"
+              }
+            },
+            "required": [
+              "vest",
+              "sor",
+              "ost",
+              "nord"
+            ],
+            "additionalProperties": false
+          },
+          "oversettelse": {
+            "type": "string",
+            "pattern": "^[^/\\\\]+\\.yaml$",
+            "description": "Filen med regler for objekttypene, i samme mappe."
+          },
+          "akser": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Navnene tjenesten har på aksene mot øst og mot nord."
+          },
+          "filer": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "GeoTIFF-filer, regnet fra mappen denne filen ligger i."
+          },
+          "merknad": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Noe som må stå sammen med krediteringen."
           }
         },
         "required": [
@@ -115,9 +170,12 @@
                 "protokoll": true,
                 "lisens": true,
                 "kreditering": true,
+                "gjelder": true,
+                "merknad": true,
                 "tjener": true,
                 "dekning": true,
-                "projeksjon": true
+                "projeksjon": true,
+                "cachenavn": true
               },
               "required": [
                 "tjener",
@@ -144,14 +202,19 @@
                 "protokoll": true,
                 "lisens": true,
                 "kreditering": true,
+                "gjelder": true,
+                "merknad": true,
                 "tjener": true,
                 "dekning": true,
-                "projeksjon": true
+                "projeksjon": true,
+                "akser": true,
+                "cachenavn": true
               },
               "required": [
                 "tjener",
                 "dekning",
-                "projeksjon"
+                "projeksjon",
+                "akser"
               ],
               "additionalProperties": false
             }
@@ -173,6 +236,8 @@
                 "protokoll": true,
                 "lisens": true,
                 "kreditering": true,
+                "gjelder": true,
+                "merknad": true,
                 "tjener": true,
                 "lag": true,
                 "projeksjon": true,
@@ -204,16 +269,19 @@
                 "protokoll": true,
                 "lisens": true,
                 "kreditering": true,
+                "gjelder": true,
+                "merknad": true,
                 "tjener": true,
                 "datasett": true,
                 "projeksjon": true,
+                "oversettelse": true,
                 "cachenavn": true
               },
               "required": [
                 "tjener",
                 "datasett",
                 "projeksjon",
-                "cachenavn"
+                "oversettelse"
               ],
               "additionalProperties": false
             }
@@ -235,6 +303,8 @@
                 "protokoll": true,
                 "lisens": true,
                 "kreditering": true,
+                "gjelder": true,
+                "merknad": true,
                 "tjener": true
               },
               "required": [
@@ -260,6 +330,8 @@
                 "protokoll": true,
                 "lisens": true,
                 "kreditering": true,
+                "gjelder": true,
+                "merknad": true,
                 "tjener": true
               },
               "required": [
@@ -285,6 +357,8 @@
                 "protokoll": true,
                 "lisens": true,
                 "kreditering": true,
+                "gjelder": true,
+                "merknad": true,
                 "tjenere": true
               },
               "required": [
@@ -292,15 +366,148 @@
               ],
               "additionalProperties": false
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "protokoll": {
+                  "const": "lokal_fil"
+                }
+              },
+              "required": [
+                "protokoll"
+              ]
+            },
+            "then": {
+              "properties": {
+                "beskrivelse": true,
+                "protokoll": true,
+                "lisens": true,
+                "kreditering": true,
+                "gjelder": true,
+                "merknad": true,
+                "filer": true,
+                "projeksjon": true,
+                "cachenavn": true
+              },
+              "required": [
+                "filer"
+              ],
+              "additionalProperties": false
+            }
           }
         ]
+      }
+    },
+    "lag": {
+      "type": "object",
+      "description": "Kildene for hvert kartlag. Den første som dekker stedet, brukes, og de neste fyller hull. En tom liste slår laget av.",
+      "additionalProperties": false,
+      "properties": {
+        "terreng": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "overflate": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "sjobunn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "bilde": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "arealdekke": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "veier": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "stier": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "kaier": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "batruter": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "bygninger": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "stedsnavn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "grenser": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        }
       }
     }
   },
   "required": [
     "skjema",
     "navn",
-    "kilder"
+    "kilder",
+    "lag"
   ],
   "additionalProperties": false
 }

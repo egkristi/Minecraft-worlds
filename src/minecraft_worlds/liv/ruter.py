@@ -228,7 +228,7 @@ def stilling(plan, t):
 
 def lag(ruter, linjer, G, T, sjo, logg=print):
     """Alle rutene: (navn, modell, antall båter, plan, runde, stopp i blokker)."""
-    N, ut = nett([q[1] for q in linjer]), []  # linjer: (slag, punkter) fra kartdata.py
+    N, ut = nett(linjer), []  # linjer: punktene i hver rutelinje, fra kart.py
     for q in ruter:
         navn, modell, v, n, stopp = q.navn, q.modell, q.fart, q.antall, q.stopp
         try:

@@ -8,6 +8,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Hvert kartlag har en liste over kilder i `kilder.yaml`. Den første som dekker stedet, brukes, og de neste fyller hull. En verden kan ha egne kilder, også egne GeoTIFF-filer. Et nytt datasett på en kjent protokoll trenger bare en oppføring og en tabell. Se `docs/lag.md`. (AP-40)
+- Kilder med lisenser som ikke er godtatt, blir avvist. Bilder fra 2024 velges med `--bilde satellitt_2024 --tillat-lisens CC-BY-NC-SA-4.0`. (AP-40)
+- Loggen viser objekttyper som lastes ned uten å bli brukt. (AP-40)
 - Fasit: et avtrykk av innholdet i hver chunk, som sier hvilke blokker som er ulike og hvor. Dekker en oppdiktet øy, Pollen i 1:4 og 1:1, og to byggeruter av Rognsund med dyr og båter. Se `docs/fasit.md`. (AP-36)
 - Låste versjoner av bibliotekene i `uv.lock`, og prøvebygg av enkelte byggeruter av Rognsund med `--bare-ruter`. (AP-36)
 - `configuration.yaml` med felles valg, og `kilder.yaml` med adresser, datasett og lisens for de norske kartkildene. Feil oppdages før noe lastes ned, og meldingen sier fil, linje og hva som er ventet. Se `docs/konfigurasjon.md`. (AP-38)
@@ -23,6 +26,10 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- `KILDER.txt` og `verden.json` lages av kildene som faktisk ga data, og sier fra når en lisens har vilkår som følger med. Fasiten er oppdatert for disse to filene. Alt annet i verdenene er likt. (AP-40)
+- Stedsnavn og kommunegrenser hentes fra `api.kartverket.no`, som Kartverket har anbefalt siden 2023. (AP-40)
+- Svarer ikke én av tjenestene, erstattes bare lagene den gir. Før ble alt kartgrunnlaget byttet med OpenStreetMap. (AP-40)
+- `--dem` legges oppå den nasjonale høydemodellen, så trærne og husene blir med. Før erstattet den alt. `--bildelag` er byttet med `--bilde`. (AP-40)
 - Stjernøya, Seiland, Sørøya og Rognsund ligger i `verdener/`, med uendrede verdier. Bergartssoner og funn er GeoJSON, og dyr, båter, ruter, reisemål og tekster for Rognsund er YAML. Egne rettelser er flyttet fra `rettelser/` til mappen til verdenen. Ingen steder nevnes lenger i koden. (AP-39)
 - Et flagg som ikke gjelder for verdenen, stopper byggingen. Før ble `--bare-ruter` avvist for øyene, men uten forklaring. (AP-39)
 - `minecraft-worlds kontroller` må få navnet på verdenen. (AP-39)

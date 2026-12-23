@@ -13,28 +13,31 @@ import time
 
 import numpy as np
 from scipy import ndimage as ndi
+from shapely.geometry import box
 
 from . import samlet as S
-from .kilder import geonorge
 from .kilder.cache import Cache
+from .kilder.gml import objekter
 from .konfigurasjon import Konfigurasjonsfeil
 from .valg import legg_til, nett, oppsett_fra
 
 
-def les(geo, n50, kommuner, G):
+def les(n50, kommuner, G):
     """Høydepunkter (x, z, moh.) og kystpunkter (x, z) fra N50, i blokker."""
     from pyproj import Transformer
 
-    T = Transformer.from_crs("EPSG:25833", G.proj, always_xy=True).transform
+    T = Transformer.from_crs(n50.kilde.projeksjon, G.proj, always_xy=True).transform
     hp, ky = [], []
     for k in kommuner:
-        m = geonorge.hent(geo, n50, k)
-        for _, e, g in geonorge.objekter(next(m.glob("*Hoyde*.gml")), {"Terrengpunkt", "TrigonometriskPunkt"}):
+        m = n50.hent(k)
+        if m is None:
+            continue
+        for _, e, g in objekter(next(m.glob("*Hoyde*.gml")), {"Terrengpunkt", "TrigonometriskPunkt"}):
             z = next((float(e[q]) for q in ("høyde", "hoyde") if q in e), None)
             p = next((q[1] for q in g if q[0] == "punkt"), None)
             if z is not None and p is not None:
                 hp.append((*(float(v) for v in G.cell(*T(p[0], p[1]))), z))
-        for _, _e, g in geonorge.objekter(next(m.glob("*Arealdekke*.gml")), {"Kystkontur"}):
+        for _, _e, g in objekter(next(m.glob("*Arealdekke*.gml")), {"Kystkontur"}):
             for q in g:
                 if q[0] == "linje":
                     x, y = T(q[1][:, 0], q[1][:, 1])
@@ -50,17 +53,23 @@ def main(argv=None):
     o = oppsett_fra(a, a.verden)
     if o["utsnitt.type"] != "ramme":
         raise Konfigurasjonsfeil(f"{o['navn']} bygges i ett stykke. Kontrollen virker bare for verdener i ruter ennå.")
-    ut, kilder, rot = o.mappe("ut"), o.kilder, Cache(o.mappe("cache"), nett(o))
+    ut, rot = o.mappe("ut"), Cache(o.mappe("cache"), nett(o))
     R = S.Ramme.fra(o)
     G, hav = R.rutenett(), R.omr.hav
+    kilder, finn = S.kildene(o, R, rot)
     W, H = G.W, G.H
     tmp = ut / S.arbeidsmappe(o)
     g, w = (np.load(tmp / f"o_{k}.npy", mmap_mode="r") for k in ("ground", "water"))
     d = json.loads((tmp / "kart.json").read_text(encoding="utf8"))
-    hp, ky = les(rot.under("geonorge"), kilder["n50"], o["kommuner"], G)
+    n50 = kilder.objekter.get("n50")
+    if n50 is None:
+        raise Konfigurasjonsfeil(f"{o['navn']}: kontrollen måler mot n50, som ikke er med i lag.")
+    boks = kilder.sted
+    kommuner = o.data.get("kommuner") or kilder.krev("grenser", lambda k: k.kommuner_i(box(*boks)))
+    hp, ky = les(n50, kommuner, G)
     r = []
     feil = []
-    P = S.plan(o, R, S.Finn(rot, o), rot.under("geonorge"))
+    P = S.plan(o, R, kilder, finn)
     cg, taper, fin = P[0], P[4], P[6]
     inn = lambda a, m=8: a[(a[:, 0] > m) & (a[:, 1] > m) & (a[:, 0] < W - m) & (a[:, 1] < H - m)]
     c = lambda lag, a: lag[

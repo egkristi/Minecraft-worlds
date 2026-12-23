@@ -164,7 +164,7 @@ flowchart LR
 | [`verdener/`](verdener/) | Stedene som kan bygges, én mappe for hvert: utsnitt, geologi, rettelser, dyr, båtruter og reisemål |
 | `src/minecraft_worlds/enkel.py`, `samlet.py` | Bygger ett sted i ett stykke, eller en stor verden i ruter |
 | … `motor/` | Terreng, vann, bergarter, vegetasjon, veier, hus og skilt. Kjenner ingen steder og ingen kartkilder |
-| … `kilder/` | Henter fra Kartverket, EMODnet, EOX og OpenStreetMap, gjennom en lokal cache |
+| … `kilder/` | Velger kilde for hvert kartlag, og henter gjennom en lokal cache. Nye datasett på en kjent protokoll trenger ingen kode |
 | … `minecraft/` | Blokker, NBT, regionfiler og `level.dat` |
 | … `liv/` | Dyr, båter, datapakken og reiseboka, og tidsplanene båtene følger |
 | … `kart/` | Kartbilder, data til nettkartet, og omregning mellom GPS og Minecraft |
@@ -180,6 +180,7 @@ flowchart LR
 | [`docs/fasit.md`](docs/fasit.md) | Slik kontrolleres det at en verden er uendret |
 | [`docs/konfigurasjon.md`](docs/konfigurasjon.md) | Hva som kan velges, og hvilken verdi som vinner |
 | [`docs/rettelser.md`](docs/rettelser.md) | Slik retter du et hus, en vei eller et skilt |
+| [`docs/lag.md`](docs/lag.md) | Hvilke kartlag motoren bruker, og hvordan du bytter kilde |
 | [`docs/kilder.md`](docs/kilder.md) | Kartkildene: vilkår, oppløsning og hva som er målt |
 | [`AGENTS.md`](AGENTS.md) | Regler for KI-agenter som arbeider i repoet |
 | [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), `LICENSES/` | Lisensene, og hvem som skal krediteres |

@@ -19,8 +19,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-40 Kilderegister og Norgesprofil](#ap-40-kilderegister-og-norgesprofil) | v2.2 | Stor | Klar |
-| [AP-41 Lokal cache med kontroll](#ap-41-lokal-cache-med-kontroll) | v2.2 | Stor | Etter AP-40 |
+| [AP-41 Lokal cache med kontroll](#ap-41-lokal-cache-med-kontroll) | v2.2 | Stor | Klar |
 | [AP-42 Hente og bygge hver for seg](#ap-42-hente-og-bygge-hver-for-seg) | v2.2 | Middels | Etter AP-41 |
 | [AP-01 Parameterne inn i byggemanifestet](#ap-01-parameterne-inn-i-byggemanifestet) | v2.2 | Liten | Etter AP-42 |
 | [AP-43 Samlede områder i motoren](#ap-43-samlede-områder-i-motoren) | v2.2 | Stor | Etter AP-42 |
@@ -38,11 +37,11 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-10 Oter og fiskestimer](#ap-10-oter-og-fiskestimer) | v2.4 | Liten | Etter AP-02 |
 | [AP-11 Flere fartøy](#ap-11-flere-fartøy) | v2.4 | Liten | Klar |
 | [AP-12 Historisk skipstrafikk fra AIS](#ap-12-historisk-skipstrafikk-fra-ais) | v2.4 | Stor | Venter på data |
-| [AP-13 Bergarter fra NGU](#ap-13-bergarter-fra-ngu) | v2.5 | Middels | Etter AP-40 |
-| [AP-14 Nyere satellittbilder](#ap-14-nyere-satellittbilder) | v2.5 | Middels | Etter AP-40 |
-| [AP-15 Skog, myr og elver](#ap-15-skog-myr-og-elver) | v2.5 | Middels | Etter AP-40 |
-| [AP-16 Strand og undervannslandskap](#ap-16-strand-og-undervannslandskap) | v2.5 | Middels | Etter AP-40 |
-| [AP-17 Kulturminner i kartet og verdenen](#ap-17-kulturminner-i-kartet-og-verdenen) | v2.5 | Liten | Etter AP-40 |
+| [AP-13 Bergarter fra NGU](#ap-13-bergarter-fra-ngu) | v2.5 | Middels | Klar |
+| [AP-14 Nyere satellittbilder](#ap-14-nyere-satellittbilder) | v2.5 | Middels | Klar |
+| [AP-15 Skog, myr og elver](#ap-15-skog-myr-og-elver) | v2.5 | Middels | Klar |
+| [AP-16 Strand og undervannslandskap](#ap-16-strand-og-undervannslandskap) | v2.5 | Middels | Klar |
+| [AP-17 Kulturminner i kartet og verdenen](#ap-17-kulturminner-i-kartet-og-verdenen) | v2.5 | Liten | Klar |
 | [AP-18 Vinterutgave av Rognsund](#ap-18-vinterutgave-av-rognsund) | v2.6 | Stor | Etter AP-04 |
 | [AP-19 Høstutgave](#ap-19-høstutgave) | v2.6 | Middels | Etter AP-18 |
 | [AP-20 Tåke, snøstorm og tidevann](#ap-20-tåke-snøstorm-og-tidevann) | v2.6 | Stor | Ikke avklart |
@@ -60,7 +59,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Etter AP-01 |
 
-**Foreslått start:** [AP-40](#ap-40-kilderegister-og-norgesprofil), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
+**Foreslått start:** [AP-41](#ap-41-lokal-cache-med-kontroll), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
 
 ## v2.2: Kode og definisjoner hver for seg
 
@@ -74,11 +73,9 @@ Tallene og vilkårene planen bygger på, er målt eller lest hos kilden 23. dese
 
 | Hva | Hvor | Skal til |
 |---|---|---|
-| Fra N50, NVDB og Matrikkelen til egne typer | `kilder/geonorge.py` | Landprofilen |
 | Bjørk overalt, trær under 16 m og under 420 moh., snø over 200 m | `motor/overflate.py`, `motor/vegetasjon.py` | Landskapsregler med verdi per område |
 | Hav utenfor kartkanten | `minecraft/niva.py` | Valg per område |
 | Demping av topper over 1000 m på fastlandet | `samlet.py` | `verdener/rognsund/` |
-| Kreditering som fast tekst | `enkel.py`, `kart/oversikt.py` | Lages av kildene som ble brukt |
 | Listen over verdener i kartet | `docs/index.html` 34 | Lages av `verdener/` |
 
 ### Tre lag
@@ -164,8 +161,6 @@ landskap:
 **Felles valg** ligger i [`configuration.yaml`](configuration.yaml). Disse nøklene kommer når det finnes kode som bruker dem. Fristene er forslag, og valgt etter hvor ofte kildene sier at de oppdateres:
 
 ```yaml
-lisenser:                           # AP-40
-  tillatt: [CC-BY-4.0, NLOD-1.0, NLOD-2.0, ODbL-1.0]   # ikke-kommersielle kilder må velges uttrykkelig
 kilder:                             # AP-41
   n50: {kontroller_etter_dager: 30}
   bygningspunkt: {kontroller_etter_dager: 30}
@@ -175,21 +170,7 @@ kilder:                             # AP-41
   nhm_dtm: {kontroller_etter_dager: 365}
 ```
 
-**Kildene** er beskrevet i [`landprofiler/norge/kilder.yaml`](src/minecraft_worlds/landprofiler/norge/kilder.yaml). Fra AP-40 ber motoren om et *lag*, for eksempel `terreng`, og får det på samme form uansett kilde. Da kommer dette i tillegg:
-
-```yaml
-kilder:
-  n50:
-    enhet: kommune
-    oversettelse: n50.yaml          # Innsjø → vann, Myr → myr, SnøIsbre → bre
-  nhm_dtm:
-    enhet: {rute_m: 2000, overlapp_m: 8}
-lag:                                # første kilde som dekker stedet, brukes. Neste fyller hull
-  terreng: [nhm_dtm]
-  arealdekke: [n50, osm]
-  sjobunn: [emodnet]
-  berggrunn: [omradets_soner]
-```
+**Kildene** er beskrevet i [`kilder.yaml`](src/minecraft_worlds/landprofiler/norge/kilder.yaml), og motoren ber om et *lag* uansett hvor det kommer fra. Se [docs/lag.md](docs/lag.md).
 
 ### Slik utvides det
 
@@ -227,7 +208,7 @@ lag:                                # første kilde som dekker stedet, brukes. N
 
 ```mermaid
 flowchart LR
-    A40[AP-40<br/>Kilder] --> A41[AP-41<br/>Cache] --> A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
+    A41[AP-41<br/>Cache] --> A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
     A42 --> A01[AP-01<br/>Manifest]
     A46[AP-46<br/>Nettstedet]
 ```
@@ -250,35 +231,11 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 - [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
 
-### AP-40 Kilderegister og Norgesprofil
-
-**Mål:** Motoren ber om et lag. Landprofilen avgjør hvor det kommer fra.
-
-**Størrelse:** Stor. **Status:** Klar.
-
-**Leveranse**
-
-- En kontrakt for hvert lag: form, enhet, projeksjon, høydegrunnlag og hva som betyr «ingen data».
-- Protokollene som er i bruk: Geonorge-nedlasting, WCS, WMTS, stedsnavn, kommuneinfo, Overpass og lokal fil.
-- Geonorge-klienten leser adressene fra `capabilities` og sender dem ikke fast. Kartverket, NGU og NIBIO bruker samme protokoll på ulike adresser.
-- Dagens kilder flyttet, og tabellene fra N50, NVDB og Matrikkelen som data.
-- Valg av kilde per lag: dekning på stedet, gyldig svar og tillatt lisens, i den rekkefølgen profilen sier. Hull fylles av neste kilde.
-- At et datasett mangler for en kommune, er «ingen data» og ikke en feil. Sjøkartet har 231 kommuner, N50 har 357.
-- Kreditering lages av kildene som faktisk ble brukt, og havner i `KILDER.txt`.
-- Objekttyper som lastes ned uten å bli brukt, telles og vises i loggen.
-
-**Ferdig når**
-
-- [ ] En oppdiktet kilde på en kjent protokoll legges til i en test uten ny Python-kode.
-- [ ] En kilde med ikke-kommersiell lisens blir avvist hvis den ikke er valgt uttrykkelig.
-- [ ] Adressene er byttet til `api.kartverket.no`, som har vært de anbefalte siden 2023.
-- [ ] Fasiten er uendret.
-
 ### AP-41 Lokal cache med kontroll
 
 **Mål:** Hente fra kildene bare når det er nødvendig, og bare det som er endret.
 
-**Størrelse:** Stor. **Status:** Etter [AP-40](#ap-40-kilderegister-og-norgesprofil).
+**Størrelse:** Stor. **Status:** Klar.
 
 **Grunnlag:** Cachen er i dag delt per verden, og brukes for alltid. Rognsund leter i mappene til øyene for å slippe dobbel nedlasting. Metodene for å oppdage endringer er [målt per kilde](docs/kilder.md#slik-oppdages-endringer-uten-å-laste-ned).
 
@@ -613,7 +570,7 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 
 **Mål:** Geologiske grenser i stedet for omtrentlige soner.
 
-**Størrelse:** Middels. **Status:** Etter [AP-40](#ap-40-kilderegister-og-norgesprofil). **Trenger:** Tilgang til `geo.ngu.no` der cachen fylles.
+**Størrelse:** Middels. **Status:** Klar. **Trenger:** Tilgang til `geo.ngu.no` der cachen fylles.
 
 **Grunnlag:** NGU gir berggrunnen som GeoJSON for et utsnitt, uten bestilling og med åpen lisens. Kartet i 1:50 000 har ingen flater ved Lillebukt. Det i 1:250 000 har klinopyroksengabbro der, og skiller kanskje ikke ut de mindre bergartene vi har tegnet selv. Se [docs/kilder.md](docs/kilder.md#målt-hva-de-alternative-kildene-gir).
 
@@ -630,7 +587,7 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 
 **Mål:** Overflaten skal vise landskapet slik det er nå. I dag brukes bilder fra 2016.
 
-**Størrelse:** Middels. **Status:** Etter [AP-40](#ap-40-kilderegister-og-norgesprofil).
+**Størrelse:** Middels. **Status:** Klar.
 
 **Grunnlag:** Kartverket har en skyfri mosaikk av Norge fra sommeren 2019, med CC BY 4.0. EOX har nyere årganger til og med 2024, men de er [ikke-kommersielle og må deles på samme vilkår](https://eox.at/2025/03/sentinel-2-cloudless-2024).
 
@@ -648,7 +605,7 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 
 **Mål:** Riktig vegetasjon der satellittbildet er for grovt.
 
-**Størrelse:** Middels. **Status:** Etter [AP-40](#ap-40-kilderegister-og-norgesprofil). **Trenger:** Tilgang til `kartkatalog.nibio.no` og `nedlasting.nve.no` der cachen fylles, eller filene lagt inn av eieren.
+**Størrelse:** Middels. **Status:** Klar. **Trenger:** Tilgang til `kartkatalog.nibio.no` og `nedlasting.nve.no` der cachen fylles, eller filene lagt inn av eieren.
 
 **Grunnlag:** N50 har kartlagte bekker som linjer (`ElvBekk`), 11 205 bare i Alta. De lastes ned i dag, men brukes ikke. SR16 fra NIBIO skiller gran, furu og lauv i ruter på 16 m.
 
@@ -669,7 +626,7 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 
 **Mål:** Kysten er det første du ser fra båten.
 
-**Størrelse:** Middels. **Status:** Etter [AP-40](#ap-40-kilderegister-og-norgesprofil).
+**Størrelse:** Middels. **Status:** Klar.
 
 **Grunnlag:** Kartverkets sjøkart har åpne dybder per kommune, i Alta 55 576 punkter med 57 m mellom. EMODnet, som brukes nå, sier land på 4,8 % av dem. Dybder er ikke for navigasjon, og bedre oppløsning enn 50 m er gradert.
 
@@ -688,7 +645,7 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 
 **Mål:** Vise hvor folk har bodd og arbeidet.
 
-**Størrelse:** Liten. **Status:** Etter [AP-40](#ap-40-kilderegister-og-norgesprofil).
+**Størrelse:** Liten. **Status:** Klar.
 
 **Leveranse**
 

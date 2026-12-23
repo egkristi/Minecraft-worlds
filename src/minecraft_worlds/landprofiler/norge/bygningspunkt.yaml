@@ -1,0 +1,24 @@
+# Fra bygningstypene i Matrikkelen til hus motoren kan bygge. Formatet er beskrevet i docs/lag.md.
+skjema: 1
+filer:
+  - regler:                         # bygninger som står der, ikke søknader og planer
+      - {type: Bygning, nar: {bygningsstatus: [TB, FA, MB, MT, FS, GR]}, lag: bygninger, hus: bygningstype}
+      - {type: Bygning, utelates: Søknader og planer}
+
+hus:                                # den første som passer. mal_m er grunnflaten når taket ikke er målt
+  - {fra: 111, til: 111, blir: bolig, mal_m: [9, 11]}
+  - {fra: 112, til: 112, blir: bolig, mal_m: [10, 12]}
+  - {fra: 101, til: 159, blir: bolig, mal_m: [9, 13]}
+  - {fra: 162, til: 162, blir: hytte, mal_m: [6, 8]}
+  - {fra: 161, til: 163, blir: hytte, mal_m: [7, 9]}
+  - {fra: 171, til: 171, blir: hytte, mal_m: [5, 7]}
+  - {fra: 161, til: 171, blir: hytte, mal_m: [9, 13]}
+  - {fra: 172, til: 172, blir: gamme, mal_m: [4, 5]}
+  - {fra: 181, til: 181, blir: ukjent, mal_m: [6, 7]}
+  - {fra: 183, til: 183, blir: naust, mal_m: [6, 9]}
+  - {fra: 0, til: 199, blir: ukjent, mal_m: [9, 13]}
+  - {fra: 241, til: 241, blir: fjos, mal_m: [10, 18]}
+  - {fra: 241, til: 249, blir: fjos, mal_m: [12, 18]}
+  - {fra: 671, til: 671, blir: kirke, mal_m: [10, 20]}
+  - {fra: 672, til: 672, blir: kapell, mal_m: [8, 14]}
+  - {fra: 200, til: 999, blir: storbygg, mal_m: [12, 18]}

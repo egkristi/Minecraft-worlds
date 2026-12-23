@@ -43,7 +43,7 @@ Planen gjelder **Fastlands-Norge**. Høydetjenesten dekker 57,27–72,10° nord,
 |---|---|
 | FKB-Bygning, FKB-AR5, N5 Kartdata, Norge i bilder (WMS), «Høyde DTM/DOM Sømløs» (WCS) | Norge digitalt begrenset |
 | Dybdedata, rådata | Gradert innenfor 12 nautiske mil. Data med bedre oppløsning enn 50 × 50 m i territorialfarvannet er generelt gradert |
-| Sentinel-2 cloudless 2018–2024 | [CC BY-NC-SA 4.0](https://eox.at/2025/03/sentinel-2-cloudless-2024): ikke-kommersiell, og må deles på samme vilkår |
+| Sentinel-2 cloudless 2018–2025 | [CC BY-NC-SA 4.0](https://cloudless.eox.at/license-non-commercial): ikke-kommersiell, og må deles på samme vilkår. 2024 er lagt inn som `satellitt_2024`, og må godtas for hver verden, se [lag.md](lag.md#lisenser) |
 | Dybdedata, 5 meters grid | Åpent, men følger MAREANO-kartleggingen til havs, i 665 ruter. Ikke prøvd for fjordene |
 
 ## Felles protokoll for nedlasting
@@ -59,7 +59,7 @@ Forskjeller en klient må tåle:
 | Formater | GML, SOSI, FGDB, PostGIS | Shape, SOSI, FGDB | Raster (SR16) |
 | Minste område | Kommune | Ikke prøvd | Fylke (SR16) |
 
-Adressene til kodelister og bestilling står i svaret fra `capabilities`. De skal leses derfra, ikke settes sammen i koden. For NGU er OGC API Features enklere: det gir GeoJSON for et utsnitt uten bestilling.
+Adressene til kodelister og bestilling står i svaret fra `capabilities`. Koden leser dem derfra. Tjenester som varsler på e-post, støttes ikke ennå. For NGU er OGC API Features enklere: det gir GeoJSON for et utsnitt uten bestilling.
 
 Områdekodene er **ikke** like i alle datasettene:
 
@@ -101,7 +101,9 @@ Datasettet kan altså være oppdatert uten at din kommune er det. `HEAD` svarer 
 
 - **Høydetjenesten** svarte på 2016 × 2016 punkter på fire sekunder. 3000 og 4096 ga `504` etter 30 sekunder, og 5000 ga «Request image size exceeds allowed limit». Dagens ruter på 2016 er altså nær det som virker.
 - **Høydetjenesten** kan svare med en rute der alt har samme høyde. `is_dem()` i koden oppdager det.
-- **Adressene** `ws.geonorge.no/stedsnavn` og `/kommuneinfo` ble erstattet av `api.kartverket.no` i desember 2023. De gamle virker «inntil videre». Koden bruker de gamle.
+- **Adressene** `ws.geonorge.no/stedsnavn` og `/kommuneinfo` ble erstattet av `api.kartverket.no` i desember 2023. De gamle virker «inntil videre». Koden bruker de nye.
+- **Dekning.** `DescribeCoverage` oppgir 57,27–72,10° nord og −2,01–33,34° øst for høydemodellen, og 11–90° nord og −70,5–43° øst for EMODnet. **Målt.** Kildene brukes ikke utenfor.
+- **Kommuneinfo** svarer `404` for punkter i havet utenfor kommunegrensene og i andre land. **Målt** i Nordsjøen og Kiruna. Slik slår koden opp kommunene i et utsnitt.
 - **Stedsnavn-API-et** teller feil når det bes om få treff per side: Alta ga 1 treff med `treffPerSide=1` og 8413 med 10. Dokumentasjonen sier at bare de første 5000 returneres, men side 11 av 500 kom for Bergen (7205 navn).
 - **Overpass** (OpenStreetMap) ber brukere holde seg under [rundt 10 000 spørringer og 1 GB per dag](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html).
 - **Høydegrunnlag:** Dybder i sjøkartet regnes fra sjøkartnull, i EMODnet fra laveste astronomiske tidevann, kystlinjen fra middel høyvann og terrenget fra NN2000. Forskjellen finnes som datasett ([NN2000 over sjøkartnull](https://kartkatalog.geonorge.no/metadata/8d122ce3-ff49-4617-93bd-2a4202defd9f)). I 1:4 er den liten, i 1:1 synes den.

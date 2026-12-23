@@ -26,6 +26,8 @@ def tabell(o: Oppsett) -> str:
         "mapper",
         "landprofil",
         "nett",
+        "lisenser",
+        "lag",
         "kilder",
     )  # det som er felles, kommer etter verdenen
     nokler = sorted(o.data, key=lambda k: sist.index(k) if k in sist else -1)

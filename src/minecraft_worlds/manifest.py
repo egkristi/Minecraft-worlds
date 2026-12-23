@@ -24,9 +24,8 @@ def kildehash(deler: tuple[str, ...] = (".",), param=None) -> str:
     return h.hexdigest()[:12]
 
 
-def manifest(world, omr, g, spawn, oppsett: Oppsett, extra=None):
-    """verden.json: hvor verdenen ligger på kloden, og hva den er bygget av. Brukes av gps.py og kartet."""
-    kode, k = kildehash(), oppsett.kilder
+def manifest(world, omr, g, spawn, oppsett: Oppsett, kilder: dict, extra=None):
+    """verden.json: hvor verdenen ligger på kloden, og hva den er bygget av. Brukes av gps.py og kartet. kilder er de som ble brukt."""
     d = dict(
         navn=omr.navn,
         meter_per_blokk=g.s,
@@ -37,13 +36,8 @@ def manifest(world, omr, g, spawn, oppsett: Oppsett, extra=None):
         start=list(spawn),
         minecraft=oppsett.versjon.navn,
         bygget=time.strftime("%Y-%m-%d"),
-        generator=kode,
-        kilder={
-            "terreng og overflate": k["nhm_dtm"].tjener,
-            "dybder": k["emodnet"].tjener,
-            "bilde": k["satellitt"].tjener,
-            "stedsnavn": k["stedsnavn"].tjener,
-        },
+        generator=kildehash(),
+        kilder=kilder,
         **(extra or {}),
     )
     (Path(world) / "verden.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf8")

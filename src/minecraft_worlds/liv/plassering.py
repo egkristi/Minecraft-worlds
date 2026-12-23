@@ -380,7 +380,7 @@ def reisemal(P, names, steder, punkter):
     return ut
 
 
-def fullfor(omr, oppsett, inn: Innhold, G, ov, names, world, tmp, tall, linjer):
+def fullfor(omr, oppsett, inn: Innhold, G, ov, names, world, tmp, tall, linjer, kilder: dict):
     hav = omr.hav
     world = Path(world)
     log("Setter ut hvaler, båter og dyr")
@@ -417,7 +417,9 @@ def fullfor(omr, oppsett, inn: Innhold, G, ov, names, world, tmp, tall, linjer):
     sx, sz = int(xx[nr] + j - n) * 2, int(zz[nr] + i - n) * 2
     sp = (sx, int(g[zz[nr], xx[nr]]) + 3, sz)
     level_dat(world, omr.navn, sp, -64, 320, 40, G.W, G.H, False, [dp], hav=hav, versjon=oppsett.versjon)
-    manifest(world, omr, G, sp, oppsett, {"antall": {**antall, "trær": tall[0], "hus": tall[1], "skilt": tall[2]}})
+    manifest(
+        world, omr, G, sp, oppsett, kilder, {"antall": {**antall, "trær": tall[0], "hus": tall[1], "skilt": tall[2]}}
+    )
     (Path(tmp) / "kart.json").write_text(
         json.dumps(
             dict(

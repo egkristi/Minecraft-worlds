@@ -6,13 +6,14 @@ from pathlib import Path
 
 import numpy as np
 
+from ..kreditering import kilder_txt
 from ..minecraft.blokker import CMAP
 from ..motor.rutenett import til_lokal
 from . import nettkart
 from .bilder import panorama
 
 
-def oversikt(omr, oppsett, tekster, G, cg, dem, ov, names, world, ut, tmp, kartmappe):
+def oversikt(omr, oppsett, tekster, kilder, G, cg, dem, ov, names, world, ut, tmp, kartmappe):
     """Kartbilde, panorama, ikon, kildeliste og data til det interaktive kartet. kartmappe er der dataene til kartet på nett havner."""
     kart = oppsett.data.get("kart", {})
     from PIL import Image
@@ -61,8 +62,6 @@ def oversikt(omr, oppsett, tekster, G, cg, dem, ov, names, world, ut, tmp, kartm
         bakke=ov,
     )
     beskrivelse = f"{tekster['beskrivelse']} " if "beskrivelse" in tekster else ""
-    oppdiktet = f"{tekster['oppdiktet']}\n" if "oppdiktet" in tekster else ""
-    (Path(world) / "KILDER.txt").write_text(
-        f"{omr.navn} 1:{G.s:g}. {beskrivelse}Nord er opp (negativ Z).\n\nTerreng, kyst, vann, trær, hus, veier, breer, båtruter, stedsnavn: © Kartverket, CC BY 4.0\nBilde: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)\nDybder: EMODnet Bathymetry Consortium, CC BY 4.0. Ikke for navigasjon.\n{oppdiktet}Verdener publisert av Minecraft-worlds har lisensen CC BY 4.0. Krediter prosjektet og kildene over: https://github.com/egkristi/Minecraft-worlds\n",
-        encoding="utf8",
-    )
+    ingress = f"{omr.navn} 1:{G.s:g}. {beskrivelse}Nord er opp (negativ Z)."
+    tekst = kilder_txt(ingress, kilder, tekster.get("oppdiktet", ""))
+    (Path(world) / "KILDER.txt").write_text(tekst, encoding="utf8")

@@ -2,6 +2,7 @@
 """Argumentene kommandoene har felles, og veien fra dem til konfigurasjonen."""
 
 import argparse
+from collections.abc import Callable
 from pathlib import Path
 
 from .kilder.cache import Nett
@@ -11,7 +12,6 @@ from .konfigurasjon import Oppsett, les_oppsett
 FELLES: dict[str, tuple[str, type, str]] = {
     "skala": ("bygging.meter_per_blokk", float, "meter per blokk: 4, 2 eller 1"),
     "margin": ("utsnitt.margin_m", float, "meter rundt det som er med"),
-    "bildelag": ("kilder.satellitt.lag", str, "lag hos EOX, f.eks. s2cloudless-2024_3857 (ikke-kommersiell lisens)"),
     "ut": ("mapper.ut", Path, "mappen for ferdige verdener"),
     "cache": ("mapper.cache", Path, "mappen for det som er lastet ned"),
     "prosesser": ("bygging.prosesser", int, "hvor mange prosesser som skriver filer"),
@@ -26,8 +26,12 @@ def legg_til(ap: argparse.ArgumentParser, *navn: str) -> None:
         ap.add_argument(f"--{n}", type=typ, help=f"{hjelp} ({nokkel})")
 
 
-def oppsett_fra(a: argparse.Namespace, verden: str | None = None) -> Oppsett:
-    """Konfigurasjonen for en verden, med det som er gitt på kommandolinjen øverst."""
+def oppsett_fra(
+    a: argparse.Namespace, verden: str | None = None, mer: Callable[[Oppsett], dict] | None = None
+) -> Oppsett:
+    """Konfigurasjonen for en verden, med det som er gitt på kommandolinjen øverst.
+
+    mer gir flere verdier, når de avhenger av hva som står i filene."""
     over: dict = {}
     for n, (nokkel, _, _) in FELLES.items():
         v = getattr(a, n, None)
@@ -37,7 +41,10 @@ def oppsett_fra(a: argparse.Namespace, verden: str | None = None) -> Oppsett:
             for k in foran:
                 d = d.setdefault(k, {})
             d[siste] = v.resolve().as_posix() if isinstance(v, Path) else v
-    return les_oppsett(a.konfigurasjon, verden, over)
+    o = les_oppsett(a.konfigurasjon, verden, over)
+    if mer and (ekstra := mer(o)):
+        o = les_oppsett(a.konfigurasjon, verden, over | ekstra)
+    return o
 
 
 def nett(o: Oppsett) -> Nett:

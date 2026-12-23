@@ -1,7 +1,21 @@
 # SPDX-License-Identifier: Apache-2.0
-# Kartkildene i Norge. Vilkår, oppløsning og målinger står i docs/kilder.md.
+# Kartkildene i Norge. Vilkår, oppløsning og målinger står i docs/kilder.md, og kartlagene i docs/lag.md.
 skjema: 1
 navn: Norge
+
+lag:                                # den første kilden som dekker stedet, brukes. De neste fyller hull
+  terreng: [nhm_dtm]
+  overflate: [nhm_dom]
+  sjobunn: [emodnet]
+  bilde: [satellitt]
+  arealdekke: [n50, osm]
+  veier: [vegnett, osm]
+  stier: [n50, osm]
+  kaier: [n50, osm]
+  batruter: [n50]
+  bygninger: [bygningspunkt, osm]
+  stedsnavn: [stedsnavn]
+  grenser: [grenser]
 
 kilder:
   nhm_dtm:
@@ -10,6 +24,8 @@ kilder:
     tjener: https://wcs.geonorge.no/skwms1/wcs.hoyde-dtm-nhm-25833
     dekning: nhm_dtm_topo_25833
     projeksjon: "EPSG:25833"
+    gjelder: {vest: -2.0, sor: 57.28, ost: 33.33, nord: 72.10}
+    cachenavn: dtm
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -19,6 +35,8 @@ kilder:
     tjener: https://wcs.geonorge.no/skwms1/wcs.hoyde-dom-nhm-25833
     dekning: nhm_dom_topo_25833
     projeksjon: "EPSG:25833"
+    gjelder: {vest: -2.0, sor: 57.28, ost: 33.33, nord: 72.10}
+    cachenavn: dom
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -28,6 +46,7 @@ kilder:
     tjener: https://nedlasting.geonorge.no/api
     datasett: ea192681-d039-42ec-b1bc-f3ce04c189ac
     projeksjon: "EPSG:25833"
+    oversettelse: n50.yaml
     cachenavn: n50
     lisens: CC-BY-4.0
     kreditering: © Kartverket
@@ -38,6 +57,7 @@ kilder:
     tjener: https://nedlasting.geonorge.no/api
     datasett: 97e6a869-8dd4-4379-bf39-f7d7dbf94863
     projeksjon: "EPSG:25833"
+    oversettelse: vegnett.yaml
     cachenavn: veg
     lisens: CC-BY-4.0
     kreditering: © Kartverket
@@ -48,6 +68,7 @@ kilder:
     tjener: https://nedlasting.geonorge.no/api
     datasett: 24d7e9d1-87f6-45a0-b38e-3447f8d7f9a1
     projeksjon: "EPSG:25833"
+    oversettelse: bygningspunkt.yaml
     cachenavn: bygg
     lisens: CC-BY-4.0
     kreditering: © Kartverket
@@ -55,14 +76,14 @@ kilder:
   grenser:
     beskrivelse: Grensene for kommuner og fylker
     protokoll: kommuneinfo
-    tjener: https://ws.geonorge.no/kommuneinfo/v1
+    tjener: https://api.kartverket.no/kommuneinfo/v1
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
   stedsnavn:
     beskrivelse: Sentralt stedsnavnregister, på norsk, samisk og kvensk
     protokoll: stedsnavn
-    tjener: https://ws.geonorge.no/stedsnavn/v1/punkt
+    tjener: https://api.kartverket.no/stedsnavn/v1/punkt
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -72,8 +93,12 @@ kilder:
     tjener: https://ows.emodnet-bathymetry.eu/wcs
     dekning: emodnet__mean
     projeksjon: "EPSG:4326"
+    akser: [Long, Lat]
+    gjelder: {vest: -70.5, sor: 11, ost: 43, nord: 90}
+    cachenavn: sjo
     lisens: CC-BY-4.0
     kreditering: EMODnet Bathymetry Consortium
+    merknad: Ikke for navigasjon.
 
   satellitt:
     beskrivelse: Skyfritt satellittbilde fra 2016 og 2017
@@ -85,8 +110,18 @@ kilder:
     lisens: CC-BY-4.0
     kreditering: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)
 
+  satellitt_2024:                   # må velges, og lisensen må godtas. Gir --bilde satellitt_2024
+    beskrivelse: Skyfritt satellittbilde fra 2024
+    protokoll: wmts
+    tjener: https://tiles.maps.eox.at/wmts/1.0.0/{layer}/default/g/{z}/{y}/{x}.jpg
+    lag: s2cloudless-2024_3857
+    zoom: 13
+    projeksjon: "EPSG:3857"
+    lisens: CC-BY-NC-SA-4.0
+    kreditering: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)
+
   osm:
-    beskrivelse: OpenStreetMap. Brukes når Kartverket ikke svarer
+    beskrivelse: OpenStreetMap. Brukes der de andre ikke svarer eller mangler data
     protokoll: overpass
     tjenere:
       - https://overpass-api.de/api/interpreter

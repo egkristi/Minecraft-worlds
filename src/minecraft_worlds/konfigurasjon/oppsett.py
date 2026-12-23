@@ -40,7 +40,7 @@ FILER: dict[Sti, str] = {
     ("reisemal",): "reisemal",
     ("tekster",): "tekster",
 }
-FELLES = ("skjema", "landprofil", "mapper", "minecraft", "bygging", "nett")  # nøklene i configuration.yaml
+FELLES = ("skjema", "landprofil", "mapper", "minecraft", "bygging", "nett", "lisenser")  # nøklene i configuration.yaml
 LANDPROFILER = Path(__file__).parents[1] / "landprofiler"
 
 
@@ -61,6 +61,11 @@ class Kilde:
     datasett: str = ""
     projeksjon: str = ""
     cachenavn: str = ""
+    oversettelse: str = ""
+    akser: tuple[str, ...] = ()
+    filer: tuple[str, ...] = ()
+    gjelder: dict | None = None
+    merknad: str = ""
 
 
 class Oppsett:
@@ -136,8 +141,8 @@ def les_oppsett(fil: Path | str | None = None, verden: str | None = None, over: 
         standard = slaa_sammen([Lag(standard, str), Lag(standarder("verden"), str)])[0]
     lag = [
         Lag(standard, lambda s: "standard"),
-        Lag({"kilder": profil.data["kilder"]}, profil.sted),
-        Lag(felles.data, felles.sted),
+        Lag({"kilder": profil.data["kilder"], "lag": profil.data["lag"]}, profil.sted),
+        Lag(_med_kildefiler(felles.data, rot, rot, felles.sted), felles.sted),
     ]
     if verden:
         lag += _verdener(verden, rot, rot / felles.data["mapper"]["verdener"])
@@ -152,7 +157,8 @@ def les_oppsett(fil: Path | str | None = None, verden: str | None = None, over: 
     egne = {"bygging": {k: v for k, v in data["bygging"].items() if k != "ruter"}}
     egne["minecraft"] = {k: v for k, v in data["minecraft"].items() if k != "havniva_y"}
     valider({**{k: data[k] for k in FELLES}, **egne}, "configuration", sted)
-    valider({"skjema": 1, "navn": profil.data["navn"], "kilder": data["kilder"]}, "kilder", sted)
+    korte = {n: _korte_navn(q) for n, q in data["kilder"].items()}
+    valider({"skjema": 1, "navn": profil.data["navn"], "kilder": korte, "lag": data["lag"]}, "kilder", sted)
     if verden:
         utsnitt = {k: Path(v).name if k == "polygon" else v for k, v in data["utsnitt"].items()}
         valider({"skjema": 1, "navn": data["navn"], "utsnitt": utsnitt}, "verden", sted)
@@ -169,7 +175,7 @@ def _landprofil(felles: Fil) -> Fil:
         )
     profil = les(fil, f"landprofiler/{navn}/kilder.yaml")
     valider(profil.data, "kilder", profil.sted)
-    return profil
+    return Fil(profil.navn, _med_kildefiler(profil.data, fil.parent, LANDPROFILER.parent, profil.sted), profil.linjer)
 
 
 def _verdener(navn: str, rot: Path, mappe: Path) -> list[Lag]:
@@ -217,7 +223,7 @@ def _med_mappe(data: dict, egen: Path, rot: Path, sted) -> dict:
         valider(f.data, skjema, f.sted)
         return p.as_posix()
 
-    data = {k: dict(v) if isinstance(v, dict) else v for k, v in data.items()}
+    data = {k: dict(v) if isinstance(v, dict) else v for k, v in _med_kildefiler(data, egen, rot, sted).items()}
     for (*foran, siste), skjema in (FILLISTER | FILER).items():
         d = data
         for k in foran:
@@ -229,6 +235,38 @@ def _med_mappe(data: dict, egen: Path, rot: Path, sted) -> dict:
             else:
                 d[siste] = fil(v, (*foran, siste), skjema)
     return data
+
+
+def _med_kildefiler(data: dict, egen: Path, rot: Path, sted) -> dict:
+    """Som _med_mappe, for filene kildene viser til."""
+    if "kilder" not in data:
+        return data
+    kilder = {}
+    for navn, q in data["kilder"].items():
+        q = dict(q)
+        if isinstance(q.get("oversettelse"), str):
+            p = egen / q["oversettelse"]
+            if not p.is_file():
+                raise Konfigurasjonsfeil(
+                    f"{sted(('kilder', navn, 'oversettelse'))}: filen {q['oversettelse']} finnes ikke i {egen.name}."
+                )
+            f = les(p, _kort(p, rot))
+            valider(f.data, "oversettelse", f.sted)
+            q["oversettelse"] = p.as_posix()
+        if isinstance(q.get("filer"), list):
+            stier = [egen / Path(str(n)).expanduser() for n in q["filer"]]
+            for i, p in enumerate(stier):
+                if not p.is_file():
+                    raise Konfigurasjonsfeil(f"{sted(('kilder', navn, 'filer', i))}: filen {p} finnes ikke.")
+            q["filer"] = [p.as_posix() for p in stier]
+        kilder[navn] = q
+    return {**data, "kilder": kilder}
+
+
+def _korte_navn(kilde: dict) -> dict:
+    """Kilden slik den ble skrevet, uten mappen foran filen."""
+    o = kilde.get("oversettelse")
+    return {**kilde, "oversettelse": Path(o).name} if isinstance(o, str) else kilde
 
 
 def _kort(p: Path, rot: Path) -> str:

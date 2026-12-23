@@ -11,8 +11,10 @@ from pathlib import Path
 
 import numpy as np
 
-from ..kilder import hoyde, stedsnavn
+from ..kilder import stedsnavn
 from ..kilder.cache import Cache
+from ..kilder.hoyde import Hoyder
+from ..kilder.valg import Kildevalg
 from ..konfigurasjon import Konfigurasjonsfeil
 from ..konfigurasjon.definisjon import omrade
 from ..motor.rutenett import Grid, main_island, til_lokal
@@ -45,12 +47,12 @@ VIS = {
 }
 
 
-def grid_for(omr, u, cache, kilder, s: float):
+def grid_for(omr, u, finn: Hoyder, s: float):
     """Samme rutenett som enkel.py velger for hele øya."""
     r = u.ramme(til_lokal(omr.proj))
     c, margin = 50.0, u.margin_m
     cg = Grid(r[0], r[3], int((r[2] - r[0]) / c), int((r[3] - r[1]) / c), c, omr.proj)
-    dem = overview(cg, hoyde.finner(cache, kilder), kilder["nhm_dtm"].projeksjon)
+    dem = overview(cg, finn, finn.crs)
     z, x = np.nonzero(main_island(dem > 0.3, cg, u.sentrum))
     b = (
         cg.w + x.min() * c - margin,
@@ -110,9 +112,9 @@ def main(argv=None):
         raise Konfigurasjonsfeil(f"{o['navn']} er ikke en øy. Kartdata for andre utsnitt lages ikke ennå.")
     u = les_utsnitt(o, lambda nr: None)
     omr = omrade(o, u.sentrum)
-    cache = Cache(o.mappe("cache"), nett(o)).under(a.verden)
-    g, cg, dem = grid_for(omr, u, cache, o.kilder, float(o["bygging.meter_per_blokk"]))
-    names = stedsnavn.fetch_names(g, cache, o.kilder["stedsnavn"])
+    kilder = Kildevalg(o, Cache(o.mappe("cache"), nett(o)), u.boks)
+    g, cg, dem = grid_for(omr, u, Hoyder(kilder), float(o["bygging.meter_per_blokk"]))
+    names = stedsnavn.navn(g, kilder)
     skriv(a.verden, omr, g, cg, dem, names, a.bilde, o.mappe("nettkart"))
 
 

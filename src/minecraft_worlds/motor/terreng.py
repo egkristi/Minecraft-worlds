@@ -32,7 +32,7 @@ def overview(g, find, crs):
     return np.nan_to_num(dem)
 
 
-def load_terrain(g, find, crs, near, files=None, use_dom=True, low=None, low_res=4.0):
+def load_terrain(g, find, crs, near, use_dom=True, low=None, low_res=4.0):
     """Terreng, trehøyde, landandel og vannflate i rutenettet, og takflater som polygoner. Alt fra 1 m laserdata.
 
     find(slag, rute, oppløsning) gir filen med terreng ("dtm") eller overflate ("dom") i projeksjonen crs."""
@@ -40,12 +40,6 @@ def load_terrain(g, find, crs, near, files=None, use_dom=True, low=None, low_res
 
     dem, chm, frac, flat = (np.full(g.shape, np.nan, np.float32) for _ in range(4))
     roofs = []
-    if files:
-        for f in files:
-            with rasterio.open(f) as d:
-                a = clean_dem(d.read(1), d.nodata)
-                warp_into(dem, a, d.transform, d.crs, g, "average" if g.s > d.res[0] * 1.2 else "bilinear")
-        return dem, None, (dem > 0.15).astype(np.float32), None, []
     if low is not None:  # omgivelser med færre målepunkter, øyene legges oppå
         lj = tiles(g, low_res, low, crs)
         log(f"Omgivelser: {len(lj)} ruter à {low_res:g} m")
