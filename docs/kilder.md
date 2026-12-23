@@ -166,6 +166,8 @@ Den oppdiktede øya fra testene (14 336 chunker) ble så bygget på fem maskiner
 | GitHub, Ubuntu 26.04 | AMD EPYC 7763 | ja | 2 chunker, og siste desimal i `verden.json` |
 | GitHub, Ubuntu 26.04 | AMD EPYC 9V74 | nei | de samme 2 chunkene og den samme desimalen |
 
+I to byggeruter av Rognsund (205 228 chunker) ga de to regnemåtene til numpy 483 ulike chunker: 1136 blokker med en annen steinsort, og noen dyr på andre steder.
+
 Python 3.12.3 og 3.13.18 gir samme resultat. **numpy regner ulikt på ulike prosessorer, og mattebiblioteket i operativsystemet har også noe å si.** Uten instruksjonene er det bare operativsystemet som avgjør. Slik kontrolleres [fasiten](fasit.md). Windows, macOS og ARM er ikke prøvd.
 
 Høydedata klippet til dette utsnittet tar 23 MB tapsfritt.
