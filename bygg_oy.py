@@ -1106,8 +1106,9 @@ def main():
     if a.panorama:
         ex, ez, ey, lx, lz, ly = map(float, a.panorama.split(",")); arr = np.asarray(full); tt = np.maximum(L["ground"], L["water"])
         panorama(tt, arr, Path(a.ut) / f"{folder}_panorama.jpg", (ex * W, ez * H, ey), (lx * W, lz * H, ly))
-    (world / "KILDER.txt").write_text(f"{ISLE['navn']} 1:{s:g}. {W} x {H} blokker. Nord er opp (negativ Z).\n\nTerreng, kyst, vann, trær, hus, stedsnavn: © Kartverket, Nasjonal høydemodell DTM/DOM og Sentralt stedsnavnregister, CC BY 4.0\nBilde: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data), lag {a.bildelag}\n"
-        "Dybder: EMODnet Bathymetry Consortium, CC BY 4.0. Ikke for navigasjon.\n" + ("Veier, navn m.m.: © OpenStreetMap-bidragsytere, ODbL\n" if osm.line else ""), encoding="utf8")
+    (world / "KILDER.txt").write_text(f"{ISLE['navn']} 1:{s:g}. {W} x {H} blokker. Nord er opp (negativ Z).\n\nTerreng, kyst, vann, trær, hus, {'veier, ' if kart else ''}stedsnavn: © Kartverket, CC BY 4.0\nBilde: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data), lag {a.bildelag}\n"
+        "Dybder: EMODnet Bathymetry Consortium, CC BY 4.0. Ikke for navigasjon.\n" + ("Veier, navn m.m.: © OpenStreetMap-bidragsytere, ODbL\n" if osm.line and not kart else "")
+        + "Verdener publisert av Minecraft-worlds har lisensen CC BY 4.0. Krediter prosjektet og kildene over: https://github.com/egkristi/Minecraft-worlds\n", encoding="utf8")
     if ferdig.exists():                                                           # først nå byttes en eldre verden ut, og den blir liggende
         kopi = ferdig.with_name(f"{folder}_gammel_{time.strftime('%Y%m%d-%H%M%S')}"); ferdig.rename(kopi); log(f"Forrige bygg er flyttet til {kopi}")
     world.rename(ferdig); world = ferdig; shutil.rmtree(tmp, ignore_errors=True); zf = shutil.make_archive(str(Path(a.ut) / folder), "zip", a.ut, folder)
