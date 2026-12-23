@@ -245,6 +245,8 @@ Jeg ville særlig prioritert:
 
 ## 9. Min anbefalte utviklingsplan
 
+*Erstattet av planen i 11.10.*
+
 | Versjon | Mål |
 |---|---|
 | **v1.1** | Feilretting, datakilder, veier og bygninger |
@@ -267,14 +269,14 @@ Gjennomgang av ideene over mot koden. Tallene for pilotområdet i kapittel 2 ste
 
 | Idé | Løsning |
 |---|---|
-| Én sammenhengende verden (2) | `samlet_verden.py`: Rognsund, med alle tre øyene og hele Altafjorden, ikke bare piloten |
+| Én sammenhengende verden (2) | `samlet_verden.py`: Rognsund, med alle tre øyene og Altafjorden, ikke bare piloten. Innerst i Kåfjorden mangler, se 11.2 |
 | De sju feilene (6) | Rettet, én commit for hver. Snø, holmer, gzip og rettelser har egne tester |
 | Sammenhengende berg, lag i fjellvegger, ur (5) | Stedbundet støy i stedet for tilfeldige blokker |
 | Bygningstyper (4) | Røde naust ved sjøen, egne farger for store bygg, vinduer i 1:1 |
-| Manuelle korreksjoner (4, 8) | GeoJSON i `rettelser/` |
+| Manuelle korreksjoner (4, 8) | GeoJSON i `rettelser/`. Virker for enkeltøyene, ikke for Rognsund, se 11.2 |
 | GPS til Minecraft (8) | `gps.py` |
 | Interaktivt kart med teleportering (1) | `docs/` |
-| Guidebok med teleportering (7) | Reisebok i Rognsund-verdenen |
+| Guidebok med teleportering (7) | Reisebok i Rognsund-verdenen. Kvalfjord er feil, se 11.2 |
 | Flisbasert bygging, gjenopptakelse, byggemanifest (8) | `samlet_verden.py` og `verden.json` |
 | Automatiske tester (8) | GitHub Actions |
 
@@ -297,3 +299,207 @@ Gjennomgang av ideene over mot koden. Tallene for pilotområdet i kapittel 2 ste
 | Hele Altafjorden i 1:1 (1) | Seksten ganger så mange blokker som i dag |
 | Oppdeling i pakker (8) | Gir ingen synlig gevinst nå, og bør gjøres samlet når nye datakilder kommer inn |
 | Egne varianter for overlevelse og undervisning (7) | Naturlig neste steg når veier og bygninger er på plass |
+
+---
+
+## 11. Ny gjennomgang, 23. desember 2026
+
+ChatGPT har gått gjennom versjon [`4aff302`](https://github.com/egkristi/Minecraft-worlds/tree/4aff30250e770fbcdf5bce6df861c1c1060cc3f5): kildekode, kartdata, panoramabilder, denne filen og testloggene. Verdenen er ikke åpnet i Minecraft, og ytelsen er ikke målt. Feilene i 11.2 er etterpå kontrollert mot koden, kartdataene og den ferdige verdenen. **Ingen av dem er rettet ennå.**
+
+Hovedrådet er å prioritere geografisk nøyaktighet, naturtro bevegelser og opplevelsen av å utforske området.
+
+### 11.1 Vurdering
+
+| Område | Vurdering |
+|---|---|
+| Terreng og topografi | 🟢 Meget bra |
+| Geografisk utstrekning | 🟢 Meget bra |
+| Dyreliv | 🟢 Godt utgangspunkt |
+| Interaktivt kart | 🟢 Godt utgangspunkt |
+| Geologi | 🟡 Kan bli bedre |
+| Vegetasjon | 🟡 Kan bli bedre |
+| Havbunn | 🟡 Kan bli bedre |
+| Hus og bebyggelse | 🟡 Forenklet |
+| Skipsfart | 🟡 Lite realistiske ruter |
+| Automatiske tester | 🟡 Begrenset dekning |
+| Veier og infrastruktur | 🔴 Mangelfullt |
+| Historisk gjengivelse | ⚪ Ikke laget |
+
+Den syntetiske terrengtesten gir et avvik på 0,21 blokker i median, 0,46 i 95-persentilen og 1,50 på det meste. I 1:4 er det 0,84, 1,84 og 6,00 meter. Tallene måler generatoren, ikke hvor nøyaktige kildedataene er.
+
+### 11.2 Feil og svakheter
+
+| Prioritet | Problem | Kontrollert | Løsning |
+|---|---|---|---|
+| Høy | [Reiseboken sender deg til feil Kvalfjord](https://github.com/egkristi/Minecraft-worlds/blob/4aff30250e770fbcdf5bce6df861c1c1060cc3f5/plasser_liv.py#L149-L165) | Bekreftet. Boken går til 18048 / 4260, 55 km fra Store Kvalfjord på 9607 / 15094 | Bruk Kartverkets `stedsnummer` i stedet for navn |
+| Høy | Store Bekkarfjord mangler i reiseboken | Bekreftet. Navnet finnes ikke som eget oppslag, og stedet hoppes over uten varsel | Som over, og stopp bygget når et reisemål ikke finnes |
+| Høy | [Rettelser i GeoJSON når ikke Rognsund-verdenen](https://github.com/egkristi/Minecraft-worlds/blob/4aff30250e770fbcdf5bce6df861c1c1060cc3f5/samlet_verden.py#L66-L68) | Bekreftet. Bare `bygg_oy.py` leser `rettelser/` | Les rettelsene i begge, med prioriteringen under |
+| Høy | [Teleportering til rein ender inne i fjellet](https://github.com/egkristi/Minecraft-worlds/blob/4aff30250e770fbcdf5bce6df861c1c1060cc3f5/docs/index.html#L40) | Bekreftet for alle 17 flokkene. Kartet bruker Y=60, bakken ligger på 72–152. De 73 andre markørene er i orden | Lagre høyden for hvert objekt, og land noen blokker unna |
+| Middels | Kartet beholder gammel teleportkommando når du bytter verden | Bekreftet i koden | Nullstill valgt sted og kommando |
+| Middels | `stat.json` avgjør alene hvilke ruter som hoppes over | Bekreftet i koden | Kontroller også filene og versjonen |
+| Middels | `felles.pkl` gjenbrukes uten versjonskontroll | Bekreftet i koden | Versjoner mellomlageret |
+| Middels | Rognsund bygges rett i den eksisterende mappen | Bekreftet i koden | Bygg i ny mappe og bytt til slutt |
+| Middels | Stedsnavn hentes med maks 500 treff | Bekreftet. Gjelder 1 av 351 forespørsler, med 573 treff. Naboforespørsler overlapper og kan ha fanget opp noen av de 73 | Hent alle sidene |
+| Lav | Antall trær i Rognsund er antall stammeblokker | Bekreftet. 5,4 millioner er stammeblokker. Telling i den ferdige verdenen gir **4,06 millioner trær** | Tell trær, ikke blokker |
+| Lav | `verden.json` har bare hash av `bygg_oy.py` | Bekreftet i koden | Ta med alle kildefilene og parameterne |
+| Lav | 7z-pakkingen har ingen egen test | Bekreftet. Lesing av gzip, zlib og upakkede chunker er testet, men ikke LZ4 og 7z | Test pakking, utpakking og gjenlesing |
+
+**Funnet under kontrollen:** Kåfjord mangler også i reiseboken. Bygda ligger 66 blokker (264 meter) sør for verdenens kant, så den innerste enden av Kåfjorden er ikke med. Verdenen må utvides litt sørover.
+
+**Stedsnavn er ikke entydige.** Kartet har 3583 steder, og 763 av dem har samisk navn ved siden av. 284 navn forekommer flere ganger, blant annet Pollen (4), Storfjellet (10) og Klubben (10). 402 oppføringer deler både navn, samisk navn og type med minst én annen. `stedsnummer` hentes allerede fra Kartverket, men blir ikke med videre.
+
+**Felles prioritering av datakilder:**
+
+1. Manuelt verifiserte rettelser
+2. Offisielle kartdata
+3. OpenStreetMap
+4. Automatisk tolkning av laserdata
+5. Genererte objekter
+
+### 11.3 Skipsfart fra virkelige data
+
+Dette er favoritten blant de nye ideene. I dag går båtene i rette strekninger og snur 180 grader i enden.
+
+| Modus | Innhold |
+|---|---|
+| Simulert | Generert trafikk langs realistiske seilingsleder |
+| Historisk | Avspilling av tidligere skipstrafikk, der vilkårene tillater det |
+| Direkte | Skipsposisjoner i sanntid på en server |
+
+De to første kan bakes inn i en datapakke. Direkte modus krever en server med et program ved siden av, siden en datapakke ikke kan hente noe fra nettet.
+
+**Start med AltafjordXpressen.** Den har [stopp ved](https://www.fergeruter.info/batrute/148/alta-kongshus) Alta hurtigbåtterminal, Kongshus, Storekorsnes, Altneset og Kvalfjord. [Skyssbåt Rognsund](https://www.fergeruter.info/batrute/156/kvalfjord-storekorsnes) binder sammen Kvalfjord, Pollen, Altneset og Storekorsnes. Målet er å kunne gå om bord i Alta og reise til Kvalfjord.
+
+- Hurtigbåter og ferger som følger rutene og legger til ved riktig kai
+- Tankskip, frakteskip og fiskebåter med riktige proporsjoner
+- Gradvis kursendring, og lavere fart ved havner
+- Kjølvann etter fart og størrelse
+- Navigasjonslys og dekksbelysning om natten
+- Mulighet for å være passasjer
+
+Datakilder: [Kystverkets AIS-data](https://www.kystverket.no/sjotransport-og-havn/ais/tilgang-pa-ais-data/), og ruter og holdeplasser fra Entur (NeTEx og GTFS).
+
+### 11.4 Dyreliv
+
+| Art | Forbedring |
+|---|---|
+| Knølhval | Varierende dykk, halefinne, næringssøk og vandring |
+| Finnhval | Lengre ruter og færre brå bevegelser |
+| Spekkhogger | Samordnede flokker med skiftende formasjon |
+| Havørn | Glideflukt, vingeslag, stup og hvile på fjell |
+| Rein | Beiting, vandring og flokkadferd |
+| Sel | Svømming og hvile på skjær |
+| Oter | Bevegelse mellom sjø og land |
+| Nise | Små grupper med korte pustepauser |
+| Måker | Samles rundt fiskebåter og kaier |
+| Fisk | Stimer etter dybde og bunnforhold |
+
+**Ytelse:** Én merd er 60 `block_display`-enheter, så de fem anleggene med åtte merder hver er 2400 enheter. Løsningen er detaljnivå etter avstand: hele modeller nær spilleren, enklere modeller lenger unna, og ingen animasjon langt borte. Dette må måles i en vanlig Minecraft-klient.
+
+### 11.5 Landskap og bebyggelse
+
+Foreslått rekkefølge for datakildene i kapittel 3 og 10, med noen nye:
+
+| Prioritet | Datasett | Gir |
+|---|---|---|
+| 1 | [NVDB Vegnett Pluss](https://kartverket.no/api-og-data/samferdselsdata) | Veier. Kan lastes ned per kommune som GML |
+| 2 | Matrikkelen – Bygningspunkt | Riktige bygningstyper |
+| 3 | N50 Kartdata | Stier, kaier og arealdekke |
+| 4 | Nyere Sentinel-2 | Oppdatert vegetasjon og bebyggelse. I dag brukes bilder fra 2016 |
+| 5 | NVE ELVIS | Elver og bekker |
+| 6 | NVE Breatlas | Seilandsjøkelen og andre breer |
+| 7 | NGU Berggrunn | Geologiske formasjoner |
+| 8 | NIBIO AR5 | Myr, beite, skog og innmark |
+| 9 | Marine bunndata | Undervannslandskap |
+| 10 | Kulturminnedata | Historiske installasjoner |
+
+**Håndlagde bygninger.** Et bibliotek med modeller som generatoren plasserer på riktig koordinat og med riktig retning:
+
+- Rognsund kirke
+- Kvalfjord skole
+- Kaiene i Store Kvalfjord, Hakkstabben og Altneset
+- Gruveanlegget i Lillebukt
+- Sjøhus, naust og kjente gårdsbruk
+- Fyrlykter og sjømerker
+- Nordlyskatedralen
+- Havneområdene i Alta og Hammerfest
+
+### 11.6 Årstider og naturfenomener
+
+| Funksjon | Arbeid | Opplevelse |
+|---|---|---|
+| Nordlys | Middels | Svært høy |
+| Midnattssol | Lav–middels | Svært høy |
+| Snødekke etter høyde og årstid | Middels | Svært høy |
+| Mørketid | Lav–middels | Høy |
+| Frosne innsjøer | Lav | Høy |
+| Høstfarger | Middels | Høy |
+| Tåke i fjordene | Middels | Høy |
+| Snøstorm | Middels | Høy |
+| Dyreliv etter årstid | Middels | Høy |
+| Tidevann | Høy | Høy |
+
+Årstiden velges i en meny i reiseboken. En del kan gjøres i en datapakke. Avansert atmosfære, nordlys og skiftende vegetasjon kan komme i en valgfri ressurspakke eller mod.
+
+### 11.7 To målestokker i samme spill
+
+Behold oversiktsverdenen i 1:4, og lag detaljerte lokalområder i 1:1 som egne dimensjoner eller verdener. Det er langt mer overkommelig enn hele Altafjorden i 1:1.
+
+```text
+Rognsund 1:4
+├── Pollen 1:1
+├── Store Kvalfjord 1:1
+├── Lille Kvalfjord 1:1
+├── Hakkstabben 1:1
+├── Altneset 1:1
+├── Olanes 1:1
+├── Lillebukt 1:1
+└── Alta sentrum 1:1
+```
+
+Spilleren besøker Pollen i oversiktsverdenen og velger å gå inn i detaljversjonen. Der er det plass til riktige husmål, innredning, dører og vinduer, gjerder og steinmurer, detaljerte brygger, båter i riktig størrelse og historiske rekonstruksjoner.
+
+### 11.8 Det interaktive kartet
+
+Kartet kan bli en egen attraksjon på rognsund.com.
+
+- **Finne fram:** søk på GPS- og Minecraft-koordinater, direkte lenke til et sted, filter etter kategori, norske og samiske navn samtidig
+- **Måle:** avstand, og høydeprofil mellom to punkter
+- **Vise:** veksling mellom Minecraft-kart og vanlig kart, historiske bilder knyttet til steder, skip og dyr i sanntid fra en server
+- **Rette:** lokalkjente markerer et feilplassert hus eller en manglende kai i kartet. Forslaget eksporteres som GeoJSON og godkjennes før det tas inn
+
+### 11.9 Kvalitetssikring
+
+| Test | Kontrollerer |
+|---|---|
+| Terreng | Høydeavvik mot uavhengige kontrollpunkter |
+| Kystlinje | Avvik i meter mot referansedata |
+| Bygninger | Manglende og feilplasserte hus |
+| Hydrologi | Bekker som stopper, renner oppover eller krysser vannskiller |
+| Skjøter mellom ruter | Sømløst terreng, vann og vegetasjon |
+| Teleportering | Fri plass over bakken på alle reisemål |
+| Stedsnavn | Riktig sted, språk og identitet |
+| Skipsruter | Ingen kryssing av land eller grunner |
+| Dyreliv | Ingen dyr inne i terrenget |
+| Pakking | Gjenlesing av alle formatene |
+| Gjenopptakelse | Avbrutt og gjenopptatt bygg gir samme resultat |
+| Minecraft | Automatisk innlasting i støttede serverversjoner |
+
+Hver publisert verden bør få en kvalitetsrapport med datakilder, dekningsgrad, avvik og kjente mangler.
+
+### 11.10 Oppdatert utviklingsplan
+
+Denne planen erstatter kapittel 9.
+
+| Versjon | Innhold |
+|---|---|
+| **v2.1** | Reisemål, GeoJSON, teleportering, mellomlager og feilrettinger |
+| **v2.2** | NVDB, N50, Matrikkelen, kaier og bebyggelse |
+| **v2.3** | Realistiske skipsruter, kollektivtrafikk og dyreadferd |
+| **v2.4** | NGU, NVE, vegetasjon og bedre havbunn |
+| **v2.5** | Årstider, mørketid, midnattssol og nordlys |
+| **v3.0** | Detaljerte lokalområder i 1:1 |
+| **v3.1** | Offentlig server og integrasjon med rognsund.com |
+| **v4.0** | Historiske verdener og lokalhistorisk formidling |
+
+**Målet er et levende og gjenkjennelig Rognsund, der du kan reise med rutebåt, besøke bygdene, gå på fjellet, oppleve dyrelivet og utforske lokalhistorien.** Vanlig Minecraft Java skal fortsatt være nok, og utvidelser skal være valgfrie. På sikt kan generatoren bli generell nok til å lage tilsvarende verdener for hele Norge.
