@@ -169,6 +169,8 @@ flowchart LR
 | [`IDEAS.md`](IDEAS.md) | Ideer til hva prosjektet kan bli |
 | [`ROADMAP.md`](ROADMAP.md) | Det som skal gjøres, i arbeidspakker |
 | [`CHANGELOG.md`](CHANGELOG.md) | Det som er gjort, etter versjon |
+| [`docs/kilder.md`](docs/kilder.md) | Kartkildene: vilkår, oppløsning og hva som er målt |
+| [`AGENTS.md`](AGENTS.md) | Regler for KI-agenter som arbeider i repoet |
 
 ```bash
 pip install "numpy>=2" scipy pillow rasterio pyproj shapely nbtlib lz4 xxhash
