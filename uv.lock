@@ -84,7 +84,7 @@ wheels = [
 [[package]]
 name = "minecraft-worlds"
 version = "2.2.0.dev0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "numpy" },
     { name = "pillow" },

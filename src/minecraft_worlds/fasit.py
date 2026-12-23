@@ -1,9 +1,9 @@
 """Fasit: et avtrykk av innholdet i en verden, og hva som er annerledes i en annen.
 
-    python fasit.py lag ut/Stjernoya_1-4 fasit.json.gz                   lager fasiten
-    python fasit.py kontroller ut/Stjernoya_1-4 fasit.json.gz            sier hvilke chunker som er ulike
-    python fasit.py kontroller ut/ny fasit.json.gz --mot ut/gammel       sier også hvilke blokker
-    python fasit.py blokker ut/gammel ut/ny                              sammenligner to verdener blokk for blokk
+    minecraft-worlds fasit lag ut/Stjernoya_1-4 fasit.json.gz                   lager fasiten
+    minecraft-worlds fasit kontroller ut/Stjernoya_1-4 fasit.json.gz            sier hvilke chunker som er ulike
+    minecraft-worlds fasit kontroller ut/ny fasit.json.gz --mot ut/gammel       sier også hvilke blokker
+    minecraft-worlds fasit blokker ut/gammel ut/ny                              sammenligner to verdener blokk for blokk
 
 Med `lag --kort` lagres ett avtrykk per regionfil. Fasiten for en stor verden blir liten, men da trengs --mot for å se hvilke chunker det gjelder.
 
@@ -12,7 +12,7 @@ Filene på disken har tidsstempler og er aldri like. Derfor sammenlignes det utp
 import argparse, gzip, hashlib, json, struct, sys
 from pathlib import Path
 
-import pakk_smaa
+from . import pakk_smaa
 
 SKJEMA = 1
 TEGN = 6                                      # heksadesimale tegn per chunk: én av 16 millioner endringer slipper gjennom
@@ -148,7 +148,7 @@ def blokkforskjeller(verden_a, verden_b, hvor=None, maks=20):
 def rapport(verden, ulike, mot=None, maks=10):
     """Teksten som skrives ut når noe er annerledes."""
     if not ulike: return "Lik fasiten."
-    import gps
+    from . import gps
     v = Path(verden); G = gps.Verden(v) if (v / "verden.json").exists() else None; ch = [q for q in ulike if q[1] is not None]; fi = [q for q in ulike if q[1] is None]; L = [f"Ulik fasiten: {len(ch)} chunker og {len(fi)} andre filer."]
     for f, i, hva in ch[:maks]:
         rx, rz = region(f); x, z = (rx * 32 + i % 32) * 16, (rz * 32 + i // 32) * 16; g = "%.5f, %.5f" % G.til_gps(x + 8, z + 8) if G else ""; L.append(f"  {hva}: {f}, x {x}..{x + 15}, z {z}..{z + 15}" + (f" (ved {g})" if g else ""))
@@ -161,9 +161,9 @@ def rapport(verden, ulike, mot=None, maks=10):
     return "\n".join(L)
 
 
-def main():
-    ap = argparse.ArgumentParser(description="Lager og kontrollerer fasiten for en verden."); u = ap.add_subparsers(dest="hva", required=True)
-    p = u.add_parser("lag"); p.add_argument("verden"); p.add_argument("fasit"); p.add_argument("--kort", action="store_true", help="ett avtrykk per regionfil"); p = u.add_parser("kontroller"); p.add_argument("verden"); p.add_argument("fasit"); p.add_argument("--mot", help="en verden som er lik fasiten"); p = u.add_parser("blokker"); p.add_argument("gammel"); p.add_argument("ny"); a = ap.parse_args()
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="minecraft-worlds fasit", description="Lager og kontrollerer fasiten for en verden."); u = ap.add_subparsers(dest="hva", required=True)
+    p = u.add_parser("lag"); p.add_argument("verden"); p.add_argument("fasit"); p.add_argument("--kort", action="store_true", help="ett avtrykk per regionfil"); p = u.add_parser("kontroller"); p.add_argument("verden"); p.add_argument("fasit"); p.add_argument("--mot", help="en verden som er lik fasiten"); p = u.add_parser("blokker"); p.add_argument("gammel"); p.add_argument("ny"); a = ap.parse_args(argv)
     if a.hva == "lag": f = avtrykk(a.verden); skriv(f, a.fasit, a.kort); print(f"{a.fasit}: {sum(len(c) for c in f['chunker'].values())} chunker og {len(f['filer'])} andre filer"); return 0
     if a.hva == "blokker": d = forskjeller(avtrykk(a.gammel), avtrykk(a.ny)); print(rapport(a.ny, d, a.gammel)); return int(bool(d))
     ny = avtrykk(a.verden); d = forskjeller(les(a.fasit), ny)

@@ -5,10 +5,10 @@ OpenStreetMap gir dem. Nettet er sperret.   python tests/test_syntetisk.py
 """
 import atexit, sys, io, json, shutil, struct, tempfile, zlib, urllib.parse
 from pathlib import Path
-sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
-import lik_regning                            # før numpy
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from minecraft_worlds import bygg_oy as M, fasit                             # før numpy
+import uten_nett
 import numpy as np
-import bygg_oy as M, fasit, uten_nett
 from pyproj import Transformer
 from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
@@ -91,7 +91,7 @@ NY = "--ny-fasit" in sys.argv
 def main():
     aapne = uten_nett.sperr(); tmp = Path(tempfile.mkdtemp()); atexit.register(shutil.rmtree, tmp, ignore_errors=True); G = []; init = M.Grid.__init__      # uten nett svarer ikke Geonorge, og koden bruker OpenStreetMap
     M.Grid.__init__ = lambda self, *a: (init(self, *a), G.append(self))[0]
-    sys.argv = ["bygg_oy.py", "stjernoya", "--ut", str(tmp / "ut"), "--cache", str(tmp / "cache"), "--prosesser", "2"]; M.main(); g = G[-1]; aapne()
+    M.main(["stjernoya", "--ut", str(tmp / "ut"), "--cache", str(tmp / "cache"), "--prosesser", "2"]); g = G[-1]; aapne()
     rng = np.random.default_rng(1); err = []
     while len(err) < 150:
         x, z = int(rng.integers(g.W)), int(rng.integers(g.H)); h = float(height(g.w + (x + .5) * g.s, g.n - (z + .5) * g.s))

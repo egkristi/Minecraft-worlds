@@ -6,12 +6,10 @@
 import atexit, json, shutil, sys, tempfile
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
-import lik_regning                            # før numpy
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from minecraft_worlds import bygg_oy as M, fasit                             # før numpy
 import numpy as np
-
-import bygg_oy as M
-import fasit, testgrunnlag, uten_nett
+import testgrunnlag, uten_nett
 
 FASIT = Path(__file__).parent / "fasit"
 POLLEN = {"pollen-1-4": ["--utsnitt", "70.3415,22.8356,1000"], "pollen-1-1": ["--skala", "1", "--utsnitt", "70.3415,22.8356,500"]}
@@ -57,9 +55,9 @@ def test_nettet_er_sperret():
 
 def bygg_pollen(navn, ut):
     """Bygger ett av utsnittene ved Pollen av det frosne testgrunnlaget, med nettet sperret."""
-    data = testgrunnlag.hent("data"); cache = _mappe() / "cache"; shutil.copytree(data, cache); aapne = uten_nett.sperr(); arg = sys.argv
-    try: sys.argv = ["bygg_oy.py", "stjernoya", *POLLEN[navn], "--cache", str(cache), "--ut", str(ut)]; M.main()
-    finally: sys.argv = arg; aapne()
+    data = testgrunnlag.hent("data"); cache = _mappe() / "cache"; shutil.copytree(data, cache); aapne = uten_nett.sperr()
+    try: M.main(["stjernoya", *POLLEN[navn], "--cache", str(cache), "--ut", str(ut)])
+    finally: aapne()
     return next(p for p in Path(ut).iterdir() if (p / "region").is_dir())
 
 

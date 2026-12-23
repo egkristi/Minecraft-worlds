@@ -1,6 +1,6 @@
 """Måler en ferdig Rognsund-verden mot uavhengige kartdata og skriver docs/kvalitet.md.
 
-    python kvalitet.py ut cache
+    minecraft-worlds kontroller ut cache
 
 Høydepunktene og kystlinja i N50 er ikke brukt til å bygge verdenen, så de er en ekte kontroll.
 """
@@ -10,9 +10,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage as ndi
 
-import bygg_oy as M
-import kartdata
-import samlet_verden as S
+from . import bygg_oy as M, kartdata, samlet_verden as S
 
 
 def les(geo, G):
@@ -30,8 +28,8 @@ def les(geo, G):
     return np.array(hp), np.concatenate(ky)
 
 
-def main():
-    ut, cache = Path(sys.argv[1]), Path(sys.argv[2]); M.ISLES["rognsund"] = S.VERDEN; M.use("rognsund"); W, H = round((S.X1 - S.X0) / S.S / 512) * 512, round((S.Y1 - S.Y0) / S.S / 512) * 512; G = M.Grid(S.X0, S.Y1, W, H, S.S)
+def main(argv=None):
+    ut, cache = (Path(v) for v in argv or sys.argv[1:]); M.ISLES["rognsund"] = S.VERDEN; M.use("rognsund"); W, H = round((S.X1 - S.X0) / S.S / 512) * 512, round((S.Y1 - S.Y0) / S.S / 512) * 512; G = M.Grid(S.X0, S.Y1, W, H, S.S)
     tmp = ut / "_samlet"; g, w = (np.load(tmp / f"o_{k}.npy", mmap_mode="r") for k in ("ground", "water")); d = json.loads((tmp / "kart.json").read_text(encoding="utf8")); hp, ky = les(cache / "geonorge", G); r = []; feil = []
     P = S.plan(cache / "rognsund", cache / "geonorge"); cg, taper, fin = P[0], P[4], P[6]
     inn = lambda a, m=8: a[(a[:, 0] > m) & (a[:, 1] > m) & (a[:, 0] < W - m) & (a[:, 1] < H - m)]
@@ -47,7 +45,7 @@ def main():
     v = json.loads((ut / "Rognsund_1-4" / "verden.json").read_text(encoding="utf8")); an = v["antall"]
     t = f"# Kvalitetsrapport for Rognsund\n\nMålt {time.strftime('%d.%m.%Y')} på byggeversjon `{v['generator']}`. Lages av `kvalitet.py`.\n\n{W} × {H} blokker, {an['trær']} trær, {an['hus']} hus og {an['skilt']} skilt. Én blokk er {G.s:g} meter.\n\n| Kontroll | Omfang | Resultat |\n|---|---|---|\n" + "".join(f"| {' | '.join(q)} |\n" for q in r)
     t += "\nHøydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. Høydepunkter over 1000 meter er utelatt, fordi fastlandstoppene er dempet for å få plass.\n\n## Kjente mangler\n\n- Bergartene er omtrentlige soner, ikke NGUs kartgrenser.\n- Overflaten følger satellittbilder fra 2016 med 10 meters oppløsning.\n- Troms er ikke med. Landet slutter ved fylkesgrensen.\n- Utenfor kanten i øst, der innlandet er kuttet bort, har sjøbunnen trappetrinn mellom byggerutene.\n- Dyr, småbåter og oppdrettsanlegg er plassert på måfå.\n"
-    (Path(__file__).parent / "docs/kvalitet.md").write_text(t, encoding="utf8"); print(t); sys.exit(bool(feil))
+    (Path(__file__).parents[2] / "docs/kvalitet.md").write_text(t, encoding="utf8"); print(t); sys.exit(bool(feil))
 
 
 if __name__ == "__main__": main()

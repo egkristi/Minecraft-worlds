@@ -5,8 +5,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage as ndi
 
-import liv
-import ruter as R
+from . import liv, ruter as R
 
 # (navn, breddegrad, lengdegrad, radius i m) for områdene livet samles i. Rognsund får mest.
 ROGNSUND = [(70.345, 22.945, 3500), (70.316, 22.993, 2500), (70.285, 23.045, 2500), (70.375, 22.900, 3000)]
@@ -208,7 +207,7 @@ def fullfor(M, G, ov, names, world, tmp, tall, linjer):
 def oversikt(M, G, cg, dem, ov, names, world, ut, tmp, kartmappe=None):
     """Kartbilde, panorama, ikon, kildeliste og data til det interaktive kartet. kartmappe brukes av prøvebygg, så kartet på nett ikke endres."""
     from PIL import Image
-    import lag_kart
+    from . import lag_kart
     g, w, s = ov["ground"], ov["water"], ov["surf"]; H, W = g.shape; st = 2; img = np.empty((H // st, W // st, 3), np.uint8)
     for z in range(0, H, 1024):
         a, b = max(0, z - st), min(H, z + 1024 + st); q = np.asarray(g[a:b:st, ::st]).astype(np.float32); v = np.asarray(w[a:b:st, ::st]); c = M.CMAP[s[a:b:st, ::st]]; wet = v > q; d = np.clip((v - q) / 60, 0, 1)[..., None]

@@ -1,10 +1,8 @@
 """Raske tester av enkeltdeler, uten nett.   python tests/test_deler.py"""
 import gzip, json, struct, sys, tempfile, zlib
 from pathlib import Path
+from minecraft_worlds import bygg_oy as M, gps, kartdata, pakk_smaa, plasser_liv, ruter      # før numpy
 import numpy as np
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import bygg_oy as M
-import gps, kartdata, pakk_smaa, plasser_liv, ruter
 
 
 def test_gps_fram_og_tilbake():

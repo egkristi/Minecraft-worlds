@@ -1,14 +1,14 @@
 """Pakker en ferdig verden, enten som én vanlig zip eller i små deler for tjenester med lav filgrense.
 
-    python pakk_smaa.py ut/Rognsund_1-4 pakket/ --en      -> pakket/Rognsund_1-4.zip, som alle maskiner kan åpne
+    minecraft-worlds pakk ut/Rognsund_1-4 pakket/ --en      -> pakket/Rognsund_1-4.zip, som alle maskiner kan åpne
 
 Uten --en blir det deler på under 6,9 MB.
 
 Minecraft pakker hver chunk for seg. Her lagres chunkene upakket i regionfilen, slik at zip kan utnytte at
 naboer ligner på hverandre. Spillet leser formatet direkte og pakker chunkene igjen når de lagres.
 
-    python pakk_smaa.py ut/Stjernoya_1-4 pakket/          -> pakket/Stjernoya_1-4_del1av8.zip ...
-    python pakk_smaa.py ut/Rognsund_1-4 pakket/ --7z      -> pakket/Rognsund_1-4_del01.7z ... (mye mindre, trenger 7-Zip eller Windows 11)
+    minecraft-worlds pakk ut/Stjernoya_1-4 pakket/          -> pakket/Stjernoya_1-4_del1av8.zip ...
+    minecraft-worlds pakk ut/Rognsund_1-4 pakket/ --7z      -> pakket/Rognsund_1-4_del01.7z ... (mye mindre, trenger 7-Zip eller Windows 11)
 
 Alle delene pakkes ut i samme mappe (saves). Hver del er et gyldig arkiv for seg.
 """
@@ -133,11 +133,12 @@ def seven(world, dst, limit):
     for i, f in enumerate(ut, 1): f.rename(dst / f"{world.name}_del{i:0{len(str(len(ut)))}d}av{len(ut)}.7z")
 
 
-def main():
-    if "--en" in sys.argv:
-        sys.argv.remove("--en"); w, dst = Path(sys.argv[1]), Path(sys.argv[2]); dst.mkdir(parents=True, exist_ok=True); f = en_zip(w, dst / f"{w.name}.zip"); kontroller(w, f); print(f"{f}  {f.stat().st_size / 1e6:.0f} MB, lest tilbake uten avvik"); return
-    if "--7z" in sys.argv: sys.argv.remove("--7z"); dst = Path(sys.argv[2]); dst.mkdir(parents=True, exist_ok=True); return seven(Path(sys.argv[1]), dst, 6.9e6)
-    world, dst = Path(sys.argv[1]), Path(sys.argv[2]); limit = float(sys.argv[3] if len(sys.argv) > 3 else 6.9) * 1e6; dst.mkdir(parents=True, exist_ok=True)
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--en" in argv:
+        argv.remove("--en"); w, dst = Path(argv[0]), Path(argv[1]); dst.mkdir(parents=True, exist_ok=True); f = en_zip(w, dst / f"{w.name}.zip"); kontroller(w, f); print(f"{f}  {f.stat().st_size / 1e6:.0f} MB, lest tilbake uten avvik"); return
+    if "--7z" in argv: argv.remove("--7z"); dst = Path(argv[1]); dst.mkdir(parents=True, exist_ok=True); return seven(Path(argv[0]), dst, 6.9e6)
+    world, dst = Path(argv[0]), Path(argv[1]); limit = float(argv[2] if len(argv) > 2 else 6.9) * 1e6; dst.mkdir(parents=True, exist_ok=True)
     files = sorted(str(p) for p in world.rglob("*") if p.is_file())
     with ProcessPoolExecutor() as ex:
         sizes = list(ex.map(deflated, [(str(world), f) for f in files], chunksize=4)); parts, cur = [[]], 0

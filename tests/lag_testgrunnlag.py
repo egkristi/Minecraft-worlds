@@ -12,8 +12,7 @@ import numpy as np
 import rasterio
 from pyproj import Transformer
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import bygg_oy as M
+from minecraft_worlds import bygg_oy as M
 
 OY, KOMMUNE, LAT, LON, RADIUS, HALV = "stjernoya", "5601", 70.3415, 22.8356, 1000, 1024      # et utsnitt med radius 1000 m blir 512 blokker, altså 1024 m til hver side
 KILDER = """Frosset testgrunnlag for Minecraft-worlds, et område på to ganger to kilometer ved Pollen på Stjernøya.
@@ -68,7 +67,7 @@ def filer_i_bruk(cache, *utsnitt):
     M.cached = noter
     try:
         for arg in utsnitt:
-            with tempfile.TemporaryDirectory() as t: sys.argv = ["bygg_oy.py", OY, *arg, "--cache", str(cache), "--ut", t]; M.main()
+            with tempfile.TemporaryDirectory() as t: M.main([OY, *arg, "--cache", str(cache), "--ut", t])
     finally: M.cached = ekte
     return brukt
 

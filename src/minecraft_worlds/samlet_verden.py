@@ -1,10 +1,6 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["numpy>=1.26", "scipy>=1.11", "pillow>=10", "rasterio>=1.3", "pyproj>=3.6", "shapely>=2.0"]
-# ///
 """Rognsund: Stjernøya, Seiland og Sørøya i én verden, med Altafjorden, Rognsund, Sørøysundet og Loppa ut til fylkesgrensen mot Troms.
 
-    uv run samlet_verden.py                    bygger hele verdenen (flere timer nedlasting og regning første gang)
+    uv run minecraft-worlds bygg rognsund      bygger hele verdenen (flere timer nedlasting og regning første gang)
 
 De tre øyene bygges av 1 m laserdata. Fastlandet og naboøyene bygges av hvert fjerde målepunkt, og bare i et belte langs fjordene.
 Bygder langs fjordene får likevel hus fra 1 m data. Verdenen bygges i ruter med felles terskler, slik at skjøtene ikke synes.
@@ -19,9 +15,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage as ndi
 
-import bygg_oy as M
-import kartdata
-import plasser_liv
+from . import bygg_oy as M, kartdata, plasser_liv
 
 S, RUTE, PAD = 4.0, 10, 256                   # meter per blokk, regioner per byggerute, overlapp i blokker
 BELTE, KANT = 4500, 1000                      # hvor langt inn på land fastlandet er med, og hvor bred avrundingen er (m)
@@ -87,14 +81,14 @@ def inputs(g, cache, finn, P, detail, low):
     return dict(dem=dem, chm=chm, frac=frac, flat=flat, sea=sea.astype(np.float16), rgb=M.compact_rgb(rgb), vekt=upsample(vekt, cg, g).astype(np.float32)), roofs
 
 
-def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--ut", default="ut"); ap.add_argument("--cache", default="cache"); ap.add_argument("--prosesser", type=int, default=2); ap.add_argument("--bare-terreng", action="store_true", help="stopp før dyr, båter og kart")
-    ap.add_argument("--bare-ruter", nargs="+", metavar="X_Z", help="prøvebygg med bare disse byggerutene, for eksempel 30_20 30_30. Resten blir åpent hav, og resultatet får navnet Rognsund_1-4_prove"); a = ap.parse_args()
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="minecraft-worlds bygg rognsund"); ap.add_argument("--ut", default="ut"); ap.add_argument("--cache", default="cache"); ap.add_argument("--prosesser", type=int, default=2); ap.add_argument("--bare-terreng", action="store_true", help="stopp før dyr, båter og kart")
+    ap.add_argument("--bare-ruter", nargs="+", metavar="X_Z", help="prøvebygg med bare disse byggerutene, for eksempel 30_20 30_30. Resten blir åpent hav, og resultatet får navnet Rognsund_1-4_prove"); a = ap.parse_args(argv)
     a.hoydefaktor, a.naboland, a.utsnitt, a.kantdyp = 1.0, True, True, 160.0
     M.ISLES["rognsund"] = VERDEN; M.use("rognsund"); root = Path(a.cache); cache = root / "rognsund"; cache.mkdir(parents=True, exist_ok=True); finn = Finn(root)
     W, H = round((X1 - X0) / S / 512) * 512, round((Y1 - Y0) / S / 512) * 512; G = M.Grid(X0, Y1, W, H, S); M.log(f"Verden: {W} x {H} blokker, {W // 512} x {H // 512} regioner")
     geo = root / "geonorge"; P = cg, dem50, isl, keep, taper, vekt, fin = plan(cache, geo)
-    navn, tmp = ("Rognsund_1-4_prove", "_samlet_prove") if a.bare_ruter else ("Rognsund_1-4", "_samlet"); ferdig = Path(a.ut) / navn; world = Path(a.ut) / f"{navn}.bygges"; tmp = Path(a.ut) / tmp; versjon = M.kildehash(TERRENG, (X0, X1, Y0, Y1, [p.read_text(encoding="utf8") for p in sorted((Path(__file__).parent / "rettelser").glob("*.geojson"))]))
+    navn, tmp = ("Rognsund_1-4_prove", "_samlet_prove") if a.bare_ruter else ("Rognsund_1-4", "_samlet"); ferdig = Path(a.ut) / navn; world = Path(a.ut) / f"{navn}.bygges"; tmp = Path(a.ut) / tmp; versjon = M.kildehash(TERRENG, (X0, X1, Y0, Y1, [p.read_text(encoding="utf8") for p in sorted((Path(__file__).parents[2] / "rettelser").glob("*.geojson"))]))
     st = json.loads((tmp / "stat.json").read_text()) if (tmp / "stat.json").exists() else {}
     if st.get("versjon") != versjon:                                              # annen kode eller annet utsnitt: begynn på nytt
         shutil.rmtree(world, ignore_errors=True); shutil.rmtree(tmp, ignore_errors=True); st = {"versjon": versjon, "ruter": {}}
@@ -113,7 +107,7 @@ def main():
     def objekter(g, tak):
         """Alt av kartdata, hus, navn og egne rettelser i ett rutenett."""
         w, s, e, n = g.bounds; o = M.Osm({"elements": []}); o.pts = [q for q in names if w < q[0] < e and s < q[1] < n]; tak, typ = kartdata.bygninger(tak, kart.felt(o, g)); fjern = []
-        for oy in (*OYER, "rognsund"): fjern += M.overrides(o, Path(__file__).parent / "rettelser" / f"{oy}.geojson")
+        for oy in (*OYER, "rognsund"): fjern += M.overrides(o, Path(__file__).parents[2] / "rettelser" / f"{oy}.geojson")
         egne = o.poly.get("building", []); ok = [i for i, p in enumerate(tak) if not any(q.intersects(p) for q in fjern) and not any(q.intersects(p) for q in egne)]
         o.poly["building"], o.hustype = egne + [tak[i] for i in ok], [0] * len(egne) + [typ[i] for i in ok]; o.poly.setdefault("bre", []); return o
 

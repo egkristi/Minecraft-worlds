@@ -1,11 +1,7 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["pyproj>=3.6"]
-# ///
 """Regner mellom GPS-koordinater og Minecraft-koordinater.
 
-    uv run gps.py ut/Stjernoya_1-4 70.3415 22.8356        -> blokk og /tp-kommando
-    uv run gps.py ut/Stjernoya_1-4 --blokk 5079 1818      -> breddegrad og lengdegrad
+    uv run minecraft-worlds gps ut/Stjernoya_1-4 70.3415 22.8356        -> blokk og /tp-kommando
+    uv run minecraft-worlds gps ut/Stjernoya_1-4 --blokk 5079 1818      -> breddegrad og lengdegrad
 """
 import argparse, json
 from pathlib import Path
@@ -23,9 +19,12 @@ class Verden:
         w, n = self.d["nordvest"]; s = self.d["meter_per_blokk"]; lon, lat = self.T.transform(w + (x + .5) * s, n - (z + .5) * s, direction="INVERSE"); return lat, lon
 
 
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="GPS til Minecraft og tilbake"); ap.add_argument("verden"); ap.add_argument("a", type=float); ap.add_argument("b", type=float); ap.add_argument("--blokk", action="store_true", help="tallene er x og z i spillet"); q = ap.parse_args(); v = Verden(q.verden)
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="minecraft-worlds gps", description="GPS til Minecraft og tilbake"); ap.add_argument("verden"); ap.add_argument("a", type=float); ap.add_argument("b", type=float); ap.add_argument("--blokk", action="store_true", help="tallene er x og z i spillet"); q = ap.parse_args(argv); v = Verden(q.verden)
     if q.blokk: print("%.6f, %.6f" % v.til_gps(q.a, q.b))
     else:
         x, z = v.til_blokk(q.a, q.b); W, H = v.d["storrelse"]
         print(f"x={x} z={z}\n/tp @s {x} 318 {z}" if 0 <= x < W and 0 <= z < H else f"x={x} z={z} (utenfor verdenen)")
+
+
+if __name__ == "__main__": main()

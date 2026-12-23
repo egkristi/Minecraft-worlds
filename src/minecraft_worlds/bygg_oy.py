@@ -1,13 +1,9 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["numpy>=2", "scipy>=1.11", "pillow>=10", "rasterio>=1.3", "pyproj>=3.6", "shapely>=2.0"]
-# ///
 """Norske øyer i Minecraft (Java Edition), bygget av åpne kartdata.
 
-    uv run bygg_oy.py stjernoya                 hele Stjernøya, 1:4 (vanlig byggehøyde)
-    uv run bygg_oy.py seiland --saves auto      hele Seiland, rett inn i Minecraft
-    uv run bygg_oy.py stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000    1:1 rundt et punkt
-    uv run bygg_oy.py seiland --ortofoto bilde.tif    eget georeferert flyfoto oppå satellittbildet
+    uv run minecraft-worlds bygg stjernoya                 hele Stjernøya, 1:4 (vanlig byggehøyde)
+    uv run minecraft-worlds bygg seiland --saves auto      hele Seiland, rett inn i Minecraft
+    uv run minecraft-worlds bygg stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000    1:1 rundt et punkt
+    uv run minecraft-worlds bygg seiland --ortofoto bilde.tif    eget georeferert flyfoto oppå satellittbildet
 
 Kilder: Kartverket (Nasjonal høydemodell DTM/DOM, stedsnavn, CC BY 4.0), Sentinel-2 cloudless by EOX
 (Copernicus), EMODnet Bathymetry (CC BY 4.0) og, når tjenesten svarer, OpenStreetMap (ODbL).
@@ -1029,8 +1025,8 @@ def panorama(top, img, path, eye, look, up=1.0, W=1920, Hh=900, fov=58, far=9000
 
 
 # ---------------------------------------------------------------- hovedløp
-def main():
-    ap = argparse.ArgumentParser(description="Bygger en norsk øy som Minecraft-verden (Java Edition).")
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="minecraft-worlds bygg", description="Bygger en norsk øy som Minecraft-verden (Java Edition).")
     ap.add_argument("oy", choices=sorted(ISLES), help="hvilken øy")
     ap.add_argument("--skala", type=float, default=4, help="meter per blokk: 4 (standard), 2 eller 1")
     ap.add_argument("--utsnitt", help="lat,lon,radius_i_meter for bare en del av øya")
@@ -1044,11 +1040,11 @@ def main():
     ap.add_argument("--saves", help="kopier ferdig verden hit, eller 'auto' for .minecraft/saves")
     ap.add_argument("--panorama", help="ekstra perspektivbilde: øye og mål som x,z,y,x,z,y (x og z som andel 0..1 av kartet, y i blokker)")
     ap.add_argument("--prosesser", type=int, default=max(1, min(12, (os.cpu_count() or 2) - 1)))
-    a = ap.parse_args(); use(a.oy); a.hoydefaktor = 1.0; s = a.skala; cache = Path(a.cache) / a.oy; cache.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(960)
+    a = ap.parse_args(argv); use(a.oy); a.hoydefaktor = 1.0; s = a.skala; cache = Path(a.cache) / a.oy; cache.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(960)
     if s < 1: sys.exit("Skala under 1 m per blokk gir ikke mer detalj enn høydemodellen har.")
 
     log("Veier, bygninger og arealdekke fra Kartverket"); kart = None
-    try: import kartdata; kart = kartdata.Kart(cache.parent / "geonorge", ISLE["kommuner"], LOCAL); osm = Osm({"elements": []})
+    try: from . import kartdata; kart = kartdata.Kart(cache.parent / "geonorge", ISLE["kommuner"], LOCAL); osm = Osm({"elements": []})
     except Exception as ex:
         log(f"  uten Geonorge ({str(ex)[:120]}), prøver OpenStreetMap")
         try: osm = Osm(fetch_osm(cache))
@@ -1068,7 +1064,7 @@ def main():
     near = near_grid(cl if a.naboland else isl, g, cg, 400)
     dem, chm, frac, flat, roofs = load_terrain(g, cache, [f for p in a.dem for f in (glob.glob(p) or [p])] if a.dem else None, near)
     if kart: roofs, osm.hustype = kartdata.bygninger(roofs, kart.felt(osm, g))
-    fjern = overrides(osm, Path(__file__).parent / "rettelser" / f"{a.oy}.geojson"); hustype = getattr(osm, "hustype", [0] * len(roofs)); behold = [i for i, p in enumerate(roofs) if not any(q.intersects(p) for q in fjern)]; roofs, hustype = [roofs[i] for i in behold], [hustype[i] for i in behold]
+    fjern = overrides(osm, Path(__file__).parents[2] / "rettelser" / f"{a.oy}.geojson"); hustype = getattr(osm, "hustype", [0] * len(roofs)); behold = [i for i, p in enumerate(roofs) if not any(q.intersects(p) for q in fjern)]; roofs, hustype = [roofs[i] for i in behold], [hustype[i] for i in behold]
     if roofs:                                                                     # registrerte hus beholdes, laserdata fyller på med resten
         from shapely.strtree import STRtree
         kjent = osm.poly.get("building", []); tre = STRtree(kjent) if kjent else None

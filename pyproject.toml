@@ -9,6 +9,9 @@ authors = [{ name = "Erling Gustav Moland Kristiansen" }]
 requires-python = ">=3.12"
 dependencies = ["numpy>=2", "scipy>=1.14", "pillow>=11", "rasterio>=1.4", "pyproj>=3.7", "shapely>=2.0"]
 
+[project.scripts]
+minecraft-worlds = "minecraft_worlds.kommando:main"
+
 [project.urls]
 Kode = "https://github.com/egkristi/Minecraft-worlds"
 Nettsted = "https://egkristi.github.io/Minecraft-worlds/"
@@ -19,5 +22,9 @@ pakking = ["lz4>=4.4", "xxhash>=3.5"]
 [dependency-groups]
 dev = ["nbtlib>=2.0", "lz4>=4.4", "xxhash>=3.5"]
 
-[tool.uv]
-package = false                               # koden ligger i roten til AP-37 er ferdig
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/minecraft_worlds"]
