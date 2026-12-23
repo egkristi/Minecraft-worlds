@@ -16,13 +16,13 @@ Les [ROADMAP.md](ROADMAP.md) før du begynner. Pakkene der har mål, leveranse o
 
 ## Slik er repoet nå, og slik blir det
 
-Koden flyttes i [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver-for-seg). Til den er ferdig, ligger mye fortsatt i roten.
+Koden og definisjonene skilles i [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver-for-seg).
 
 | Innhold | I dag | Etter v2.2 |
 |---|---|---|
-| Kode | `*.py` i roten | `src/minecraft_worlds/` |
-| Tester | `tests/` | `tests/` |
-| Områder | `ISLES` i `bygg_oy.py`, og konstanter i `samlet_verden.py`, `plasser_liv.py` og `ruter.py` | `verdener/<navn>/` |
+| Kode | `src/minecraft_worlds/` | Som i dag |
+| Tester | `tests/`: `enhet/`, `fasit/` og `nett/` | Som i dag |
+| Områder | `omrader.py`, og konstanter i `samlet.py`, `liv/plassering.py` og `liv/ruter.py` | `verdener/<navn>/` |
 | Felles konfigurasjon | Konstanter i koden | `configuration.yaml` |
 | Rettelser | `rettelser/` | `verdener/<navn>/rettelser.geojson` |
 | Dokumentasjon | `docs/` | `docs/` |
@@ -30,7 +30,8 @@ Koden flyttes i [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver-for-seg). Til de
 | Data og resultater | `cache/`, `ut/`, ikke i git | Som i dag |
 
 - Flytt bare det pakken du arbeider med, sier at skal flyttes.
-- Legg ikke nye `.py`-filer i roten når [AP-37](ROADMAP.md#ap-37-prosjektstruktur) er ferdig.
+- `motor/` kjenner ingen steder og ingen kilder. Alt den trenger, sendes inn. En test kontrollerer det.
+- Ingen `.py`-filer i roten.
 - Legg ikke til nye konstanter for ett bestemt sted i koden, heller ikke nå. Trenger du en, gjør pakken i `verdener/` først.
 - Oppdater tabellen over når en pakke endrer den.
 
@@ -40,11 +41,14 @@ Slik det virker i dag:
 
 ```bash
 uv sync                                    # bibliotekene fra uv.lock
-uv run python tests/test_deler.py          # deler av generatoren
-uv run python tests/test_fasit.py          # er Pollen uendret, i 1:4 og 1:1? Tar 20 sekunder
-uv run python tests/test_syntetisk.py      # bygger en oppdiktet øy. Tar rundt fem minutter
+uv run python tests/testgrunnlag.py        # henter det frosne testgrunnlaget, én gang
+uv run pytest -m "not nett and not treg"   # raske tester, og Pollen mot fasiten. Rundt 20 sekunder
+uv run pytest                              # også en oppdiktet øy. Rundt fem minutter
+uv run pytest -m nett                      # spør de ekte karttjenestene. Sjelden nødvendig
+uv run ruff check && uv run ruff format    # regler og formatering
+uv run mypy                                # typesjekk
 
-uv run bygg_oy.py stjernoya --utsnitt 70.3415,22.8356,1000    # lite utsnitt, under et halvt minutt når cachen er fylt
+uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # lite utsnitt, under et halvt minutt når cachen er fylt
 ```
 
 - **Bruk et lite utsnitt når du prøver noe.** Hele Rognsund tar rundt halvannen time, og cachen er på mange gigabyte. Seiland og Sørøya trenger 10–12 GB minne.
@@ -71,8 +75,9 @@ uv run bygg_oy.py stjernoya --utsnitt 70.3415,22.8356,1000    # lite utsnitt, un
 
 ## Kode
 
+- Ny fil begynner med `# SPDX-License-Identifier: Apache-2.0`.
 - Følg språket og stilen i filen: norske navn og kommentarer, æøå i tekst, `a-z` i navn på nye filer og moduler.
-- Små funksjoner med ett ansvar. Send verdier inn som parametre. Ikke legg til nye globale variabler, og ikke endre andre modulers.
+- Små funksjoner med ett ansvar. Send verdier inn som parametre. Ingen funksjon endrer en global variabel. En test kontrollerer det.
 - Typeannotasjoner og en kort dokumentasjonsstreng på nye, offentlige funksjoner.
 - Skriv enheten i navnet når den ikke er opplagt: `margin_m`, `areal_km2`, `havniva_y`.
 - Kommentarer forklarer hvorfor, ikke hva. En terskel skal ha en begrunnelse eller en måling.
@@ -198,4 +203,4 @@ uv run bygg_oy.py stjernoya --utsnitt 70.3415,22.8356,1000    # lite utsnitt, un
 | Trær over 16 m og over 420 moh. blir borte | Regel laget for Finnmark, se [AP-44](ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) |
 | Utenfor kartkanten er det alltid hav | Gir feil i innlandet, se samme pakke |
 | Den samme koden gir en annen steinsort på en annen maskin | Ulik prosessor eller operativsystem. Se [docs/fasit.md](docs/fasit.md#hvor-lik-er-lik) |
-| `use()` i `bygg_oy.py` endrer globale variabler | Kall den før noe annet, og ikke bygg to områder i samme prosess |
+| Stegene i `motor/bygg.py` trekker tilfeldige tall fra samme rekke | Bytter du rekkefølge, eller trekker ett tall mer, endres alt etterpå |

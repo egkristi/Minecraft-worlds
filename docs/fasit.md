@@ -12,16 +12,16 @@ En fasit er et avtrykk av innholdet i en ferdig verden, én kode per chunk. Når
 
 ```bash
 uv sync
-uv run python tests/test_fasit.py            # avtrykket virker, og Pollen er uendret
-uv run python tests/test_syntetisk.py        # den oppdiktede øya er uendret
+uv run python tests/testgrunnlag.py             # henter kartdataene for Pollen, én gang
+uv run pytest -m "not nett and not treg"        # avtrykket virker, og Pollen er uendret
+uv run pytest                                   # også den oppdiktede øya
 ```
 
-Rognsund bygges for hånd, med samme regnemåte som testene:
+Rognsund bygges for hånd:
 
 ```bash
-export NPY_DISABLE_CPU_FEATURES="X86_V3 X86_V4 AVX512_ICL AVX512_SPR"
-uv run samlet_verden.py --bare-ruter 30_20 30_30 --ut ut/prove
-uv run fasit.py kontroller ut/prove/Rognsund_1-4_prove tests/fasit/rognsund-30_20-30_30.json.gz
+uv run minecraft-worlds bygg rognsund --bare-ruter 30_20 30_30 --ut ut/prove
+uv run minecraft-worlds fasit kontroller ut/prove/Rognsund_1-4_prove tests/fasit/rognsund-30_20-30_30.json.gz
 ```
 
 ## Når noe er ulikt
@@ -35,11 +35,11 @@ Ulik fasiten: 1 chunker og 0 andre filer.
   /tp 3999 192 2776: andesite → tuff
 ```
 
-Var endringen ventet, lages fasiten på nytt med `--ny-fasit`. Commiten skal si hva som er annerledes i verdenen, og hvorfor det er riktig.
+Var endringen ventet, lages fasiten på nytt med `uv run pytest --ny-fasit`, og for Rognsund med `minecraft-worlds fasit lag … --kort`. Commiten skal si hva som er annerledes i verdenen, og hvorfor det er riktig.
 
 ## Hvor lik er lik?
 
-Tre ting må være like for at hver chunk skal bli lik: versjonene av bibliotekene, regnemåten til numpy, og mattebiblioteket i operativsystemet. Fasiten gjelder derfor `uv.lock` på **Ubuntu 24.04 med x86-64**. Målingene står i [kilder.md](kilder.md#målt-er-bygget-likt-hver-gang).
+Tre ting må være like for at hver chunk skal bli lik: versjonene av bibliotekene, regnemåten til numpy, og mattebiblioteket i operativsystemet. Regnemåten settes i `src/minecraft_worlds/__init__.py`, så den gjelder alle bygg og ikke bare testene. Fasiten gjelder derfor `uv.lock` på **Ubuntu 24.04 med x86-64**. Målingene står i [kilder.md](kilder.md#målt-er-bygget-likt-hver-gang).
 
 På andre systemer kan noen få blokker bli andre steinsorter. Det er ikke en feil i koden, men da sier fasiten «ulik». Windows, macOS og ARM er ikke prøvd.
 

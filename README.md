@@ -85,8 +85,8 @@ Verdenene åpner i kreativ modus. Trykk mellomrom to ganger for å fly, og sett 
 Fra GPS til Minecraft og tilbake:
 
 ```bash
-uv run gps.py ut/Rognsund_1-4 70.316 22.993
-uv run gps.py ut/Rognsund_1-4 --blokk 10775 15151
+uv run minecraft-worlds gps ut/Rognsund_1-4 70.316 22.993
+uv run minecraft-worlds gps ut/Rognsund_1-4 --blokk 10775 15151
 ```
 
 ## 🛠️ Bygg selv
@@ -94,23 +94,23 @@ uv run gps.py ut/Rognsund_1-4 --blokk 10775 15151
 Med [uv](https://docs.astral.sh/uv/) trengs ingen installasjon av biblioteker:
 
 ```bash
-uv run bygg_oy.py stjernoya --saves auto      # hele Stjernøya, rett inn i Minecraft
-uv run bygg_oy.py seiland                     # hele Seiland (trenger rundt 10 GB minne)
-uv run bygg_oy.py soroya                      # hele Sørøya (trenger rundt 12 GB minne)
-uv run samlet_verden.py                       # Rognsund-verdenen, i ruter. Kan avbrytes og gjenopptas
+uv run minecraft-worlds bygg stjernoya --saves auto      # hele Stjernøya, rett inn i Minecraft
+uv run minecraft-worlds bygg seiland                     # hele Seiland (trenger rundt 10 GB minne)
+uv run minecraft-worlds bygg soroya                      # hele Sørøya (trenger rundt 12 GB minne)
+uv run minecraft-worlds bygg rognsund                   # Rognsund-verdenen, i ruter. Kan avbrytes og gjenopptas
 
 # 1:1 rundt et punkt: lat,lon,radius i meter (bygges for 1.21.1 med økt byggehøyde)
-uv run bygg_oy.py stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000
+uv run minecraft-worlds bygg stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000
 
 # eget georeferert flyfoto oppå satellittbildet
-uv run bygg_oy.py seiland --ortofoto flyfoto.tif
+uv run minecraft-worlds bygg seiland --ortofoto flyfoto.tif
 ```
 
 Første kjøring laster ned noen gigabyte kartdata til `cache/`, rundt 30 GB for Rognsund. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`, og en eldre verden blir aldri slettet. Se alle valg med `--help`.
 
 **Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [`rettelser/`](rettelser/LESMEG.md). De gjelder både øya de hører til og Rognsund-verdenen.
 
-**En ny øy** legges til med én oppføring i `ISLES` øverst i `bygg_oy.py`: navn, kartutsnitt, et punkt på øya, forventet areal, havnivå og startpunkt.
+**En ny øy** legges til med én oppføring i `src/minecraft_worlds/omrader.py`: navn, kartutsnitt, et punkt på øya, forventet areal, havnivå og startpunkt.
 
 ## 🔬 Slik blir den til
 
@@ -154,17 +154,16 @@ flowchart LR
 
 | Fil | |
 |---|---|
-| `bygg_oy.py` | Henter data, tolker terrenget og skriver en verden |
-| `samlet_verden.py` | Bygger Rognsund-verdenen i ruter |
-| `kartdata.py` | Henter veier, bygninger, breer, kaier og båtruter fra Geonorge |
-| `ruter.py` | Gjør rutelinjene om til tidsplaner båtene følger |
-| `kvalitet.py` | Måler verdenen mot kartdata som ikke er brukt i byggingen |
-| `liv.py`, `plasser_liv.py` | Modellene og datapakken som gir liv, og hvor alt skal stå |
-| `fasit.py` | Lager et avtrykk av en verden, og sier hva som er annerledes i en annen |
-| `gps.py` | Regner mellom GPS og Minecraft |
-| `lag_kart.py`, `docs/` | Det interaktive kartet |
+| `src/minecraft_worlds/oy.py`, `samlet.py` | Bygger én øy, eller Rognsund-verdenen i ruter |
+| … `motor/` | Terreng, vann, bergarter, vegetasjon, veier, hus og skilt. Kjenner ingen steder og ingen kartkilder |
+| … `kilder/` | Henter fra Kartverket, EMODnet, EOX og OpenStreetMap, gjennom en lokal cache |
+| … `minecraft/` | Blokker, NBT, regionfiler og `level.dat` |
+| … `liv/` | Dyr, båter, datapakken og reiseboka, og tidsplanene båtene følger |
+| … `kart/` | Kartbilder, data til nettkartet, og omregning mellom GPS og Minecraft |
+| … `omrader.py` | Stedene som kan bygges |
+| … `kvalitet.py`, `fasit.py`, `pakking.py` | Måler en verden mot kartdata, sier om den er uendret, og pakker den |
+| `docs/` | Det interaktive kartet og dokumentasjonen |
 | `index.html`, `side/` | Forsiden på nett |
-| `pakk_smaa.py` | Pakker en verden som én zip, eller i små deler, uten tap |
 | `rettelser/` | Egne rettelser fra GeoJSON |
 | `tests/` | Kjøres automatisk på GitHub |
 | [`IDEAS.md`](IDEAS.md) | Ideer til hva prosjektet kan bli |
@@ -176,10 +175,10 @@ flowchart LR
 | [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), `LICENSES/` | Lisensene, og hvem som skal krediteres |
 
 ```bash
-uv sync                                # nøyaktig de versjonene som er prøvd
-uv run python tests/test_deler.py      # raske tester av enkeltdeler
-uv run python tests/test_fasit.py      # er verdenen uendret?
-uv run python tests/test_syntetisk.py  # bygger en oppdiktet øy, rundt fem minutter
+uv sync                                     # nøyaktig de versjonene som er prøvd
+uv run pytest -m "not nett and not treg"    # rundt 20 sekunder
+uv run pytest                               # også en oppdiktet øy. Rundt fem minutter
+uv run pytest -m nett                       # spør de ekte karttjenestene
 ```
 
 Alle verdenene er åpnet i de offisielle serverne for Minecraft 1.21.1 og 26.4.1.

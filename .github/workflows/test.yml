@@ -7,12 +7,23 @@ permissions:
 concurrency:
   group: tester-${{ github.ref }}
   cancel-in-progress: true
+env:
+  UV_FROZEN: "1"                              # bare versjonene i uv.lock
 jobs:
+  kode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {python-version: "3.12"}
+      - run: uv sync
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy
   test:
-    runs-on: ubuntu-24.04                     # fasiten gjelder dette systemet, se docs/kilder.md
+    runs-on: ubuntu-24.04                     # fasiten gjelder dette systemet, se docs/fasit.md
     timeout-minutes: 30
-    env:
-      UV_FROZEN: "1"                          # bare versjonene i uv.lock
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -23,6 +34,4 @@ jobs:
           key: testgrunnlag-${{ hashFiles('tests/data/testgrunnlag.json') }}
       - run: uv sync
       - run: lscpu | grep "Model name"; uv run python tests/testgrunnlag.py
-      - run: uv run python tests/test_deler.py
-      - run: uv run python tests/test_fasit.py
-      - run: uv run python tests/test_syntetisk.py
+      - run: uv run pytest

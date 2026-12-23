@@ -187,5 +187,5 @@ Ingen av dem beholder nullen foran i Oslos kommunenummer. Kommunenumre må stå 
 
 - Katalogen: `kartkatalog.geonorge.no/api/search` og `/api/getdata/{uuid}`.
 - Tjenestene er spurt direkte fra kommandolinjen. NGU, NIBIO, EOX, EMODnet og SSB er lest gjennom en nettleser, fordi byggemiljøet ikke har tilgang til dem.
-- Tretopper: lokale maksimum i DOM minus DTM over 1,9 m, som i `bygg_oy.py`.
+- Tretopper: lokale maksimum i DOM minus DTM over 1,9 m, som i `motor/vegetasjon.py`.
 - Når noe her endres, skal datoen øverst også endres.

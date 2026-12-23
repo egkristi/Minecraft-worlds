@@ -19,8 +19,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-37 Prosjektstruktur](#ap-37-prosjektstruktur) | v2.2 | Middels | Klar |
-| [AP-38 Felles konfigurasjon](#ap-38-felles-konfigurasjon) | v2.2 | Middels | Etter AP-37 |
+| [AP-38 Felles konfigurasjon](#ap-38-felles-konfigurasjon) | v2.2 | Middels | Klar |
 | [AP-39 Områdene ut av koden](#ap-39-områdene-ut-av-koden) | v2.2 | Stor | Etter AP-38 |
 | [AP-40 Kilderegister og Norgesprofil](#ap-40-kilderegister-og-norgesprofil) | v2.2 | Stor | Etter AP-39 |
 | [AP-41 Lokal cache med kontroll](#ap-41-lokal-cache-med-kontroll) | v2.2 | Stor | Etter AP-40 |
@@ -29,7 +28,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-43 Samlede områder i motoren](#ap-43-samlede-områder-i-motoren) | v2.2 | Stor | Etter AP-42 |
 | [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Stor | Etter AP-43 |
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Etter AP-44 |
-| [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Etter AP-37 |
+| [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
 | [AP-02 Tester for landskap, dyr og avbrutt bygging](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) | v2.3 | Middels | Klar |
 | [AP-03 Automatisk innlasting i Minecraft](#ap-03-automatisk-innlasting-i-minecraft) | v2.3 | Middels | Klar |
 | [AP-04 Jevn sjøbunn mellom byggerutene](#ap-04-jevn-sjøbunn-mellom-byggerutene) | v2.3 | Liten | Klar |
@@ -63,7 +62,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Etter AP-01 |
 
-**Foreslått start:** [AP-37](#ap-37-prosjektstruktur), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
+**Foreslått start:** [AP-38](#ap-38-felles-konfigurasjon), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
 
 ## v2.2: Kode og definisjoner hver for seg
 
@@ -77,18 +76,17 @@ Tallene og vilkårene planen bygger på, er målt eller lest hos kilden 23. dese
 
 | Hva | Hvor | Skal til |
 |---|---|---|
-| Øyene: utsnitt, startpunkt, bergartssoner, funn | `bygg_oy.py` 36–51 | `verdener/` |
-| Valgt øy som globale variabler | `bygg_oy.py` 53–62 | Et områdeobjekt som sendes inn |
-| Adresser, lagnavn og datasett | `bygg_oy.py` 23–30, `kartdata.py` 14–15 og 48 | Landprofilen |
-| Kartprojeksjonen EPSG:25833 | `bygg_oy.py` 303–345, `kartdata.py` 23 og 118 | Oppgis av hver kilde |
-| Fra N50, NVDB og Matrikkelen til egne typer | `kartdata.py` 76–79 og 131 | Landprofilen |
-| Minecraft-versjon | `bygg_oy.py` 31 | `configuration.yaml` |
-| Bjørk overalt, trær under 16 m og under 420 moh., snø over 200 m | `bygg_oy.py` 680, 688, 801–818, 832 | Landskapsregler med verdi per område |
-| Hav utenfor kartkanten | `bygg_oy.py` 959–962 | Valg per område |
-| Rognsund: ramme, kommuner, fylke, belte, demping over 1000 m | `samlet_verden.py` 26–37, 73 og 81 | `verdener/rognsund/` |
-| Dyr, båter og reisemål | `plasser_liv.py` 12–16, 72–155, 175–178 | `verdener/rognsund/` |
-| Båtruter og stopp | `ruter.py` 12–22 | `verdener/rognsund/` |
-| Kreditering som fast tekst | `bygg_oy.py` 1109, `plasser_liv.py` 224 | Lages av kildene som ble brukt |
+| Øyene: utsnitt, startpunkt, bergartssoner, funn | `omrader.py` | `verdener/` |
+| Adresser, lagnavn og datasett | `kilder/` | Landprofilen |
+| Kartprojeksjonen EPSG:25833 | `kilder/hoyde.py`, `kilder/geonorge.py` | Oppgis av hver kilde |
+| Fra N50, NVDB og Matrikkelen til egne typer | `kilder/geonorge.py` | Landprofilen |
+| Minecraft-versjon | `minecraft/versjon.py` | `configuration.yaml` |
+| Bjørk overalt, trær under 16 m og under 420 moh., snø over 200 m | `motor/overflate.py`, `motor/vegetasjon.py` | Landskapsregler med verdi per område |
+| Hav utenfor kartkanten | `minecraft/niva.py` | Valg per område |
+| Rognsund: ramme, fylke, belte, demping over 1000 m | `samlet.py` | `verdener/rognsund/` |
+| Dyr, båter og reisemål | `liv/plassering.py` | `verdener/rognsund/` |
+| Båtruter og stopp | `liv/ruter.py` | `verdener/rognsund/` |
+| Kreditering som fast tekst | `oy.py`, `kart/oversikt.py` | Lages av kildene som ble brukt |
 | Listen over verdener i kartet | `docs/index.html` 34 | Lages av `verdener/` |
 
 ### Tre lag
@@ -308,9 +306,9 @@ lag:                                # første kilde som dekker stedet, brukes. N
 
 ```mermaid
 flowchart LR
-    A36[AP-36<br/>Fasit] --> A37[AP-37<br/>Struktur] --> A38[AP-38<br/>Konfigurasjon] --> A39[AP-39<br/>Områder] --> A40[AP-40<br/>Kilder] --> A41[AP-41<br/>Cache] --> A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
+    A38[AP-38<br/>Konfigurasjon] --> A39[AP-39<br/>Områder] --> A40[AP-40<br/>Kilder] --> A41[AP-41<br/>Cache] --> A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
     A42 --> A01[AP-01<br/>Manifest]
-    A37 --> A46[AP-46<br/>Nettstedet]
+    A46[AP-46<br/>Nettstedet]
 ```
 
 Hver pakke flettes for seg, og `main` skal alltid kunne bygge en verden. Etter hver av dem fram til og med AP-43 skal fasiten fra AP-36 være uendret.
@@ -331,32 +329,11 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 - [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
 
-### AP-37 Prosjektstruktur
-
-**Mål:** Koden i `src/`, testene i `tests/`, med verktøyene et Python-prosjekt vanligvis har.
-
-**Størrelse:** Middels. **Status:** Klar.
-
-**Leveranse**
-
-- Filene flyttes med `git mv`, så historikken følger med. Bare flytting og importer i denne pakken.
-- `bygg_oy.py` på 1125 linjer deles i moduler for terreng, vann, geologi, vegetasjon, bygninger, veier og Minecraft-formatet.
-- `pyproject.toml` med kommandoen `minecraft-worlds` og lisensen, og `uv.lock` i git. Hver kildefil får `SPDX-License-Identifier: Apache-2.0`.
-- pytest, Ruff og typesjekk på GitHub. Tester som bruker nett er merket, og kjøres ikke som standard.
-- README og [AGENTS.md](AGENTS.md) viser de nye kommandoene.
-
-**Ferdig når**
-
-- [ ] Ingen `.py`-filer ligger i roten.
-- [ ] `uv sync` og `uv run pytest` virker i en ny klone.
-- [ ] Ingen modul leser eller endrer globale variabler i en annen.
-- [ ] Fasiten er uendret.
-
 ### AP-38 Felles konfigurasjon
 
 **Mål:** Alle felles valg i `configuration.yaml`, og feil i den oppdages før noe lastes ned.
 
-**Størrelse:** Middels. **Status:** Etter [AP-37](#ap-37-prosjektstruktur).
+**Størrelse:** Middels. **Status:** Klar.
 
 **Leveranse**
 
@@ -472,7 +449,7 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 **Leveranse**
 
 - Manifestet får den endelige konfigurasjonen, øyeblikksbildet med datoene hos kildene, versjonen av koden og hash av rettelsene.
-- `gps.py` og kartet leser både gammelt og nytt format.
+- `kart/gps.py` og kartet leser både gammelt og nytt format.
 
 **Ferdig når**
 
@@ -488,12 +465,12 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 **Leveranse**
 
-- Rutebyggingen fra `samlet_verden.py` flyttes til motoren: overlapp, felles terskler, belte langs kysten, demping av topper og gjenopptakelse.
+- Rutebyggingen fra `samlet.py` flyttes til motoren: overlapp, felles terskler, belte langs kysten, demping av topper og gjenopptakelse.
 - Motoren velger ruter selv når området er for stort for minnet. I dag stopper den ved 200 millioner kolonner.
 
 **Ferdig når**
 
-- [ ] `samlet_verden.py` finnes ikke lenger.
+- [ ] `samlet.py` finnes ikke lenger.
 - [ ] Hele Rognsund er bygget på nytt og sammenlignet med 2.1.0, chunk for chunk.
 
 ### AP-44 Landskapsregler som ikke er laget for Finnmark
@@ -550,7 +527,7 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 **Mål:** Forsiden, bildene og kartet ligger under `docs/`, og roten er ryddig.
 
-**Størrelse:** Liten. **Status:** Etter [AP-37](#ap-37-prosjektstruktur). Eieren må bytte én innstilling på GitHub.
+**Størrelse:** Liten. **Status:** Klar. Eieren må bytte én innstilling på GitHub.
 
 **Grunnlag:** GitHub Pages kan publisere fra roten eller fra `/docs`, [og bare de to](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). I dag brukes roten.
 
@@ -851,7 +828,7 @@ Bygger videre på lysmenyen i reiseboka.
 
 **Leveranse**
 
-- Valg for årstid i `samlet_verden.py`: snødekke etter høyde og helning, is på innsjøer, åpen fjord.
+- Valg for årstid i byggingen av Rognsund: snødekke etter høyde og helning, is på innsjøer, åpen fjord.
 - Dyr etter årstid. Reinen er på vinterbeite.
 
 **Ferdig når**

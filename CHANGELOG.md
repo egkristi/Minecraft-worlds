@@ -10,12 +10,17 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 - Fasit: et avtrykk av innholdet i hver chunk, som sier hvilke blokker som er ulike og hvor. Dekker en oppdiktet øy, Pollen i 1:4 og 1:1, og to byggeruter av Rognsund med dyr og båter. Se `docs/fasit.md`. (AP-36)
 - Låste versjoner av bibliotekene i `uv.lock`, og prøvebygg av enkelte byggeruter av Rognsund med `--bare-ruter`. (AP-36)
+- Kommandoen `minecraft-worlds` med `bygg`, `kart`, `gps`, `pakk`, `kontroller` og `fasit`. (AP-37)
+- pytest, Ruff og typesjekk på GitHub. Tester som spør ekte karttjenester, er merket og kjøres ikke som standard. (AP-37)
 - `docs/kilder.md`: vilkår, oppløsning og oppførsel for de norske kartkildene, med målinger.
 - `AGENTS.md`: instruksjoner for KI-agenter.
 - Lisenser: Apache-2.0 for koden, og CC BY 4.0 for de publiserte verdenene, kartene og bildene. `NOTICE` sier hvem som skal krediteres, og nye verdener har lisensen i `KILDER.txt`.
 
 ### Endret
 
+- Koden ligger i `src/minecraft_worlds/`. `bygg_oy.py` er delt i moduler for terreng, vann, geologi, vegetasjon, bygninger, veier, kilder og Minecraft-formatet. Ingen modul endrer globale variabler, så to områder kan bygges i samme prosess. (AP-37)
+- numpy regner likt på alle prosessorer. Før kunne to maskiner få noen få ulike steinblokker av de samme dataene. (AP-36)
+- Nedlastingen hos Geonorge oppgir hvem som spør, som de andre kildene. (AP-37)
 - Python 3.12 eller nyere kreves, og `uv sync` erstatter `pip install`.
 - Ideer, planer og historikk er delt i `IDEAS.md`, `ROADMAP.md` og `CHANGELOG.md`.
 - Veikartet begynner med å skille kode, landprofil og områder. Versjonene etter er flyttet ett hakk, og AP-33 og AP-35 er delt i nye pakker.
