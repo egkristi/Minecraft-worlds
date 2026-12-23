@@ -6,10 +6,10 @@ import json
 import time
 
 from .nbt import F32, I8, I64, nbt
-from .versjon import DATAVERSION, MCNAME
+from .versjon import Versjon
 
 
-def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack, packs=(), *, hav):
+def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack, packs=(), *, hav: int, versjon: Versjon):
     """Skriver level.dat, og datapakken som utvider byggehøyden når pack er sann. edge er havdybden utenfor kartet."""
     fy = hav - edge
     layers = [
@@ -51,9 +51,9 @@ def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack, packs=(), *, hav
     }
     on = ["vanilla"] + (["file/oy_hoyde"] if pack else []) + [f"file/{q}" for q in packs]
     data = {
-        "DataVersion": DATAVERSION,
+        "DataVersion": versjon.data,
         "version": 19133,
-        "Version": {"Id": DATAVERSION, "Name": MCNAME, "Series": "main", "Snapshot": I8(0)},
+        "Version": {"Id": versjon.data, "Name": versjon.navn, "Series": "main", "Snapshot": I8(0)},
         "LevelName": name,
         "GameType": 1,
         "allowCommands": I8(1),
@@ -90,7 +90,9 @@ def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack, packs=(), *, hav
         p = world / "datapacks/oy_hoyde"
         (p / "data/minecraft/dimension_type").mkdir(parents=True)
         (p / "pack.mcmeta").write_text(
-            json.dumps({"pack": {"pack_format": 48, "description": "Utvidet byggehøyde"}}, ensure_ascii=False),
+            json.dumps(
+                {"pack": {"pack_format": versjon.datapakke, "description": "Utvidet byggehøyde"}}, ensure_ascii=False
+            ),
             encoding="utf8",
         )
         (p / "data/minecraft/dimension_type/overworld.json").write_text(

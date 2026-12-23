@@ -9,8 +9,6 @@ import numpy as np
 from ..motor.kartlag import Kartlag
 from ..motor.rutenett import til_lokal
 
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
-
 
 def is_osm(d):
     j = json.loads(d)
@@ -18,7 +16,7 @@ def is_osm(d):
         raise RuntimeError("Overpass ga ufullstendig svar: " + j.get("remark", "tomt"))
 
 
-def fetch_osm(cache, boks):
+def fetch_osm(cache, kilde, boks):
     w, s, e, n = boks
     q = f"""[out:json][timeout:240][bbox:{s},{w},{n},{e}];
 (way["natural"~"^(water|wood|wetland|scrub|bare_rock|scree|glacier)$"];
@@ -29,7 +27,7 @@ node["place"];node["natural"="peak"];);out geom;"""
 
     def go():
         err = None
-        for u in OVERPASS:
+        for u in kilde.tjenere:
             try:
                 d = cache.http(u, urllib.parse.urlencode({"data": q}).encode(), 300, 2)
                 is_osm(d)

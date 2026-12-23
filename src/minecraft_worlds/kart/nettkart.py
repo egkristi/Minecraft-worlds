@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Lager data til det interaktive kartet i docs/ for en ferdig verden.
 
-minecraft-worlds kart stjernoya ut/Stjernoya_1-4_kart.png cache
+minecraft-worlds kart stjernoya ut/Stjernoya_1-4_kart.png
 """
 
+import argparse
 import json
 import math
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -16,6 +16,7 @@ from ..kilder.cache import Cache
 from ..motor.rutenett import Grid, main_island, til_lokal
 from ..motor.terreng import overview
 from ..omrader import OYER
+from ..valg import legg_til, nett, oppsett_fra
 
 VIS = {
     "By": 1,
@@ -42,14 +43,14 @@ VIS = {
 }
 
 
-def grid_for(omr, cache, s=4.0, margin=1200):
+def grid_for(omr, cache, kilder, s=4.0, margin=1200):
     """Samme rutenett som oy.py velger for hele øya."""
     T = til_lokal(omr.proj)
     w, s_, e, n = omr.boks
     xs, ys = T.transform([w, e, w, e], [s_, s_, n, n])
     c = 50.0
     cg = Grid(min(xs), max(ys), int((max(xs) - min(xs)) / c), int((max(ys) - min(ys)) / c), c, omr.proj)
-    dem = overview(cg, lambda kind, q, res: hoyde.wcs_tile(cache, kind, q, res), hoyde.CRS)
+    dem = overview(cg, hoyde.finner(cache, kilder), kilder["nhm_dtm"].projeksjon)
     z, x = np.nonzero(main_island(dem > 0.3, cg, omr.punkt))
     b = (
         cg.w + x.min() * c - margin,
@@ -61,9 +62,7 @@ def grid_for(omr, cache, s=4.0, margin=1200):
     return Grid((b[0] + b[2]) / 2 - W * s / 2, (b[1] + b[3]) / 2 + H * s / 2, W, H, s, omr.proj), cg, dem
 
 
-def skriv(
-    oy, omr, g, cg, dem, names, bilde, ut=Path(__file__).parents[3] / "docs/kart", tillegg=None, ruter=None, bakke=None
-):
+def skriv(oy, omr, g, cg, dem, names, bilde, ut, tillegg=None, ruter=None, bakke=None):
     """bakke: høydelagene i halv oppløsning fra samlet.py. Da lander teleporteringen rett over den virkelige bakken."""
     from PIL import Image
 
@@ -101,10 +100,16 @@ def skriv(
 
 
 def main(argv=None):
-    oy, bilde, cache = argv or sys.argv[1:]
-    cache = Cache(cache).under(oy)
-    g, cg, dem = grid_for(OYER[oy], cache)
-    skriv(oy, OYER[oy], g, cg, dem, stedsnavn.fetch_names(g, cache), bilde)
+    ap = argparse.ArgumentParser(prog="minecraft-worlds kart", description="Lager data til kartet på nett.")
+    ap.add_argument("oy", choices=sorted(OYER), help="hvilken øy")
+    ap.add_argument("bilde", type=Path, help="kartbildet som ble laget sammen med verdenen")
+    legg_til(ap, "cache")
+    a = ap.parse_args(argv)
+    omr, o = OYER[a.oy], oppsett_fra(a, a.oy)
+    cache = Cache(o.mappe("cache"), nett(o)).under(a.oy)
+    g, cg, dem = grid_for(omr, cache, o.kilder)
+    names = stedsnavn.fetch_names(g, cache, o.kilder["stedsnavn"])
+    skriv(a.oy, omr, g, cg, dem, names, a.bilde, o.mappe("nettkart"))
 
 
 if __name__ == "__main__":

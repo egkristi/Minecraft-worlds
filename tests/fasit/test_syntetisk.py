@@ -13,6 +13,7 @@ import pytest
 import oppdiktet
 from minecraft_worlds import fasit, oy
 from minecraft_worlds.kilder.cache import Cache
+from minecraft_worlds.valg import oppsett_fra
 
 FASIT = Path(__file__).parent / "syntetisk.json.gz"
 
@@ -42,7 +43,7 @@ def solid(region, x, z):
 @pytest.mark.treg
 def test_oppdiktet_oy(tmp_path, ny_fasit):
     a = oy.argumenter().parse_args(["stjernoya", "--ut", str(tmp_path / "ut"), "--prosesser", "2"])
-    verden, g = oy.bygg(a, Cache(tmp_path / "cache", oppdiktet.http))
+    verden, g = oy.bygg(a, oppsett_fra(a, "stjernoya"), Cache(tmp_path / "cache", oppdiktet.http))
     rng, avvik = np.random.default_rng(1), []
     while len(avvik) < 150:
         x, z = int(rng.integers(g.W)), int(rng.integers(g.H))

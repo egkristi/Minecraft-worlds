@@ -106,7 +106,7 @@ uv run minecraft-worlds bygg stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000
 uv run minecraft-worlds bygg seiland --ortofoto flyfoto.tif
 ```
 
-Første kjøring laster ned noen gigabyte kartdata til `cache/`, rundt 30 GB for Rognsund. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`, og en eldre verden blir aldri slettet. Se alle valg med `--help`.
+Første kjøring laster ned noen gigabyte kartdata til `cache/`, rundt 30 GB for Rognsund. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`, og en eldre verden blir aldri slettet. Se alle valg med `--help`, og hva som gjelder for én verden, med `uv run minecraft-worlds vis stjernoya`. Mapper, Minecraft-versjon og annet som er felles, står i [`configuration.yaml`](configuration.yaml).
 
 **Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [`rettelser/`](rettelser/LESMEG.md). De gjelder både øya de hører til og Rognsund-verdenen.
 
@@ -160,7 +160,9 @@ flowchart LR
 | … `minecraft/` | Blokker, NBT, regionfiler og `level.dat` |
 | … `liv/` | Dyr, båter, datapakken og reiseboka, og tidsplanene båtene følger |
 | … `kart/` | Kartbilder, data til nettkartet, og omregning mellom GPS og Minecraft |
+| … `konfigurasjon/`, `landprofiler/` | Leser og kontrollerer konfigurasjonen, og beskriver kartkildene |
 | … `omrader.py` | Stedene som kan bygges |
+| [`configuration.yaml`](configuration.yaml) | Felles valg: mapper, Minecraft-versjon, målestokk og nettbruk |
 | … `kvalitet.py`, `fasit.py`, `pakking.py` | Måler en verden mot kartdata, sier om den er uendret, og pakker den |
 | `docs/` | Det interaktive kartet og dokumentasjonen |
 | `index.html`, `side/` | Forsiden på nett |
@@ -170,6 +172,7 @@ flowchart LR
 | [`ROADMAP.md`](ROADMAP.md) | Det som skal gjøres, i arbeidspakker |
 | [`CHANGELOG.md`](CHANGELOG.md) | Det som er gjort, etter versjon |
 | [`docs/fasit.md`](docs/fasit.md) | Slik kontrolleres det at en verden er uendret |
+| [`docs/konfigurasjon.md`](docs/konfigurasjon.md) | Hva som kan velges, og hvilken verdi som vinner |
 | [`docs/kilder.md`](docs/kilder.md) | Kartkildene: vilkår, oppløsning og hva som er målt |
 | [`AGENTS.md`](AGENTS.md) | Regler for KI-agenter som arbeider i repoet |
 | [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), `LICENSES/` | Lisensene, og hvem som skal krediteres |

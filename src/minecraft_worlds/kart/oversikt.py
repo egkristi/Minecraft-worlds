@@ -12,8 +12,8 @@ from . import nettkart
 from .bilder import panorama
 
 
-def oversikt(omr, G, cg, dem, ov, names, world, ut, tmp, kartmappe=None):
-    """Kartbilde, panorama, ikon, kildeliste og data til det interaktive kartet. kartmappe brukes av prøvebygg, så kartet på nett ikke endres."""
+def oversikt(omr, G, cg, dem, ov, names, world, ut, tmp, kartmappe):
+    """Kartbilde, panorama, ikon, kildeliste og data til det interaktive kartet. kartmappe er der dataene til kartet på nett havner."""
     from PIL import Image
 
     g, w, s = ov["ground"], ov["water"], ov["surf"]
@@ -44,7 +44,7 @@ def oversikt(omr, G, cg, dem, ov, names, world, ut, tmp, kartmappe=None):
     panorama(top, img, Path(ut) / "Rognsund_panorama.jpg", P(70.205, 23.02, 430), P(70.33, 22.96, 150), hav, far=6000)
     panorama(top, img, Path(ut) / "Altafjorden_panorama.jpg", P(70.30, 23.03, 520), P(70.10, 23.12, 130), hav, far=6000)
     d = json.loads((Path(tmp) / "kart.json").read_text(encoding="utf8"))
-    kartmappe and kartmappe.mkdir(parents=True, exist_ok=True)
+    kartmappe.mkdir(parents=True, exist_ok=True)
     nettkart.skriv(
         "rognsund",
         omr,
@@ -53,7 +53,7 @@ def oversikt(omr, G, cg, dem, ov, names, world, ut, tmp, kartmappe=None):
         dem,
         names,
         png,
-        **({"ut": kartmappe} if kartmappe else {}),
+        ut=kartmappe,
         tillegg=d["liv"],
         ruter=d["ruter"],
         bakke=ov,

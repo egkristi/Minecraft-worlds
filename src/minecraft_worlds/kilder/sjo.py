@@ -9,24 +9,22 @@ from scipy import ndimage as ndi
 from ..motor.rutenett import warp_into
 from .cache import is_tiff
 
-WCS_SEA = "https://ows.emodnet-bathymetry.eu/wcs"
 
-
-def load_sea(g, cache):
+def load_sea(g, cache, kilde):
     import rasterio
     from rasterio.warp import transform_bounds
 
-    b = transform_bounds(g.proj, "EPSG:4326", *g.bounds, densify_pts=50)
+    b = transform_bounds(g.proj, kilde.projeksjon, *g.bounds, densify_pts=50)
     q = (b[0] - 0.02, b[1] - 0.02, b[2] + 0.02, b[3] + 0.02)
     u = (
-        WCS_SEA
+        kilde.tjener
         + "?"
         + urllib.parse.urlencode(
             [
                 ("service", "WCS"),
                 ("version", "2.0.1"),
                 ("request", "GetCoverage"),
-                ("coverageId", "emodnet__mean"),
+                ("coverageId", kilde.dekning),
                 ("format", "image/tiff"),
                 ("subset", f"Lat({q[1]:.4f},{q[3]:.4f})"),
                 ("subset", f"Long({q[0]:.4f},{q[2]:.4f})"),
@@ -43,5 +41,5 @@ def load_sea(g, cache):
             i = ndi.distance_transform_edt(~np.isfinite(a), return_distances=False, return_indices=True)
             a = a[tuple(i)]
             a = ndi.gaussian_filter(a, 1.2)
-            warp_into(out, a, d.transform, d.crs or "EPSG:4326", g, "bilinear")
+            warp_into(out, a, d.transform, d.crs or kilde.projeksjon, g, "bilinear")
     return -out

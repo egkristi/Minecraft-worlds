@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: Apache-2.0
+# Kartkildene i Norge. Vilkår, oppløsning og målinger står i docs/kilder.md.
+skjema: 1
+navn: Norge
+
+kilder:
+  nhm_dtm:
+    beskrivelse: Nasjonal høydemodell, terreng
+    protokoll: wcs_1_0
+    tjener: https://wcs.geonorge.no/skwms1/wcs.hoyde-dtm-nhm-25833
+    dekning: nhm_dtm_topo_25833
+    projeksjon: "EPSG:25833"
+    lisens: CC-BY-4.0
+    kreditering: © Kartverket
+
+  nhm_dom:
+    beskrivelse: Nasjonal høydemodell, overflate med trær og hus
+    protokoll: wcs_1_0
+    tjener: https://wcs.geonorge.no/skwms1/wcs.hoyde-dom-nhm-25833
+    dekning: nhm_dom_topo_25833
+    projeksjon: "EPSG:25833"
+    lisens: CC-BY-4.0
+    kreditering: © Kartverket
+
+  n50:
+    beskrivelse: N50 Kartdata. Arealdekke, kaier, stier, ferger og høydepunkter
+    protokoll: geonorge_nedlasting
+    tjener: https://nedlasting.geonorge.no/api
+    datasett: ea192681-d039-42ec-b1bc-f3ce04c189ac
+    projeksjon: "EPSG:25833"
+    cachenavn: n50
+    lisens: CC-BY-4.0
+    kreditering: © Kartverket
+
+  vegnett:
+    beskrivelse: NVDB Vegnett Pluss. Veier, broer og gangveier
+    protokoll: geonorge_nedlasting
+    tjener: https://nedlasting.geonorge.no/api
+    datasett: 97e6a869-8dd4-4379-bf39-f7d7dbf94863
+    projeksjon: "EPSG:25833"
+    cachenavn: veg
+    lisens: CC-BY-4.0
+    kreditering: © Kartverket
+
+  bygningspunkt:
+    beskrivelse: Matrikkelen. Bygninger som punkter, med type
+    protokoll: geonorge_nedlasting
+    tjener: https://nedlasting.geonorge.no/api
+    datasett: 24d7e9d1-87f6-45a0-b38e-3447f8d7f9a1
+    projeksjon: "EPSG:25833"
+    cachenavn: bygg
+    lisens: CC-BY-4.0
+    kreditering: © Kartverket
+
+  grenser:
+    beskrivelse: Grensene for kommuner og fylker
+    protokoll: kommuneinfo
+    tjener: https://ws.geonorge.no/kommuneinfo/v1
+    lisens: CC-BY-4.0
+    kreditering: © Kartverket
+
+  stedsnavn:
+    beskrivelse: Sentralt stedsnavnregister, på norsk, samisk og kvensk
+    protokoll: stedsnavn
+    tjener: https://ws.geonorge.no/stedsnavn/v1/punkt
+    lisens: CC-BY-4.0
+    kreditering: © Kartverket
+
+  emodnet:
+    beskrivelse: Havdybder
+    protokoll: wcs_2_0
+    tjener: https://ows.emodnet-bathymetry.eu/wcs
+    dekning: emodnet__mean
+    projeksjon: "EPSG:4326"
+    lisens: CC-BY-4.0
+    kreditering: EMODnet Bathymetry Consortium
+
+  satellitt:
+    beskrivelse: Skyfritt satellittbilde fra 2016 og 2017
+    protokoll: wmts
+    tjener: https://tiles.maps.eox.at/wmts/1.0.0/{layer}/default/g/{z}/{y}/{x}.jpg
+    lag: s2cloudless_3857
+    zoom: 13
+    projeksjon: "EPSG:3857"
+    lisens: CC-BY-4.0
+    kreditering: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)
+
+  osm:
+    beskrivelse: OpenStreetMap. Brukes når Kartverket ikke svarer
+    protokoll: overpass
+    tjenere:
+      - https://overpass-api.de/api/interpreter
+      - https://overpass.kumi.systems/api/interpreter
+    lisens: ODbL-1.0
+    kreditering: © OpenStreetMap-bidragsytere

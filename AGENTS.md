@@ -23,7 +23,8 @@ Koden og definisjonene skilles i [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver
 | Kode | `src/minecraft_worlds/` | Som i dag |
 | Tester | `tests/`: `enhet/`, `fasit/` og `nett/` | Som i dag |
 | Områder | `omrader.py`, og konstanter i `samlet.py`, `liv/plassering.py` og `liv/ruter.py` | `verdener/<navn>/` |
-| Felles konfigurasjon | Konstanter i koden | `configuration.yaml` |
+| Felles konfigurasjon | `configuration.yaml` | Som i dag |
+| Kartkilder | `src/minecraft_worlds/landprofiler/norge/kilder.yaml` | Som i dag, med lag og oversettelser |
 | Rettelser | `rettelser/` | `verdener/<navn>/rettelser.geojson` |
 | Dokumentasjon | `docs/` | `docs/` |
 | Nettsted | `index.html`, `side/`, `bilder/`, `docs/` | `docs/` |
@@ -48,6 +49,7 @@ uv run pytest -m nett                      # spør de ekte karttjenestene. Sjeld
 uv run ruff check && uv run ruff format    # regler og formatering
 uv run mypy                                # typesjekk
 
+uv run minecraft-worlds vis stjernoya      # konfigurasjonen, og hvor hver verdi kom fra
 uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # lite utsnitt, under et halvt minutt når cachen er fylt
 ```
 
@@ -96,10 +98,11 @@ uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # lite 
 
 - Skill mellom motor, landprofil og område, som beskrevet i [ROADMAP](ROADMAP.md#tre-lag). Motoren skal ikke kjenne en kilde, en kommune eller et sted.
 - Kommunenumre er tekst i anførselstegn: `"0301"`. Uten dem forsvinner nullen.
-- Skriv `ja/nei`-verdier som `true` og `false`. `no` kan bli lest som usann.
+- Skriv `ja/nei`-verdier som `true` og `false`. `no` og `ja` er vanlig tekst.
 - GeoJSON er WGS84 med **lengdegrad først**. Koden bruker breddegrad først de fleste steder. Sjekk rekkefølgen hver gang.
 - Definer områder med geometri, ikke med kommunenumre. Numrene endres.
-- Enhver ny nøkkel skal inn i skjemaet, med beskrivelse og en test for ugyldig verdi.
+- Enhver ny nøkkel skal inn i skjemaet, med beskrivelse og en test for ugyldig verdi. En nøkkel som ikke gjør noe, skal ikke finnes. Se [docs/konfigurasjon.md](docs/konfigurasjon.md#legge-til-en-nøkkel).
+- Ingen adresse, versjon eller mappe i koden. De står i `kilder.yaml` og `configuration.yaml`.
 - Hemmeligheter hører ikke hjemme i konfigurasjonen. Prosjektet trenger ingen.
 
 ## Eksterne kilder
@@ -203,4 +206,5 @@ uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # lite 
 | Trær over 16 m og over 420 moh. blir borte | Regel laget for Finnmark, se [AP-44](ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) |
 | Utenfor kartkanten er det alltid hav | Gir feil i innlandet, se samme pakke |
 | Den samme koden gir en annen steinsort på en annen maskin | Ulik prosessor eller operativsystem. Se [docs/fasit.md](docs/fasit.md#hvor-lik-er-lik) |
+| Terskler for Rognsund ligger i `cache/rognsund/felles_*.pkl` | De gjenbrukes når koden, kildene og regnemåten er like. Lager du en fasit, se i loggen at «Felles terskler» ble regnet ut |
 | Stegene i `motor/bygg.py` trekker tilfeldige tall fra samme rekke | Bytter du rekkefølge, eller trekker ett tall mer, endres alt etterpå |

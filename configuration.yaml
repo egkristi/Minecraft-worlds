@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# Felles valg for alle verdenene. Hva hver nøkkel betyr, står i docs/konfigurasjon.md.
+# Se hva som gjelder for én verden, og hvor hver verdi kom fra:  uv run minecraft-worlds vis stjernoya
+skjema: 1
+landprofil: norge                             # mappen i src/minecraft_worlds/landprofiler/
+
+mapper:                                       # regnet fra denne filen
+  verdener: verdener
+  rettelser: rettelser
+  cache: cache
+  ut: ut
+  nettkart: docs/kart
+  dokumentasjon: docs
+
+minecraft:
+  versjon: "1.21.1"                           # nyere versjoner oppgraderer verdenen selv
+  dataversjon: 3955
+  datapakkeformat: 48
+
+bygging:
+  meter_per_blokk: 4
+  prosesser: auto
+  fro: 960
+
+nett:
+  brukeragent: minecraft-worlds/1.0 (github.com/egkristi/Minecraft-worlds)
+  samtidige_per_tjener: 3
+  forsok: 4
+  tidsgrense_s: 300

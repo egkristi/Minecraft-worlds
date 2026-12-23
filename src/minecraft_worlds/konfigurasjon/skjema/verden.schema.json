@@ -1,0 +1,491 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "verden.schema.json",
+  "title": "Definisjonen av en verden",
+  "type": "object",
+  "properties": {
+    "skjema": {
+      "const": 1,
+      "description": "Versjonen av formatet. Bare 1 finnes."
+    },
+    "navn": {
+      "type": "string",
+      "description": "Navnet som vises i spillet.",
+      "minLength": 1
+    },
+    "mappe": {
+      "type": "string",
+      "description": "Navnet på mappen med den ferdige verdenen. Bruk a-z, tall og understrek.",
+      "pattern": "^[A-Za-z0-9_]+$"
+    },
+    "arver": {
+      "type": "array",
+      "items": {
+        "$ref": "felles.schema.json#/$defs/navn_i_verdener"
+      },
+      "uniqueItems": true,
+      "description": "Verdener det arves geologi, funn, rettelser og innstillinger fra. Navn, utsnitt, start, kontroll og kommuner arves ikke."
+    },
+    "utsnitt": {
+      "description": "Hva som er med. type er oy, radius, boks, kommuner eller ramme, og avgjør hvilke andre nøkler som brukes.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "oy",
+            "radius",
+            "boks",
+            "kommuner",
+            "ramme"
+          ],
+          "description": "Hvordan utsnittet er beskrevet."
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "oy"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "description": "Landet som henger sammen med punktet.",
+            "properties": {
+              "type": {},
+              "punkt": {
+                "$ref": "felles.schema.json#/$defs/punkt"
+              },
+              "sokeboks": {
+                "type": "object",
+                "description": "En boks skrives {vest: 21.9, sor: 70.08, ost: 23.35, nord: 70.52}.",
+                "properties": {
+                  "vest": {
+                    "$ref": "felles.schema.json#/$defs/lon"
+                  },
+                  "sor": {
+                    "$ref": "felles.schema.json#/$defs/lat"
+                  },
+                  "ost": {
+                    "$ref": "felles.schema.json#/$defs/lon"
+                  },
+                  "nord": {
+                    "$ref": "felles.schema.json#/$defs/lat"
+                  }
+                },
+                "required": [
+                  "vest",
+                  "sor",
+                  "ost",
+                  "nord"
+                ],
+                "additionalProperties": false
+              },
+              "margin_m": {
+                "type": "number",
+                "description": "Meter hav eller land rundt det som er med.",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "type",
+              "punkt",
+              "sokeboks"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "radius"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {},
+              "punkt": {
+                "$ref": "felles.schema.json#/$defs/punkt"
+              },
+              "radius_m": {
+                "type": "number",
+                "description": "Avstanden fra punktet til kanten, i meter.",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "type",
+              "punkt",
+              "radius_m"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "boks"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {},
+              "boks": {
+                "type": "object",
+                "description": "En boks skrives {vest: 21.9, sor: 70.08, ost: 23.35, nord: 70.52}.",
+                "properties": {
+                  "vest": {
+                    "$ref": "felles.schema.json#/$defs/lon"
+                  },
+                  "sor": {
+                    "$ref": "felles.schema.json#/$defs/lat"
+                  },
+                  "ost": {
+                    "$ref": "felles.schema.json#/$defs/lon"
+                  },
+                  "nord": {
+                    "$ref": "felles.schema.json#/$defs/lat"
+                  }
+                },
+                "required": [
+                  "vest",
+                  "sor",
+                  "ost",
+                  "nord"
+                ],
+                "additionalProperties": false
+              },
+              "margin_m": {
+                "type": "number",
+                "description": "Meter hav eller land rundt det som er med.",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "type",
+              "boks"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "kommuner"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {},
+              "kommuner": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "felles.schema.json#/$defs/kommunenummer"
+                },
+                "description": "Minst én kommune."
+              },
+              "margin_m": {
+                "type": "number",
+                "description": "Meter hav eller land rundt det som er med.",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "type",
+              "kommuner"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ramme"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {},
+              "senter": {
+                "$ref": "felles.schema.json#/$defs/punkt"
+              },
+              "ramme_m": {
+                "type": "object",
+                "properties": {
+                  "vest": {
+                    "type": "number",
+                    "description": "Meter fra senteret mot vest. Vest og sør er negative."
+                  },
+                  "ost": {
+                    "type": "number",
+                    "description": "Meter fra senteret mot øst. Vest og sør er negative."
+                  },
+                  "sor": {
+                    "type": "number",
+                    "description": "Meter fra senteret mot sør. Vest og sør er negative."
+                  },
+                  "nord": {
+                    "type": "number",
+                    "description": "Meter fra senteret mot nord. Vest og sør er negative."
+                  }
+                },
+                "required": [
+                  "vest",
+                  "ost",
+                  "sor",
+                  "nord"
+                ],
+                "additionalProperties": false
+              },
+              "full_detalj": {
+                "type": "object",
+                "description": "Hva som bygges med alle detaljer.",
+                "properties": {
+                  "oyer": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "felles.schema.json#/$defs/navn_i_verdener"
+                    },
+                    "description": "Øyer som bygges av 1 m data."
+                  },
+                  "kommuner": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "felles.schema.json#/$defs/kommunenummer"
+                    },
+                    "description": "Kommuner som er med i sin helhet."
+                  },
+                  "punkter": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "felles.schema.json#/$defs/punkt"
+                    },
+                    "description": "Punkter på øyer som også bygges av 1 m data."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "fastland": {
+                "type": "object",
+                "description": "Fastlandet rundt øyene.",
+                "properties": {
+                  "belte_m": {
+                    "type": "number",
+                    "description": "Hvor langt inn på land fastlandet er med.",
+                    "minimum": 0
+                  },
+                  "avrunding_m": {
+                    "type": "number",
+                    "description": "Hvor bred overgangen mot havet er.",
+                    "minimum": 0
+                  },
+                  "utelat_fylker": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "felles.schema.json#/$defs/fylkesnummer"
+                    },
+                    "description": "Fylker som ikke er med."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "senter",
+              "ramme_m"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "kommuner": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "felles.schema.json#/$defs/kommunenummer"
+      },
+      "description": "Kommunene det hentes veier og bygninger for."
+    },
+    "kontroll": {
+      "type": "object",
+      "properties": {
+        "areal_km2": {
+          "type": "object",
+          "description": "Byggingen stopper hvis arealet er utenfor. Da er høydedataene ødelagt.",
+          "properties": {
+            "min": {
+              "type": "number",
+              "description": "Minste areal i km².",
+              "minimum": 0
+            },
+            "maks": {
+              "type": "number",
+              "description": "Største areal i km².",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "min",
+            "maks"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "start": {
+      "type": "object",
+      "description": "Startpunktet skrives {navn: Pollen, lat: 70.34, lon: 22.84}.",
+      "properties": {
+        "navn": {
+          "type": "string",
+          "description": "Navnet på stedet spilleren starter.",
+          "minLength": 1
+        },
+        "lat": {
+          "$ref": "felles.schema.json#/$defs/lat"
+        },
+        "lon": {
+          "$ref": "felles.schema.json#/$defs/lon"
+        }
+      },
+      "required": [
+        "navn",
+        "lat",
+        "lon"
+      ],
+      "additionalProperties": false
+    },
+    "minecraft": {
+      "type": "object",
+      "properties": {
+        "havniva_y": {
+          "type": "integer",
+          "description": "Øverste vannblokk i havet.",
+          "minimum": -60,
+          "maximum": 300
+        }
+      },
+      "additionalProperties": false
+    },
+    "geologi": {
+      "type": "object",
+      "properties": {
+        "standard": {
+          "type": "string",
+          "description": "Bergarten der ingen sone gjelder.",
+          "enum": [
+            "gabbro",
+            "pyroksenitt",
+            "nefelinsyenitt",
+            "kvartsitt",
+            "marmor",
+            "haraldseng",
+            "karbonatitt",
+            "peridotitt"
+          ]
+        },
+        "soner": {
+          "type": "array",
+          "items": {
+            "$ref": "felles.schema.json#/$defs/geojson"
+          },
+          "description": "Filer med bergartssoner. De egne tegnes først, og de som arves, oppå."
+        },
+        "funn": {
+          "type": "array",
+          "items": {
+            "$ref": "felles.schema.json#/$defs/geojson"
+          },
+          "description": "Filer med mineralfunn."
+        }
+      },
+      "additionalProperties": false
+    },
+    "rettelser": {
+      "type": "array",
+      "items": {
+        "$ref": "felles.schema.json#/$defs/geojson"
+      },
+      "description": "Filer med egne hus, veier, kaier og skilt."
+    },
+    "bygging": {
+      "type": "object",
+      "properties": {
+        "meter_per_blokk": {
+          "type": "number",
+          "description": "Målestokken: 4 for 1:4, 1 for 1:1. Høydemodellen har ikke flere detaljer enn 1 meter.",
+          "minimum": 1
+        },
+        "fro": {
+          "type": "integer",
+          "description": "Startverdien for det tilfeldige. Samme tall gir samme verden. Rognsund har sitt eget til AP-43.",
+          "minimum": 0
+        },
+        "ruter": {
+          "type": "object",
+          "description": "For store verdener som bygges i deler.",
+          "properties": {
+            "regioner": {
+              "type": "integer",
+              "description": "Hvor mange regioner à 512 blokker det bygges om gangen, i hver retning.",
+              "minimum": 1
+            },
+            "overlapp_blokker": {
+              "type": "integer",
+              "description": "Overlappet mellom rutene, så skjøtene ikke synes.",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "regioner",
+            "overlapp_blokker"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "skjema",
+    "navn",
+    "utsnitt"
+  ],
+  "additionalProperties": false
+}

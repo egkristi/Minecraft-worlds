@@ -10,6 +10,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 - Fasit: et avtrykk av innholdet i hver chunk, som sier hvilke blokker som er ulike og hvor. Dekker en oppdiktet øy, Pollen i 1:4 og 1:1, og to byggeruter av Rognsund med dyr og båter. Se `docs/fasit.md`. (AP-36)
 - Låste versjoner av bibliotekene i `uv.lock`, og prøvebygg av enkelte byggeruter av Rognsund med `--bare-ruter`. (AP-36)
+- `configuration.yaml` med felles valg, og `kilder.yaml` med adresser, datasett og lisens for de norske kartkildene. Feil oppdages før noe lastes ned, og meldingen sier fil, linje og hva som er ventet. Se `docs/konfigurasjon.md`. (AP-38)
+- `minecraft-worlds vis <verden>` viser hver verdi og hvor den kom fra. (AP-38)
+- Definisjoner i `verdener/<navn>/verden.yaml` kan leses, arve fra hverandre og kontrolleres. De kan bygges fra AP-39. (AP-38)
 - Kommandoen `minecraft-worlds` med `bygg`, `kart`, `gps`, `pakk`, `kontroller` og `fasit`. (AP-37)
 - pytest, Ruff og typesjekk på GitHub. Tester som spør ekte karttjenester, er merket og kjøres ikke som standard. (AP-37)
 - `docs/kilder.md`: vilkår, oppløsning og oppførsel for de norske kartkildene, med målinger.
@@ -20,6 +23,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 - Koden ligger i `src/minecraft_worlds/`. `bygg_oy.py` er delt i moduler for terreng, vann, geologi, vegetasjon, bygninger, veier, kilder og Minecraft-formatet. Ingen modul endrer globale variabler, så to områder kan bygges i samme prosess. (AP-37)
 - numpy regner likt på alle prosessorer. Før kunne to maskiner få noen få ulike steinblokker av de samme dataene. (AP-36)
+- Høyst tre samtidige spørringer til samme tjener. Satellittbildene ble før hentet med fire. (AP-38)
 - Nedlastingen hos Geonorge oppgir hvem som spør, som de andre kildene. (AP-37)
 - Python 3.12 eller nyere kreves, og `uv sync` erstatter `pip install`.
 - Ideer, planer og historikk er delt i `IDEAS.md`, `ROADMAP.md` og `CHANGELOG.md`.
@@ -27,6 +31,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Rognsund kunne bygges med felles terskler regnet ut på en annen måte enn resten, fordi cachen ikke visste hvilken versjon av numpy som ble brukt. (AP-38)
 - Testen som skulle være uten nett, lastet ned kart over Alta fra Kartverket hver gang den ble kjørt på GitHub. Nå er nettet sperret i testene. (AP-36)
 - Øyer med veier fra Kartverket ble kreditert OpenStreetMap i `KILDER.txt`. Ingen publisert verden er berørt.
 - Krediteringen av Sentinel-2 cloudless sier 2016 og 2017, slik EOX ber om.

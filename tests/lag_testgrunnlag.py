@@ -21,6 +21,7 @@ from pyproj import Transformer
 
 from minecraft_worlds import oy
 from minecraft_worlds.kilder.cache import Cache
+from minecraft_worlds.valg import nett, oppsett_fra
 
 OY, KOMMUNE, LAT, LON, RADIUS, HALV = (
     "stjernoya",
@@ -112,10 +113,13 @@ def klipp_gml(kilde, ut, r):
 
 def filer_i_bruk(cache, *utsnitt):
     """Kjører vanlige bygg og sier hvilke filer de leste."""
-    rot = Cache(cache)
+    rot = None
     for arg in utsnitt:
         with tempfile.TemporaryDirectory() as t:
-            oy.bygg(oy.argumenter().parse_args([OY, *arg, "--ut", t]), rot)
+            a = oy.argumenter().parse_args([OY, *arg, "--ut", t])
+            o = oppsett_fra(a, OY)
+            rot = rot or Cache(cache, nett(o))
+            oy.bygg(a, o, rot)
     return rot.brukt
 
 

@@ -8,10 +8,8 @@ import numpy as np
 
 from ..motor.rutenett import til_lokal
 
-NAVN = "https://ws.geonorge.no/stedsnavn/v1/punkt"
 
-
-def fetch_names(g, cache):
+def fetch_names(g, cache, kilde):
     """Offisielle stedsnavn fra Kartverket. Gir (x, y, {name, sami, kind, id}), der id er Kartverkets stedsnummer."""
     from pyproj import Transformer
 
@@ -25,8 +23,9 @@ def fetch_names(g, cache):
         la, lo = q
         ut, side = [], 1
         while True:
-            u = f"{NAVN}?nord={la:.4f}&ost={lo:.4f}&koordsys=4258&utkoordsys=4258&radius=5000&treffPerSide=500" + (
-                f"&side={side}" if side > 1 else ""
+            u = (
+                f"{kilde.tjener}?nord={la:.4f}&ost={lo:.4f}&koordsys=4258&utkoordsys=4258&radius=5000&treffPerSide=500"
+                + (f"&side={side}" if side > 1 else "")
             )
             d = json.loads(
                 cache.fil(

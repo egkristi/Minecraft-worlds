@@ -9,10 +9,10 @@ from minecraft_worlds.motor.rutenett import Grid, dist_to, stoy
 from minecraft_worlds.omrader import STJERNOYA
 
 
-def test_gps_fram_og_tilbake(tmp_path):
+def test_gps_fram_og_tilbake(tmp_path, oppsett):
     g = Grid(-14336, 10240, 7168, 5120, 4.0, STJERNOYA.proj)
     d = tmp_path
-    manifest(d, STJERNOYA, g, (0, 0, 0))
+    manifest(d, STJERNOYA, g, (0, 0, 0), oppsett)
     v = gps.Verden(d)
     lat, lon = v.til_gps(*v.til_blokk(70.3415, 22.8356))
     assert abs(lat - 70.3415) < 5e-5 and abs(lon - 22.8356) < 1.5e-4

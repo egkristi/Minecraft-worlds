@@ -447,7 +447,7 @@ def reisemaal(P, names):
     return ut
 
 
-def fullfor(omr, G, ov, names, world, tmp, tall, linjer):
+def fullfor(omr, oppsett, G, ov, names, world, tmp, tall, linjer):
     hav = omr.hav
     world = Path(world)
     log("Setter ut hvaler, båter og dyr")
@@ -464,7 +464,7 @@ def fullfor(omr, G, ov, names, world, tmp, tall, linjer):
     E += flyt
     antall["robåt"] = len(flyt)
     turns = sorted({int(t[6:]) for e in E for t in e.get("Tags", []) if t.startswith("rs_snu")})
-    datapakke.datapack(world, turns, [(q[3], q[4]) for q in rut], start)
+    datapakke.datapack(world, turns, oppsett.versjon.datapakke, [(q[3], q[4]) for q in rut], start)
     B_ = lambda t: (t, True, "dark_blue")
     T_ = lambda t: (t, False, "black")
     datapakke.reisebok(
@@ -491,7 +491,7 @@ def fullfor(omr, G, ov, names, world, tmp, tall, linjer):
             ],
         ],
     )
-    write_entities(world, E)
+    write_entities(world, E, oppsett.versjon.data)
     log("  " + ", ".join(f"{v} {k}" for k, v in sorted(antall.items(), key=lambda q: -q[1])))
     x, z = P.blokk(*omr.spawn[1:])
     i, j = int(z) // 2, int(x) // 2
@@ -502,8 +502,8 @@ def fullfor(omr, G, ov, names, world, tmp, tall, linjer):
     k = np.argmin((zz - q) ** 2 + (xx - q) ** 2)
     sx, sz = int(xx[k] + j - q) * 2, int(zz[k] + i - q) * 2
     sp = (sx, int(g[zz[k], xx[k]]) + 3, sz)
-    level_dat(world, "Rognsund", sp, -64, 320, 40, G.W, G.H, False, [datapakke.DP], hav=hav)
-    manifest(world, omr, G, sp, {"antall": {**antall, "trær": tall[0], "hus": tall[1], "skilt": tall[2]}})
+    level_dat(world, "Rognsund", sp, -64, 320, 40, G.W, G.H, False, [datapakke.DP], hav=hav, versjon=oppsett.versjon)
+    manifest(world, omr, G, sp, oppsett, {"antall": {**antall, "trær": tall[0], "hus": tall[1], "skilt": tall[2]}})
     (Path(tmp) / "kart.json").write_text(
         json.dumps(
             dict(

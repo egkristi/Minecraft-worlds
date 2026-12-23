@@ -12,10 +12,10 @@ så lenge koden og kartutsnittet er de samme.
 
 import argparse
 import json
+import os
 import pickle
 import shutil
 from concurrent.futures import ProcessPoolExecutor
-from pathlib import Path
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -23,6 +23,7 @@ from scipy import ndimage as ndi
 from .kart.oversikt import oversikt
 from .kilder import bilde, geonorge, hoyde, sjo, stedsnavn
 from .kilder.cache import Cache
+from .konfigurasjon import Kilde, Oppsett
 from .liv import plassering
 from .logg import log
 from .manifest import kildehash
@@ -34,26 +35,20 @@ from .motor.kartlag import Kartlag, rettelser
 from .motor.omrade import Valg
 from .motor.rangering import Terskler
 from .motor.rutenett import Grid, near_grid, til_lokal, upsample
-from .omrader import OYER, ROGNSUND
-from .oy import RETTELSER
+from .omrader import DETALJ, FASTLAND, HELE, OYER, RAMME, ROGNSUND, RUTER
+from .valg import krev_innebygd, legg_til, nett, oppsett_fra
 
-S, RUTE, PAD = 4.0, 10, 256  # meter per blokk, regioner per byggerute, overlapp i blokker
-BELTE, KANT = 4500, 1000  # hvor langt inn på land fastlandet er med, og hvor bred avrundingen er (m)
-X0, X1, Y0, Y1 = (
-    -72220,
-    38372,
-    -52844,
-    55700,
-)  # utstrekning i lokale meter: fra vest for Brynnilen til øst for Seiland, og sør til forbi Kåfjord
-HELE, FYLKE = "5614", "55"  # Loppa er med i sin helhet. Troms er utenfor
-DETALJ = [(70.3338, 21.4507), (70.3216, 21.7398)]  # øyer som også får 1 m data: Loppa og Silda
-TERRENG = ("motor", "minecraft", "kilder", "omrader.py", "samlet.py")  # koden som avgjør terrenget
+S = 4.0  # meter per blokk
+RUTE, PAD = RUTER["regioner"], RUTER["overlapp_blokker"]
+X0, X1, Y0, Y1 = (RAMME[k] for k in ("vest", "ost", "sor", "nord"))
+TERRENG = ("motor", "minecraft", "kilder", "landprofiler", "omrader.py", "samlet.py")  # koden som avgjør terrenget
 
 
 class Finn:
     """Leser kartruter fra alle øyenes cache før noe lastes ned på nytt."""
 
-    def __init__(self, cache):
+    def __init__(self, cache: Cache, kilder: dict[str, Kilde]):
+        self.kilder, self.crs = kilder, kilder["nhm_dtm"].projeksjon
         self.own, self.dirs = cache.under("rognsund"), [cache.mappe / o for o in OYER]
 
     def __call__(self, kind, q, res):
@@ -61,14 +56,15 @@ class Finn:
         for d in self.dirs:
             if (d / n).exists():
                 return d / n
-        return hoyde.wcs_tile(self.own, kind, q, res)
+        return hoyde.wcs_tile(self.own, self.kilder[f"nhm_{kind}"], kind, q, res)
 
 
 def plan(finn, geo):
     """Oversikt på 50 m: hva er land, hvilke øyer er hvilke, og hva skal være med."""
-    c = 50.0
+    c, belte, kant = 50.0, FASTLAND["belte_m"], FASTLAND["avrunding_m"]
+    (fylke,) = FASTLAND["utelat_fylker"]
     cg = Grid(X0 - 5000, Y1 + 5000, int((X1 - X0 + 10000) / c), int((Y1 - Y0 + 10000) / c), c, ROGNSUND.proj)
-    dem = terreng.overview(cg, finn, hoyde.CRS)
+    dem = terreng.overview(cg, finn, finn.crs)
     land = dem > 0.3
     lab, n = ndi.label(land, np.ones((3, 3)))
     T = til_lokal(ROGNSUND.proj)
@@ -83,7 +79,7 @@ def plan(finn, geo):
     size[0] = 0
     sea = wl == size.argmax()
     inn = ndi.distance_transform_edt(~sea) * c
-    taper = np.clip((BELTE + KANT - inn) / KANT, 0, 1)
+    taper = np.clip((belte + kant - inn) / kant, 0, 1)
     taper = taper * taper * (3 - 2 * taper)
     hull = ndi.binary_fill_holes(taper > 0.98) & land
     hl, _ = ndi.label(hull & (taper < 0.98))
@@ -94,14 +90,18 @@ def plan(finn, geo):
     from shapely.ops import transform
 
     flate = lambda slag, nr: rasterize(
-        [transform(T.transform, geonorge.omrade(geo, slag, nr))], cg.shape, transform=cg.tr, dtype="uint8"
+        [transform(T.transform, geonorge.omrade(geo, finn.kilder["grenser"], slag, nr))],
+        cg.shape,
+        transform=cg.tr,
+        dtype="uint8",
     ).astype(bool)
-    taper[flate("kommuner", HELE)] = 1
-    taper *= np.clip(1 - ndi.distance_transform_edt(flate("fylker", FYLKE)) * c / 1200, 0, 1)
+    for nr in HELE:
+        taper[flate("kommuner", nr)] = 1
+    taper *= np.clip(1 - ndi.distance_transform_edt(flate("fylker", fylke)) * c / 1200, 0, 1)
     taper[isl] = 1  # Loppa er med i sin helhet, og landet slutter ved fylkesgrensen
     fin = isl.copy()
-    for la, lo in DETALJ:
-        x, z = (int(v) for v in cg.cell(*T.transform(lo, la)))
+    for p in DETALJ:
+        x, z = (int(v) for v in cg.cell(*T.transform(p["lon"], p["lat"])))
         l = lab[z - 8 : z + 9, x - 8 : x + 9]
         fin |= lab == np.bincount(l[l > 0]).argmax()
     keep = land & (taper > 0.02)
@@ -117,7 +117,7 @@ def plan(finn, geo):
 def inputs(g, cache, finn, P, detail, low):
     cg, _, isl, keep, taper, vekt, _f = P
     near = near_grid(keep, g, cg, 300)
-    dem, chm, frac, flat, roofs = terreng.load_terrain(g, finn, hoyde.CRS, detail, low=low)
+    dem, chm, frac, flat, roofs = terreng.load_terrain(g, finn, finn.crs, detail, low=low)
     t = upsample(taper, cg, g)
     top = upsample(isl, cg, g) < 0.5
     dem *= t
@@ -128,11 +128,11 @@ def inputs(g, cache, finn, P, detail, low):
         chm[t < 0.5] = 0
         flat &= t > 0.98
     try:
-        sea = sjo.load_sea(g, cache)
+        sea = sjo.load_sea(g, cache, finn.kilder["emodnet"])
     except Exception as ex:
         log(f"  uten dybder: {str(ex)[:100]}")
         sea = np.full(g.shape, np.nan, np.float32)
-    rgb = bilde.load_rgb(g, cache, "s2cloudless_3857", None, near)
+    rgb = bilde.load_rgb(g, cache, finn.kilder["satellitt"], None, near)
     return dict(
         dem=dem,
         chm=chm,
@@ -144,11 +144,17 @@ def inputs(g, cache, finn, P, detail, low):
     ), roofs
 
 
+def byggeversjon(oppsett: Oppsett) -> str:
+    """Alt som avgjør terrenget. Ferdige ruter og felles terskler brukes bare om igjen når dette er likt."""
+    egne = [p.read_text(encoding="utf8") for p in sorted(oppsett.mappe("rettelser").glob("*.geojson"))]
+    regnemaate = np.__version__, os.environ.get("NPY_DISABLE_CPU_FEATURES")
+    return kildehash(TERRENG, (X0, X1, Y0, Y1, egne, oppsett.kilder, oppsett.versjon, regnemaate))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="minecraft-worlds bygg rognsund")
-    ap.add_argument("--ut", default="ut")
-    ap.add_argument("--cache", default="cache")
-    ap.add_argument("--prosesser", type=int, default=2)
+    ap.set_defaults(oy="rognsund")
+    legg_til(ap, "ut", "cache", "prosesser")
     ap.add_argument("--bare-terreng", action="store_true", help="stopp før dyr, båter og kart")
     ap.add_argument(
         "--bare-ruter",
@@ -157,31 +163,25 @@ def main(argv=None):
         help="prøvebygg med bare disse byggerutene, for eksempel 30_20 30_30. Resten blir åpent hav, og resultatet får navnet Rognsund_1-4_prove",
     )
     a = ap.parse_args(argv)
+    oppsett = oppsett_fra(a, a.oy)
+    krev_innebygd(oppsett, a.oy, ("rognsund",))
+    kilder, ut, prosesser = oppsett.kilder, oppsett.mappe("ut"), oppsett.prosesser
     valg = Valg(kantdyp=160.0, naboland=True, utsnitt=True)
     omr = ROGNSUND
-    root = Cache(a.cache)
+    root = Cache(oppsett.mappe("cache"), nett(oppsett))
     cache = root.under("rognsund")
     cache.mappe.mkdir(parents=True, exist_ok=True)
-    finn = Finn(root)
+    finn = Finn(root, kilder)
     W, H = round((X1 - X0) / S / 512) * 512, round((Y1 - Y0) / S / 512) * 512
     G = Grid(X0, Y1, W, H, S, omr.proj)
     log(f"Verden: {W} x {H} blokker, {W // 512} x {H // 512} regioner")
     geo = root.under("geonorge")
     P = cg, dem50, isl, keep, taper, vekt, fin = plan(finn, geo)
     navn, tmp = ("Rognsund_1-4_prove", "_samlet_prove") if a.bare_ruter else ("Rognsund_1-4", "_samlet")
-    ferdig = Path(a.ut) / navn
-    world = Path(a.ut) / f"{navn}.bygges"
-    tmp = Path(a.ut) / tmp
-    versjon = kildehash(
-        TERRENG,
-        (
-            X0,
-            X1,
-            Y0,
-            Y1,
-            [p.read_text(encoding="utf8") for p in sorted(RETTELSER.glob("*.geojson"))],
-        ),
-    )
+    ferdig = ut / navn
+    world = ut / f"{navn}.bygges"
+    tmp = ut / tmp
+    versjon = byggeversjon(oppsett)
     st = json.loads((tmp / "stat.json").read_text()) if (tmp / "stat.json").exists() else {}
     if st.get("versjon") != versjon:  # annen kode eller annet utsnitt: begynn på nytt
         shutil.rmtree(world, ignore_errors=True)
@@ -193,7 +193,7 @@ def main(argv=None):
     log(f"Versjon {versjon}, {len(stat)} ruter ferdige fra før")
 
     log("Stedsnavn")
-    names = stedsnavn.fetch_names(G, cache)
+    names = stedsnavn.fetch_names(G, cache, kilder["stedsnavn"])
     bygd = np.zeros(cg.shape, bool)
     rad = {"By": 2600, "Tettsted": 1500, "Tettbebyggelse": 900, "Bygdelag (bygd)": 600, "Grend": 600}
     for x, y, t in names:
@@ -211,7 +211,7 @@ def main(argv=None):
     log(f"  {len(names)} navn, bygder på fastlandet med full detalj: {bygd.sum() * cg.s**2 / 1e6:.0f} km²")
 
     log("Veier, bygninger, breer og kaier fra Kartverket")
-    kart = geonorge.Kart(geo, omr.kommuner, omr.proj)
+    kart = geonorge.Kart(geo, kilder, omr.kommuner, omr.proj)
 
     def objekter(g, tak):
         """Alt av kartdata, hus, navn og egne rettelser i ett rutenett."""
@@ -221,7 +221,7 @@ def main(argv=None):
         tak, typ = geonorge.bygninger(tak, kart.felt(o, g))
         fjern = []
         for oy in (*OYER, "rognsund"):
-            fjern += rettelser(o, RETTELSER / f"{oy}.geojson", omr.proj)
+            fjern += rettelser(o, oppsett.mappe("rettelser") / f"{oy}.geojson", omr.proj)
         egne = o.poly.get("building", [])
         ok = [
             i
@@ -293,7 +293,7 @@ def main(argv=None):
         lagre_objekter(tmp, objs, w)
         vc = va[core]
         jobs = [
-            (str(tmp), str(world / "region"), x, z, -64, 320, i, j)
+            (str(tmp), str(world / "region"), x, z, -64, 320, oppsett.versjon.data, i, j)
             for z in range(xx)
             for x in range(ny)
             if vc[z * 512 : z * 512 + 512 : 8, x * 512 : x * 512 + 512 : 8].max() > 0.02
@@ -307,7 +307,7 @@ def main(argv=None):
         ]  # én stamme per tre, og hus uten overlappen
         nhus = int(sum(PAD <= x < PAD + w and PAD <= z < PAD + h for x, z in hx))
         del L, objs, D
-        with ProcessPoolExecutor(a.prosesser) as ex:
+        with ProcessPoolExecutor(prosesser) as ex:
             list(ex.map(write_region, jobs))
         stat[key] = dict(
             antall=[ntre, nhus, len(json.load(open(tmp / "signs.json", encoding="utf8")))],
@@ -325,9 +325,9 @@ def main(argv=None):
     if a.bare_terreng:
         return
     ov["vekt"] = upsample(vekt, cg, Grid(X0, Y1, W // 2, H // 2, 2 * S, omr.proj)) > 0.02
-    sp = plassering.fullfor(omr, G, ov, names, world, tmp, tall, kart.ruter)
-    oversikt(omr, G, cg, dem50, ov, names, world, a.ut, tmp, Path(a.ut) / "kart" if a.bare_ruter else None)
-    gammel = Path(a.ut) / f"{navn}.forrige"
+    sp = plassering.fullfor(omr, oppsett, G, ov, names, world, tmp, tall, kart.ruter)
+    oversikt(omr, G, cg, dem50, ov, names, world, ut, tmp, ut / "kart" if a.bare_ruter else oppsett.mappe("nettkart"))
+    gammel = ut / f"{navn}.forrige"
     shutil.rmtree(gammel, ignore_errors=True)
     if ferdig.exists():
         ferdig.rename(gammel)

@@ -7,7 +7,17 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE", "LICENSES/*"]
 authors = [{ name = "Erling Gustav Moland Kristiansen" }]
 requires-python = ">=3.12"
-dependencies = ["numpy>=2", "scipy>=1.14", "pillow>=11", "rasterio>=1.4", "pyproj>=3.7", "shapely>=2.0"]
+dependencies = [
+    "numpy>=2",
+    "scipy>=1.14",
+    "pillow>=11",
+    "rasterio>=1.4",
+    "pyproj>=3.7",
+    "shapely>=2.0",
+    "ruamel-yaml>=0.18",
+    "jsonschema>=4.23",
+    "referencing>=0.35",
+]
 
 [project.scripts]
 minecraft-worlds = "minecraft_worlds.kommando:main"
@@ -27,6 +37,7 @@ dev = [
     "ruff>=0.14",
     "pytest>=8.4",
     "mypy>=1.18",
+    "types-jsonschema>=4.23",
 ]
 
 [build-system]

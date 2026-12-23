@@ -10,7 +10,7 @@ DP = "rognsund_liv"
 HVAL = 80  # steg i en pustesyklus, à et halvt sekund
 
 
-def datapack(world, turns, ruter=(), start=()):
+def datapack(world, turns, pack_format, ruter=(), start=()):
     """turns: hvor mange steg frie båter går før de snur. ruter: tidsplanene fra ruter.py. start: startsteg for båtene i rute."""
     p = Path(world) / "datapacks" / DP
     fn = p / "data" / DP / "function"
@@ -22,9 +22,9 @@ def datapack(world, turns, ruter=(), start=()):
             {
                 "pack": {
                     "description": "Liv i Rognsund: hvaler, båter og ørn",
-                    "pack_format": 48,
-                    "supported_formats": {"min_inclusive": 48, "max_inclusive": 9999},
-                    "min_format": 48,
+                    "pack_format": pack_format,
+                    "supported_formats": {"min_inclusive": pack_format, "max_inclusive": 9999},
+                    "min_format": pack_format,
                     "max_format": 9999,
                 }
             },

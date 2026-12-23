@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "configuration.schema.json",
+  "title": "Felles konfigurasjon for alle verdenene",
+  "type": "object",
+  "properties": {
+    "skjema": {
+      "const": 1,
+      "description": "Versjonen av formatet. Bare 1 finnes."
+    },
+    "landprofil": {
+      "type": "string",
+      "description": "Navnet på en mappe i landprofiler, for eksempel norge.",
+      "pattern": "^[a-z_]+$"
+    },
+    "mapper": {
+      "type": "object",
+      "description": "Mappene er regnet fra denne filen.",
+      "properties": {
+        "verdener": {
+          "type": "string",
+          "description": "Mappen med definisjonene av verdenene.",
+          "minLength": 1
+        },
+        "rettelser": {
+          "type": "string",
+          "description": "Mappen med egne rettelser av hus, veier og skilt.",
+          "minLength": 1
+        },
+        "cache": {
+          "type": "string",
+          "description": "Mappen for det som er lastet ned.",
+          "minLength": 1
+        },
+        "ut": {
+          "type": "string",
+          "description": "Mappen for ferdige verdener.",
+          "minLength": 1
+        },
+        "nettkart": {
+          "type": "string",
+          "description": "Mappen med dataene til kartet på nett.",
+          "minLength": 1
+        },
+        "dokumentasjon": {
+          "type": "string",
+          "description": "Mappen for kvalitetsrapporten.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "verdener",
+        "rettelser",
+        "cache",
+        "ut",
+        "nettkart",
+        "dokumentasjon"
+      ],
+      "additionalProperties": false
+    },
+    "minecraft": {
+      "type": "object",
+      "properties": {
+        "versjon": {
+          "type": "string",
+          "description": "Versjonen verdenene lages for, i anførselstegn, for eksempel \"1.21.1\".",
+          "pattern": "^[0-9]+(\\.[0-9]+)+$"
+        },
+        "dataversjon": {
+          "type": "integer",
+          "description": "Tallet Minecraft bruker for versjonen, for eksempel 3955 for 1.21.1.",
+          "minimum": 1
+        },
+        "datapakkeformat": {
+          "type": "integer",
+          "description": "Tallet datapakker for versjonen har i pack_format, for eksempel 48 for 1.21.1.",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "versjon",
+        "dataversjon",
+        "datapakkeformat"
+      ],
+      "additionalProperties": false
+    },
+    "bygging": {
+      "type": "object",
+      "properties": {
+        "meter_per_blokk": {
+          "type": "number",
+          "description": "Målestokken: 4 for 1:4, 1 for 1:1. Høydemodellen har ikke flere detaljer enn 1 meter.",
+          "minimum": 1,
+          "default": 4
+        },
+        "prosesser": {
+          "description": "Hvor mange prosesser som skriver filer. auto lar én kjerne være ledig.",
+          "anyOf": [
+            {
+              "const": "auto"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ],
+          "default": "auto"
+        },
+        "fro": {
+          "type": "integer",
+          "description": "Startverdien for det tilfeldige. Samme tall gir samme verden. Rognsund har sitt eget til AP-43.",
+          "minimum": 0,
+          "default": 960
+        }
+      },
+      "additionalProperties": false
+    },
+    "nett": {
+      "type": "object",
+      "properties": {
+        "brukeragent": {
+          "type": "string",
+          "description": "Hvem som spør, med en adresse kilden kan finne deg på.",
+          "minLength": 1
+        },
+        "samtidige_per_tjener": {
+          "type": "integer",
+          "description": "Høyst tre samtidige spørringer til samme tjener, av hensyn til dem som deler data gratis.",
+          "minimum": 1,
+          "maximum": 3,
+          "default": 3
+        },
+        "forsok": {
+          "type": "integer",
+          "description": "Hvor mange ganger det spørres før det gis opp.",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 4
+        },
+        "tidsgrense_s": {
+          "type": "number",
+          "description": "Hvor lenge det ventes på svar, i sekunder.",
+          "exclusiveMinimum": 0,
+          "default": 300
+        }
+      },
+      "required": [
+        "brukeragent"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "skjema",
+    "landprofil",
+    "mapper",
+    "minecraft",
+    "nett"
+  ],
+  "additionalProperties": false
+}

@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 """Måler en ferdig Rognsund-verden mot uavhengige kartdata og skriver docs/kvalitet.md.
 
-    minecraft-worlds kontroller ut cache
+    minecraft-worlds kontroller
 
 Høydepunktene og kystlinja i N50 er ikke brukt til å bygge verdenen, så de er en ekte kontroll.
 """
 
+import argparse
 import json
 import sys
 import time
-from pathlib import Path
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -19,16 +19,17 @@ from .kilder import geonorge
 from .kilder.cache import Cache
 from .motor.rutenett import Grid
 from .omrader import ROGNSUND
+from .valg import legg_til, nett, oppsett_fra
 
 
-def les(geo, G):
+def les(geo, n50, G):
     """Høydepunkter (x, z, moh.) og kystpunkter (x, z) fra N50, i blokker."""
     from pyproj import Transformer
 
     T = Transformer.from_crs("EPSG:25833", ROGNSUND.proj, always_xy=True).transform
     hp, ky = [], []
     for k in ROGNSUND.kommuner:
-        m = geonorge.hent(geo, "n50", k)
+        m = geonorge.hent(geo, n50, k)
         for _, e, g in geonorge.objekter(next(m.glob("*Hoyde*.gml")), {"Terrengpunkt", "TrigonometriskPunkt"}):
             z = next((float(e[q]) for q in ("høyde", "hoyde") if q in e), None)
             p = next((q[1] for q in g if q[0] == "punkt"), None)
@@ -43,17 +44,19 @@ def les(geo, G):
 
 
 def main(argv=None):
-    ut, cache = (Path(v) for v in argv or sys.argv[1:])
-    rot = Cache(cache)
+    ap = argparse.ArgumentParser(prog="minecraft-worlds kontroller", description="Måler Rognsund mot N50.")
+    legg_til(ap, "ut", "cache")
+    o = oppsett_fra(ap.parse_args(argv), "rognsund")
+    ut, kilder, rot = o.mappe("ut"), o.kilder, Cache(o.mappe("cache"), nett(o))
     W, H = round((S.X1 - S.X0) / S.S / 512) * 512, round((S.Y1 - S.Y0) / S.S / 512) * 512
     G = Grid(S.X0, S.Y1, W, H, S.S, ROGNSUND.proj)
     tmp = ut / "_samlet"
     g, w = (np.load(tmp / f"o_{k}.npy", mmap_mode="r") for k in ("ground", "water"))
     d = json.loads((tmp / "kart.json").read_text(encoding="utf8"))
-    hp, ky = les(rot.under("geonorge"), G)
+    hp, ky = les(rot.under("geonorge"), kilder["n50"], G)
     r = []
     feil = []
-    P = S.plan(S.Finn(rot), rot.under("geonorge"))
+    P = S.plan(S.Finn(rot, kilder), rot.under("geonorge"))
     cg, taper, fin = P[0], P[4], P[6]
     inn = lambda a, m=8: a[(a[:, 0] > m) & (a[:, 1] > m) & (a[:, 0] < W - m) & (a[:, 1] < H - m)]
     c = lambda lag, a: lag[
@@ -130,7 +133,7 @@ def main(argv=None):
         + "".join(f"| {' | '.join(q)} |\n" for q in r)
     )
     t += "\nHøydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. Høydepunkter over 1000 meter er utelatt, fordi fastlandstoppene er dempet for å få plass.\n\n## Kjente mangler\n\n- Bergartene er omtrentlige soner, ikke NGUs kartgrenser.\n- Overflaten følger satellittbilder fra 2016 med 10 meters oppløsning.\n- Troms er ikke med. Landet slutter ved fylkesgrensen.\n- Utenfor kanten i øst, der innlandet er kuttet bort, har sjøbunnen trappetrinn mellom byggerutene.\n- Dyr, småbåter og oppdrettsanlegg er plassert på måfå.\n"
-    (Path(__file__).parents[2] / "docs/kvalitet.md").write_text(t, encoding="utf8")
+    (o.mappe("dokumentasjon") / "kvalitet.md").write_text(t, encoding="utf8")
     print(t)
     sys.exit(bool(feil))
 

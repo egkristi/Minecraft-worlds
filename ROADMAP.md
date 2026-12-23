@@ -19,8 +19,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-38 Felles konfigurasjon](#ap-38-felles-konfigurasjon) | v2.2 | Middels | Klar |
-| [AP-39 Områdene ut av koden](#ap-39-områdene-ut-av-koden) | v2.2 | Stor | Etter AP-38 |
+| [AP-39 Områdene ut av koden](#ap-39-områdene-ut-av-koden) | v2.2 | Stor | Klar |
 | [AP-40 Kilderegister og Norgesprofil](#ap-40-kilderegister-og-norgesprofil) | v2.2 | Stor | Etter AP-39 |
 | [AP-41 Lokal cache med kontroll](#ap-41-lokal-cache-med-kontroll) | v2.2 | Stor | Etter AP-40 |
 | [AP-42 Hente og bygge hver for seg](#ap-42-hente-og-bygge-hver-for-seg) | v2.2 | Middels | Etter AP-41 |
@@ -62,7 +61,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Etter AP-01 |
 
-**Foreslått start:** [AP-38](#ap-38-felles-konfigurasjon), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
+**Foreslått start:** [AP-39](#ap-39-områdene-ut-av-koden), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
 
 ## v2.2: Kode og definisjoner hver for seg
 
@@ -77,13 +76,10 @@ Tallene og vilkårene planen bygger på, er målt eller lest hos kilden 23. dese
 | Hva | Hvor | Skal til |
 |---|---|---|
 | Øyene: utsnitt, startpunkt, bergartssoner, funn | `omrader.py` | `verdener/` |
-| Adresser, lagnavn og datasett | `kilder/` | Landprofilen |
-| Kartprojeksjonen EPSG:25833 | `kilder/hoyde.py`, `kilder/geonorge.py` | Oppgis av hver kilde |
 | Fra N50, NVDB og Matrikkelen til egne typer | `kilder/geonorge.py` | Landprofilen |
-| Minecraft-versjon | `minecraft/versjon.py` | `configuration.yaml` |
 | Bjørk overalt, trær under 16 m og under 420 moh., snø over 200 m | `motor/overflate.py`, `motor/vegetasjon.py` | Landskapsregler med verdi per område |
 | Hav utenfor kartkanten | `minecraft/niva.py` | Valg per område |
-| Rognsund: ramme, fylke, belte, demping over 1000 m | `samlet.py` | `verdener/rognsund/` |
+| Rognsund: ramme, fylke, belte, demping over 1000 m | `omrader.py`, `samlet.py` | `verdener/rognsund/` |
 | Dyr, båter og reisemål | `liv/plassering.py` | `verdener/rognsund/` |
 | Båtruter og stopp | `liv/ruter.py` | `verdener/rognsund/` |
 | Kreditering som fast tekst | `oy.py`, `kart/oversikt.py` | Lages av kildene som ble brukt |
@@ -160,41 +156,7 @@ At dette lønner seg, er målt: N50 for Alta er 55 MB, og kontrollen er på én 
 
 ### Slik ser en definisjon ut
 
-**Et nytt område** trenger bare et navn og et sted. Resten slås opp eller regnes ut:
-
-```yaml
-# verdener/grimstad/verden.yaml
-skjema: 1
-navn: Grimstad
-utsnitt:
-  type: radius
-  punkt: {lat: 58.3405, lon: 8.5934}
-  radius_m: 3000
-```
-
-**Stjernøya**, med verdiene som står i koden i dag:
-
-```yaml
-# verdener/stjernoya/verden.yaml
-skjema: 1
-navn: Stjernøya
-utsnitt:
-  type: oy                          # landet som henger sammen med punktet
-  punkt: {lat: 70.30, lon: 22.66}
-  sokeboks: {vest: 21.90, sor: 70.08, ost: 23.35, nord: 70.52}
-  margin_m: 1200
-kontroll:
-  areal_km2: {min: 190, maks: 280}  # stopper hvis høydedataene er ødelagt
-start: {navn: Pollen, lat: 70.3414893, lon: 22.8356359}
-minecraft:
-  havniva_y: 62
-geologi:
-  standard: gabbro
-  soner: geologi.geojson            # egne soner går foran NGU
-landskap:
-  trehoyde_maks_m: 16
-  tregrense_moh: 420
-```
+Formatet, og hvilken verdi som vinner, er beskrevet i [docs/konfigurasjon.md](docs/konfigurasjon.md), med Grimstad og Stjernøya som eksempler. Resten av planen bygger på dette:
 
 **Rognsund** arver geologi, funn og rettelser fra øyene:
 
@@ -211,58 +173,35 @@ utsnitt:
   fastland: {belte_m: 4500, avrunding_m: 1000, utelat_fylker: ["55"]}
 minecraft:
   havniva_y: 44
-landskap:
+landskap:                           # kommer i AP-43
   demp_topper: {over_moh: 1000, faktor: 0.36, gjelder: fastland}
 bygging:
   ruter: {regioner: 10, overlapp_blokker: 256}
 ```
 
-**Felles valg** ligger i roten. Fristene er forslag, og valgt etter hvor ofte kildene sier at de oppdateres:
+**Felles valg** ligger i [`configuration.yaml`](configuration.yaml). Disse nøklene kommer når det finnes kode som bruker dem. Fristene er forslag, og valgt etter hvor ofte kildene sier at de oppdateres:
 
 ```yaml
-# configuration.yaml
-skjema: 1
-landprofil: norge
-mapper: {verdener: verdener, cache: cache, ut: ut}
-minecraft: {versjon: "1.21.1", dataversjon: 3955}
-bygging: {meter_per_blokk: 4, prosesser: auto, fro: 960}
-lisenser:
+lisenser:                           # AP-40
   tillatt: [CC-BY-4.0, NLOD-1.0, NLOD-2.0, ODbL-1.0]   # ikke-kommersielle kilder må velges uttrykkelig
-nett:
-  samtidige_per_tjener: 3
-  forsok: 4
-  tidsgrense_s: 300
-kilder:
+kilder:                             # AP-41
   n50: {kontroller_etter_dager: 30}
   bygningspunkt: {kontroller_etter_dager: 30}
   vegnett: {kontroller_etter_dager: 30}
   stedsnavn: {kontroller_etter_dager: 90}
   sjokart: {kontroller_etter_dager: 90}
-  nhm: {kontroller_etter_dager: 365}
+  nhm_dtm: {kontroller_etter_dager: 365}
 ```
 
-**En kilde** beskrives i landprofilen. Motoren ber om et *lag*, for eksempel `terreng`, og får det på samme form uansett kilde:
+**Kildene** er beskrevet i [`landprofiler/norge/kilder.yaml`](src/minecraft_worlds/landprofiler/norge/kilder.yaml). Fra AP-40 ber motoren om et *lag*, for eksempel `terreng`, og får det på samme form uansett kilde. Da kommer dette i tillegg:
 
 ```yaml
-# src/minecraft_worlds/landprofiler/norge/kilder.yaml (utdrag)
-n50:
-  protokoll: geonorge_nedlasting
-  tjener: https://nedlasting.geonorge.no/api
-  datasett: ea192681-d039-42ec-b1bc-f3ce04c189ac
-  enhet: kommune
-  format: GML
-  projeksjon: "EPSG:25833"
-  oversettelse: n50.yaml            # Innsjø → vann, Myr → myr, SnøIsbre → bre
-  lisens: CC-BY-4.0
-  kreditering: © Kartverket
-nhm_dtm:
-  protokoll: wcs
-  tjener: https://wcs.geonorge.no/skwms1/wcs.hoyde-dtm-nhm-25833
-  dekning: nhm_dtm_topo_25833
-  enhet: {rute_m: 2000, overlapp_m: 8}
-  projeksjon: "EPSG:25833"
-  lisens: CC-BY-4.0
-  kreditering: © Kartverket
+kilder:
+  n50:
+    enhet: kommune
+    oversettelse: n50.yaml          # Innsjø → vann, Myr → myr, SnøIsbre → bre
+  nhm_dtm:
+    enhet: {rute_m: 2000, overlapp_m: 8}
 lag:                                # første kilde som dekker stedet, brukes. Neste fyller hull
   terreng: [nhm_dtm]
   arealdekke: [n50, osm]
@@ -289,10 +228,10 @@ lag:                                # første kilde som dekker stedet, brukes. N
 |---|---|---|
 | Bestemt av eier | Kode i `src/`, tester i `tests/`, dokumentasjon i `docs/`, verdener i `verdener/`, felles valg i `configuration.yaml` | |
 | Bestemt av eier | Henting og bygging er to steg, med lokal cache mellom | Skåner kildene |
-| Foreslått | YAML 1.2 lest med `ruamel.yaml`, og JSON Schema | Vanlig lesing gjør `no` til usann og Oslos `0301` til 193. Målt, se [docs/kilder.md](docs/kilder.md#målt-hvordan-konfigurasjon-leses) |
+| Gjort | YAML 1.2 lest med `ruamel.yaml`, og JSON Schema | Vanlig lesing gjør `no` til usann og Oslos `0301` til 193. Målt, se [docs/kilder.md](docs/kilder.md#målt-hvordan-konfigurasjon-leses) |
 | Foreslått | Grenser og soner i GeoJSON | [Alltid WGS84, lengde før bredde](https://www.rfc-editor.org/rfc/rfc7946). Kan tegnes i geojson.io |
 | Foreslått | Områder defineres med geometri. Kommunenumre slås opp | Alta har hatt tre numre siden 2019 |
-| Foreslått | Kommunenumre er tekst i anførselstegn, og skjemaet krever det | Nullen foran forsvinner ellers |
+| Gjort | Kommunenumre er tekst i anførselstegn, og skjemaet krever det | Nullen foran forsvinner ellers |
 | Foreslått | Ett repo til den nye oppdelingen har vist seg å virke | To repoer gjør hver endring dobbelt |
 | Bestemt av eier | Apache-2.0 for koden og definisjonene, CC BY 4.0 for verdenene, kartene og bildene | Se [README](README.md#-lisens-og-kilder) |
 
@@ -306,7 +245,7 @@ lag:                                # første kilde som dekker stedet, brukes. N
 
 ```mermaid
 flowchart LR
-    A38[AP-38<br/>Konfigurasjon] --> A39[AP-39<br/>Områder] --> A40[AP-40<br/>Kilder] --> A41[AP-41<br/>Cache] --> A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
+    A39[AP-39<br/>Områder] --> A40[AP-40<br/>Kilder] --> A41[AP-41<br/>Cache] --> A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
     A42 --> A01[AP-01<br/>Manifest]
     A46[AP-46<br/>Nettstedet]
 ```
@@ -329,31 +268,11 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 - [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
 
-### AP-38 Felles konfigurasjon
-
-**Mål:** Alle felles valg i `configuration.yaml`, og feil i den oppdages før noe lastes ned.
-
-**Størrelse:** Middels. **Status:** Klar.
-
-**Leveranse**
-
-- Leser for YAML 1.2 som avviser doble nøkler.
-- JSON Schema for `configuration.yaml`, `verden.yaml` og `kilder.yaml`. Ukjente nøkler avvises, og enheten står i navnet, som `margin_m`.
-- Arv og overstyring i rekkefølgen beskrevet over. Lister erstattes, de slås ikke sammen, med unntak av geologi, funn og rettelser fra områder det arves fra.
-- `minecraft-worlds vis <verden>` skriver ut den endelige konfigurasjonen, og hvor hver verdi kom fra.
-- `skjema: 1` i hver fil, så formatet kan endres senere uten å gjette.
-
-**Ferdig når**
-
-- [ ] `kommuner: [0301]` og `komuner: ["0301"]` gir feil med filnavn, linje og hva som er ventet.
-- [ ] Sirkler i `arver` oppdages.
-- [ ] Ingen adresse, versjon eller mappe er skrevet inn i motoren.
-
 ### AP-39 Områdene ut av koden
 
 **Mål:** Alt som gjelder ett sted, ligger i mappen til stedet.
 
-**Størrelse:** Stor. Deles i to: først øyene, så Rognsund. **Status:** Etter [AP-38](#ap-38-felles-konfigurasjon).
+**Størrelse:** Stor. Deles i to: først øyene, så Rognsund. **Status:** Klar.
 
 **Leveranse**
 

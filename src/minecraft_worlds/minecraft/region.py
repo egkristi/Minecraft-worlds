@@ -11,7 +11,6 @@ import numpy as np
 
 from .blokker import BIOMES, BLOCKS, B
 from .nbt import I8, I64, IA, nbt, pack_longs
-from .versjon import DATAVERSION
 
 PAL = [dict(Name=n, **({"Properties": p} if p else {})) for n, p in BLOCKS]
 
@@ -46,7 +45,8 @@ def lagre_objekter(tmp: Path, objs: np.ndarray, bredde: int) -> None:
 
 
 def write_region(job):
-    tmp, out, rx, rz, miny, maxy, ox, oz = (*job, 0, 0)[:8]
+    """Skriver én regionfil. job er (lagene, mappen, x, z, laveste y, høyeste y, dataversjon, forskyvning x, forskyvning z)."""
+    tmp, out, rx, rz, miny, maxy, dataversjon, ox, oz = (*job, 0, 0)[:9]
     A = {
         k: np.load(f"{tmp}/{k}.npy", mmap_mode="r")[rz * 512 : rz * 512 + 512, rx * 512 : rx * 512 + 512]
         for k in ("ground", "water", "surf", "sub", "skin", "plant", "fall", "biome")
@@ -134,7 +134,7 @@ def write_region(job):
                     }
                 )
         root = {
-            "DataVersion": DATAVERSION,
+            "DataVersion": dataversjon,
             "xPos": (rx + ox) * 32 + cx,
             "yPos": miny >> 4,
             "zPos": (rz + oz) * 32 + cz,
@@ -160,7 +160,7 @@ def write_region(job):
     return rx, rz
 
 
-def write_entities(world, ents):
+def write_entities(world, ents, dataversjon):
     """Skriver entities/r.x.z.mca."""
     d = Path(world) / "entities"
     d.mkdir(exist_ok=True)
@@ -174,7 +174,7 @@ def write_entities(world, ents):
     for (rx, rz), cs in reg.items():
         loc, body, sect = bytearray(8192), [], 2
         for cx, cz, v in cs:
-            c = zlib.compress(nbt({"DataVersion": DATAVERSION, "Position": IA((cx, cz)), "Entities": v}))
+            c = zlib.compress(nbt({"DataVersion": dataversjon, "Position": IA((cx, cz)), "Entities": v}))
             c = struct.pack(">IB", len(c) + 1, 2) + c
             k = -(-len(c) // 4096)
             struct.pack_into(">I", loc, ((cz & 31) * 32 + (cx & 31)) * 4, sect << 8 | k)

@@ -24,7 +24,7 @@ def _verden(mappe, endre=None):
     enkle = [(x, y, z, B[b]) for (x, y, z), b in (endre or {}).items()]
     np.save(tmp / "obj_0_0.npy", np.array(enkle, np.int32).reshape(-1, 4))
     (tmp / "signs.json").write_text(json.dumps([]))
-    write_region((str(tmp), str(ut), 0, 0, -64, 320))
+    write_region((str(tmp), str(ut), 0, 0, -64, 320, 3955))
     return mappe
 
 

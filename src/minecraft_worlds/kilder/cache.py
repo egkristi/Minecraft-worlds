@@ -1,36 +1,54 @@
 # SPDX-License-Identifier: Apache-2.0
 """Den lokale cachen, og nettet når noe mangler i den."""
 
+import threading
 import time
+import urllib.parse
 import urllib.request
+from collections import defaultdict
 from collections.abc import Callable
 from pathlib import Path
 
-UA = "minecraft-worlds/1.0 (github.com/egkristi/Minecraft-worlds)"
 
+class Nett:
+    """Henter fra nettet, og tar hensyn til dem som deler data gratis: få spørringer om gangen, og stadig lengre pauser."""
 
-def http(
-    url: str, data: bytes | None = None, timeout: float = 300, tries: int = 4, headers: dict | None = None
-) -> bytes:
-    """Henter en adresse. Venter lenger for hvert forsøk, og prøver ikke igjen når svaret er et klart nei."""
-    err = None
-    for i in range(tries):
-        try:
-            req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, **(headers or {})})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read()
-        except Exception as e:
-            err = e
-            if getattr(e, "code", 0) in (400, 401, 403, 404):
-                break
-            time.sleep(2 + 4 * i)
-    raise RuntimeError(f"Fikk ikke hentet {url[:140]}: {err}")
+    def __init__(self, brukeragent: str, samtidige_per_tjener: int, forsok: int, tidsgrense_s: float):
+        self.brukeragent, self.forsok, self.tidsgrense_s = brukeragent, forsok, tidsgrense_s
+        self.koer: dict = defaultdict(lambda: threading.BoundedSemaphore(samtidige_per_tjener))
+        self.laas = threading.Lock()
+
+    def __call__(
+        self,
+        url: str,
+        data: bytes | None = None,
+        timeout: float | None = None,
+        tries: int | None = None,
+        headers: dict | None = None,
+    ) -> bytes:
+        """Henter en adresse. Prøver ikke igjen når svaret er et klart nei."""
+        with self.laas:
+            ko = self.koer[urllib.parse.urlsplit(url).netloc]
+        err = None
+        for i in range(tries or self.forsok):
+            try:
+                req = urllib.request.Request(
+                    url, data=data, headers={"User-Agent": self.brukeragent, **(headers or {})}
+                )
+                with ko, urllib.request.urlopen(req, timeout=timeout or self.tidsgrense_s) as r:
+                    return r.read()
+            except Exception as e:
+                err = e
+                if getattr(e, "code", 0) in (400, 401, 403, 404):
+                    break
+                time.sleep(2 + 4 * i)
+        raise RuntimeError(f"Fikk ikke hentet {url[:140]}: {err}")
 
 
 class Cache:
-    """En mappe med filer som er hentet før. http er det som brukes når en fil mangler, og byttes ut i testene."""
+    """En mappe med filer som er hentet før. http henter det som mangler, vanligvis et Nett."""
 
-    def __init__(self, mappe: Path | str, http: Callable[..., bytes] = http):
+    def __init__(self, mappe: Path | str, http: Callable[..., bytes]):
         self.mappe, self.http = Path(mappe), http
         self.brukt: set[Path] = set()  # alle filene som er lest
 

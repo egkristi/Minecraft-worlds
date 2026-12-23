@@ -3,14 +3,11 @@
 
 Gir veier, broer, stier, kaier, moloer, breer, myr, dyrket mark, store elver, bygningstyper og båtruter til generatoren.
 Alt er åpne data fra Kartverket (CC BY 4.0) og lastes ned én gang.
-
-    python -m minecraft_worlds.kilder.geonorge cache/geonorge 5601 5614
 """
 
 import io
 import json
 import pickle
-import sys
 import time
 import xml.etree.ElementTree as ET
 import zipfile
@@ -18,30 +15,21 @@ from pathlib import Path
 
 import numpy as np
 
-from .cache import Cache
-
-API = "https://nedlasting.geonorge.no/api"
-SETT = {
-    "n50": "ea192681-d039-42ec-b1bc-f3ce04c189ac",
-    "veg": "97e6a869-8dd4-4379-bf39-f7d7dbf94863",
-    "bygg": "24d7e9d1-87f6-45a0-b38e-3447f8d7f9a1",
-}
-
 
 def _json(cache, url, d=None):
     hoder = {"Content-Type": "application/json", "Accept": "application/json"}
     return json.loads(cache.http(url, json.dumps(d).encode() if d else None, 120, 1, hoder))
 
 
-def hent(cache, sett, kommune, epsg="25833"):
+def hent(cache, kilde, kommune):
     """Mappe med GML-filene for ett datasett i én kommune. Lastes ned én gang."""
-    m = cache.mappe / f"{sett}_{kommune}"
+    m = cache.mappe / f"{kilde.cachenavn}_{kommune}"
     if (m / "ferdig").exists():
         return m
-    u = SETT[sett]
-    omr = next((a for a in _json(cache, f"{API}/codelists/area/{u}") if a["code"] == kommune), None)
+    u, api, epsg = kilde.datasett, kilde.tjener, kilde.projeksjon.removeprefix("EPSG:")
+    omr = next((a for a in _json(cache, f"{api}/codelists/area/{u}") if a["code"] == kommune), None)
     if not omr:
-        raise RuntimeError(f"{sett} finnes ikke for kommune {kommune}")
+        raise RuntimeError(f"{kilde.navn} finnes ikke for kommune {kommune}")
     f = [
         (p["code"], p["name"], p["codespace"])
         for p in omr["projections"]
@@ -61,12 +49,12 @@ def hent(cache, sett, kommune, epsg="25833"):
             }
         ],
     }
-    o = _json(cache, f"{API}/order", best)
+    o = _json(cache, f"{api}/order", best)
     for _ in range(60):
         if all(x.get("status") == "ReadyForDownload" for x in o["files"]):
             break
         time.sleep(5)
-        o = _json(cache, f"{API}/order/{o['referenceNumber']}")
+        o = _json(cache, f"{api}/order/{o['referenceNumber']}")
     m.mkdir(parents=True, exist_ok=True)
     for x in o["files"]:
         with zipfile.ZipFile(io.BytesIO(cache.http(x["downloadUrl"], timeout=600))) as z:
@@ -82,18 +70,14 @@ def hent(cache, sett, kommune, epsg="25833"):
     return m
 
 
-def omrade(cache, slag, nr):
+def omrade(cache, kilde, slag, nr):
     """Grensen for en kommune eller et fylke (lengde/breddegrad)."""
     from shapely.geometry import shape
 
     f = cache.mappe / f"grense_{slag}_{nr}.json"
     if not f.exists():
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(
-            json.dumps(
-                _json(cache, f"https://ws.geonorge.no/kommuneinfo/v1/{slag}/{nr}/omrade?utkoordsys=4258")["omrade"]
-            )
-        )
+        f.write_text(json.dumps(_json(cache, f"{kilde.tjener}/{slag}/{nr}/omrade?utkoordsys=4258")["omrade"]))
     return shape(json.loads(f.read_text())).buffer(0)
 
 
@@ -147,13 +131,13 @@ STI = {"sti": "path", "barmarksløype": "path", "traktorveg": "track"}
 BRUKT = {"TB", "FA", "MB", "MT", "FS", "GR"}  # bygninger som står der, ikke søknader og planer
 
 
-def _les(cache, kommuner, til):
+def _les(cache, kilder, kommuner, til):
     from shapely.geometry import LineString, Polygon
 
     d = dict(poly={}, line=[], hus=[], ruter=[])
     xy = lambda a: np.column_stack(til(a[:, 0], a[:, 1]))
     for k in kommuner:
-        n50 = hent(cache, "n50", k)
+        n50 = hent(cache, kilder["n50"], k)
         f = lambda s: next(n50.glob(f"*{s}*.gml"), None)
         for t, _, geo in objekter(f("Arealdekke"), FLATER):
             for g in geo:
@@ -178,7 +162,7 @@ def _les(cache, kommuner, til):
                     d["line"].append((LineString(xy(g[1])), {"highway": STI[v]}))
                 elif v in ("passasjerferje", "bilferje"):
                     d["ruter"].append((v, xy(g[1])))
-        for _, e, geo in objekter(next(hent(cache, "veg", k).glob("*.gml")), {"Veglenke"}):
+        for _, e, geo in objekter(next(hent(cache, kilder["vegnett"], k).glob("*.gml")), {"Veglenke"}):
             v = e.get("typeVeg")
             kl = (
                 VEG.get(e.get("vegkategori"), "service")
@@ -200,7 +184,7 @@ def _les(cache, kommuner, til):
                             },
                         )
                     )
-        for _, e, geo in objekter(next(hent(cache, "bygg", k).glob("*.gml")), {"Bygning"}):
+        for _, e, geo in objekter(next(hent(cache, kilder["bygningspunkt"], k).glob("*.gml")), {"Bygning"}):
             if e.get("bygningsstatus") in BRUKT and geo and geo[-1][0] == "punkt":
                 x, y = til(*geo[-1][1][:2])
                 d["hus"].append((x, y, int(e.get("bygningstype", 0))))
@@ -210,17 +194,20 @@ def _les(cache, kommuner, til):
 class Kart:
     """Kartdata i lokale meter. felt() gir det som ligger i ett rutenett, på samme form som motor.kartlag.Kartlag."""
 
-    def __init__(self, cache, kommuner, proj):
+    def __init__(self, cache, kilder, kommuner, proj):
         import hashlib
 
         from pyproj import Transformer
         from shapely import STRtree
 
-        kode = hashlib.sha256(Path(__file__).read_bytes() + repr((sorted(kommuner), proj)).encode()).hexdigest()[:12]
+        brukes = [kilder[n] for n in ("n50", "vegnett", "bygningspunkt")]
+        kode = hashlib.sha256(
+            Path(__file__).read_bytes() + repr((sorted(kommuner), proj, brukes)).encode()
+        ).hexdigest()[:12]
         f = cache.mappe / f"kart_{kode}.pkl"
         if not f.exists():
-            T = Transformer.from_crs("EPSG:25833", proj, always_xy=True)
-            d = _les(cache, kommuner, T.transform)
+            T = Transformer.from_crs(brukes[0].projeksjon, proj, always_xy=True)
+            d = _les(cache, kilder, kommuner, T.transform)
             f.write_bytes(pickle.dumps(d))
         d = pickle.loads(f.read_bytes())
         self.poly, self.line, self.ruter = d["poly"], d["line"], d["ruter"]
@@ -292,13 +279,3 @@ def bygninger(tak, punkt):
         tak.append(box(x - a / 2, y - b / 2, x + a / 2, y + b / 2))
         typ.append(t)
     return tak, typ
-
-
-if __name__ == "__main__":
-    for k in sys.argv[2:]:
-        for s in SETT:
-            try:
-                m = hent(Cache(sys.argv[1]), s, k)
-                print(m, sum(f.stat().st_size for f in m.glob("*.gml")) // 1000, "kB")
-            except Exception as e:
-                print("FEIL", s, k, e)

@@ -61,6 +61,7 @@ SOROYA = Omrade(
     funn=(("Ametysthula", 70.5128, 22.125, "amethyst_block"),),
 )
 
+KODE = "omrader.py"  # det som vises som opphav til definisjonene her
 OYER = {"stjernoya": STJERNOYA, "seiland": SEILAND, "soroya": SOROYA}
 
 ROGNSUND = Omrade(
@@ -81,3 +82,52 @@ ROGNSUND = Omrade(
     ),
     funn=tuple(f for o in OYER.values() for f in o.funn),
 )
+
+
+# Rognsund: utstrekningen i meter fra sentrum. Fra vest for Brynnilen til øst for Seiland, og sør til forbi Kåfjord
+RAMME = {"vest": -72220, "ost": 38372, "sor": -52844, "nord": 55700}
+FASTLAND = {"belte_m": 4500, "avrunding_m": 1000, "utelat_fylker": ["55"]}  # Troms er utenfor
+HELE = ["5614"]  # Loppa er med i sin helhet
+DETALJ = [{"lat": 70.3338, "lon": 21.4507}, {"lat": 70.3216, "lon": 21.7398}]  # Loppa og Silda får også 1 m data
+RUTER = {"regioner": 10, "overlapp_blokker": 256}
+
+
+def innebygd() -> dict[str, tuple[dict, str]]:
+    """Definisjonene over på samme form som verden.yaml. Soner og funn blir med når de er filer."""
+
+    def felles(o: Omrade) -> dict:
+        navn, lat, lon = o.spawn
+        return {
+            "skjema": 1,
+            "navn": o.navn,
+            "mappe": o.mappe,
+            "kommuner": list(o.kommuner),
+            "start": {"navn": navn, "lat": lat, "lon": lon},
+            "minecraft": {"havniva_y": o.hav},
+            "geologi": {"standard": o.berg},
+        }
+
+    def oy(o: Omrade) -> dict:
+        vest, sor, ost, nord = o.boks
+        return felles(o) | {
+            "utsnitt": {
+                "type": "oy",
+                "punkt": {"lat": o.punkt[1], "lon": o.punkt[0]},
+                "sokeboks": {"vest": vest, "sor": sor, "ost": ost, "nord": nord},
+                "margin_m": 1200,
+            },
+            "kontroll": {"areal_km2": {"min": o.areal[0], "maks": o.areal[1]}},
+        }
+
+    rognsund = felles(ROGNSUND) | {
+        "arver": list(OYER),
+        "utsnitt": {
+            "type": "ramme",
+            "senter": {"lat": ROGNSUND.punkt[1], "lon": ROGNSUND.punkt[0]},
+            "ramme_m": RAMME,
+            "full_detalj": {"oyer": list(OYER), "kommuner": HELE, "punkter": DETALJ},
+            "fastland": FASTLAND,
+        },
+        "bygging": {"meter_per_blokk": 4, "ruter": RUTER},
+    }
+    return {k: (v, KODE) for k, v in {**{k: oy(o) for k, o in OYER.items()}, "rognsund": rognsund}.items()}

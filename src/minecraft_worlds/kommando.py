@@ -14,6 +14,7 @@ import sys
 
 DELER = {
     "bygg": ("oy", "bygger en verden"),
+    "vis": ("konfigurasjon.vis", "viser konfigurasjonen for en verden"),
     "kart": ("kart.nettkart", "lager data til kartet på nett"),
     "gps": ("kart.gps", "regner mellom GPS og Minecraft"),
     "pakk": ("pakking", "lager zip-filen"),
@@ -36,7 +37,13 @@ def main(argv: list[str] | None = None) -> int:
     modul = DELER[argv[0]][0]
     if argv[:2] == ["bygg", "rognsund"]:
         modul, argv = "samlet", argv[1:]
-    return importlib.import_module(f"minecraft_worlds.{modul}").main(argv[1:]) or 0
+    from .konfigurasjon import Konfigurasjonsfeil
+
+    try:
+        return importlib.import_module(f"minecraft_worlds.{modul}").main(argv[1:]) or 0
+    except Konfigurasjonsfeil as e:
+        print(f"Feil i konfigurasjonen:\n{e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

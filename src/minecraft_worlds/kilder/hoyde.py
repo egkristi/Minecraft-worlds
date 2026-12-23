@@ -7,12 +7,6 @@ import numpy as np
 
 from .cache import is_tiff
 
-CRS = "EPSG:25833"
-WCS_DTM = "https://wcs.geonorge.no/skwms1/wcs.hoyde-dtm-nhm-25833"
-WCS_DTM_COV = "nhm_dtm_topo_25833"
-WCS_DOM = "https://wcs.geonorge.no/skwms1/wcs.hoyde-dom-nhm-25833"
-WCS_DOM_COV = "nhm_dom_topo_25833"
-
 
 def is_dem(d):
     """Tjenesten kan svare med et rutemønster av én og samme høyde. Slike ruter skal ikke lagres."""
@@ -26,19 +20,23 @@ def is_dem(d):
         raise RuntimeError("Høydetjenesten svarte med en ødelagt rute. Prøv igjen.")
 
 
-def wcs_tile(cache, kind, q, res):
-    url, cov = (WCS_DTM, WCS_DTM_COV) if kind == "dtm" else (WCS_DOM, WCS_DOM_COV)
+def finner(cache, kilder):
+    """En funksjon som gir filen med en rute av terrenget ("dtm") eller overflaten ("dom")."""
+    return lambda kind, q, res: wcs_tile(cache, kilder[f"nhm_{kind}"], kind, q, res)
+
+
+def wcs_tile(cache, kilde, kind, q, res):
     n = round((q[2] - q[0]) / res)
     u = (
-        url
+        kilde.tjener
         + "?"
         + urllib.parse.urlencode(
             dict(
                 service="WCS",
                 version="1.0.0",
                 request="GetCoverage",
-                coverage=cov,
-                crs=CRS,
+                coverage=kilde.dekning,
+                crs=kilde.projeksjon,
                 bbox=",".join(f"{v:.0f}" for v in q),
                 width=n,
                 height=n,

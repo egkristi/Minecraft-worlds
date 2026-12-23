@@ -1,11 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 """Felles for alle testene: nettet er sperret, og numpy regner likt på alle maskiner."""
 
+from pathlib import Path
+
 import pytest
 
 import minecraft_worlds  # noqa: F401  må komme før numpy, se __init__.py
 import testgrunnlag
 import uten_nett
+from minecraft_worlds.konfigurasjon import les_oppsett
+
+ROT = Path(__file__).resolve().parents[1]
 
 
 def pytest_addoption(parser):
@@ -19,6 +24,12 @@ def pytest_addoption(parser):
 @pytest.fixture
 def ny_fasit(request) -> bool:
     return request.config.getoption("--ny-fasit")
+
+
+@pytest.fixture
+def oppsett():
+    """Den felles konfigurasjonen i repoet."""
+    return les_oppsett(ROT / "configuration.yaml")
 
 
 @pytest.fixture(autouse=True)

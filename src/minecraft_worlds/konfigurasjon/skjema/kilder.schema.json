@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kilder.schema.json",
+  "title": "Kartkildene i ett land",
+  "type": "object",
+  "properties": {
+    "skjema": {
+      "const": 1,
+      "description": "Versjonen av formatet. Bare 1 finnes."
+    },
+    "navn": {
+      "type": "string",
+      "description": "Navnet på landet.",
+      "minLength": 1
+    },
+    "kilder": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Kildene, med et kort navn på hver.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "description": "En kilde.",
+        "properties": {
+          "beskrivelse": {
+            "type": "string",
+            "description": "Hva kilden gir.",
+            "minLength": 1
+          },
+          "protokoll": {
+            "enum": [
+              "wcs_1_0",
+              "wcs_2_0",
+              "wmts",
+              "geonorge_nedlasting",
+              "kommuneinfo",
+              "stedsnavn",
+              "overpass"
+            ],
+            "description": "Hvordan tjenesten snakker."
+          },
+          "tjener": {
+            "$ref": "felles.schema.json#/$defs/nettadresse"
+          },
+          "tjenere": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "felles.schema.json#/$defs/nettadresse"
+            },
+            "description": "Adresser som prøves etter tur."
+          },
+          "dekning": {
+            "type": "string",
+            "description": "Navnet på laget i en WCS-tjeneste.",
+            "minLength": 1
+          },
+          "lag": {
+            "type": "string",
+            "description": "Navnet på laget i en karttjeneste.",
+            "minLength": 1
+          },
+          "zoom": {
+            "type": "integer",
+            "description": "Zoomnivået fliser hentes på.",
+            "minimum": 0,
+            "maximum": 22
+          },
+          "datasett": {
+            "type": "string",
+            "description": "Identen i Kartkatalogen hos Geonorge.",
+            "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          },
+          "projeksjon": {
+            "$ref": "felles.schema.json#/$defs/epsg"
+          },
+          "cachenavn": {
+            "type": "string",
+            "description": "Det filene heter i cachen. Endres det, lastes alt ned på nytt.",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "lisens": {
+            "$ref": "felles.schema.json#/$defs/lisens"
+          },
+          "kreditering": {
+            "type": "string",
+            "description": "Teksten kilden ber om.",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "beskrivelse",
+          "protokoll",
+          "lisens",
+          "kreditering"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "protokoll": {
+                  "const": "wcs_1_0"
+                }
+              },
+              "required": [
+                "protokoll"
+              ]
+            },
+            "then": {
+              "properties": {
+                "beskrivelse": true,
+                "protokoll": true,
+                "lisens": true,
+                "kreditering": true,
+                "tjener": true,
+                "dekning": true,
+                "projeksjon": true
+              },
+              "required": [
+                "tjener",
+                "dekning",
+                "projeksjon"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "protokoll": {
+                  "const": "wcs_2_0"
+                }
+              },
+              "required": [
+                "protokoll"
+              ]
+            },
+            "then": {
+              "properties": {
+                "beskrivelse": true,
+                "protokoll": true,
+                "lisens": true,
+                "kreditering": true,
+                "tjener": true,
+                "dekning": true,
+                "projeksjon": true
+              },
+              "required": [
+                "tjener",
+                "dekning",
+                "projeksjon"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "protokoll": {
+                  "const": "wmts"
+                }
+              },
+              "required": [
+                "protokoll"
+              ]
+            },
+            "then": {
+              "properties": {
+                "beskrivelse": true,
+                "protokoll": true,
+                "lisens": true,
+                "kreditering": true,
+                "tjener": true,
+                "lag": true,
+                "projeksjon": true,
+                "zoom": true
+              },
+              "required": [
+                "tjener",
+                "lag",
+                "projeksjon",
+                "zoom"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "protokoll": {
+                  "const": "geonorge_nedlasting"
+                }
+              },
+              "required": [
+                "protokoll"
+              ]
+            },
+            "then": {
+              "properties": {
+                "beskrivelse": true,
+                "protokoll": true,
+                "lisens": true,
+                "kreditering": true,
+                "tjener": true,
+                "datasett": true,
+                "projeksjon": true,
+                "cachenavn": true
+              },
+              "required": [
+                "tjener",
+                "datasett",
+                "projeksjon",
+                "cachenavn"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "protokoll": {
+                  "const": "kommuneinfo"
+                }
+              },
+              "required": [
+                "protokoll"
+              ]
+            },
+            "then": {
+              "properties": {
+                "beskrivelse": true,
+                "protokoll": true,
+                "lisens": true,
+                "kreditering": true,
+                "tjener": true
+              },
+              "required": [
+                "tjener"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "protokoll": {
+                  "const": "stedsnavn"
+                }
+              },
+              "required": [
+                "protokoll"
+              ]
+            },
+            "then": {
+              "properties": {
+                "beskrivelse": true,
+                "protokoll": true,
+                "lisens": true,
+                "kreditering": true,
+                "tjener": true
+              },
+              "required": [
+                "tjener"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "protokoll": {
+                  "const": "overpass"
+                }
+              },
+              "required": [
+                "protokoll"
+              ]
+            },
+            "then": {
+              "properties": {
+                "beskrivelse": true,
+                "protokoll": true,
+                "lisens": true,
+                "kreditering": true,
+                "tjenere": true
+              },
+              "required": [
+                "tjenere"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "skjema",
+    "navn",
+    "kilder"
+  ],
+  "additionalProperties": false
+}
