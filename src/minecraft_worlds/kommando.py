@@ -1,12 +1,13 @@
 """Kommandoen minecraft-worlds.
 
-    minecraft-worlds bygg stjernoya        bygger en verden
-    minecraft-worlds kart stjernoya …      lager data til kartet på nett
-    minecraft-worlds gps ut/Verden …       regner mellom GPS og Minecraft
-    minecraft-worlds pakk ut/Verden …      lager zip-filen
-    minecraft-worlds kontroller ut cache   måler Rognsund mot N50
-    minecraft-worlds fasit lag …           lager eller kontrollerer et avtrykk av en verden
+minecraft-worlds bygg stjernoya        bygger en verden
+minecraft-worlds kart stjernoya …      lager data til kartet på nett
+minecraft-worlds gps ut/Verden …       regner mellom GPS og Minecraft
+minecraft-worlds pakk ut/Verden …      lager zip-filen
+minecraft-worlds kontroller ut cache   måler Rognsund mot N50
+minecraft-worlds fasit lag …           lager eller kontrollerer et avtrykk av en verden
 """
+
 import importlib
 import sys
 

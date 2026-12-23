@@ -1,7 +1,8 @@
 """Lager data til det interaktive kartet i docs/ for en ferdig verden.
 
-    minecraft-worlds kart stjernoya ut/Stjernoya_1-4_kart.png cache
+minecraft-worlds kart stjernoya ut/Stjernoya_1-4_kart.png cache
 """
+
 import json, math, sys
 from pathlib import Path
 
@@ -9,32 +10,96 @@ import numpy as np
 
 from . import bygg_oy as M
 
-VIS = {"By": 1, "Tettsted": 1, "Tettbebyggelse": 1, "Bygdelag (bygd)": 2, "Grend": 2, "Isbre": 2, "Fjord": 2, "Sund i sjø": 1, "Øy i sjø": 2, "Fjell": 3, "Topp": 3, "Kirke": 3, "Fyrlykt": 4, "Ferjekai": 3, "Flyplass": 3, "Vann": 4, "Vik i sjø": 5, "Nes i sjø": 5, "Dal": 4, "Ås": 5, "Tjern": 6}
+VIS = {
+    "By": 1,
+    "Tettsted": 1,
+    "Tettbebyggelse": 1,
+    "Bygdelag (bygd)": 2,
+    "Grend": 2,
+    "Isbre": 2,
+    "Fjord": 2,
+    "Sund i sjø": 1,
+    "Øy i sjø": 2,
+    "Fjell": 3,
+    "Topp": 3,
+    "Kirke": 3,
+    "Fyrlykt": 4,
+    "Ferjekai": 3,
+    "Flyplass": 3,
+    "Vann": 4,
+    "Vik i sjø": 5,
+    "Nes i sjø": 5,
+    "Dal": 4,
+    "Ås": 5,
+    "Tjern": 6,
+}
 
 
 def grid_for(oy, cache, s=4.0, margin=1200):
     """Samme rutenett som bygg_oy.py velger for hele øya."""
-    M.use(oy); T = M.to_local(); w, s_, e, n = M.SEARCH; xs, ys = T.transform([w, e, w, e], [s_, s_, n, n]); c = 50.0
-    cg = M.Grid(min(xs), max(ys), int((max(xs) - min(xs)) / c), int((max(ys) - min(ys)) / c), c); dem = M.overview(cg, cache); z, x = np.nonzero(M.main_island(dem > .3, cg))
-    b = (cg.w + x.min() * c - margin, cg.n - (z.max() + 1) * c - margin, cg.w + (x.max() + 1) * c + margin, cg.n - z.min() * c + margin)
-    W, H = (math.ceil((b[2] - b[0]) / s / 512) * 512, math.ceil((b[3] - b[1]) / s / 512) * 512); return M.Grid((b[0] + b[2]) / 2 - W * s / 2, (b[1] + b[3]) / 2 + H * s / 2, W, H, s), cg, dem
+    M.use(oy)
+    T = M.to_local()
+    w, s_, e, n = M.SEARCH
+    xs, ys = T.transform([w, e, w, e], [s_, s_, n, n])
+    c = 50.0
+    cg = M.Grid(min(xs), max(ys), int((max(xs) - min(xs)) / c), int((max(ys) - min(ys)) / c), c)
+    dem = M.overview(cg, cache)
+    z, x = np.nonzero(M.main_island(dem > 0.3, cg))
+    b = (
+        cg.w + x.min() * c - margin,
+        cg.n - (z.max() + 1) * c - margin,
+        cg.w + (x.max() + 1) * c + margin,
+        cg.n - z.min() * c + margin,
+    )
+    W, H = (math.ceil((b[2] - b[0]) / s / 512) * 512, math.ceil((b[3] - b[1]) / s / 512) * 512)
+    return M.Grid((b[0] + b[2]) / 2 - W * s / 2, (b[1] + b[3]) / 2 + H * s / 2, W, H, s), cg, dem
 
 
-def skriv(oy, g, cg, dem, names, bilde, ut=Path(__file__).parents[2] / "docs/kart", tillegg=None, ruter=None, bakke=None):
+def skriv(
+    oy, g, cg, dem, names, bilde, ut=Path(__file__).parents[2] / "docs/kart", tillegg=None, ruter=None, bakke=None
+):
     """bakke: høydelagene i halv oppløsning fra samlet_verden.py. Da lander teleporteringen rett over den virkelige bakken."""
     from PIL import Image
-    Image.MAX_IMAGE_PIXELS = None; im = Image.open(bilde).convert("RGB"); im.thumbnail((3600, 3600)); im.save(ut / f"{oy}.jpg", quality=84); navn = []
+
+    Image.MAX_IMAGE_PIXELS = None
+    im = Image.open(bilde).convert("RGB")
+    im.thumbnail((3600, 3600))
+    im.save(ut / f"{oy}.jpg", quality=84)
+    navn = []
     for x, y, t in names:
-        v = VIS.get(t["kind"]); cx, cz = (int(q) for q in g.cell(x, y))
-        if v is None or not (0 <= cx < g.W and 0 <= cz < g.H): continue
-        i, j = (int(q) for q in cg.cell(x, y)); h = float(dem[max(0, j - 2):j + 3, max(0, i - 2):i + 3].max()); ty = min(318, round(M.SEA + h / g.s) + 10)
-        if bakke is not None: a, b = cz // 2, cx // 2; ty = min(318, max(int(bakke["ground"][max(0, a - 3):a + 4, max(0, b - 3):b + 4].max()), M.SEA) + 7)
+        v = VIS.get(t["kind"])
+        cx, cz = (int(q) for q in g.cell(x, y))
+        if v is None or not (0 <= cx < g.W and 0 <= cz < g.H):
+            continue
+        i, j = (int(q) for q in cg.cell(x, y))
+        h = float(dem[max(0, j - 2) : j + 3, max(0, i - 2) : i + 3].max())
+        ty = min(318, round(M.SEA + h / g.s) + 10)
+        if bakke is not None:
+            a, b = cz // 2, cx // 2
+            ty = min(318, max(int(bakke["ground"][max(0, a - 3) : a + 4, max(0, b - 3) : b + 4].max()), M.SEA) + 7)
         navn.append([t["name"], t["sami"] if t["sami"] != t["name"] else "", t["kind"], cx, ty, cz, v, t.get("id", 0)])
-    navn.sort(key=lambda q: (q[6], q[0])); d = dict(navn=M.ISLE["navn"], bredde=g.W, hoyde=g.H, nv=[g.w, g.n], s=g.s, proj=M.LOCAL, steder=navn, liv=tillegg or [], ruter=ruter or []); (ut / f"{oy}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf8"); print(oy, g.W, g.H, len(navn), "steder")
+    navn.sort(key=lambda q: (q[6], q[0]))
+    d = dict(
+        navn=M.ISLE["navn"],
+        bredde=g.W,
+        hoyde=g.H,
+        nv=[g.w, g.n],
+        s=g.s,
+        proj=M.LOCAL,
+        steder=navn,
+        liv=tillegg or [],
+        ruter=ruter or [],
+    )
+    (ut / f"{oy}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    print(oy, g.W, g.H, len(navn), "steder")
 
 
 def main(argv=None):
-    oy, bilde, cache = argv or sys.argv[1:]; cache = Path(cache) / oy; g, cg, dem = grid_for(oy, cache); skriv(oy, g, cg, dem, M.fetch_names(g, cache), bilde)
+    oy, bilde, cache = argv or sys.argv[1:]
+    cache = Path(cache) / oy
+    g, cg, dem = grid_for(oy, cache)
+    skriv(oy, g, cg, dem, M.fetch_names(g, cache), bilde)
 
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    main()

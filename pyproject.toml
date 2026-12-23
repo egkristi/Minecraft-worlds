@@ -20,7 +20,13 @@ Nettsted = "https://egkristi.github.io/Minecraft-worlds/"
 pakking = ["lz4>=4.4", "xxhash>=3.5"]
 
 [dependency-groups]
-dev = ["nbtlib>=2.0", "lz4>=4.4", "xxhash>=3.5"]
+dev = [
+    "nbtlib>=2.0",
+    "lz4>=4.4",
+    "xxhash>=3.5",
+    "ruff>=0.14",
+    "pytest>=8.4",
+]
 
 [build-system]
 requires = ["hatchling>=1.27"]
@@ -28,3 +34,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/minecraft_worlds"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]

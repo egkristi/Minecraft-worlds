@@ -1,8 +1,10 @@
 """Sperrer nettet i testene. Et forsøk på å koble til noe er en feil i testen, ikke en grunn til å vente på svar."""
+
 import socket
 
 
-class Sperret(RuntimeError): pass
+class Sperret(RuntimeError):
+    pass
 
 
 def sperr():
@@ -10,11 +12,18 @@ def sperr():
     ekte = socket.socket.connect, socket.socket.connect_ex, socket.getaddrinfo
 
     def connect(self, adr):
-        if self.family == getattr(socket, "AF_UNIX", None): return ekte[0](self, adr)
+        if self.family == getattr(socket, "AF_UNIX", None):
+            return ekte[0](self, adr)
         raise Sperret(f"Testen prøvde å bruke nettet: {adr}")
 
-    def oppslag(vert, *a, **k): raise Sperret(f"Testen prøvde å slå opp {vert}")
-    socket.socket.connect = connect; socket.socket.connect_ex = connect; socket.getaddrinfo = oppslag
+    def oppslag(vert, *a, **k):
+        raise Sperret(f"Testen prøvde å slå opp {vert}")
 
-    def aapne(): socket.socket.connect, socket.socket.connect_ex, socket.getaddrinfo = ekte
+    socket.socket.connect = connect
+    socket.socket.connect_ex = connect
+    socket.getaddrinfo = oppslag
+
+    def aapne():
+        socket.socket.connect, socket.socket.connect_ex, socket.getaddrinfo = ekte
+
     return aapne
