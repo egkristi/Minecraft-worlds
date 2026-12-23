@@ -19,6 +19,7 @@ from . import samlet as S
 from .kilder.cache import Cache
 from .kilder.gml import objekter
 from .konfigurasjon import Konfigurasjonsfeil
+from .motor.rutenett import dist_to
 from .valg import legg_til, nett, oppsett_fra
 
 
@@ -95,7 +96,7 @@ def main(argv=None):
     ky = ky[(c(taper, ky) > 0.99)][::3]
     sjo = np.asarray(w) == hav
     kant = sjo ^ ndi.binary_erosion(sjo)
-    av = ndi.distance_transform_edt(~kant).astype(np.float32) * 2 * G.s
+    av = dist_to(kant) * 2 * G.s
     a = av[(ky[:, 1] // 2).astype(int), (ky[:, 0] // 2).astype(int)]
     r.append(
         ("Kystlinje", f"{len(ky)} punkter", f"median {np.median(a):.0f} m, 95 % innenfor {np.percentile(a, 95):.0f} m")

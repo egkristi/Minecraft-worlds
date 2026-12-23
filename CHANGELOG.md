@@ -33,6 +33,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 - Stjernøya, Seiland, Sørøya og Rognsund ligger i `verdener/`, med uendrede verdier. Bergartssoner og funn er GeoJSON, og dyr, båter, ruter, reisemål og tekster for Rognsund er YAML. Egne rettelser er flyttet fra `rettelser/` til mappen til verdenen. Ingen steder nevnes lenger i koden. (AP-39)
 - Et flagg som ikke gjelder for verdenen, stopper byggingen. Før ble `--bare-ruter` avvist for øyene, men uten forklaring. (AP-39)
 - `minecraft-worlds kontroller` må få navnet på verdenen. (AP-39)
+- Rognsund kan bygges og kontrolleres med 6 GB minne. Kvalitetskontrollen bruker 3 GB, mot over 6 før.
 - Koden ligger i `src/minecraft_worlds/`. `bygg_oy.py` er delt i moduler for terreng, vann, geologi, vegetasjon, bygninger, veier, kilder og Minecraft-formatet. Ingen modul endrer globale variabler, så to områder kan bygges i samme prosess. (AP-37)
 - numpy regner likt på alle prosessorer. Før kunne to maskiner få noen få ulike steinblokker av de samme dataene. (AP-36)
 - Høyst tre samtidige spørringer til samme tjener. Satellittbildene ble før hentet med fire. (AP-38)
