@@ -171,6 +171,7 @@ flowchart LR
 | [`CHANGELOG.md`](CHANGELOG.md) | Det som er gjort, etter versjon |
 | [`docs/kilder.md`](docs/kilder.md) | Kartkildene: vilkår, oppløsning og hva som er målt |
 | [`AGENTS.md`](AGENTS.md) | Regler for KI-agenter som arbeider i repoet |
+| [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), `LICENSES/` | Lisensene, og hvem som skal krediteres |
 
 ```bash
 pip install "numpy>=2" scipy pillow rasterio pyproj shapely nbtlib lz4 xxhash
@@ -179,10 +180,24 @@ python tests/test_deler.py && python tests/test_syntetisk.py
 
 Alle verdenene er åpnet i de offisielle serverne for Minecraft 1.21.1 og 26.4.1.
 
-## 📜 Kilder og lisenser
+## 📜 Lisens og kilder
+
+| Hva | Lisens |
+|---|---|
+| Koden, og alt som ikke er nevnt under | [Apache-2.0](LICENSE) |
+| De publiserte verdenene, kartene (`docs/kart/`) og bildene (`bilder/` og `side/*.webp`) | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+| Leaflet, Proj4js og skriften Barlow | Sine egne, se nederst |
+
+Du kan bruke, endre og dele alt, også kommersielt, når du krediterer. For en verden, et kart eller et bilde holder dette:
+
+> «Rognsund» av Erling Gustav Moland Kristiansen ([Minecraft-worlds](https://github.com/egkristi/Minecraft-worlds)), CC BY 4.0. Laget av data fra © Kartverket, Sentinel-2 cloudless av EOX (inneholder modifiserte Copernicus Sentinel-data 2016 og 2017) og EMODnet Bathymetry Consortium.
+
+Har du endret noe, skal det også stå. Bygger du din egen verden med koden, er den din, men kildene skal fortsatt krediteres. Velger du andre kilder, for eksempel nyere satellittbilder, gjelder vilkårene deres. Lisensene gjelder ikke Minecraft, som tilhører Mojang og har [egne regler](https://www.minecraft.net/en-us/usage-guidelines). Bidrag til repoet gis med samme lisens som det de endrer.
+
+### Kilder
 
 - Terreng, overflate, veier, bygninger, arealdekke, båtruter og stedsnavn: © Kartverket, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- Bilde: [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)
+- Bilde: [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0
 - Dybder: EMODnet Bathymetry Consortium, CC BY 4.0. **Ikke for navigasjon.**
 - Geologi, som grunnlag for de omtrentlige sonene: [NGU-rapport 2009.061](https://hdl.handle.net/11250/2664712) om Lillebukt, og [Sturt, Speedyman og Griffin](https://researchers.mq.edu.au/en/publications/the-nordre-bumandsfjord-ultramafic-pluton-seiland-north-norway-pa/) om Nordre Bumandsfjord, og [Hasvik kommune](https://www.hasvik.kommune.no/tjenester/idrett-og-friluft/friluftsliv/geologi-og-mineralogi) om Sørøya
 - Forsiden bruker skriften Barlow (OFL), se `side/LISENS-Barlow.txt`

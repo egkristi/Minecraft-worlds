@@ -10,11 +10,17 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 - `docs/kilder.md`: vilkår, oppløsning og oppførsel for de norske kartkildene, med målinger.
 - `AGENTS.md`: instruksjoner for KI-agenter.
+- Lisenser: Apache-2.0 for koden, og CC BY 4.0 for de publiserte verdenene, kartene og bildene. `NOTICE` sier hvem som skal krediteres, og nye verdener har lisensen i `KILDER.txt`.
 
 ### Endret
 
 - Ideer, planer og historikk er delt i `IDEAS.md`, `ROADMAP.md` og `CHANGELOG.md`.
 - Veikartet begynner med å skille kode, landprofil og områder. Versjonene etter er flyttet ett hakk, og AP-33 og AP-35 er delt i nye pakker.
+
+### Rettet
+
+- Øyer med veier fra Kartverket ble kreditert OpenStreetMap i `KILDER.txt`. Ingen publisert verden er berørt.
+- Krediteringen av Sentinel-2 cloudless sier 2016 og 2017, slik EOX ber om.
 
 ## [2.1.0] – 23. desember 2026
 

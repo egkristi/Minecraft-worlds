@@ -32,7 +32,7 @@ a{color:#ffd8a8}.rad{display:flex;flex-wrap:wrap;gap:6px}.rad button,#valgt butt
 <script src="lib/proj4.js"></script>
 <script>
 const VERDENER={rognsund:"Rognsund (alt i ett)",stjernoya:"Stjernøya",seiland:"Seiland",soroya:"Sørøya"},$=i=>document.getElementById(i);
-const kart=L.map("kart",{crs:L.CRS.Simple,minZoom:-5,maxZoom:2,zoomSnap:.25,attributionControl:true});kart.attributionControl.setPrefix(false).addAttribution("© Kartverket, Copernicus/EOX, EMODnet");
+const kart=L.map("kart",{crs:L.CRS.Simple,minZoom:-5,maxZoom:2,zoomSnap:.25,attributionControl:true});kart.attributionControl.setPrefix(false).addAttribution('Kart: Minecraft-worlds, <a href="https://github.com/egkristi/Minecraft-worlds#-lisens-og-kilder">CC BY 4.0</a>. Data: © Kartverket, Copernicus/EOX, EMODnet');
 const TEKST="Trykk i kartet eller på et sted, så får du kommandoen som tar deg dit i spillet.";
 let d,bilde,verden,lag=L.layerGroup().addTo(kart),ruter=L.layerGroup().addTo(kart),punkt,valg=null,maal=null,strek,rettelser=[];
 const GRUPPER={bygd:["Bygder","By","Tettsted","Tettbebyggelse","Bygdelag (bygd)","Grend","Kirke","Ferjekai","Flyplass"],fjell:["Fjell","Fjell","Topp","Ås","Isbre","Dal"],vann:["Sjø og vann","Fjord","Sund i sjø","Øy i sjø","Vik i sjø","Nes i sjø","Vann","Tjern","Fyrlykt"],liv:["Dyr og båter"],rute:["Båtruter"]},vis={bygd:1,fjell:1,vann:1,liv:1,rute:1};

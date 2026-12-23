@@ -112,6 +112,7 @@ En verdi hentes fra det siste stedet den er satt: motorens standard → landprof
 ```text
 Minecraft-worlds/
 ├── AGENTS.md  README.md  CHANGELOG.md  ROADMAP.md  IDEAS.md
+├── LICENSE  NOTICE  LICENSES/       Apache-2.0, kreditering, CC BY 4.0
 ├── pyproject.toml  uv.lock          avhengigheter og verktøy
 ├── configuration.yaml               felles konfigurasjon
 ├── src/minecraft_worlds/
@@ -295,7 +296,7 @@ lag:                                # første kilde som dekker stedet, brukes. N
 | Foreslått | Områder defineres med geometri. Kommunenumre slås opp | Alta har hatt tre numre siden 2019 |
 | Foreslått | Kommunenumre er tekst i anførselstegn, og skjemaet krever det | Nullen foran forsvinner ellers |
 | Foreslått | Ett repo til den nye oppdelingen har vist seg å virke | To repoer gjør hver endring dobbelt |
-| **Åpen** | Lisens for koden. Repoet har ingen lisensfil | Må avgjøres av eier. Uten lisens gjelder vanlig opphavsrett, og andre kan i utgangspunktet ikke bruke koden videre |
+| Bestemt av eier | Apache-2.0 for koden og definisjonene, CC BY 4.0 for verdenene, kartene og bildene | Se [README](README.md#-lisens-og-kilder) |
 
 ### Det vi ikke vet ennå
 
@@ -345,7 +346,7 @@ Hver pakke flettes for seg, og `main` skal alltid kunne bygge en verden. Etter h
 
 - Filene flyttes med `git mv`, så historikken følger med. Bare flytting og importer i denne pakken.
 - `bygg_oy.py` på 1125 linjer deles i moduler for terreng, vann, geologi, vegetasjon, bygninger, veier og Minecraft-formatet.
-- `pyproject.toml` med kommandoen `minecraft-worlds`, og `uv.lock` i git.
+- `pyproject.toml` med kommandoen `minecraft-worlds` og lisensen, og `uv.lock` i git. Hver kildefil får `SPDX-License-Identifier: Apache-2.0`.
 - pytest, Ruff og typesjekk på GitHub. Tester som bruker nett er merket, og kjøres ikke som standard.
 - README og [AGENTS.md](AGENTS.md) viser de nye kommandoene.
 

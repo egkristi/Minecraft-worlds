@@ -158,6 +158,13 @@ uv run bygg_oy.py stjernoya --utsnitt 70.3415,22.8356,1000    # lite utsnitt, un
 - Handlinger på GitHub har minst mulig tilgang, og nye låses til en bestemt versjon.
 - Ikke kopier skins, modeller, teksturer eller tekst fra andre uten at lisensen tillater det.
 
+## Lisens
+
+- Koden og definisjonene har Apache-2.0. De publiserte verdenene, kartene og bildene har CC BY 4.0. Se `LICENSE`, `LICENSES/` og `NOTICE`.
+- Kode fra andre tas bare inn med en lisens som passer med Apache-2.0, for eksempel MIT, BSD eller Apache-2.0. GPL og kode uten lisens passer ikke. Si fra hvor den kommer fra.
+- Tredjepartsfiler beholder lisensen sin. Legg lisensteksten ved siden av, og før dem i `NOTICE`.
+- Endres kildene til en verden, skal `NOTICE`, README og `KILDER.txt` endres samtidig.
+
 ## Spør eieren først
 
 - Slette eller overskrive verdener, cache, grener eller filer du ikke har laget selv.

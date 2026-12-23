@@ -1,0 +1,28 @@
+Minecraft-worlds
+Copyright 2026 Erling Gustav Moland Kristiansen
+https://github.com/egkristi/Minecraft-worlds
+
+The software in this repository is licensed under the Apache License,
+Version 2.0. See the file LICENSE.
+
+The published Minecraft worlds, the maps (docs/kart/) and the images (bilder/
+and side/*.webp) are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0). See the file LICENSES/CC-BY-4.0.txt.
+
+They are made from open data, and these sources must be credited as well:
+
+  Terrain, surface, roads, buildings, land cover, ferry routes and place names:
+    (c) Kartverket, CC BY 4.0. https://www.kartverket.no
+  Satellite image:
+    Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH
+    (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0
+  Sea depths:
+    EMODnet Bathymetry Consortium, CC BY 4.0. Not to be used for navigation.
+
+The data has been modified: resampled, classified and turned into blocks.
+
+Third-party components keep their own licenses:
+
+  Leaflet (docs/lib/leaflet.*)     BSD 2-Clause, docs/lib/leaflet-LICENSE
+  Proj4js (docs/lib/proj4.js)      MIT, docs/lib/proj4-LICENSE.md
+  Barlow  (side/*.woff2)           SIL Open Font License 1.1, side/LISENS-Barlow.txt
