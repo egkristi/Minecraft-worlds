@@ -99,6 +99,7 @@ def main():
     assert np.percentile(e, 95) <= 1.0, "terrenget treffer ikke fasiten"
     verden, f = tmp / "ut/Stjernoya_1-4", Path(__file__).parent / "fasit/syntetisk.json.gz"
     if NY: fasit.skriv(fasit.avtrykk(verden), f); print("Ny fasit:", f); return
+    print("nordvest", json.loads((verden / "verden.json").read_text())["nordvest"], "chunk 3984 2768:", fasit.avtrykk(verden)["chunker"]["region/r.7.5.mca"][(2768 // 16 % 32) * 32 + 3984 // 16 % 32])
     ulike = fasit.forskjeller(fasit.les(f), fasit.avtrykk(verden)); print(fasit.rapport(verden, ulike)); assert not ulike
 
 

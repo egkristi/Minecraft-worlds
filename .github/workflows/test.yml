@@ -9,9 +9,15 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.system }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:                                 # måling: hva skal til for at to maskiner gir samme fasit?
+        system: [ubuntu-24.04, ubuntu-26.04]
+        numpy: ["", "X86_V3 X86_V4 AVX512_ICL AVX512_SPR"]
     env:
+      NPY_DISABLE_CPU_FEATURES: ${{ matrix.numpy }}
       UV_FROZEN: "1"                          # bare versjonene i uv.lock
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
