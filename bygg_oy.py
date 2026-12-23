@@ -34,13 +34,13 @@ NOWATER = -32768
 # Bergartssoner er TILNÆRMEDE, lagt etter faglitteraturen og ikke NGUs kartgrenser: (lat, lon, radius i m, palett) er en sirkel,
 # ([(lat, lon), ...], halv bredde i m, palett) et bånd. "funn" er mineralfunn ved nærmeste strand: (navn, lat, lon, blokk).
 ISLES = {
-    "stjernoya": dict(navn="Stjernøya", mappe="Stjernoya", boks=(21.9, 70.08, 23.35, 70.52), punkt=(22.66, 70.30), areal=(190, 280), hav=62,
+    "stjernoya": dict(navn="Stjernøya", mappe="Stjernoya", kommuner=("5601",), boks=(21.9, 70.08, 23.35, 70.52), punkt=(22.66, 70.30), areal=(190, 280), hav=62,
         spawn=("Pollen", 70.3414893, 22.8356359), berg="gabbro",
         soner=[(70.268, 22.612, 2050, "pyroksenitt"), (70.2700, 22.6000, 1000, "nefelinsyenitt"), (70.2790, 22.6300, 600, "karbonatitt")]),
-    "seiland": dict(navn="Seiland", mappe="Seiland", boks=(22.5, 70.15, 24.0, 70.72), punkt=(23.15, 70.40), areal=(500, 640), hav=44,
+    "seiland": dict(navn="Seiland", mappe="Seiland", kommuner=("5601", "5603"), boks=(22.5, 70.15, 24.0, 70.72), punkt=(23.15, 70.40), areal=(500, 640), hav=44,
         spawn=("Hakkstabben", 70.27852, 23.1225), berg="gabbro",
         soner=[(70.474, 22.985, 1900, "peridotitt")]),
-    "soroya": dict(navn="Sørøya", mappe="Soroya", boks=(21.5, 70.30, 24.0, 70.98), punkt=(22.75, 70.60), areal=(740, 880), hav=62,
+    "soroya": dict(navn="Sørøya", mappe="Soroya", kommuner=("5616", "5603"), boks=(21.5, 70.30, 24.0, 70.98), punkt=(22.75, 70.60), areal=(740, 880), hav=62,
         spawn=("Hasvik", 70.4864, 22.1611), berg="kvartsitt",
         soner=[([(70.4830, 22.1700), (70.5120, 22.1750)], 1500, "gabbro"),                                  # Hasvikgabbroen
                ([(70.5300, 22.2950), (70.5888, 22.2950), (70.6357, 22.5500)], 1300, "gabbro"),              # Breivikbotngabbroen
@@ -481,13 +481,16 @@ def load_rgb(g, cache, layer, ortho, near):
 
 
 def fetch_names(g, cache):
-    """Offisielle stedsnavn fra Kartverket. Gir (x, y, {name, sami, kind})."""
+    """Offisielle stedsnavn fra Kartverket. Gir (x, y, {name, sami, kind, id}), der id er Kartverkets stedsnummer."""
     from pyproj import Transformer
     T = to_local(); inv = Transformer.from_crs(LOCAL, "EPSG:4326", always_xy=True); w, s, e, n = g.bounds; got = {}; st = 6500
     def one(q):
-        la, lo = q
-        u = f"{NAVN}?nord={la:.4f}&ost={lo:.4f}&koordsys=4258&utkoordsys=4258&radius=5000&treffPerSide=500"
-        return json.loads(cached(cache / f"navn_{la:.4f}_{lo:.4f}.json", lambda: http(u), lambda d: json.loads(d)).read_bytes())["navn"]
+        la, lo = q; ut, side = [], 1
+        while True:
+            u = f"{NAVN}?nord={la:.4f}&ost={lo:.4f}&koordsys=4258&utkoordsys=4258&radius=5000&treffPerSide=500" + (f"&side={side}" if side > 1 else "")
+            d = json.loads(cached(cache / f"navn_{la:.4f}_{lo:.4f}{f'_{side}' if side > 1 else ''}.json", lambda: http(u), lambda d: json.loads(d)).read_bytes()); ut += d["navn"]
+            if not d["navn"] or len(ut) >= d["metadata"]["totaltAntallTreff"]: return ut
+            side += 1
     pts = [inv.transform(x, y)[::-1] for x in np.arange(w + st / 2, e + st / 2, st) for y in np.arange(s + st / 2, n + st / 2, st)]
     with ThreadPoolExecutor(3) as ex:
         for ns in ex.map(one, pts):
@@ -497,7 +500,7 @@ def fetch_names(g, cache):
         if v.get("stedstatus") != "aktiv": continue
         ok = [q for q in v["stedsnavn"] if q.get("navnestatus") == "hovednavn" and not q.get("skrivemåtestatus", "").startswith(("historisk", "avslått", "foreslått"))]
         no = [q["skrivemåte"] for q in ok if q["språk"] == "Norsk"]; sa = [q["skrivemåte"] for q in ok if "amisk" in q["språk"]]
-        if no or sa: p = v["representasjonspunkt"]; x, y = T.transform(p["øst"], p["nord"]); out.append((x, y, {"name": (no or sa)[0], "sami": (sa or [""])[0], "kind": v["navneobjekttype"].strip()}))
+        if no or sa: p = v["representasjonspunkt"]; x, y = T.transform(p["øst"], p["nord"]); out.append((x, y, {"name": (no or sa)[0], "sami": (sa or [""])[0], "kind": v["navneobjekttype"].strip(), "id": int(v["stedsnummer"])}))
     return out
 
 
@@ -618,6 +621,10 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
     log("Innsjøer og elver")
     lake = np.zeros(shape, bool)
     wm = osm.mask(["water"], g) | (False if flat is None else grow_water(flat > .5, h, land & (rgb[1] < 170), s))
+    n50 = osm.mask(["innsjo"], g) & land
+    if n50.any():                                                                 # kartlagte vann som laserdataene ikke fant. Ellers er laserdataene mest nøyaktige
+        lb, k = ndi.label(n50); a_ = np.bincount(lb.ravel(), minlength=k + 1); ny = np.bincount(lb.ravel(), wm.ravel(), k + 1) < .1 * a_; ny[0] = False; wm = wm | ndi.binary_erosion(ny[lb]); del lb
+    del n50
     lab, npond = ndi.label(wm & land)
     if npond:
         idx = np.flatnonzero(np.bincount(lab.ravel())[1:] * s * s >= max(150, 3 * s * s)) + 1; ok = np.zeros(npond + 1, bool); ok[idx] = True; lab[~ok[lab]] = 0
@@ -638,6 +645,7 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
     for k, wd in (("stream", 2), ("river", 9)):
         ls = [l.buffer(wd / 2) if wd > s else l for l, t in osm.line if t.get("waterway") == k and t.get("tunnel") is None]
         if ls: riv |= rasterize(ls, shape, transform=g.tr, all_touched=wd <= s, dtype="uint8").astype(bool)
+    riv |= osm.mask(["elv"], g) & land & ~lake                                    # store elver har kartlagt bredde
     if land.any():
         from shapely.geometry import LineString
         seg = felles("bekker", lambda: streams(h, land, lake, g))
@@ -707,9 +715,10 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
         surf[vv] = pick(ranked(green, vv, .09, rng, "gront"), [("gravel", .03), ("coarse_dirt", .09), ("podzol", .09), ("moss_block", .11), ("grass_block", .68)])
     f = wood & (surf != B["grass_block"]); surf[f] = pick(rng.random(int(f.sum())), [("grass_block", .72), ("podzol", .14), ("moss_block", .14)])
     f = wet & (rng.random(shape, np.float32) < .45); surf[f] = np.where(rng.random(f.sum()) < .3, B["mud"], B["moss_block"])
-    surf[snow] = B["snow_block"]
+    aker = osm.mask(["dyrket"], g) & land & ~lake; surf[aker] = B["grass_block"]
+    surf[snow & ~aker] = B["snow_block"]
     bre = ndi.binary_closing(snow & (slope < 25), iterations=3) & land; lb, nb = ndi.label(bre); big = np.bincount(lb.ravel(), minlength=nb + 1) * s * s > 4e5; big[0] = False
-    bre = big[lb] & ~lake; del lb; snow |= bre; surf[bre] = np.where(blob > 1.1, B["packed_ice"], B["snow_block"])[bre]     # bre: is under snøen
+    bre = big[lb] & ~lake if "bre" not in osm.poly else osm.mask(["bre"], g) & land & ~lake & (slope < 55); del lb; snow |= bre; surf[bre] = np.where(blob > 1.1, B["packed_ice"], B["snow_block"])[bre]     # bre: is under snøen
     if bre.any(): log(f"  bre og store snøfonner: {bre.sum() * s * s / 1e6:.1f} km²")
     beach = land & ndi.binary_dilation(~land, np.ones((3, 3)), iterations=max(1, round(12 / s))) & (h < 3.5) & (slope < 14)
     surf[beach] = pick(ranked(lum, beach, .15, rng, "strand"), [("cobblestone", .15), ("gravel", .55), ("sand", .30)]) if beach.any() else 0
@@ -731,18 +740,25 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
         x, y, z = np.broadcast_arrays(x, y, z); o = np.empty((x.size, 4), np.int32)
         o[:, 0], o[:, 1], o[:, 2], o[:, 3] = x.ravel(), y.ravel(), z.ravel(), b; objs.append(o)
 
-    occupied = lake | riv | see
+    occupied = lake | riv | see; bane = osm.mask(["rullebane"], g) & land; surf[bane] = B["gray_concrete"]; occupied |= bane; broer = []
     for kinds, wd, b in ((("path", "footway", "steps", "bridleway"), 1.5, "coarse_dirt"), (("track", "service", "unclassified"), 4, "gravel"),
                          (("residential", "tertiary", "secondary", "primary"), 6, "gray_concrete")):
-        ls = [l.buffer(wd / 2) if wd > s else l for l, t in osm.line if t.get("highway") in kinds]
+        ls = [l.buffer(wd / 2) if wd > s else l for l, t in osm.line if t.get("highway") in kinds and "bro" not in t]; broer += [(l, t["bro"], wd, b) for l, t in osm.line if t.get("highway") in kinds and "bro" in t]
         if ls:
             m = rasterize(ls, shape, transform=g.tr, all_touched=wd <= s, dtype="uint8").astype(bool) & ~occupied; surf[m] = B[b]
             if wd > 2: occupied |= m
-    piers = [l.buffer(max(1.5, s / 2)) for l, t in osm.line if "man_made" in t]
+    for l, z_, wd, b in broer:                                                    # bro: dekke i kartlagt høyde der den går over sjø, elv eller dal
+        p_ = np.array(l.coords)[:, :2]; u = np.r_[0, np.cumsum(np.hypot(*np.diff(p_, axis=0).T))]; q = np.linspace(0, u[-1], max(2, int(u[-1] / s * 2))); X, Z = g.cell(np.interp(q, u, p_[:, 0]), np.interp(q, u, p_[:, 1])); Y = SEA + np.round(np.interp(q, u, z_) / s).astype(int)
+        w_ = max(1, round(wd / s)); X, Z, Y = (np.concatenate(v) for v in zip(*[(X.astype(int) + i, Z.astype(int) + j, Y) for i in range(w_) for j in range(w_)])); m = (X >= 0) & (Z >= 0) & (X < g.W) & (Z < g.H); X, Z, Y = X[m], Z[m], Y[m]
+        t_ = np.where(water[Z, X] > ground[Z, X], water[Z, X], ground[Z, X]); m = Y <= t_; surf[Z[m & ~occupied[Z, X]], X[m & ~occupied[Z, X]]] = B[b]; m |= occupied[Z, X] & (Y <= t_); Y = np.where(occupied[Z, X], np.maximum(Y, t_ + 1), Y); m = Y > t_
+        if m.any(): k_ = np.unique(np.stack([X[m], Y[m], Z[m]], 1), axis=0); add(k_[:, 0], k_[:, 1], k_[:, 2], B[b])
+    molo = [l.buffer(max(3, s)) for l, t in osm.line if t.get("man_made") == "breakwater"]
+    if molo: m = rasterize(molo, shape, transform=g.tr, dtype="uint8").astype(bool) & see; ground[m], water[m], surf[m], d[m] = SEA + 1, NOWATER, B["cobblestone"], 0
+    piers = [l.buffer(max(1.5, s / 2)) for l, t in osm.line if t.get("man_made") == "pier"]
     if piers:
         z, x = np.nonzero(rasterize(piers, shape, transform=g.tr, dtype="uint8").astype(bool) & see); add(x, SEA + 1, z, B["oak_planks"])
     hw = max(2, round(4 / s)); walls = [B[k] for k in ("white_concrete", "red_terracotta", "white_concrete", "yellow_terracotta", "light_gray_concrete")]
-    nh = 0
+    nh = 0; hustype = getattr(osm, "hustype", None) or []
     for k, p in enumerate(osm.poly.get("building", [])):
         if p.is_empty: continue
         b = p.bounds; (x0, z0), (x1, z1) = g.cell(b[0], b[3]), g.cell(b[2], b[1])
@@ -754,7 +770,14 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
         y = max(SEA, int(np.median(ground[z0:z1, x0:x1]))); inner = ndi.binary_erosion(fp); zz, xx = np.nonzero(fp); zz += z0; xx += x0
         ground[zz, xx] = y; water[zz, xx] = NOWATER; fall[zz, xx] = 0; surf[zz, xx] = B["cobblestone"]; occupied[zz, xx] = True
         wz, wx = np.nonzero(fp & ~inner); q = max(1, round(28 / s)); strand = see[max(0, z0 - q):z1 + q, max(0, x0 - q):x1 + q].any()
-        if p.area < 140 and strand: wl = B["red_terracotta"]                      # naust og sjøhus
+        ty_ = hustype[k] if k < len(hustype) else 0; tak = B["deepslate_tiles"]    # bygningstype fra Matrikkelen
+        if ty_ in (671, 672): wl = B["white_concrete"]                            # kirke, kapell
+        elif ty_ == 172: wl, tak = B["spruce_planks"], B["moss_block"]            # gamme og koie, med torvtak
+        elif 160 < ty_ < 172: wl = B["spruce_planks"]                             # hytte
+        elif ty_ == 183 or 240 < ty_ < 250: wl = B["red_terracotta"]              # naust, sjøhus, fjøs
+        elif ty_ >= 200: wl = B["light_gray_concrete"]                            # industri, butikk, skole, offentlig
+        elif 100 < ty_ < 160: wl = walls[int(abs(p.centroid.x) * 7 + abs(p.centroid.y) * 13) % len(walls)]
+        elif p.area < 140 and strand: wl = B["red_terracotta"]                    # naust og sjøhus
         elif p.area > 350: wl = B["light_gray_concrete"]                          # industri, haller, fjøs
         else: wl = walls[int(abs(p.centroid.x) * 7 + abs(p.centroid.y) * 13) % len(walls)]      # fargen følger huset, ikke rekkefølgen
         for i in range(1, hw + 1): add(wx + x0, y + i, wz + z0, wl)
@@ -762,7 +785,12 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
             m = (wx + wz) % 4 == 1; add(wx[m] + x0, y + 2, wz[m] + z0, B["glass"])
         lay, i = fp, hw + 1
         while lay.any() and i <= hw + 4:                                          # saltak bygget innover, lag for lag
-            rz, rx = np.nonzero(lay); add(rx + x0, y + i, rz + z0, B["deepslate_tiles"]); lay = ndi.binary_erosion(lay); i += 1
+            rz, rx = np.nonzero(lay); add(rx + x0, y + i, rz + z0, tak); lay = ndi.binary_erosion(lay); i += 1
+        if ty_ == 671:                                                            # kirketårn i den ene enden
+            n_ = max(1, round(5 / s)) + 1; tz_, tx_ = (v[:n_ * n_] for v in np.mgrid[z0:z0 + n_, x0:x0 + n_].reshape(2, -1))
+            for i in range(1, hw + 5): add(tx_, y + i, tz_, B["white_concrete"])
+            for i in range(hw + 5, hw + 7): add(tx_, y + i, tz_, B["deepslate_tiles"])
+            add(x0, y + hw + 7, z0, B["deepslate_tiles"])
         nh += 1
 
     top = np.where(water > ground, water, ground)
@@ -774,7 +802,7 @@ def build(g, osm, D, main_c, other_c, cg, a, rng):
         tz, tx = np.nonzero((c > 1.9) & (c >= ndi.maximum_filter(c, 3)))
         bz, bx = np.nonzero((c > 1.0) & (c <= 1.9) & (veg | wood) & (rng.random(shape, np.float32) < .35)); add(bx, ground[bz, bx].astype(int) + 1, bz, B["birch_leaves"])
     ok = (rng.random(tz.size) < prob) & ~occupied[tz, tx] & ~beach[tz, tx] & (tz > 2) & (tx > 2) & (tz < g.H - 3) & (tx < g.W - 3)
-    ok &= h[tz, tx] < 420; tz, tx = tz[ok], tx[ok]; ty = ground[tz, tx].astype(int)
+    ok &= ~aker[tz, tx]; ok &= h[tz, tx] < 420; tz, tx = tz[ok], tx[ok]; ty = ground[tz, tx].astype(int)
     surf[tz, tx] = B["grass_block"]
     hi = {1: 5, 2: 3}.get(round(s), 2); th_ = np.maximum(1, hi - 1 + rng.integers(0, 2, tz.size))
     if chm is not None: th_ = np.clip(np.round(chm[tz, tx] / s * .8), 1, 9).astype(int)
@@ -950,10 +978,17 @@ def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack, packs=()):
             monster_spawn_light_level={"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7}, monster_spawn_block_light_limit=0), indent=1), encoding="utf8")
 
 
+def kildehash(filer=None, param=None):
+    """Kort hash av kildefilene og parameterne. Samme hash gir samme verden."""
+    import hashlib
+    h = hashlib.sha256(); rot = Path(__file__).parent
+    for f in sorted(filer or [p.name for p in rot.glob("*.py")]): h.update(f.encode() + (rot / f).read_bytes())
+    h.update(repr(param).encode()); return h.hexdigest()[:12]
+
+
 def manifest(world, g, spawn, extra=None):
     """verden.json: hvor verdenen ligger på kloden, og hva den er bygget av. Brukes av gps.py og kartet."""
-    import hashlib
-    kode = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]
+    kode = kildehash()
     d = dict(navn=ISLE["navn"], meter_per_blokk=g.s, projeksjon=LOCAL, nordvest=[g.w, g.n], storrelse=[g.W, g.H], havnivaa_y=SEA, start=list(spawn), minecraft=MCNAME, bygget=time.strftime("%Y-%m-%d"), generator=kode,
              kilder={"terreng og overflate": WCS_DTM, "dybder": WCS_SEA, "bilde": EOX, "stedsnavn": NAVN}, **(extra or {}))
     (Path(world) / "verden.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf8")
@@ -1012,9 +1047,12 @@ def main():
     a = ap.parse_args(); use(a.oy); a.hoydefaktor = 1.0; s = a.skala; cache = Path(a.cache) / a.oy; cache.mkdir(parents=True, exist_ok=True); rng = np.random.default_rng(960)
     if s < 1: sys.exit("Skala under 1 m per blokk gir ikke mer detalj enn høydemodellen har.")
 
-    log("Kartdata fra OpenStreetMap")
-    try: osm = Osm(fetch_osm(cache))
-    except Exception as ex: log(f"  uten OpenStreetMap: {str(ex)[:160]}"); osm = Osm({"elements": []})
+    log("Veier, bygninger og arealdekke fra Kartverket"); kart = None
+    try: import kartdata; kart = kartdata.Kart(cache.parent / "geonorge", ISLE["kommuner"], LOCAL); osm = Osm({"elements": []})
+    except Exception as ex:
+        log(f"  uten Geonorge ({str(ex)[:120]}), prøver OpenStreetMap")
+        try: osm = Osm(fetch_osm(cache))
+        except Exception as ex: log(f"  uten OpenStreetMap: {str(ex)[:160]}"); osm = Osm({"elements": []})
     T = to_local(); w, s_, e, n = SEARCH; xs, ys = T.transform([w, e, w, e], [s_, s_, n, n]); c = 50.0
     cg = Grid(min(xs), max(ys), int((max(xs) - min(xs)) / c), int((max(ys) - min(ys)) / c), c)
     log("Oversikt fra høydemodellen"); cl = overview(cg, cache) > .3; isl = main_island(cl, cg); km2 = isl.sum() * c * c / 1e6; log(f"Fant øya: ca. {km2:.0f} km²")
@@ -1029,11 +1067,12 @@ def main():
     if W * H > 2e8: sys.exit("For stort for minnet. Bruk --skala 2 for hele øya, eller 1:1 med --utsnitt.")
     near = near_grid(cl if a.naboland else isl, g, cg, 400)
     dem, chm, frac, flat, roofs = load_terrain(g, cache, [f for p in a.dem for f in (glob.glob(p) or [p])] if a.dem else None, near)
-    fjern = overrides(osm, Path(__file__).parent / "rettelser" / f"{a.oy}.geojson"); roofs = [p for p in roofs if not any(q.intersects(p) for q in fjern)]
+    if kart: roofs, osm.hustype = kartdata.bygninger(roofs, kart.felt(osm, g))
+    fjern = overrides(osm, Path(__file__).parent / "rettelser" / f"{a.oy}.geojson"); hustype = getattr(osm, "hustype", [0] * len(roofs)); behold = [i for i, p in enumerate(roofs) if not any(q.intersects(p) for q in fjern)]; roofs, hustype = [roofs[i] for i in behold], [hustype[i] for i in behold]
     if roofs:                                                                     # registrerte hus beholdes, laserdata fyller på med resten
         from shapely.strtree import STRtree
         kjent = osm.poly.get("building", []); tre = STRtree(kjent) if kjent else None
-        osm.poly["building"] = kjent + [p for p in roofs if tre is None or not len(tre.query(p, "intersects"))]
+        ny = [i for i, p in enumerate(roofs) if tre is None or not len(tre.query(p, "intersects"))]; osm.poly["building"] = kjent + [roofs[i] for i in ny]; osm.hustype = [0] * len(kjent) + [hustype[i] for i in ny]
     try: sea = load_sea(g, cache)
     except Exception as ex: log(f"Uten dybdedata ({ex}); bruker avstand fra land."); sea = np.full(g.shape, np.nan, np.float32)
     rgb = load_rgb(g, cache, a.bildelag, a.ortofoto, near); D = dict(dem=dem, chm=chm, frac=frac, flat=flat, sea=sea.astype(np.float16), rgb=compact_rgb(rgb)); del dem, chm, frac, flat, sea, rgb
