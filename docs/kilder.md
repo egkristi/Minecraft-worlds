@@ -153,7 +153,20 @@ Bygningstyper med egne mål i koden dekker 79 % av bygningene i Alta, 84 % i Gri
 
 ## Målt: er bygget likt hver gang?
 
-Et utsnitt ved Pollen (512 × 512 blokker) ble bygget to ganger på samme maskin og samme cache, på 21 sekunder. Alle 1024 chunkene hadde likt innhold. Filene på disken var ulike, fordi `.mca` og `level.dat` har tidsstempler. **Sammenligninger må derfor gjøres på innholdet i chunkene, ikke på filene.** Om et annet operativsystem eller andre versjoner av bibliotekene gir samme resultat, er ikke prøvd.
+Et utsnitt ved Pollen (512 × 512 blokker) ble bygget to ganger på samme maskin og samme cache, på 21 sekunder. Alle 1024 chunkene hadde likt innhold. Filene på disken var ulike, fordi `.mca` og `level.dat` har tidsstempler. **Sammenligninger må derfor gjøres på innholdet i chunkene, ikke på filene.**
+
+Den oppdiktede øya fra testene (14 336 chunker) ble så bygget på fem maskiner med de samme låste bibliotekene:
+
+| Maskin | Prosessor | numpy bruker prosessorens instruksjoner | Avvik fra første bygg |
+|---|---|---|---|
+| Lokalt, Ubuntu 24.04 | Intel Xeon | ja | – |
+| Lokalt, Ubuntu 24.04 | Intel Xeon | nei | 1 chunk (én blokk, andesitt ble tuff) |
+| GitHub, Ubuntu 24.04 | AMD EPYC 9V74 | ja | ingen |
+| GitHub, Ubuntu 24.04 | Intel Xeon 6975P-C | nei | den samme chunken |
+| GitHub, Ubuntu 26.04 | AMD EPYC 7763 | ja | 2 chunker, og siste desimal i `verden.json` |
+| GitHub, Ubuntu 26.04 | AMD EPYC 9V74 | nei | de samme 2 chunkene og den samme desimalen |
+
+Python 3.12.3 og 3.13.18 gir samme resultat. **numpy regner ulikt på ulike prosessorer, og mattebiblioteket i operativsystemet har også noe å si.** Uten instruksjonene er det bare operativsystemet som avgjør. Slik kontrolleres [fasiten](fasit.md). Windows, macOS og ARM er ikke prøvd.
 
 Høydedata klippet til dette utsnittet tar 23 MB tapsfritt.
 

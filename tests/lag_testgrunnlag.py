@@ -60,20 +60,21 @@ def klipp_gml(kilde, ut, r):
     ut.parent.mkdir(parents=True, exist_ok=True); ut.write_text("\n".join(ut_), encoding="utf8"); return n, len(biter) - 1
 
 
-def filer_i_bruk(cache, arg):
-    """Kjører et vanlig bygg og noterer hvilke filer det leser."""
+def filer_i_bruk(cache, *utsnitt):
+    """Kjører vanlige bygg og noterer hvilke filer de leser."""
     brukt, ekte = set(), M.cached
 
     def noter(sti, fn, check=None): p = ekte(sti, fn, check); brukt.add(Path(p)); return p
     M.cached = noter
     try:
-        with tempfile.TemporaryDirectory() as t: sys.argv = ["bygg_oy.py", OY, *arg, "--cache", str(cache), "--ut", t]; M.main()
+        for arg in utsnitt:
+            with tempfile.TemporaryDirectory() as t: sys.argv = ["bygg_oy.py", OY, *arg, "--cache", str(cache), "--ut", t]; M.main()
     finally: M.cached = ekte
     return brukt
 
 
 def main():
-    cache, zipfil = Path(sys.argv[1]), Path(sys.argv[2]); r = ramme(); brukt = filer_i_bruk(cache, ["--utsnitt", f"{LAT},{LON},{RADIUS}"])
+    cache, zipfil = Path(sys.argv[1]), Path(sys.argv[2]); r = ramme(); brukt = filer_i_bruk(cache, ["--utsnitt", f"{LAT},{LON},{RADIUS}"], ["--skala", "1", "--utsnitt", f"{LAT},{LON},{RADIUS // 2}"])
     with tempfile.TemporaryDirectory() as t:
         ut = Path(t) / "testgrunnlag"
         for p in sorted(brukt):

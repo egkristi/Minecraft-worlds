@@ -6,9 +6,10 @@
 import atexit, json, shutil, sys, tempfile
 from pathlib import Path
 
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
+import lik_regning                            # før numpy
 import numpy as np
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import bygg_oy as M
 import fasit, testgrunnlag, uten_nett
 

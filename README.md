@@ -5,7 +5,7 @@
 **Ekte norske øyer i Minecraft, bygget av laserdata, satellittbilder og havdybder.**
 
 ![Minecraft Java 1.21.1+](https://img.shields.io/badge/Minecraft_Java-1.21.1_og_nyere-5b8731?style=for-the-badge)
-![Python 3.10+](https://img.shields.io/badge/Python-3.10+-3776ab?style=for-the-badge&logo=python&logoColor=white)
+![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776ab?style=for-the-badge&logo=python&logoColor=white)
 ![Målestokk 1:4](https://img.shields.io/badge/Målestokk-1:4-b5651d?style=for-the-badge)
 ![Åpne data](https://img.shields.io/badge/Data-Kartverket_·_Copernicus_·_EMODnet-0a6ebd?style=for-the-badge)
 
@@ -160,6 +160,7 @@ flowchart LR
 | `ruter.py` | Gjør rutelinjene om til tidsplaner båtene følger |
 | `kvalitet.py` | Måler verdenen mot kartdata som ikke er brukt i byggingen |
 | `liv.py`, `plasser_liv.py` | Modellene og datapakken som gir liv, og hvor alt skal stå |
+| `fasit.py` | Lager et avtrykk av en verden, og sier hva som er annerledes i en annen |
 | `gps.py` | Regner mellom GPS og Minecraft |
 | `lag_kart.py`, `docs/` | Det interaktive kartet |
 | `index.html`, `side/` | Forsiden på nett |
@@ -169,13 +170,16 @@ flowchart LR
 | [`IDEAS.md`](IDEAS.md) | Ideer til hva prosjektet kan bli |
 | [`ROADMAP.md`](ROADMAP.md) | Det som skal gjøres, i arbeidspakker |
 | [`CHANGELOG.md`](CHANGELOG.md) | Det som er gjort, etter versjon |
+| [`docs/fasit.md`](docs/fasit.md) | Slik kontrolleres det at en verden er uendret |
 | [`docs/kilder.md`](docs/kilder.md) | Kartkildene: vilkår, oppløsning og hva som er målt |
 | [`AGENTS.md`](AGENTS.md) | Regler for KI-agenter som arbeider i repoet |
 | [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), `LICENSES/` | Lisensene, og hvem som skal krediteres |
 
 ```bash
-pip install "numpy>=2" scipy pillow rasterio pyproj shapely nbtlib lz4 xxhash
-python tests/test_deler.py && python tests/test_syntetisk.py
+uv sync                                # nøyaktig de versjonene som er prøvd
+uv run python tests/test_deler.py      # raske tester av enkeltdeler
+uv run python tests/test_fasit.py      # er verdenen uendret?
+uv run python tests/test_syntetisk.py  # bygger en oppdiktet øy, rundt fem minutter
 ```
 
 Alle verdenene er åpnet i de offisielle serverne for Minecraft 1.21.1 og 26.4.1.

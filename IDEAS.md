@@ -54,6 +54,7 @@ Prinsipper for alt som lages:
 | Bibliotek med håndlagde modeller på riktig koordinat og med riktig retning | [AP-26](ROADMAP.md#ap-26-håndlagde-bygninger) |
 | Rognsund kirke, Kvalfjord skole, Nordlyskatedralen og andre kjente bygg | [AP-26](ROADMAP.md#ap-26-håndlagde-bygninger) |
 | Fjærasjå på påler, gårdsbruk og industri som egne typer | [AP-26](ROADMAP.md#ap-26-håndlagde-bygninger) |
+| Færre falske tak. `plane_rms` trekker fra for mye der bakken skråner, så ujevn mark og trær kan bli tatt for tak. **Målt:** 10 treff i to ruter ved Pollen, og ingen med riktig formel. De fleste siles bort fordi tak uten registrert bygning innen 45 m fjernes. Grensen på 0,12 m må velges på nytt, og husene i verdenene endres | – |
 | Takfarge fra flyfoto | – |
 | «Spillbar» variant i 1:4, med litt større hus, dører og innredning | – |
 | Kulturminner og historiske installasjoner | [AP-17](ROADMAP.md#ap-17-kulturminner-i-kartet-og-verdenen) |

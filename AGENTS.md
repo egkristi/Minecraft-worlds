@@ -39,15 +39,17 @@ Koden flyttes i [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver-for-seg). Til de
 Slik det virker i dag:
 
 ```bash
-pip install "numpy>=2" scipy pillow rasterio pyproj shapely nbtlib lz4 xxhash
-python tests/test_deler.py          # deler av generatoren, uten nett
-python tests/test_syntetisk.py      # bygger en oppdiktet øy, uten nett. Tar rundt fem minutter
+uv sync                                    # bibliotekene fra uv.lock
+uv run python tests/test_deler.py          # deler av generatoren
+uv run python tests/test_fasit.py          # er Pollen uendret, i 1:4 og 1:1? Tar 20 sekunder
+uv run python tests/test_syntetisk.py      # bygger en oppdiktet øy. Tar rundt fem minutter
 
 uv run bygg_oy.py stjernoya --utsnitt 70.3415,22.8356,1000    # lite utsnitt, under et halvt minutt når cachen er fylt
 ```
 
 - **Bruk et lite utsnitt når du prøver noe.** Hele Rognsund tar rundt halvannen time, og cachen er på mange gigabyte. Seiland og Sørøya trenger 10–12 GB minne.
 - Bygg til en egen mappe med `--ut`, så du ikke blander prøver med ferdige verdener.
+- Testene bruker ikke nettet. Sier fasiten «ulik» når du ikke ventet det, har du endret verdenen. Les [docs/fasit.md](docs/fasit.md) før du lager en ny.
 - Oppdater dette avsnittet i samme commit som en kommando endres.
 
 ## Arbeidsgang
@@ -195,4 +197,5 @@ uv run bygg_oy.py stjernoya --utsnitt 70.3415,22.8356,1000    # lite utsnitt, un
 | Et datasett mangler for en kommune | Det kan være riktig. Sjøkartet har bare kommuner med kyst |
 | Trær over 16 m og over 420 moh. blir borte | Regel laget for Finnmark, se [AP-44](ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) |
 | Utenfor kartkanten er det alltid hav | Gir feil i innlandet, se samme pakke |
+| Den samme koden gir en annen steinsort på en annen maskin | Ulik prosessor eller operativsystem. Se [docs/fasit.md](docs/fasit.md#hvor-lik-er-lik) |
 | `use()` i `bygg_oy.py` endrer globale variabler | Kall den før noe annet, og ikke bygg to områder i samme prosess |

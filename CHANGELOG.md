@@ -8,17 +8,21 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Fasit: et avtrykk av innholdet i hver chunk, som sier hvilke blokker som er ulike og hvor. Dekker en oppdiktet øy, Pollen i 1:4 og 1:1, og to byggeruter av Rognsund med dyr og båter. Se `docs/fasit.md`. (AP-36)
+- Låste versjoner av bibliotekene i `uv.lock`, og prøvebygg av enkelte byggeruter av Rognsund med `--bare-ruter`. (AP-36)
 - `docs/kilder.md`: vilkår, oppløsning og oppførsel for de norske kartkildene, med målinger.
 - `AGENTS.md`: instruksjoner for KI-agenter.
 - Lisenser: Apache-2.0 for koden, og CC BY 4.0 for de publiserte verdenene, kartene og bildene. `NOTICE` sier hvem som skal krediteres, og nye verdener har lisensen i `KILDER.txt`.
 
 ### Endret
 
+- Python 3.12 eller nyere kreves, og `uv sync` erstatter `pip install`.
 - Ideer, planer og historikk er delt i `IDEAS.md`, `ROADMAP.md` og `CHANGELOG.md`.
 - Veikartet begynner med å skille kode, landprofil og områder. Versjonene etter er flyttet ett hakk, og AP-33 og AP-35 er delt i nye pakker.
 
 ### Rettet
 
+- Testen som skulle være uten nett, lastet ned kart over Alta fra Kartverket hver gang den ble kjørt på GitHub. Nå er nettet sperret i testene. (AP-36)
 - Øyer med veier fra Kartverket ble kreditert OpenStreetMap i `KILDER.txt`. Ingen publisert verden er berørt.
 - Krediteringen av Sentinel-2 cloudless sier 2016 og 2017, slik EOX ber om.
 

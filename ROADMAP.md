@@ -18,8 +18,8 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
-| [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Middels | Klar |
-| [AP-37 Prosjektstruktur](#ap-37-prosjektstruktur) | v2.2 | Middels | Etter AP-36 |
+| [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
+| [AP-37 Prosjektstruktur](#ap-37-prosjektstruktur) | v2.2 | Middels | Klar |
 | [AP-38 Felles konfigurasjon](#ap-38-felles-konfigurasjon) | v2.2 | Middels | Etter AP-37 |
 | [AP-39 Områdene ut av koden](#ap-39-områdene-ut-av-koden) | v2.2 | Stor | Etter AP-38 |
 | [AP-40 Kilderegister og Norgesprofil](#ap-40-kilderegister-og-norgesprofil) | v2.2 | Stor | Etter AP-39 |
@@ -63,7 +63,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Etter AP-01 |
 
-**Foreslått start:** [AP-36](#ap-36-fasit-før-flytting), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
+**Foreslått start:** [AP-37](#ap-37-prosjektstruktur), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
 
 ## v2.2: Kode og definisjoner hver for seg
 
@@ -300,7 +300,7 @@ lag:                                # første kilde som dekker stedet, brukes. N
 
 ### Det vi ikke vet ennå
 
-- Om et annet operativsystem eller andre versjoner av bibliotekene gir de samme chunkene. Avklares i [AP-36](#ap-36-fasit-før-flytting).
+- Om Windows, macOS og ARM gir de samme chunkene som Ubuntu. På Ubuntu 26.04 er 2 av 14 336 chunker ulike, se [docs/kilder.md](docs/kilder.md#målt-er-bygget-likt-hver-gang).
 - Hvordan nye laserskanninger oppdages billig. Høydetjenesten gir verken dato eller `ETag`. Avklares i [AP-41](#ap-41-lokal-cache-med-kontroll).
 - Hvordan bestilling hos NGU og NIBIO virker i praksis. Bare beskrivelsene er lest. Avklares i [AP-13](#ap-13-bergarter-fra-ngu) og [AP-15](#ap-15-skog-myr-og-elver).
 
@@ -319,28 +319,23 @@ Hver pakke flettes for seg, og `main` skal alltid kunne bygge en verden. Etter h
 
 **Mål:** Oppdage det med én gang hvis flyttingen endrer en verden.
 
-**Størrelse:** Middels. **Status:** Klar.
+**Størrelse:** Liten. **Status:** Venter på eier. **Trenger:** Eieren må opprette en utgivelse på GitHub.
 
-**Grunnlag:** To bygg av samme utsnitt ga 1024 av 1024 like chunker, men ulike filer, fordi `.mca` og `level.dat` har tidsstempler. Innholdet må sammenlignes, ikke filene. Utsnittet bygges på 21 sekunder.
+Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). Den oppdiktede øya kontrolleres på GitHub uten nett, og det er målt når to maskiner gir samme fasit. Det som står igjen, er at GitHub får kartdataene for Pollen.
 
 **Leveranse**
 
-- Et verktøy som lager sjekksum av innholdet i hver chunk, og sier hvilke chunker som er ulike og hvor de ligger i verdenen.
-- Fasit for den syntetiske verdenen, et utsnitt ved Pollen i 1:4 og i 1:1, og én byggerute av Rognsund med dyr og båter.
-- Et frosset testgrunnlag for Pollen. Høydedataene er 23 MB tapsfritt. Kartdataene klippes til utsnittet. Det legges i en GitHub-utgivelse, ikke i git.
-- Versjonene av bibliotekene låst.
+- Utgivelsen `testgrunnlag-2` med filene `testgrunnlag-pollen-2.zip` og `fasitverdener-2.zip`. Adressen og sjekksummene står i `tests/data/testgrunnlag.json`.
 
 **Ferdig når**
 
-- [ ] En endring av én blokk blir oppdaget, med koordinat.
-- [ ] Den syntetiske verdenen og Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
-- [ ] Det er målt og skrevet ned om GitHub og en lokal maskin gir samme fasit.
+- [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
 
 ### AP-37 Prosjektstruktur
 
 **Mål:** Koden i `src/`, testene i `tests/`, med verktøyene et Python-prosjekt vanligvis har.
 
-**Størrelse:** Middels. **Status:** Etter [AP-36](#ap-36-fasit-før-flytting).
+**Størrelse:** Middels. **Status:** Klar.
 
 **Leveranse**
 

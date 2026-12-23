@@ -1,16 +1,16 @@
 {
- "adresse": "https://github.com/egkristi/Minecraft-worlds/releases/download/testgrunnlag-1",
+ "adresse": "https://github.com/egkristi/Minecraft-worlds/releases/download/testgrunnlag-2",
  "filer": {
   "data": {
-   "fil": "testgrunnlag-pollen-1.zip",
-   "byte": 25971498,
-   "sha256": "6e92fee5cbb2db785dfba693fbf16be260da3ba53bb7586d1199e02e859a349d",
+   "fil": "testgrunnlag-pollen-2.zip",
+   "byte": 25988842,
+   "sha256": "395bd6094ed013514a0a63b7b6a480dc36b6645bfdc776e85bf69eb36582619b",
    "innhold": "Kartdata for et område på to ganger to kilometer ved Pollen, klippet ut av en vanlig cache med tests/lag_testgrunnlag.py. Hentet 22. og 23. desember 2026."
   },
   "verdener": {
-   "fil": "fasitverdener-1.zip",
-   "byte": 3895806,
-   "sha256": "93da3ea81db05b2ae380ff54d9ca04770820b5b7dd19387bbfece29cc0bec474",
+   "fil": "fasitverdener-2.zip",
+   "byte": 3755098,
+   "sha256": "ff91691f3b0546747989dd0c45bac798d6904297e4d919438773feb60e17edd7",
    "innhold": "De ferdige verdenene fasiten er laget av. Brukes til å vise hvilke blokker som er ulike."
   }
  }
