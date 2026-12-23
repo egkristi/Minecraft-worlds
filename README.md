@@ -74,9 +74,8 @@ Reiseboka har også en side for lys og vær: midnattssol, mørketid, nordlys og 
 | Verden | Plass på disken |
 |---|---|
 | Rognsund | ca. 8 GB |
-| Stjernøya / Seiland / Sørøya | ca. 1,5 / 3,6 / 7,2 GB |
+| Stjernøya / Seiland / Sørøya | ca. 0,6 / 1,5 / 3 GB |
 
-De tre øyene krymper til omtrent en tredel hvis du velger *Rediger → Optimaliser verden* i Minecraft.
 Verdenene åpner i kreativ modus. Trykk mellomrom to ganger for å fly, og sett synsvidden høyt.
 
 ### 🧭 Interaktivt kart
