@@ -1,4 +1,8 @@
-"""Pakker en ferdig verden i små, vanlige zip-filer (standard under 6,9 MB) for tjenester med lav filgrense.
+"""Pakker en ferdig verden, enten som én vanlig zip eller i små deler for tjenester med lav filgrense.
+
+    python pakk_smaa.py ut/Rognsund_1-4 pakket/ --en      -> pakket/Rognsund_1-4.zip, som alle maskiner kan åpne
+
+Uten --en blir det deler på under 6,9 MB.
 
 Minecraft pakker hver chunk for seg. Her lagres chunkene upakket i regionfilen, slik at zip kan utnytte at
 naboer ligner på hverandre. Spillet leser formatet direkte og pakker chunkene igjen når de lagres.
@@ -13,7 +17,27 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 
-AAPNE = {1: gzip.decompress, 2: zlib.decompress, 3: bytes}                         # Minecrafts chunkformater. LZ4 (4) og eksterne chunker gir feil i stedet for ødelagt verden
+def fra_lz4(b):
+    """Leser Minecrafts LZ4-format (LZ4BlockInputStream i lz4-java)."""
+    import lz4.block
+    ut, p = [], 0
+    while p < len(b):
+        if b[p:p + 8] != b"LZ4Block": raise ValueError("Ødelagt LZ4-blokk")
+        m, (c, u) = b[p + 8], struct.unpack("<ii", b[p + 9:p + 17]); d = b[p + 21:p + 21 + c]; p += 21 + c
+        if u: ut.append(lz4.block.decompress(d, uncompressed_size=u) if m & 0xF0 == 0x20 else d)
+    return b"".join(ut)
+
+
+AAPNE = {1: gzip.decompress, 2: zlib.decompress, 3: bytes, 4: fra_lz4}             # Minecrafts chunkformater. Eksterne chunker gir feil i stedet for ødelagt verden
+
+
+def chunker(path_eller_data):
+    """{plass: innhold} for alle chunkene i en regionfil."""
+    b = path_eller_data if isinstance(path_eller_data, bytes) else Path(path_eller_data).read_bytes(); ut = {}
+    for i in range(0, 4096, 4):
+        v = struct.unpack(">I", b[i:i + 4])[0]
+        if v: p = (v >> 8) * 4096; n, k = struct.unpack(">IB", b[p:p + 5]); ut[i // 4] = AAPNE[k](b[p + 5:p + 4 + n])
+    return ut
 
 
 LUFT = b"\x0a\x00\x0cblock_states\x09\x00\x07palette\x0a\x00\x00\x00\x01\x08\x00\x04Name\x00\x0dminecraft:air\x00\x00"
@@ -67,6 +91,23 @@ def til_lz4(p, q):
     q.write_bytes(unpacked(p, 4) if p.suffix == ".mca" and p.parent.name == "region" else p.read_bytes())
 
 
+def en_zip(world, ut):
+    """Hele verdenen som én vanlig zip. Chunkene lagres som LZ4 (Minecraft 1.20.5 og nyere), som gir halv nedlasting uten mer plass på disken."""
+    files = sorted((p for p in world.rglob("*") if p.is_file()), key=lambda p: (p.suffix == ".mca", str(p)))
+    with zipfile.ZipFile(ut, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for p in files: z.writestr(zipfile.ZipInfo(str(p.relative_to(world.parent)).replace("\\", "/"), (2026, 12, 23, 12, 0, 0)), unpacked(p, 4) if p.suffix == ".mca" and p.parent.name == "region" else p.read_bytes(), zipfile.ZIP_DEFLATED, 9)
+    return ut
+
+
+def kontroller(world, arkiv):
+    """Leser zipen tilbake og sammenligner hver chunk med originalen."""
+    with zipfile.ZipFile(arkiv) as z:
+        navn = {p.relative_to(world.parent).as_posix(): p for p in world.rglob("*") if p.is_file()}; assert set(z.namelist()) == set(navn), "Filene stemmer ikke"
+        for n, p in navn.items():
+            if "/region/" in n: a, b = chunker(z.read(n)), chunker(p); assert a.keys() == b.keys() and all(a[i] == slank(b[i]) for i in b), n
+            else: assert z.read(n) == p.read_bytes(), n
+
+
 def seven(world, dst, limit):
     """Hver del er et eget 7z-arkiv med et sammenhengende stykke av verdenen. For store deler deles videre.
 
@@ -93,6 +134,8 @@ def seven(world, dst, limit):
 
 
 def main():
+    if "--en" in sys.argv:
+        sys.argv.remove("--en"); w, dst = Path(sys.argv[1]), Path(sys.argv[2]); dst.mkdir(parents=True, exist_ok=True); f = en_zip(w, dst / f"{w.name}.zip"); kontroller(w, f); print(f"{f}  {f.stat().st_size / 1e6:.0f} MB, lest tilbake uten avvik"); return
     if "--7z" in sys.argv: sys.argv.remove("--7z"); dst = Path(sys.argv[2]); dst.mkdir(parents=True, exist_ok=True); return seven(Path(sys.argv[1]), dst, 6.9e6)
     world, dst = Path(sys.argv[1]), Path(sys.argv[2]); limit = float(sys.argv[3] if len(sys.argv) > 3 else 6.9) * 1e6; dst.mkdir(parents=True, exist_ok=True)
     files = sorted(str(p) for p in world.rglob("*") if p.is_file())
