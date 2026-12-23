@@ -66,6 +66,143 @@
       "type": "string",
       "description": "Kartprojeksjonen skrives \"EPSG:25833\".",
       "pattern": "^EPSG:[0-9]+$"
+    },
+    "bergart": {
+      "type": "string",
+      "enum": [
+        "gabbro",
+        "pyroksenitt",
+        "nefelinsyenitt",
+        "kvartsitt",
+        "marmor",
+        "haraldseng",
+        "karbonatitt",
+        "peridotitt",
+        "ukjent"
+      ],
+      "description": "Bergartene som har egne blokker."
+    },
+    "lonlat": {
+      "type": "array",
+      "description": "Koordinatene er [lengdegrad, breddegrad].",
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/lon"
+        },
+        {
+          "$ref": "#/$defs/lat"
+        }
+      ]
+    },
+    "linje": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/lonlat"
+      },
+      "description": "En linje har minst to punkter."
+    },
+    "ring": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/lonlat"
+      },
+      "description": "En ring har minst fire punkter, og det siste er likt det første."
+    },
+    "flate": {
+      "type": "object",
+      "description": "En flate er Polygon eller MultiPolygon.",
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "Polygon",
+            "MultiPolygon"
+          ],
+          "description": "En flate er Polygon eller MultiPolygon."
+        },
+        "coordinates": {
+          "type": "array"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Polygon"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "$ref": "#/$defs/ring"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MultiPolygon"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "coordinates": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ring"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "punktgeometri": {
+      "type": "object",
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "properties": {
+        "type": {
+          "const": "Point",
+          "description": "Geometrien er Point."
+        },
+        "coordinates": {
+          "$ref": "#/$defs/lonlat"
+        }
+      }
+    },
+    "linjegeometri": {
+      "type": "object",
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "properties": {
+        "type": {
+          "const": "LineString",
+          "description": "Geometrien er LineString."
+        },
+        "coordinates": {
+          "$ref": "#/$defs/linje"
+        }
+      }
     }
   }
 }

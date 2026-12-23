@@ -3,27 +3,42 @@
 
 from dataclasses import dataclass
 
+Punkt = tuple[float, float]  # (lengde, bredde)
+
+
+@dataclass(frozen=True)
+class Sone:
+    """En bergart langs en linje, eller rundt ett punkt."""
+
+    linje: tuple[Punkt, ...]
+    radius_m: float
+    bergart: str
+
+
+@dataclass(frozen=True)
+class Funn:
+    """Et mineralfunn. Det havner ved nærmeste strand."""
+
+    navn: str
+    punkt: Punkt
+    blokk: str
+
 
 @dataclass(frozen=True)
 class Omrade:
-    """Et sted som kan bygges. Koordinater er (lengde, bredde) der ikke annet står."""
+    """Et sted som kan bygges."""
 
     navn: str
-    mappe: str
-    kommuner: tuple[str, ...]
-    boks: tuple[float, float, float, float]  # vest, sør, øst, nord
-    punkt: tuple[float, float]  # et sted på øya. Kartprojeksjonen sentreres her
-    areal: tuple[float, float]  # km². Utenfor dette er høydedataene ødelagt
+    sentrum: Punkt  # kartprojeksjonen sentreres her
     hav: int  # øverste vannblokk i havet
-    spawn: tuple[str, float, float]  # navn, breddegrad, lengdegrad
     berg: str
-    soner: tuple = ()  # se geologi.py
-    funn: tuple = ()  # mineralfunn: (navn, breddegrad, lengdegrad, blokk)
+    soner: tuple[Sone, ...] = ()  # tegnes i rekkefølge, så de siste ligger øverst
+    funn: tuple[Funn, ...] = ()
 
     @property
     def proj(self) -> str:
         """Kartprojeksjonen. Nord er rett opp, og 1 m er 1 m."""
-        lon, lat = self.punkt
+        lon, lat = self.sentrum
         return f"+proj=tmerc +lat_0={lat} +lon_0={lon} +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs"
 
 

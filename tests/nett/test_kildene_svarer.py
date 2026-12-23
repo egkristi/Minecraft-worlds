@@ -8,8 +8,8 @@ import pytest
 from minecraft_worlds.kilder import bilde, geonorge, hoyde, osm, sjo, stedsnavn
 from minecraft_worlds.kilder.cache import Cache
 from minecraft_worlds.motor.rutenett import Grid, til_lokal
-from minecraft_worlds.omrader import STJERNOYA
 from minecraft_worlds.valg import nett
+from oppdiktet import STED
 
 pytestmark = pytest.mark.nett
 
@@ -27,8 +27,8 @@ def kilder(oppsett):
 @pytest.fixture
 def pollen():
     """Fire kvadratkilometer ved Pollen, 250 x 250 blokker."""
-    x, y = til_lokal(STJERNOYA.proj).transform(22.8356, 70.3415)
-    return Grid(x - 500, y + 500, 125, 125, 8.0, STJERNOYA.proj)
+    x, y = til_lokal(STED.proj).transform(22.8356, 70.3415)
+    return Grid(x - 500, y + 500, 125, 125, 8.0, STED.proj)
 
 
 @pytest.mark.parametrize("slag", ["dtm", "dom"])
@@ -62,5 +62,5 @@ def test_grensen_for_alta(cache, kilder):
 
 
 def test_openstreetmap(cache, kilder):
-    lag = osm.les(osm.fetch_osm(cache, kilder["osm"], (22.80, 70.33, 22.87, 70.35)), STJERNOYA.proj)
+    lag = osm.les(osm.fetch_osm(cache, kilder["osm"], (22.80, 70.33, 22.87, 70.35)), STED.proj)
     assert lag.pts or lag.line or lag.poly

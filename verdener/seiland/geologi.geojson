@@ -1,0 +1,3 @@
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"bergart": "peridotitt", "radius_m": 1900}, "geometry": {"type": "Point", "coordinates": [22.985, 70.474]}}
+]}

@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+# Stjernøya, Seiland og Sørøya i én verden, med fjordene mellom dem, og Loppa ut til fylkesgrensen mot Troms.
+skjema: 1
+navn: Rognsund
+mappe: Rognsund
+arver: [stjernoya, seiland, soroya] # bergarter, funn og rettelser
+kommuner: ["5601", "5603", "5614", "5616"]   # Alta, Hammerfest, Loppa og Hasvik
+utsnitt:
+  type: ramme
+  senter: {lat: 70.36, lon: 22.95}
+  ramme_m: {vest: -72220, ost: 38372, sor: -52844, nord: 55700}   # fra vest for Brynnilen til øst for Seiland, og sør til forbi Kåfjord
+  full_detalj:
+    oyer: [stjernoya, seiland, soroya]
+    kommuner: ["5614"]              # Loppa er med i sin helhet
+    punkter:                        # øyer som også får 1 m data
+      - {lat: 70.3338, lon: 21.4507}   # Loppa
+      - {lat: 70.3216, lon: 21.7398}   # Silda
+  fastland:
+    belte_m: 4500
+    avrunding_m: 1000
+    utelat_fylker: ["55"]           # Troms
+start: {navn: Hakkstabben, lat: 70.27852, lon: 23.1225}
+minecraft:
+  havniva_y: 44
+geologi:
+  standard: kvartsitt
+  soner: [geologi.geojson]          # Seiland-provinsen. Sonene fra øyene tegnes oppå
+rettelser: [rettelser.geojson]
+bygging:
+  meter_per_blokk: 4
+  ruter: {regioner: 10, overlapp_blokker: 256}

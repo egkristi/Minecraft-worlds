@@ -10,6 +10,10 @@ from collections.abc import Callable
 from pathlib import Path
 
 
+class IkkeFunnet(RuntimeError):
+    """Kilden svarer at det ikke finnes. Det er et svar, og ikke en feil hos kilden."""
+
+
 class Nett:
     """Henter fra nettet, og tar hensyn til dem som deler data gratis: få spørringer om gangen, og stadig lengre pauser."""
 
@@ -42,7 +46,8 @@ class Nett:
                 if getattr(e, "code", 0) in (400, 401, 403, 404):
                     break
                 time.sleep(2 + 4 * i)
-        raise RuntimeError(f"Fikk ikke hentet {url[:140]}: {err}")
+        feil = IkkeFunnet if getattr(err, "code", 0) == 404 else RuntimeError
+        raise feil(f"Fikk ikke hentet {url[:140]}: {err}")
 
 
 class Cache:

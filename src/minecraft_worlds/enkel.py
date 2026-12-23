@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Norske øyer i Minecraft (Java Edition), bygget av åpne kartdata.
-
-    uv run minecraft-worlds bygg stjernoya                 hele Stjernøya, 1:4 (vanlig byggehøyde)
-    uv run minecraft-worlds bygg seiland --saves auto      hele Seiland, rett inn i Minecraft
-    uv run minecraft-worlds bygg stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000    1:1 rundt et punkt
-    uv run minecraft-worlds bygg seiland --ortofoto bilde.tif    eget georeferert flyfoto oppå satellittbildet
+"""Bygger ett sted i ett stykke: en øy, en radius, en boks, et polygon eller kommuner.
 
 Kilder: Kartverket (Nasjonal høydemodell DTM/DOM, stedsnavn, CC BY 4.0), Sentinel-2 cloudless by EOX
 (Copernicus), EMODnet Bathymetry (CC BY 4.0) og, når tjenesten svarer, OpenStreetMap (ODbL).
@@ -23,12 +18,16 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from rasterio.features import rasterize
 from scipy import ndimage as ndi
+from shapely.geometry import box
+from shapely.ops import transform
 
 from .kart.bilder import panorama, preview
 from .kilder import bilde, geonorge, hoyde, osm, sjo, stedsnavn
 from .kilder.cache import Cache
 from .konfigurasjon import Oppsett
+from .konfigurasjon.definisjon import omrade
 from .logg import log
 from .manifest import manifest
 from .minecraft.blokker import B
@@ -39,96 +38,72 @@ from .motor.bygg import build, samle_objekter
 from .motor.kartlag import Kartlag, rettelser
 from .motor.omrade import Valg
 from .motor.rutenett import Grid, main_island, near_grid, til_lokal
-from .omrader import OYER
-from .valg import FELLES, krev_innebygd, legg_til, nett, oppsett_fra
-
-
-def argumenter() -> argparse.ArgumentParser:
-    """Argumentene til minecraft-worlds bygg for én øy."""
-    ap = argparse.ArgumentParser(
-        prog="minecraft-worlds bygg", description="Bygger en norsk øy som Minecraft-verden (Java Edition)."
-    )
-    ap.add_argument("oy", help="hvilken øy: " + ", ".join(sorted(OYER)))
-    legg_til(ap, *FELLES)
-    ap.add_argument("--utsnitt", help="lat,lon,radius_i_meter for bare en del av øya")
-    ap.add_argument("--dem", nargs="*", help="egne høyde-GeoTIFF-er (f.eks. fra hoydedata.no) i stedet for nedlasting")
-    ap.add_argument("--ortofoto", nargs="*", help="georeferert flyfoto (GeoTIFF) som legges over satellittbildet")
-    ap.add_argument("--naboland", action="store_true", help="ta med Seiland, Altneset osv. som havner innenfor kartet")
-    ap.add_argument("--spawn", help="lat,lon for startpunktet (standard: en bygd på øya, eller midt i utsnittet)")
-    ap.add_argument("--saves", help="kopier ferdig verden hit, eller 'auto' for .minecraft/saves")
-    ap.add_argument(
-        "--panorama",
-        help="ekstra perspektivbilde: øye og mål som x,z,y,x,z,y (x og z som andel 0..1 av kartet, y i blokker)",
-    )
-    return ap
-
-
-def main(argv=None) -> None:
-    a = argumenter().parse_args(argv)
-    o = oppsett_fra(a, a.oy)
-    krev_innebygd(o, a.oy, OYER)
-    bygg(a, o, Cache(o.mappe("cache"), nett(o)))
+from .utsnitt import les_utsnitt
 
 
 def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
-    """Bygger en øy, eller et utsnitt av den. Gir mappen med verdenen, og rutenettet den ligger i."""
-    omr, s, kilder, ut = OYER[a.oy], o["bygging.meter_per_blokk"], o.kilder, o.mappe("ut")
-    cache = rot.under(a.oy)
+    """Bygger stedet, eller bare det som er innenfor --utsnitt. Gir mappen med verdenen, og rutenettet den ligger i."""
+    s, kilder, ut = o["bygging.meter_per_blokk"], o.kilder, o.mappe("ut")
+    cache, geo = rot.under(o.verden), rot.under("geonorge")
+    u = les_utsnitt(o, lambda nr: geonorge.omrade(geo, kilder["grenser"], "kommuner", nr))
+    omr = omrade(o, u.sentrum)
+    T = til_lokal(omr.proj)
+    ramme = u.ramme(T)
+    hele = ramme if u.oy else (ramme[0] - 2000, ramme[1] - 2000, ramme[2] + 2000, ramme[3] + 2000)
+    grader = u.boks if u.oy and u.boks else _i_grader(hele, T)
     finn, crs = hoyde.finner(cache, kilder), kilder["nhm_dtm"].projeksjon
 
     log("Veier, bygninger og arealdekke fra Kartverket")
     kart, lag = None, Kartlag()
     try:
-        kart = geonorge.Kart(rot.under("geonorge"), kilder, omr.kommuner, omr.proj)
+        kommuner = o.data.get("kommuner") or geonorge.kommuner_i(geo, kilder["grenser"], box(*grader))
+        kart = geonorge.Kart(geo, kilder, kommuner, omr.proj)
     except Exception as ex:
         log(f"  uten Geonorge ({str(ex)[:120]}), prøver OpenStreetMap")
         try:
-            lag = osm.les(osm.fetch_osm(cache, kilder["osm"], omr.boks), omr.proj)
+            lag = osm.les(osm.fetch_osm(cache, kilder["osm"], grader), omr.proj)
         except Exception as ex:
             log(f"  uten OpenStreetMap: {str(ex)[:160]}")
-    T = til_lokal(omr.proj)
-    w, s_, e, n = omr.boks
-    xs, ys = T.transform([w, e, w, e], [s_, s_, n, n])
     c = 50.0
-    cg = Grid(min(xs), max(ys), int((max(xs) - min(xs)) / c), int((max(ys) - min(ys)) / c), c, omr.proj)
+    cg = Grid(hele[0], hele[3], int((hele[2] - hele[0]) / c), int((hele[3] - hele[1]) / c), c, omr.proj)
     log("Oversikt fra høydemodellen")
     cl = terreng.overview(cg, finn, crs) > 0.3
-    isl = main_island(cl, cg, omr.punkt)
-    km2 = isl.sum() * c * c / 1e6
-    log(f"Fant øya: ca. {km2:.0f} km²")
-    if not omr.areal[0] < km2 < omr.areal[1]:
-        sys.exit(
-            f"Stopper: øya skal være {omr.areal} km², men høydemodellen ga {km2:.0f}. Slett cache-mappen og prøv igjen."
-        )
-    lb, nb = ndi.label(cl & ~isl, np.ones((3, 3)))
-    big = np.bincount(lb.ravel()) * c * c > 1.5e6
-    big[0] = False
-    other = ndi.binary_dilation(big[lb], iterations=2) & ~isl
+    isl, other = _finn_oya(cl, cg, u.sentrum, o) if u.oy else (cl, np.zeros(cl.shape, bool))
+    innenfor = flate = None
+    if u.flate is not None:  # det som er utenfor grensen, tas bort
+        flate = transform(T.transform, u.flate)
+        innenfor = lambda g: rasterize([flate], g.shape, transform=g.tr, dtype="uint8").astype(bool)
+        isl = isl & innenfor(cg)
+        if not isl.any():
+            sys.exit(f"Stopper: det er ikke noe land innenfor grensen til {omr.navn}.")
+    naboland = a.naboland or not u.oy
     if a.utsnitt:
         la, lo, r = map(float, a.utsnitt.split(","))
         x, y = T.transform(lo, la)
-        box = (x - r, y - r, x + r, y + r)
-    else:
+        ramme = (x - r, y - r, x + r, y + r)
+    elif u.oy:
         z, x = np.nonzero(isl)
-        m = o["utsnitt.margin_m"]
-        box = (
+        m = u.margin_m
+        ramme = (
             cg.w + x.min() * c - m,
             cg.n - (z.max() + 1) * c - m,
             cg.w + (x.max() + 1) * c + m,
             cg.n - z.min() * c + m,
         )
-    W, H = (math.ceil((box[2] - box[0]) / s / 512) * 512, math.ceil((box[3] - box[1]) / s / 512) * 512)
-    g = Grid((box[0] + box[2]) / 2 - W * s / 2, (box[1] + box[3]) / 2 + H * s / 2, W, H, s, omr.proj)
+    W, H = (math.ceil((ramme[2] - ramme[0]) / s / 512) * 512, math.ceil((ramme[3] - ramme[1]) / s / 512) * 512)
+    g = Grid((ramme[0] + ramme[2]) / 2 - W * s / 2, (ramme[1] + ramme[3]) / 2 + H * s / 2, W, H, s, omr.proj)
     log(f"Verden: {W} x {H} blokker, 1:{s:g}")
     if W * H > 2e8:
-        sys.exit("For stort for minnet. Bruk --skala 2 for hele øya, eller 1:1 med --utsnitt.")
-    near = near_grid(cl if a.naboland else isl, g, cg, 400)
+        sys.exit("For stort for minnet. Bruk et større tall for --skala, eller en del av stedet med --utsnitt.")
+    near = near_grid(cl if naboland and innenfor is None else isl, g, cg, 400)
     dem, chm, frac, flat, roofs = terreng.load_terrain(
         g, finn, crs, near, [f for p in a.dem for f in (glob.glob(p) or [p])] if a.dem else None
     )
+    if innenfor is not None:
+        frac = (frac >= 0.5) & innenfor(g)
     if kart:
         roofs, lag.hustype = geonorge.bygninger(roofs, kart.felt(lag, g))
-    fjern = rettelser(lag, o.mappe("rettelser") / f"{a.oy}.geojson", omr.proj)
+    fjern = [p for fil in o.data.get("rettelser", []) for p in rettelser(lag, fil, omr.proj)]
     hustype = lag.hustype or [0] * len(roofs)
     behold = [i for i, p in enumerate(roofs) if not any(q.intersects(p) for q in fjern)]
     roofs, hustype = [roofs[i] for i in behold], [hustype[i] for i in behold]
@@ -152,8 +127,12 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
         lag.pts += stedsnavn.fetch_names(g, cache, kilder["stedsnavn"])
     except Exception as ex:
         log(f"Uten stedsnavn: {ex}")
-    valg = Valg(kantdyp=30 * s if s >= 2 else 60, naboland=a.naboland, utsnitt=bool(a.utsnitt))
+    if flate is not None:
+        lag.klipp(flate)
+    valg = Valg(kantdyp=30 * s if s >= 2 else 60, naboland=naboland, utsnitt=bool(a.utsnitt) or not u.oy)
     L = build(g, lag, D, isl, other, cg, omr, valg, np.random.default_rng(o["bygging.fro"]))
+    if not L.land.any():
+        sys.exit(f"Stopper: det er ikke noe land i utsnittet for {omr.navn}.")
     objs = samle_objekter(L)
 
     ylo, hi = int(L.ground.min()), max(int(L.ground.max()), int(objs[:, 1].max()) if len(objs) else 0)
@@ -166,7 +145,7 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
         + (f", utvidet byggehøyde {miny}..{maxy} (spill i {o.versjon.navn})" if pack else ", vanlig byggehøyde")
     )
 
-    folder = f"{omr.mappe}_1-{s:g}" + ("_utsnitt" if a.utsnitt else "")
+    folder = o.verdensmappe + ("_utsnitt" if a.utsnitt else "")
     world = ut / folder
     ferdig = world
     ut.mkdir(parents=True, exist_ok=True)
@@ -189,8 +168,11 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
             if i % 10 == 0 or i == len(jobs):
                 log(f"  {i}/{len(jobs)}")
 
-    la, lo_ = map(float, a.spawn.split(",")) if a.spawn else (la, lo) if a.utsnitt else omr.spawn[1:]
-    cx, cz = (int(v) for v in g.cell(*T.transform(lo_, la)))
+    if a.spawn:
+        la, lo = map(float, a.spawn.split(","))
+    elif not a.utsnitt:  # ellers starter spilleren midt i utsnittet
+        la, lo = (o["start"][k] for k in ("lat", "lon")) if "start" in o.data else u.sentrum[::-1]
+    cx, cz = (int(v) for v in g.cell(*T.transform(lo, la)))
     ok = L.land & (L.water <= L.ground) & (L.surf != B["cobblestone"])
     z, x = np.nonzero(ok)
     nr = np.argmin((z - cz) ** 2 + (x - cx) ** 2)
@@ -250,3 +232,26 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
             log(f"Lagt i {t}")
     log(f"Ferdig: {world}  ({os.path.getsize(zf) / 1e6:.0f} MB zip). Du starter ved x={sx} y={sy} z={sz}.")
     return world, g
+
+
+def _i_grader(b, T):
+    """En boks i lokale meter som (vest, sør, øst, nord) i grader, stor nok til å dekke hele."""
+    return T.transform_bounds(*b, densify_pts=50, direction="INVERSE")
+
+
+def _finn_oya(land, cg, punkt, o: Oppsett):
+    """Øya punktet ligger på, og de store øyene rundt. Stopper når arealet ikke stemmer."""
+    c = cg.s
+    isl = main_island(land, cg, punkt)
+    km2 = isl.sum() * c * c / 1e6
+    log(f"Fant øya: ca. {km2:.0f} km²")
+    areal = o.data.get("kontroll", {}).get("areal_km2")
+    if areal and not areal["min"] < km2 < areal["maks"]:
+        sys.exit(
+            f"Stopper: øya skal være {areal['min']} til {areal['maks']} km², men høydemodellen ga {km2:.0f}. "
+            f"Se etter ødelagte ruter i cachen ({o.mappe('cache') / o.verden}), og prøv igjen."
+        )
+    lb, nb = ndi.label(land & ~isl, np.ones((3, 3)))
+    big = np.bincount(lb.ravel()) * c * c > 1.5e6
+    big[0] = False
+    return isl, ndi.binary_dilation(big[lb], iterations=2) & ~isl

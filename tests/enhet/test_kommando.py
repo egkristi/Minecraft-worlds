@@ -17,7 +17,14 @@ def test_uten_argumenter_vises_hjelpen(capsys):
 
 @pytest.mark.parametrize(
     "arg",
-    [["bygg", "--help"], ["bygg", "rognsund", "--help"], ["vis", "--help"], ["gps", "--help"], ["fasit", "--help"]],
+    [
+        ["bygg", "--help"],
+        ["ny", "--help"],
+        ["kontroller", "--help"],
+        ["vis", "--help"],
+        ["gps", "--help"],
+        ["fasit", "--help"],
+    ],
 )
 def test_delene_kan_lastes(arg, capsys):
     with pytest.raises(SystemExit) as e:

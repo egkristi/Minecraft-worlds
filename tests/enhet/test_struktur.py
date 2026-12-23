@@ -93,4 +93,4 @@ def test_motoren_kjenner_ikke_kildene():
     for p in (ROT / "src/minecraft_worlds/motor").glob("*.py"):
         for n in ast.walk(ast.parse(p.read_text(encoding="utf8"))):
             if isinstance(n, ast.ImportFrom):
-                assert "kilder" not in (n.module or "") and "omrader" not in (n.module or ""), p.name
+                assert "kilder" not in (n.module or "") and "konfigurasjon" not in (n.module or ""), p.name

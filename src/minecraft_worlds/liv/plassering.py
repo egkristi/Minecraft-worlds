@@ -493,7 +493,7 @@ def fullfor(omr, oppsett, G, ov, names, world, tmp, tall, linjer):
     )
     write_entities(world, E, oppsett.versjon.data)
     log("  " + ", ".join(f"{v} {k}" for k, v in sorted(antall.items(), key=lambda q: -q[1])))
-    x, z = P.blokk(*omr.spawn[1:])
+    x, z = P.blokk(oppsett["start.lat"], oppsett["start.lon"])
     i, j = int(z) // 2, int(x) // 2
     q = 60
     g, w = ov["ground"][i - q : i + q, j - q : j + q], ov["water"][i - q : i + q, j - q : j + q]

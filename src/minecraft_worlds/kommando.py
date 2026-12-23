@@ -13,12 +13,13 @@ import importlib
 import sys
 
 DELER = {
-    "bygg": ("oy", "bygger en verden"),
+    "bygg": ("bygging", "bygger en verden"),
+    "ny": ("ny", "lager mappen for et nytt sted"),
     "vis": ("konfigurasjon.vis", "viser konfigurasjonen for en verden"),
     "kart": ("kart.nettkart", "lager data til kartet på nett"),
     "gps": ("kart.gps", "regner mellom GPS og Minecraft"),
     "pakk": ("pakking", "lager zip-filen"),
-    "kontroller": ("kvalitet", "måler Rognsund mot N50"),
+    "kontroller": ("kvalitet", "måler en verden mot N50"),
     "fasit": ("fasit", "lager eller kontrollerer et avtrykk av en verden"),
 }
 
@@ -35,8 +36,6 @@ def main(argv: list[str] | None = None) -> int:
         print("\nLegg til --help etter delen for å se argumentene.", file=ut)
         return 0 if hjelp else 2
     modul = DELER[argv[0]][0]
-    if argv[:2] == ["bygg", "rognsund"]:
-        modul, argv = "samlet", argv[1:]
     from .konfigurasjon import Konfigurasjonsfeil
 
     try:

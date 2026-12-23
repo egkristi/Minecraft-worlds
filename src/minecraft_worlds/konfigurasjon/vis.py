@@ -40,7 +40,7 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(
         prog="minecraft-worlds vis", description="Viser konfigurasjonen for en verden, og hvor hver verdi kom fra."
     )
-    ap.add_argument("verden", help="navnet på en mappe i verdener, eller stjernoya, seiland, soroya eller rognsund")
+    ap.add_argument("verden", help="navnet på en mappe i verdener")
     legg_til(ap, *FELLES)
     a = ap.parse_args(argv)
     print(tabell(oppsett_fra(a, a.verden)))

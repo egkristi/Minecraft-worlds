@@ -17,7 +17,9 @@ from .yamlfil import Fil, Konfigurasjonsfeil, Sti, les
 
 FILNAVN = "configuration.yaml"
 ARVES_IKKE = ("skjema", "navn", "mappe", "arver", "utsnitt", "kommuner", "kontroll", "start")  # gjelder ett sted
-FILLISTER: tuple[Sti, ...] = (("geologi", "soner"), ("geologi", "funn"), ("rettelser",))
+# nøkler som viser til filer i samme mappe, og skjemaet de kontrolleres med
+FILLISTER: dict[Sti, str] = {("geologi", "soner"): "soner", ("geologi", "funn"): "funn", ("rettelser",): "rettelser"}
+FILER: dict[Sti, str] = {("utsnitt", "polygon"): "polygon"}
 FELLES = ("skjema", "landprofil", "mapper", "minecraft", "bygging", "nett")  # nøklene i configuration.yaml
 LANDPROFILER = Path(__file__).parents[1] / "landprofiler"
 
@@ -44,15 +46,25 @@ class Kilde:
 class Oppsett:
     """Den ferdige konfigurasjonen. o["minecraft.versjon"] gir en verdi, og opphav sier hvor den kom fra."""
 
-    def __init__(self, data: dict, opphav: dict[Sti, str], rot: Path):
-        self.data, self.opphav, self.rot = data, opphav, rot
+    def __init__(self, data: dict, opphav: dict[Sti, str], rot: Path, fil: Path, verden: str = ""):
+        self.data, self.opphav, self.rot, self.fil = data, opphav, rot, fil
+        self.verden = verden  # navnet på mappen i verdener
 
     def __getitem__(self, nokkel: str):
         return hent(self.data, tuple(nokkel.split(".")))
 
+    def andre(self, verden: str) -> "Oppsett":
+        """Konfigurasjonen for en annen verden i samme prosjekt."""
+        return les_oppsett(self.fil, verden)
+
     def mappe(self, navn: str) -> Path:
         """En av mappene, regnet fra configuration.yaml."""
         return self.rot / self[f"mapper.{navn}"]
+
+    @property
+    def verdensmappe(self) -> str:
+        """Navnet på mappen med den ferdige verdenen, for eksempel Navn_1-4."""
+        return f"{self.data.get('mappe', self.verden)}_1-{self['bygging.meter_per_blokk']:g}"
 
     @property
     def versjon(self) -> Versjon:
@@ -85,26 +97,26 @@ def finn_fil(fra: Path | None = None) -> Path:
     )
 
 
-def les_oppsett(
-    fil: Path | str | None = None, verden: str | None = None, over: dict | None = None, innebygd: dict | None = None
-) -> Oppsett:
+def les_oppsett(fil: Path | str | None = None, verden: str | None = None, over: dict | None = None) -> Oppsett:
     """Leser og kontrollerer alt, og slår lagene sammen.
 
-    verden er navnet på en mappe i verdener. over er verdier fra kommandolinjen. innebygd er verdener som ennå er
-    definert i koden: navn -> (innhold, hvor det står).
+    verden er navnet på en mappe i verdener. over er verdier fra kommandolinjen.
     """
     fil = Path(fil).resolve() if fil else finn_fil()
     rot = fil.parent
     felles = les(fil, _kort(fil, rot))
     valider(felles.data, "configuration", felles.sted)
     profil = _landprofil(felles)
+    standard = standarder("configuration")
+    if verden:
+        standard = slaa_sammen([Lag(standard, str), Lag(standarder("verden"), str)])[0]
     lag = [
-        Lag(standarder("configuration"), lambda s: "standard"),
+        Lag(standard, lambda s: "standard"),
         Lag({"kilder": profil.data["kilder"]}, profil.sted),
         Lag(felles.data, felles.sted),
     ]
     if verden:
-        lag += _verdener(verden, rot, rot / felles.data["mapper"]["verdener"], innebygd or {})
+        lag += _verdener(verden, rot, rot / felles.data["mapper"]["verdener"])
     if over:
         lag.append(Lag(over, lambda s: "kommandolinjen"))
     data, opphav = slaa_sammen(lag)
@@ -117,7 +129,10 @@ def les_oppsett(
     egne["minecraft"] = {k: v for k, v in data["minecraft"].items() if k != "havniva_y"}
     valider({**{k: data[k] for k in FELLES}, **egne}, "configuration", sted)
     valider({"skjema": 1, "navn": profil.data["navn"], "kilder": data["kilder"]}, "kilder", sted)
-    return Oppsett(data, opphav, rot)
+    if verden:
+        utsnitt = {k: Path(v).name if k == "polygon" else v for k, v in data["utsnitt"].items()}
+        valider({"skjema": 1, "navn": data["navn"], "utsnitt": utsnitt}, "verden", sted)
+    return Oppsett(data, opphav, rot, fil, verden or "")
 
 
 def _landprofil(felles: Fil) -> Fil:
@@ -133,7 +148,7 @@ def _landprofil(felles: Fil) -> Fil:
     return profil
 
 
-def _verdener(navn: str, rot: Path, mappe: Path, innebygd: dict) -> list[Lag]:
+def _verdener(navn: str, rot: Path, mappe: Path) -> list[Lag]:
     """Lagene for en verden og alle den arver fra. En verden som arves to ganger, er med én gang."""
     ut: dict[str, Lag] = {}
     rang: dict[str, int] = {}  # verdenen selv først, så dem den arver fra, i den rekkefølgen de står
@@ -144,48 +159,51 @@ def _verdener(navn: str, rot: Path, mappe: Path, innebygd: dict) -> list[Lag]:
         if n in ut:
             return
         rang.setdefault(n, len(rang))
-        data, sted, egen = _definisjon(n, rot, mappe, innebygd, hvor)
+        data, sted, egen = _definisjon(n, rot, mappe, hvor)
         for i, m in enumerate(data.get("arver", [])):
             ta_med(m, (*vei, n), sted(("arver", i)))
         if vei:  # det som bare gjelder ett sted, arves ikke
             data = {k: v for k, v in data.items() if k not in ARVES_IKKE}
-        ut[n] = Lag(_med_mappe(data, egen, sted), sted, rang[n])
+        ut[n] = Lag(_med_mappe(data, egen, rot, sted), sted, rang[n])
 
     ta_med(navn, (), "kommandolinjen")
     return list(ut.values())
 
 
-def _definisjon(navn: str, rot: Path, mappe: Path, innebygd: dict, hvor: str):
+def _definisjon(navn: str, rot: Path, mappe: Path, hvor: str):
     fil = mappe / navn / "verden.yaml"
-    if fil.is_file():
-        f = les(fil, _kort(fil, rot))
-        valider(f.data, "verden", f.sted)
-        return f.data, f.sted, fil.parent
-    if navn in innebygd:
-        data, kode = innebygd[navn]
-        valider(data, "verden", lambda s: kode)
-        return data, lambda s: kode, None
-    finnes = ", ".join(sorted({*innebygd, *(p.parent.name for p in mappe.glob("*/verden.yaml"))}))
-    raise Konfigurasjonsfeil(
-        f"{hvor}: verdenen «{navn}» finnes ikke i {_kort(mappe, rot)}. Du kan bruke {finnes or '(ingen)'}."
-    )
+    if not fil.is_file():
+        finnes = ", ".join(sorted(p.parent.name for p in mappe.glob("*/verden.yaml")))
+        raise Konfigurasjonsfeil(
+            f"{hvor}: verdenen «{navn}» finnes ikke i {_kort(mappe, rot)}. Du kan bruke {finnes or '(ingen)'}."
+        )
+    f = les(fil, _kort(fil, rot))
+    valider(f.data, "verden", f.sted)
+    return f.data, f.sted, fil.parent
 
 
-def _med_mappe(data: dict, egen: Path | None, sted) -> dict:
-    """Filnavnene blir hele stier, så de virker også i verdener som arver dem. En fil som mangler, stopper lesingen."""
-    if egen is None:
-        return data
+def _med_mappe(data: dict, egen: Path, rot: Path, sted) -> dict:
+    """Filnavnene blir hele stier, så de virker også i verdener som arver dem. Filene kontrolleres med det samme."""
+
+    def fil(navn: str, sti: Sti, skjema: str) -> str:
+        p = egen / navn
+        if not p.is_file():
+            raise Konfigurasjonsfeil(f"{sted(sti)}: filen {navn} finnes ikke i {egen.name}.")
+        f = les(p, _kort(p, rot))
+        valider(f.data, skjema, f.sted)
+        return p.as_posix()
+
     data = {k: dict(v) if isinstance(v, dict) else v for k, v in data.items()}
-    for *foran, siste in FILLISTER:
+    for (*foran, siste), skjema in (FILLISTER | FILER).items():
         d = data
         for k in foran:
             d = d.get(k, {})
         if siste in d:
-            for i, n in enumerate(d[siste]):
-                if not (egen / n).is_file():
-                    sti = (*foran, siste, i)
-                    raise Konfigurasjonsfeil(f"{sted(sti)}: filen {n} finnes ikke i {egen.name}.")
-            d[siste] = [(egen / n).as_posix() for n in d[siste]]
+            v = d[siste]
+            if isinstance(v, list):
+                d[siste] = [fil(n, (*foran, siste, i), skjema) for i, n in enumerate(v)]
+            else:
+                d[siste] = fil(v, (*foran, siste), skjema)
     return data
 
 

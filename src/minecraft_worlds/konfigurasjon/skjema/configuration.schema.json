@@ -22,11 +22,6 @@
           "description": "Mappen med definisjonene av verdenene.",
           "minLength": 1
         },
-        "rettelser": {
-          "type": "string",
-          "description": "Mappen med egne rettelser av hus, veier og skilt.",
-          "minLength": 1
-        },
         "cache": {
           "type": "string",
           "description": "Mappen for det som er lastet ned.",
@@ -50,7 +45,6 @@
       },
       "required": [
         "verdener",
-        "rettelser",
         "cache",
         "ut",
         "nettkart",
@@ -108,7 +102,7 @@
         },
         "fro": {
           "type": "integer",
-          "description": "Startverdien for det tilfeldige. Samme tall gir samme verden. Rognsund har sitt eget til AP-43.",
+          "description": "Startverdien for det tilfeldige. Samme tall gir samme verden. Verdener som bygges i ruter, har sitt eget til AP-43.",
           "minimum": 0,
           "default": 960
         }

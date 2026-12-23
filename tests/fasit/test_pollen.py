@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 import testgrunnlag
-from minecraft_worlds import fasit, oy
+from minecraft_worlds import bygging, fasit
 
 UTSNITT = {
     "pollen-1-4": ["--utsnitt", "70.3415,22.8356,1000"],
@@ -19,7 +19,7 @@ UTSNITT = {
 def test_pollen_er_uendret(navn, tmp_path, ny_fasit, capfd):
     data = testgrunnlag.hent("data", frosset=True)
     shutil.copytree(data, tmp_path / "cache")
-    oy.main(["stjernoya", *UTSNITT[navn], "--cache", str(tmp_path / "cache"), "--ut", str(tmp_path / "ut")])
+    bygging.main(["stjernoya", *UTSNITT[navn], "--cache", str(tmp_path / "cache"), "--ut", str(tmp_path / "ut")])
     logg = capfd.readouterr().out
     assert "Uten" not in logg and "uten" not in logg, f"noe manglet i testgrunnlaget:\n{logg}"
     verden = next(p for p in (tmp_path / "ut").iterdir() if (p / "region").is_dir())

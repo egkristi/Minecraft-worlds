@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rettelser.schema.json",
+  "title": "Egne rettelser",
+  "type": "object",
+  "required": [
+    "type",
+    "features"
+  ],
+  "properties": {
+    "type": {
+      "const": "FeatureCollection",
+      "description": "Filen er en FeatureCollection i GeoJSON."
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "properties",
+          "geometry"
+        ],
+        "properties": {
+          "type": {
+            "const": "Feature"
+          },
+          "properties": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "hus",
+                  "fjern_hus",
+                  "vann",
+                  "skog",
+                  "myr",
+                  "berg",
+                  "veg",
+                  "sti",
+                  "bekk",
+                  "kai",
+                  "skilt"
+                ],
+                "description": "Hva rettelsen gjelder."
+              },
+              "navn": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Navnet på det som er tegnet."
+              },
+              "samisk": {
+                "type": "string",
+                "description": "Teksten på baksiden av skiltet."
+              }
+            }
+          },
+          "geometry": {
+            "type": "object"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "properties": {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "hus",
+                        "fjern_hus",
+                        "vann",
+                        "skog",
+                        "myr",
+                        "berg"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "geometry": {
+                  "$ref": "felles.schema.json#/$defs/flate"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "properties": {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "veg",
+                        "sti",
+                        "bekk",
+                        "kai"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "geometry": {
+                  "$ref": "felles.schema.json#/$defs/linjegeometri"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "properties": {
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "skilt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "geometry": {
+                  "$ref": "felles.schema.json#/$defs/punktgeometri"
+                },
+                "properties": {
+                  "required": [
+                    "navn"
+                  ],
+                  "properties": {
+                    "navn": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Navnet på det som er tegnet."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

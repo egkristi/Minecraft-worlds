@@ -1,6 +1,9 @@
 # Egne rettelser
 
-Legg en fil som heter det samme som øya, for eksempel `stjernoya.geojson`, i denne mappen. Den leses ved neste bygg.
+Legg hus, veier, kaier og skilt som mangler, i `rettelser.geojson` i mappen til verdenen, for eksempel
+`verdener/stjernoya/rettelser.geojson`. Filen må stå i `rettelser` i `verden.yaml`. Den leses ved neste bygg, og gjelder også
+verdener som arver fra denne. GeoJSON skriver lengdegrad først.
+
 Tegn den gjerne i [geojson.io](https://geojson.io), og gi hvert objekt en egenskap `type`:
 
 | `type` | Geometri | Virkning |

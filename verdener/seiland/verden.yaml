@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+skjema: 1
+navn: Seiland
+mappe: Seiland
+kommuner: ["5601", "5603"]          # Alta og Hammerfest
+utsnitt:
+  type: oy
+  punkt: {lat: 70.40, lon: 23.15}
+  sokeboks: {vest: 22.50, sor: 70.15, ost: 24.00, nord: 70.72}
+  margin_m: 1200
+kontroll:
+  areal_km2: {min: 500, maks: 640}
+start: {navn: Hakkstabben, lat: 70.27852, lon: 23.1225}
+minecraft:
+  havniva_y: 44                     # lavere enn vanlig, så Seilandstuva får plass
+geologi:
+  standard: gabbro
+  soner: [geologi.geojson]
+rettelser: [rettelser.geojson]

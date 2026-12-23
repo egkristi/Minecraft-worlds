@@ -8,10 +8,14 @@ import pytest
 
 from minecraft_worlds import kommando
 from minecraft_worlds.konfigurasjon import Konfigurasjonsfeil, finn_fil, les_oppsett
+from minecraft_worlds.konfigurasjon.definisjon import omrade
 from minecraft_worlds.konfigurasjon.skjema import validator
-from minecraft_worlds.omrader import OYER, innebygd
+from minecraft_worlds.minecraft.blokker import B
+from minecraft_worlds.motor.geologi import ROCKS
 
 ROT = Path(__file__).resolve().parents[2]
+VERDENER = sorted(p.parent.name for p in (ROT / "verdener").glob("*/verden.yaml"))
+TOM = '{"type": "FeatureCollection", "features": []}'
 RADIUS = "utsnitt: {type: radius, punkt: {lat: 58.3405, lon: 8.5934}, radius_m: 3000}\n"
 
 
@@ -24,8 +28,8 @@ def prosjekt(tmp_path):
         m = tmp_path / "verdener" / navn
         m.mkdir(parents=True)
         (m / "verden.yaml").write_text(innhold, encoding="utf8")
-        for f in filer:
-            (m / f"{f}.geojson").write_text("{}", encoding="utf8")
+        for f, innhold in filer.items():
+            (m / f"{f}.geojson").write_text(innhold, encoding="utf8")
 
     return tmp_path, verden
 
@@ -150,9 +154,9 @@ def test_filer_samles_men_det_som_gjelder_stedet_arves_ikke(prosjekt):
         verden(
             n,
             f"skjema: 1\nnavn: {n}\nkommuner: {by}\nrettelser: [r.geojson]\nminecraft: {{havniva_y: 50}}\n{RADIUS}",
-            r=1,
+            r=TOM,
         )
-    verden("c", "skjema: 1\nnavn: c\narver: [a, b]\nrettelser: [egen.geojson]\n" + RADIUS, egen=1)
+    verden("c", "skjema: 1\nnavn: c\narver: [a, b]\nrettelser: [egen.geojson]\n" + RADIUS, egen=TOM)
     o = les(rot, "c")
     assert [Path(p).relative_to(rot / "verdener").as_posix() for p in o["rettelser"]] == [
         "c/egen.geojson",
@@ -164,7 +168,7 @@ def test_filer_samles_men_det_som_gjelder_stedet_arves_ikke(prosjekt):
 
 def test_en_verden_som_arves_to_ganger_er_med_en_gang(prosjekt):
     rot, verden = prosjekt
-    verden("d", "skjema: 1\nnavn: d\nrettelser: [r.geojson]\n" + RADIUS, r=1)
+    verden("d", "skjema: 1\nnavn: d\nrettelser: [r.geojson]\n" + RADIUS, r=TOM)
     verden("b", "skjema: 1\nnavn: b\narver: [d]\n" + RADIUS)
     verden("c", "skjema: 1\nnavn: c\narver: [d]\n" + RADIUS)
     verden("a", "skjema: 1\nnavn: a\narver: [b, c]\n" + RADIUS)
@@ -177,31 +181,111 @@ def test_kommandolinjen_kontrolleres_ogsaa(prosjekt):
     assert tekst.startswith("kommandolinjen: bygging.meter_per_blokk er 0.5, men skal være minst 1.")
 
 
+# ---------------------------------------------------------------- filene en verden viser til
+def _punkt(lon, lat, **egenskaper):
+    return {"type": "Feature", "properties": egenskaper, "geometry": {"type": "Point", "coordinates": [lon, lat]}}
+
+
+def _samling(*objekter):
+    return json.dumps({"type": "FeatureCollection", "features": objekter}, indent=1)
+
+
+SONE = _punkt(8.59, 58.34, bergart="gabbro", radius_m=500)
+
+
+@pytest.mark.parametrize(
+    ("nokkel", "innhold", "ventet"),
+    [
+        ("soner", "{", "ikke gyldig YAML"),
+        ("soner", _samling(_punkt(8.59, 58.34, bergart="gabro", radius_m=5)), 'bergart er "gabro", men skal være'),
+        ("soner", _samling(_punkt(8.59, 58.34, bergart="gabbro")), "radius_m» mangler"),
+        ("soner", _samling(_punkt(8.59, 158.34, bergart="gabbro", radius_m=5)), "men skal være høyst 90"),
+        ("soner", _samling(SONE | {"geometry": {"type": "Polygon", "coordinates": []}}), "LineString"),
+        ("funn", _samling(_punkt(8.59, 58.34, navn="A")), "blokk» mangler"),
+        ("rettelser", _samling(_punkt(8.59, 58.34, type="slott")), 'type er "slott", men skal være'),
+        ("rettelser", _samling(_punkt(8.59, 58.34, type="hus")), "Polygon"),
+        ("rettelser", _samling(_punkt(8.59, 58.34, type="skilt")), "navn» mangler"),
+    ],
+)
+def test_feil_i_filene_vises_med_linje(prosjekt, nokkel, innhold, ventet):
+    rot, verden = prosjekt
+    liste = f"{nokkel}: [f.geojson]\n"
+    verden(
+        "a", "skjema: 1\nnavn: A\n" + (liste if nokkel == "rettelser" else "geologi:\n  " + liste) + RADIUS, f=innhold
+    )
+    tekst = feil(rot, "a")
+    assert tekst.startswith("verdener/a/f.geojson, linje ") and ventet in tekst
+
+
+def test_ombyttede_koordinater_oppdages(prosjekt):
+    rot, verden = prosjekt
+    verden("a", "skjema: 1\nnavn: A\ngeologi:\n  soner: [f.geojson]\n" + RADIUS, f=_samling(SONE))
+    assert omrade(les(rot, "a"), (8.5934, 58.3405)).soner[0].linje == ((8.59, 58.34),)
+    snudd = _samling(_punkt(58.34, 8.59, bergart="gabbro", radius_m=500))
+    verden("b", "skjema: 1\nnavn: B\ngeologi:\n  soner: [f.geojson]\n" + RADIUS, f=snudd)
+    with pytest.raises(Konfigurasjonsfeil, match="GeoJSON skriver lengdegrad først"):
+        omrade(les(rot, "b"), (8.5934, 58.3405))
+
+
+def test_en_blokk_som_ikke_finnes(prosjekt):
+    rot, verden = prosjekt
+    f = _samling(_punkt(8.59, 58.34, navn="Skatten", blokk="gull"))
+    verden("a", "skjema: 1\nnavn: A\ngeologi:\n  funn: [f.geojson]\n" + RADIUS, f=f)
+    with pytest.raises(Konfigurasjonsfeil, match="blokken gull er ikke i bruk"):
+        omrade(les(rot, "a"), (8.5934, 58.3405))
+
+
+def test_et_nytt_sted_har_noytrale_verdier(prosjekt):
+    """En verden uten geologi får vanlig grått fjell. Ingen bergart blir gjettet."""
+    rot, verden = prosjekt
+    verden("a", "skjema: 1\nnavn: A\n" + RADIUS)
+    o = les(rot, "a")
+    assert (o["geologi.standard"], o["minecraft.havniva_y"]) == ("ukjent", 62)
+    assert o.opphav[("geologi", "standard")] == "standard"
+
+
+def test_bergartene_i_skjemaet_er_de_motoren_har():
+    felles = json.loads((ROT / "src/minecraft_worlds/konfigurasjon/skjema/felles.schema.json").read_text("utf8"))
+    assert felles["$defs"]["bergart"]["enum"] == list(ROCKS)
+    for navn, blokker in ROCKS.items():
+        assert abs(sum(a for _, a in blokker) - 1) < 1e-9 and all(b in B for b, _ in blokker), navn
+
+
 # ---------------------------------------------------------------- filene i repoet
-@pytest.mark.parametrize("navn", ["configuration", "verden", "kilder"])
+GEOJSON = ("soner", "funn", "polygon", "rettelser")
+
+
+@pytest.mark.parametrize("navn", ["configuration", "verden", "kilder", "soner", "funn", "polygon", "rettelser"])
 def test_skjemaene_er_gyldige_og_strenge(navn):
     v = validator(navn)
     v.check_schema(v.schema)
 
     def gaa(s, sti):
         if isinstance(s, dict):
-            if "properties" in s and s.get("type") == "object" and "allOf" not in s:
+            if "properties" in s and s.get("type") == "object" and "allOf" not in s and navn not in GEOJSON:
                 assert s.get("additionalProperties") is not None, f"{sti} godtar ukjente nøkler"
             for k, x in s.items():
                 gaa(x, f"{sti}/{k}")
 
     gaa(v.schema, navn)
-    assert "skjema" in v.schema["required"]
+    assert navn in GEOJSON or "skjema" in v.schema["required"]
 
 
-def test_de_innebygde_verdenene_er_gyldige(prosjekt):
-    rot, _ = prosjekt
-    for n in innebygd():
-        o = les_oppsett(rot / "configuration.yaml", n, None, innebygd())
-        assert o.opphav[("navn",)] == "omrader.py"
-    for n, omr in OYER.items():
-        o = les_oppsett(rot / "configuration.yaml", n, None, innebygd())
-        assert (o["navn"], o["minecraft.havniva_y"], tuple(o["kommuner"])) == (omr.navn, omr.hav, omr.kommuner)
+@pytest.mark.parametrize("navn", VERDENER)
+def test_verdenene_i_repoet_er_gyldige(navn):
+    o = les_oppsett(ROT / "configuration.yaml", navn)
+    p = o["utsnitt"].get("punkt") or o["utsnitt"]["senter"]
+    assert omrade(o, (p["lon"], p["lat"])).navn == o["navn"]
+
+
+def test_en_samlet_verden_faar_geologi_og_rettelser_fra_dem_den_arver():
+    """Kopier ville sluttet å stemme når den ene ble endret."""
+    alle = {n: les_oppsett(ROT / "configuration.yaml", n) for n in VERDENER}
+    for navn, o in alle.items():
+        for mor in o.data.get("arver", []):
+            for gruppe, liste in (("geologi", "soner"), ("geologi", "funn"), (None, "rettelser")):
+                hent = lambda q: (q.data[gruppe] if gruppe else q.data).get(liste, [])
+                assert set(hent(alle[mor])) <= set(hent(o)), f"{navn} mangler {liste} fra {mor}"
 
 
 def test_finner_filen_i_en_mappe_over(prosjekt):
@@ -231,8 +315,9 @@ def test_ingen_adresser_i_koden():
 
 # ---------------------------------------------------------------- kommandoen
 def test_vis_skriver_verdi_og_opphav(prosjekt, capsys):
-    rot, _ = prosjekt
-    assert kommando.main(["vis", "stjernoya", "--skala", "2", "--konfigurasjon", str(rot / "configuration.yaml")]) == 0
+    rot, verden = prosjekt
+    verden("a", "skjema: 1\nnavn: A\n" + RADIUS)
+    assert kommando.main(["vis", "a", "--skala", "2", "--konfigurasjon", str(rot / "configuration.yaml")]) == 0
     linjer = {r.split()[0]: r for r in capsys.readouterr().out.splitlines()}
     assert linjer["bygging.meter_per_blokk"].split()[1:] == ["2", "kommandolinjen"]
     assert "configuration.yaml, linje" in linjer["minecraft.versjon"]
@@ -244,9 +329,9 @@ def test_feil_vises_uten_sporing(prosjekt, capsys):
     verden("a", "skjema: 1\nnavn: A\n" + RADIUS)
     konf = ["--konfigurasjon", str(rot / "configuration.yaml")]
     assert kommando.main(["vis", "finnes_ikke", *konf]) == 2
-    assert "Du kan bruke a, rognsund, seiland, soroya, stjernoya" in capsys.readouterr().err
-    assert kommando.main(["bygg", "a", *konf]) == 2
-    assert "Det kommer i AP-39" in capsys.readouterr().err
+    assert "Du kan bruke a." in capsys.readouterr().err
+    assert kommando.main(["bygg", "a", "--bare-terreng", *konf]) == 2
+    assert "--bare-terreng kan ikke brukes for A, som bygges i ett stykke." in capsys.readouterr().err
 
 
 def test_eksemplene_i_dokumentasjonen_er_gyldige(prosjekt):
@@ -258,6 +343,6 @@ def test_eksemplene_i_dokumentasjonen_er_gyldige(prosjekt):
     blokker = re.findall(r"```yaml\n# verdener/(\w+)/verden\.yaml\n(.*?)```", tekst, re.S)
     assert len(blokker) >= 2
     for navn, innhold in blokker:
-        verden(navn, innhold, **{f: 1 for f in re.findall(r"(\w+)\.geojson", innhold)})
+        verden(navn, innhold, **{f: TOM for f in re.findall(r"(\w+)\.geojson", innhold)})
     for navn, _ in blokker:
         assert json.dumps(les(rot, navn).data)

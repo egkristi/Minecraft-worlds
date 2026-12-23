@@ -6,7 +6,6 @@ landprofil: norge                             # mappen i src/minecraft_worlds/la
 
 mapper:                                       # regnet fra denne filen
   verdener: verdener
-  rettelser: rettelser
   cache: cache
   ut: ut
   nettkart: docs/kart

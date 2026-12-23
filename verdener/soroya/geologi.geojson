@@ -1,0 +1,8 @@
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"navn": "Hasvikgabbroen", "bergart": "gabbro", "halv_bredde_m": 1500}, "geometry": {"type": "LineString", "coordinates": [[22.17, 70.483], [22.175, 70.512]]}},
+  {"type": "Feature", "properties": {"navn": "Breivikbotngabbroen", "bergart": "gabbro", "halv_bredde_m": 1300}, "geometry": {"type": "LineString", "coordinates": [[22.295, 70.53], [22.295, 70.5888], [22.55, 70.6357]]}},
+  {"type": "Feature", "properties": {"navn": "Husfjordgabbroen", "bergart": "gabbro", "halv_bredde_m": 2300}, "geometry": {"type": "LineString", "coordinates": [[22.9, 70.576], [22.9612, 70.5812]]}},
+  {"type": "Feature", "properties": {"navn": "Haraldsengkarbonatitten", "bergart": "haraldseng", "halv_bredde_m": 125}, "geometry": {"type": "LineString", "coordinates": [[22.215, 70.5421], [22.2396, 70.5687], [22.25, 70.6]]}},
+  {"type": "Feature", "properties": {"navn": "Brennhaugen", "bergart": "nefelinsyenitt", "radius_m": 450}, "geometry": {"type": "Point", "coordinates": [22.5065, 70.6352]}},
+  {"type": "Feature", "properties": {"navn": "Falkenesmarmoren", "bergart": "marmor", "halv_bredde_m": 350}, "geometry": {"type": "LineString", "coordinates": [[22.13, 70.605], [22.15, 70.62], [22.1655, 70.6359]]}}
+]}

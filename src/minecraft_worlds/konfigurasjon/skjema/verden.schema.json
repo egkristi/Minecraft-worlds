@@ -27,7 +27,7 @@
       "description": "Verdener det arves geologi, funn, rettelser og innstillinger fra. Navn, utsnitt, start, kontroll og kommuner arves ikke."
     },
     "utsnitt": {
-      "description": "Hva som er med. type er oy, radius, boks, kommuner eller ramme, og avgjør hvilke andre nøkler som brukes.",
+      "description": "Hva som er med. type er oy, radius, boks, kommuner, polygon eller ramme, og avgjør hvilke andre nøkler som brukes.",
       "type": "object",
       "properties": {
         "type": {
@@ -36,6 +36,7 @@
             "radius",
             "boks",
             "kommuner",
+            "polygon",
             "ramme"
           ],
           "description": "Hvordan utsnittet er beskrevet."
@@ -228,6 +229,37 @@
           "if": {
             "properties": {
               "type": {
+                "const": "polygon"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {},
+              "polygon": {
+                "$ref": "felles.schema.json#/$defs/geojson"
+              },
+              "margin_m": {
+                "type": "number",
+                "description": "Meter hav eller land rundt det som er med.",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "type",
+              "polygon"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "ramme"
               }
             },
@@ -339,7 +371,7 @@
       "items": {
         "$ref": "felles.schema.json#/$defs/kommunenummer"
       },
-      "description": "Kommunene det hentes veier og bygninger for."
+      "description": "Kommunene det hentes veier og bygninger for. Uten denne slås de opp."
     },
     "kontroll": {
       "type": "object",
@@ -370,7 +402,7 @@
     },
     "start": {
       "type": "object",
-      "description": "Startpunktet skrives {navn: Pollen, lat: 70.34, lon: 22.84}.",
+      "description": "Startpunktet skrives {navn: Pollen, lat: 70.34, lon: 22.84}. Uten denne starter spilleren midt i utsnittet.",
       "properties": {
         "navn": {
           "type": "string",
@@ -398,7 +430,8 @@
           "type": "integer",
           "description": "Øverste vannblokk i havet.",
           "minimum": -60,
-          "maximum": 300
+          "maximum": 300,
+          "default": 62
         }
       },
       "additionalProperties": false
@@ -407,18 +440,9 @@
       "type": "object",
       "properties": {
         "standard": {
-          "type": "string",
+          "$ref": "felles.schema.json#/$defs/bergart",
           "description": "Bergarten der ingen sone gjelder.",
-          "enum": [
-            "gabbro",
-            "pyroksenitt",
-            "nefelinsyenitt",
-            "kvartsitt",
-            "marmor",
-            "haraldseng",
-            "karbonatitt",
-            "peridotitt"
-          ]
+          "default": "ukjent"
         },
         "soner": {
           "type": "array",
@@ -454,7 +478,7 @@
         },
         "fro": {
           "type": "integer",
-          "description": "Startverdien for det tilfeldige. Samme tall gir samme verden. Rognsund har sitt eget til AP-43.",
+          "description": "Startverdien for det tilfeldige. Samme tall gir samme verden. Verdener som bygges i ruter, har sitt eget til AP-43.",
           "minimum": 0
         },
         "ruter": {

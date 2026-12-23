@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from shapely.geometry import Point
 
 from ..logg import log
 from .rutenett import til_lokal
@@ -29,14 +30,30 @@ class Kartlag:
             else np.zeros(g.shape, bool)
         )
 
+    def klipp(self, flate):
+        """Tar bort alt som er utenfor flaten. Et hus er med når midten er innenfor."""
+        from shapely import make_valid
+        from shapely.prepared import prep
+
+        def deler(p, slag):
+            q = make_valid(p).intersection(flate)
+            return [d for d in getattr(q, "geoms", [q]) if d.geom_type == slag and not d.is_empty]
+
+        inne = prep(flate)
+        hus = self.poly.pop("building", [])
+        med = [i for i, p in enumerate(hus) if inne.contains(p.centroid)]
+        self.hustype = [self.hustype[i] for i in med] if self.hustype else []
+        self.poly = {k: [d for p in v for d in deler(p, "Polygon")] for k, v in self.poly.items()}
+        self.poly["building"] = [hus[i] for i in med]
+        self.line = [(d, t) for p, t in self.line for d in deler(p, "LineString")]
+        self.pts = [q for q in self.pts if inne.contains(Point(q[:2]))]
+
 
 def rettelser(kart, path, proj):
     """Egne rettelser fra GeoJSON (lengde/breddegrad). egenskapen "type" styrer: hus, fjern_hus, vann, skog, myr, berg, veg, sti, bekk, kai, skilt."""
     from shapely.geometry import shape
     from shapely.ops import transform
 
-    if not Path(path).exists():
-        return []
     T = til_lokal(proj)
     fjern = []
     n = 0
@@ -58,5 +75,6 @@ def rettelser(kart, path, proj):
             kart.pts.append((p.x, p.y, {"name": f["properties"]["navn"], "sami": f["properties"].get("samisk", "")}))
         else:
             raise ValueError(f"Ukjent type i {path}: {t}")
-    log(f"{n} egne rettelser fra {path}")
+    if n:
+        log(f"{n} egne rettelser fra {path}")
     return fjern

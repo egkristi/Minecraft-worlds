@@ -6,18 +6,22 @@ Formen er kjent, så høydene er kjent. Veier, hus, vann og skog er også oppdik
 
 import io
 import json
+import struct
 import urllib.parse
+import zlib
 
+import nbtlib
 import numpy as np
 from PIL import Image
 from pyproj import Transformer
 from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
 
-from minecraft_worlds.omrader import STJERNOYA
+from minecraft_worlds.motor.omrade import Omrade
 
-inv = Transformer.from_crs(STJERNOYA.proj, "EPSG:4326", always_xy=True)
-fwd = lambda c: Transformer.from_crs(c, STJERNOYA.proj, always_xy=True)
+STED = Omrade("Prøveøya", (22.66, 70.3), 62, "gabbro")
+inv = Transformer.from_crs(STED.proj, "EPSG:4326", always_xy=True)
+fwd = lambda c: Transformer.from_crs(c, STED.proj, always_xy=True)
 
 
 def R(th):
@@ -173,3 +177,25 @@ def http(u, data=None, *a, **k):
     elif "geonorge" in u and rx < 2:
         HUSK[k] = (X, Y, a)
     return tif(a, from_origin(b[0], b[3], rx, ry), q["crs"])
+
+
+def solid(region, x, z):
+    """Høyeste terrengblokk i en søyle, pakket ut uavhengig av skrivekoden."""
+    b = region.read_bytes()
+    i = ((z >> 4 & 31) * 32 + (x >> 4 & 31)) * 4
+    p = (struct.unpack(">I", b[i : i + 4])[0] >> 8) * 4096
+    n = struct.unpack(">I", b[p : p + 4])[0]
+    c = nbtlib.File.parse(io.BytesIO(zlib.decompress(b[p + 5 : p + 4 + n])))
+    best = -999
+    skip = {"air", "water", "short_grass", "fern", "birch_leaves", "birch_log", "oak_sign"}
+    for s in c["sections"]:
+        P = [str(q["Name"])[10:] for q in s["block_states"]["palette"]]
+        bits = max(4, (len(P) - 1).bit_length())
+        per = 64 // bits
+        D = s["block_states"].get("data")
+        for y in range(16):
+            k = y * 256 + (z & 15) * 16 + (x & 15)
+            v = P[0] if D is None else P[int(D[k // per]) % (1 << 64) >> k % per * bits & (1 << bits) - 1]
+            if v not in skip:
+                best = max(best, int(s["Y"]) * 16 + y)
+    return best

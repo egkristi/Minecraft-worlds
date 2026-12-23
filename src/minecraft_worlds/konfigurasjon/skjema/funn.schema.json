@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "funn.schema.json",
+  "title": "Mineralfunn ved nærmeste strand",
+  "type": "object",
+  "required": [
+    "type",
+    "features"
+  ],
+  "properties": {
+    "type": {
+      "const": "FeatureCollection",
+      "description": "Filen er en FeatureCollection i GeoJSON."
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "properties",
+          "geometry"
+        ],
+        "properties": {
+          "type": {
+            "const": "Feature"
+          },
+          "properties": {
+            "type": "object"
+          },
+          "geometry": {
+            "type": "object"
+          }
+        },
+        "allOf": [
+          {
+            "properties": {
+              "geometry": {
+                "$ref": "felles.schema.json#/$defs/punktgeometri"
+              },
+              "properties": {
+                "type": "object",
+                "properties": {
+                  "navn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Navnet på det som er tegnet."
+                  },
+                  "blokk": {
+                    "type": "string",
+                    "pattern": "^[a-z_]+$",
+                    "description": "Navnet på blokken i Minecraft, for eksempel amethyst_block."
+                  }
+                },
+                "required": [
+                  "navn",
+                  "blokk"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

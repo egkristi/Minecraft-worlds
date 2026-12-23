@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+skjema: 1
+navn: Sørøya
+mappe: Soroya
+kommuner: ["5616", "5603"]          # Hasvik og Hammerfest
+utsnitt:
+  type: oy
+  punkt: {lat: 70.60, lon: 22.75}
+  sokeboks: {vest: 21.50, sor: 70.30, ost: 24.00, nord: 70.98}
+  margin_m: 1200
+kontroll:
+  areal_km2: {min: 740, maks: 880}
+start: {navn: Hasvik, lat: 70.4864, lon: 22.1611}
+minecraft:
+  havniva_y: 62
+geologi:
+  standard: kvartsitt
+  soner: [geologi.geojson]
+  funn: [funn.geojson]
+rettelser: [rettelser.geojson]

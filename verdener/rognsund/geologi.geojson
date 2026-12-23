@@ -1,0 +1,5 @@
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"navn": "Seiland-provinsen", "bergart": "gabbro", "halv_bredde_m": 12000}, "geometry": {"type": "LineString", "coordinates": [[22.2, 70.17], [22.2, 70.25]]}},
+  {"type": "Feature", "properties": {"navn": "Seiland-provinsen", "bergart": "gabbro", "halv_bredde_m": 9500}, "geometry": {"type": "LineString", "coordinates": [[22.5, 70.3], [22.8, 70.3]]}},
+  {"type": "Feature", "properties": {"navn": "Seiland-provinsen", "bergart": "gabbro", "halv_bredde_m": 11500}, "geometry": {"type": "LineString", "coordinates": [[23.1, 70.32], [23.2, 70.45]]}}
+]}

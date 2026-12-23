@@ -1,0 +1,5 @@
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"bergart": "pyroksenitt", "radius_m": 2050}, "geometry": {"type": "Point", "coordinates": [22.612, 70.268]}},
+  {"type": "Feature", "properties": {"bergart": "nefelinsyenitt", "radius_m": 1000}, "geometry": {"type": "Point", "coordinates": [22.6, 70.27]}},
+  {"type": "Feature", "properties": {"bergart": "karbonatitt", "radius_m": 600}, "geometry": {"type": "Point", "coordinates": [22.63, 70.279]}}
+]}

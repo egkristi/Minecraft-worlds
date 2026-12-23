@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Bergarter og mineralfunn.
 
-Bergartssonene er TILNÆRMEDE, lagt etter faglitteraturen og ikke NGUs kartgrenser: (bredde, lengde, radius i m, bergart) er en
-sirkel, og ([(bredde, lengde), ...], halv bredde i m, bergart) et bånd.
+Bergartssonene er TILNÆRMEDE, lagt etter faglitteraturen og ikke NGUs kartgrenser. En sone er et punkt med radius, eller en
+linje med halv bredde.
 """
 
 import numpy as np
@@ -61,6 +61,15 @@ ROCKS = {  # mørk -> lys, andelene summerer til 1
         ("dripstone_block", 0.38),
         ("granite", 0.30),
     ],
+    "ukjent": [  # vanlig grått fjell, der ingen har sagt hva det er
+        ("cobbled_deepslate", 0.06),
+        ("tuff", 0.14),
+        ("andesite", 0.24),
+        ("stone", 0.36),
+        ("cobblestone", 0.08),
+        ("polished_andesite", 0.08),
+        ("diorite", 0.04),
+    ],
 }
 
 
@@ -94,9 +103,8 @@ def berg(L):
         full[rock] = rk
         del rk
         for zone in L.omr.soner:
-            line, rad, pal = zone if len(zone) == 3 else ([zone[:2]], zone[2], zone[3])
-            pt = [tuple(float(v) for v in g.cell(*til_lokal(g.proj).transform(lo, la))) for la, lo in line]
-            R = rad / s
+            pt = [tuple(float(v) for v in g.cell(*til_lokal(g.proj).transform(*p))) for p in zone.linje]
+            R = zone.radius_m / s
             q = int(R * 1.4) + 4
             z0, z1 = max(0, int(min(p[1] for p in pt)) - q), min(g.H, int(max(p[1] for p in pt)) + q)
             x0, x1 = max(0, int(min(p[0] for p in pt)) - q), min(g.W, int(max(p[0] for p in pt)) + q)
@@ -113,7 +121,7 @@ def berg(L):
                 u = np.clip(((X - ax) * (bx - ax) + (Z - az_) * (bz - az_)) / L2, 0, 1) if L2 else 0
                 dist = np.minimum(dist, np.hypot(X - ax - u * (bx - ax), Z - az_ - u * (bz - az_)))
             m = rock[sl] & (dist < R * (1 + 0.16 * wob) + rng.normal(0, min(3, R * 0.1), dist.shape))
-            surf[sl][m] = pick(full[sl][m], ROCKS[pal])
+            surf[sl][m] = pick(full[sl][m], ROCKS[zone.bergart])
         del full
         scree = (
             rock
@@ -129,8 +137,8 @@ def berg(L):
 def funn(L):
     """Mineralfunn i strandsonen, med skilt."""
     g, s, osm, land, surf = L.g, L.g.s, L.kart, L.land, L.surf
-    for nm, la, lo, bl in L.omr.funn:
-        cx, cz = (int(v) for v in g.cell(*til_lokal(g.proj).transform(lo, la)))
+    for funnet in L.omr.funn:
+        cx, cz = (int(v) for v in g.cell(*til_lokal(g.proj).transform(*funnet.punkt)))
         q = int(600 / s)
         if not (q < cx < g.W - q and q < cz < g.H - q):
             continue
@@ -142,5 +150,5 @@ def funn(L):
         i = np.argmin((fz - q) ** 2 + (fx - q) ** 2)
         Z, X = np.indices(sh.shape)
         near_ = land[sl] & (np.hypot(Z - fz[i], X - fx[i]) < max(2.5, 10 / s))
-        surf[sl][near_] = B[bl]
-        osm.pts.append((g.w + (cx - q + fx[i] + 0.5) * s, g.n - (cz - q + fz[i] + 0.5) * s, {"name": nm}))
+        surf[sl][near_] = B[funnet.blokk]
+        osm.pts.append((g.w + (cx - q + fx[i] + 0.5) * s, g.n - (cz - q + fz[i] + 0.5) * s, {"name": funnet.navn}))

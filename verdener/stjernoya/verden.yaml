@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+skjema: 1
+navn: Stjernøya
+mappe: Stjernoya
+kommuner: ["5601"]                  # Alta
+utsnitt:
+  type: oy                          # landet som henger sammen med punktet
+  punkt: {lat: 70.30, lon: 22.66}
+  sokeboks: {vest: 21.90, sor: 70.08, ost: 23.35, nord: 70.52}
+  margin_m: 1200
+kontroll:
+  areal_km2: {min: 190, maks: 280}  # stopper hvis høydedataene er ødelagt
+start: {navn: Pollen, lat: 70.3414893, lon: 22.8356359}
+minecraft:
+  havniva_y: 62
+geologi:
+  standard: gabbro
+  soner: [geologi.geojson]
+rettelser: [rettelser.geojson]

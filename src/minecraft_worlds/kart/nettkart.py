@@ -13,9 +13,11 @@ import numpy as np
 
 from ..kilder import hoyde, stedsnavn
 from ..kilder.cache import Cache
+from ..konfigurasjon import Konfigurasjonsfeil
+from ..konfigurasjon.definisjon import omrade
 from ..motor.rutenett import Grid, main_island, til_lokal
 from ..motor.terreng import overview
-from ..omrader import OYER
+from ..utsnitt import les_utsnitt
 from ..valg import legg_til, nett, oppsett_fra
 
 VIS = {
@@ -43,15 +45,13 @@ VIS = {
 }
 
 
-def grid_for(omr, cache, kilder, s=4.0, margin=1200):
-    """Samme rutenett som oy.py velger for hele øya."""
-    T = til_lokal(omr.proj)
-    w, s_, e, n = omr.boks
-    xs, ys = T.transform([w, e, w, e], [s_, s_, n, n])
-    c = 50.0
-    cg = Grid(min(xs), max(ys), int((max(xs) - min(xs)) / c), int((max(ys) - min(ys)) / c), c, omr.proj)
+def grid_for(omr, u, cache, kilder, s: float):
+    """Samme rutenett som enkel.py velger for hele øya."""
+    r = u.ramme(til_lokal(omr.proj))
+    c, margin = 50.0, u.margin_m
+    cg = Grid(r[0], r[3], int((r[2] - r[0]) / c), int((r[3] - r[1]) / c), c, omr.proj)
     dem = overview(cg, hoyde.finner(cache, kilder), kilder["nhm_dtm"].projeksjon)
-    z, x = np.nonzero(main_island(dem > 0.3, cg, omr.punkt))
+    z, x = np.nonzero(main_island(dem > 0.3, cg, u.sentrum))
     b = (
         cg.w + x.min() * c - margin,
         cg.n - (z.max() + 1) * c - margin,
@@ -62,14 +62,14 @@ def grid_for(omr, cache, kilder, s=4.0, margin=1200):
     return Grid((b[0] + b[2]) / 2 - W * s / 2, (b[1] + b[3]) / 2 + H * s / 2, W, H, s, omr.proj), cg, dem
 
 
-def skriv(oy, omr, g, cg, dem, names, bilde, ut, tillegg=None, ruter=None, bakke=None):
+def skriv(verden, omr, g, cg, dem, names, bilde, ut, tillegg=None, ruter=None, bakke=None):
     """bakke: høydelagene i halv oppløsning fra samlet.py. Da lander teleporteringen rett over den virkelige bakken."""
     from PIL import Image
 
     Image.MAX_IMAGE_PIXELS = None
     im = Image.open(bilde).convert("RGB")
     im.thumbnail((3600, 3600))
-    im.save(ut / f"{oy}.jpg", quality=84)
+    im.save(ut / f"{verden}.jpg", quality=84)
     navn = []
     for x, y, t in names:
         v = VIS.get(t["kind"])
@@ -95,21 +95,25 @@ def skriv(oy, omr, g, cg, dem, names, bilde, ut, tillegg=None, ruter=None, bakke
         liv=tillegg or [],
         ruter=ruter or [],
     )
-    (ut / f"{oy}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
-    print(oy, g.W, g.H, len(navn), "steder")
+    (ut / f"{verden}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    print(verden, g.W, g.H, len(navn), "steder")
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="minecraft-worlds kart", description="Lager data til kartet på nett.")
-    ap.add_argument("oy", choices=sorted(OYER), help="hvilken øy")
+    ap.add_argument("verden", help="navnet på en øy i verdener")
     ap.add_argument("bilde", type=Path, help="kartbildet som ble laget sammen med verdenen")
     legg_til(ap, "cache")
     a = ap.parse_args(argv)
-    omr, o = OYER[a.oy], oppsett_fra(a, a.oy)
-    cache = Cache(o.mappe("cache"), nett(o)).under(a.oy)
-    g, cg, dem = grid_for(omr, cache, o.kilder)
+    o = oppsett_fra(a, a.verden)
+    if o["utsnitt.type"] != "oy":
+        raise Konfigurasjonsfeil(f"{o['navn']} er ikke en øy. Kartdata for andre utsnitt lages ikke ennå.")
+    u = les_utsnitt(o, lambda nr: None)
+    omr = omrade(o, u.sentrum)
+    cache = Cache(o.mappe("cache"), nett(o)).under(a.verden)
+    g, cg, dem = grid_for(omr, u, cache, o.kilder, float(o["bygging.meter_per_blokk"]))
     names = stedsnavn.fetch_names(g, cache, o.kilder["stedsnavn"])
-    skriv(a.oy, omr, g, cg, dem, names, a.bilde, o.mappe("nettkart"))
+    skriv(a.verden, omr, g, cg, dem, names, a.bilde, o.mappe("nettkart"))
 
 
 if __name__ == "__main__":

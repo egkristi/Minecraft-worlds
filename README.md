@@ -108,7 +108,7 @@ uv run minecraft-worlds bygg seiland --ortofoto flyfoto.tif
 
 Første kjøring laster ned noen gigabyte kartdata til `cache/`, rundt 30 GB for Rognsund. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`, og en eldre verden blir aldri slettet. Se alle valg med `--help`, og hva som gjelder for én verden, med `uv run minecraft-worlds vis stjernoya`. Mapper, Minecraft-versjon og annet som er felles, står i [`configuration.yaml`](configuration.yaml).
 
-**Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [`rettelser/`](rettelser/LESMEG.md). De gjelder både øya de hører til og Rognsund-verdenen.
+**Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [docs/rettelser.md](docs/rettelser.md). De gjelder både øya de hører til og Rognsund-verdenen.
 
 **En ny øy** legges til med én oppføring i `src/minecraft_worlds/omrader.py`: navn, kartutsnitt, et punkt på øya, forventet areal, havnivå og startpunkt.
 
