@@ -1,14 +1,20 @@
 # Endringslogg
 
-Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Det som skal gjøres, står i [ROADMAP.md](ROADMAP.md), og ideene bak i [IDEAS.md](IDEAS.md).
+Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Det som skal gjøres, står i [ROADMAP.md](ROADMAP.md), og ideene bak i [IDEAS.md](IDEAS.md).
 
 **Versjonsnummer:** Første tall økes når verdenene ikke lenger passer sammen med eldre utgaver, for eksempel når koordinatene flyttes mye eller en ny verdenstype kommer til. Andre tall økes ved ny funksjonalitet, tredje ved feilretting. Versjonene til og med 2.1.0 er satt i ettertid og har ingen tagger i git.
 
 ## [Ikke utgitt]
 
+### Lagt til
+
+- `docs/kilder.md`: vilkår, oppløsning og oppførsel for de norske kartkildene, med målinger.
+- `AGENTS.md`: instruksjoner for KI-agenter.
+
 ### Endret
 
 - Ideer, planer og historikk er delt i `IDEAS.md`, `ROADMAP.md` og `CHANGELOG.md`.
+- Veikartet begynner med å skille kode, landprofil og områder. Versjonene etter er flyttet ett hakk, og AP-33 og AP-35 er delt i nye pakker.
 
 ## [2.1.0] – 23. desember 2026
 

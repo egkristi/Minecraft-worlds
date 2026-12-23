@@ -154,11 +154,15 @@ Rognsund 1:4
 | Ferdige verdener som utgivelser med sjekksum | [AP-07](ROADMAP.md#ap-07-utgivelser-med-sjekksum) |
 | Et byggemanifest som viser nøyaktig hva verdenen er bygget av | [AP-01](ROADMAP.md#ap-01-parameterne-inn-i-byggemanifestet) |
 | Stjernøya, Seiland og Sørøya på samme nivå som Rognsund | [AP-05](ROADMAP.md#ap-05-de-tre-øyene-på-nytt) |
-| Kode delt i moduler, og verdener som konfigurasjon | [AP-33](ROADMAP.md#ap-33-oppdeling-av-koden) |
+| Kode, landprofil og områder hver for seg, så et nytt område er én mappe uten kode | [AP-37](ROADMAP.md#ap-37-prosjektstruktur) til [AP-40](ROADMAP.md#ap-40-kilderegister-og-norgesprofil) |
+| Hente kartdata bare når de er endret, og bygge mange ganger på samme data | [AP-41](ROADMAP.md#ap-41-lokal-cache-med-kontroll), [AP-42](ROADMAP.md#ap-42-hente-og-bygge-hver-for-seg) |
 | Bygge bare det som er endret | [AP-34](ROADMAP.md#ap-34-bygge-bare-det-som-er-endret) |
-| Tilsvarende verdener for hele Norge | [AP-35](ROADMAP.md#ap-35-hvilket-som-helst-sted-i-norge) |
+| Tilsvarende verdener for hele Norge | [AP-44](ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark), [AP-45](ROADMAP.md#ap-45-tre-steder-som-ikke-ligner-finnmark) |
+| Tilsvarende verdener i andre land | – |
 
 ## Datakilder
+
+Vilkår, oppløsning og hva som er prøvd, står i [docs/kilder.md](docs/kilder.md).
 
 | Kilde | Gir | Status |
 |---|---|---|
@@ -169,9 +173,12 @@ Rognsund 1:4
 | Stedsnavnregisteret | Skilt og reisemål | I bruk |
 | Sentinel-2 cloudless 2016 | Farger og overflate | I bruk |
 | EMODnet | Dybder | I bruk |
+| Kartverket, Sjøkart – Dybdedata | Dybdepunkter og dybdekurver | Åpen, ikke i bruk |
+| Kartverket, Sentinel-2 skyfri 2019 | Nyere satellittbilde | Åpen, ikke i bruk |
+| NIBIO SR16 | Gran, furu og lauv | Åpen, krever tilgang til `kartkatalog.nibio.no` |
 | OpenStreetMap | Reserve når Geonorge ikke svarer | I bruk |
 | Riksantikvaren, kulturminner | Historiske steder | Åpen, ikke i bruk |
-| NGU Berggrunn | Bergarter | Åpen, krever tilgang til `nedlasting.ngu.no` |
+| NGU Berggrunn | Bergarter | Åpen, krever tilgang til `geo.ngu.no` |
 | NIBIO AR50 | Skog, myr og jordbruk | Åpen, krever tilgang til `kartkatalog.nibio.no` |
 | [NVE ELVIS](https://www.nve.no/kart/kartdata/vassdragsdata/elvenettverk-elvis/) og [breatlas](https://temakart.nve.no/) | Elver og breer | Åpen, krever tilgang til `nedlasting.nve.no` |
 | [Kystverket AIS](https://www.kystverket.no/sjotransport-og-havn/ais/tilgang-pa-ais-data/) | Skipstrafikk | Krever nedlasting av data |
