@@ -1,0 +1,17 @@
+{
+ "adresse": "https://github.com/egkristi/Minecraft-worlds/releases/download/testgrunnlag-1",
+ "filer": {
+  "data": {
+   "fil": "testgrunnlag-pollen-1.zip",
+   "byte": 25971498,
+   "sha256": "6e92fee5cbb2db785dfba693fbf16be260da3ba53bb7586d1199e02e859a349d",
+   "innhold": "Kartdata for et område på to ganger to kilometer ved Pollen, klippet ut av en vanlig cache med tests/lag_testgrunnlag.py. Hentet 22. og 23. desember 2026."
+  },
+  "verdener": {
+   "fil": "fasitverdener-1.zip",
+   "byte": 3895806,
+   "sha256": "93da3ea81db05b2ae380ff54d9ca04770820b5b7dd19387bbfece29cc0bec474",
+   "innhold": "De ferdige verdenene fasiten er laget av. Brukes til å vise hvilke blokker som er ulike."
+  }
+ }
+}

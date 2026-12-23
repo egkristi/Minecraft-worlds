@@ -88,12 +88,13 @@ def inputs(g, cache, finn, P, detail, low):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--ut", default="ut"); ap.add_argument("--cache", default="cache"); ap.add_argument("--prosesser", type=int, default=2); ap.add_argument("--bare-terreng", action="store_true", help="stopp før dyr, båter og kart"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--ut", default="ut"); ap.add_argument("--cache", default="cache"); ap.add_argument("--prosesser", type=int, default=2); ap.add_argument("--bare-terreng", action="store_true", help="stopp før dyr, båter og kart")
+    ap.add_argument("--bare-ruter", nargs="+", metavar="X_Z", help="prøvebygg med bare disse byggerutene, for eksempel 30_20 30_30. Resten blir åpent hav, og resultatet får navnet Rognsund_1-4_prove"); a = ap.parse_args()
     a.hoydefaktor, a.naboland, a.utsnitt, a.kantdyp = 1.0, True, True, 160.0
     M.ISLES["rognsund"] = VERDEN; M.use("rognsund"); root = Path(a.cache); cache = root / "rognsund"; cache.mkdir(parents=True, exist_ok=True); finn = Finn(root)
     W, H = round((X1 - X0) / S / 512) * 512, round((Y1 - Y0) / S / 512) * 512; G = M.Grid(X0, Y1, W, H, S); M.log(f"Verden: {W} x {H} blokker, {W // 512} x {H // 512} regioner")
     geo = root / "geonorge"; P = cg, dem50, isl, keep, taper, vekt, fin = plan(cache, geo)
-    ferdig = Path(a.ut) / "Rognsund_1-4"; world = Path(a.ut) / "Rognsund_1-4.bygges"; tmp = Path(a.ut) / "_samlet"; versjon = M.kildehash(TERRENG, (X0, X1, Y0, Y1, [p.read_text(encoding="utf8") for p in sorted((Path(__file__).parent / "rettelser").glob("*.geojson"))]))
+    navn, tmp = ("Rognsund_1-4_prove", "_samlet_prove") if a.bare_ruter else ("Rognsund_1-4", "_samlet"); ferdig = Path(a.ut) / navn; world = Path(a.ut) / f"{navn}.bygges"; tmp = Path(a.ut) / tmp; versjon = M.kildehash(TERRENG, (X0, X1, Y0, Y1, [p.read_text(encoding="utf8") for p in sorted((Path(__file__).parent / "rettelser").glob("*.geojson"))]))
     st = json.loads((tmp / "stat.json").read_text()) if (tmp / "stat.json").exists() else {}
     if st.get("versjon") != versjon:                                              # annen kode eller annet utsnitt: begynn på nytt
         shutil.rmtree(world, ignore_errors=True); shutil.rmtree(tmp, ignore_errors=True); st = {"versjon": versjon, "ruter": {}}
@@ -132,9 +133,11 @@ def main():
         if key in stat and all((world / "region" / f"r.{x}.{z}.mca").exists() and (world / "region" / f"r.{x}.{z}.mca").stat().st_size == n for x, z, n in stat[key]["filer"]): continue
         g = M.Grid(X0 + (i * 512 - PAD) * S, Y1 - (j * 512 - PAD) * S, w + 2 * PAD, h + 2 * PAD, S); mk = upsample(keep, cg, g) > .01; va = upsample(vekt, cg, g)
         core = np.s_[PAD:PAD + h, PAD:PAD + w]
-        if not mk.any():
+        utelatt = a.bare_ruter and key not in a.bare_ruter
+        if utelatt or not mk.any():
             for k, v in (("ground", M.SEA - 40), ("water", M.SEA), ("surf", M.B["gravel"])): ov[k][j * 256:j * 256 + h // 2, i * 256:i * 256 + w // 2] = v
-            stat[key] = dict(antall=[0, 0, 0], filer=[]); continue
+            if not utelatt: stat[key] = dict(antall=[0, 0, 0], filer=[])
+            continue
         M.log(f"=== Rute {key} ({blocks.index((i, j)) + 1}/{len(blocks)})"); D, roofs = inputs(g, cache, finn, P, M.near_grid(detalj, g, cg, 150), M.near_grid(keep, g, cg, 300))
         o = objekter(g, roofs)
         L, objs, signs, land, hh = M.build(g, o, D, None, None, cg, a, np.random.default_rng(1000 + i * 100 + j)); del land, hh
@@ -155,8 +158,8 @@ def main():
     (tmp / "stat.json").write_text(json.dumps(st)); tall = [int(v) for v in np.sum([v["antall"] for v in stat.values()], axis=0)]; M.log(f"Terrenget er ferdig: {tall[0]} trær, {tall[1]} hus, {tall[2]} skilt")
     if a.bare_terreng: return
     ov["vekt"] = upsample(vekt, cg, M.Grid(X0, Y1, W // 2, H // 2, 2 * S)) > .02
-    sp = plasser_liv.fullfor(M, G, ov, names, world, tmp, tall, kart.ruter); plasser_liv.oversikt(M, G, cg, dem50, ov, names, world, a.ut, tmp); 
-    gammel = Path(a.ut) / "Rognsund_1-4.forrige"; shutil.rmtree(gammel, ignore_errors=True)
+    sp = plasser_liv.fullfor(M, G, ov, names, world, tmp, tall, kart.ruter); plasser_liv.oversikt(M, G, cg, dem50, ov, names, world, a.ut, tmp, Path(a.ut) / "kart" if a.bare_ruter else None)
+    gammel = Path(a.ut) / f"{navn}.forrige"; shutil.rmtree(gammel, ignore_errors=True)
     if ferdig.exists(): ferdig.rename(gammel)
     world.rename(ferdig); shutil.rmtree(gammel, ignore_errors=True); stat.clear(); (tmp / "stat.json").unlink(); M.log(f"Ferdig: {ferdig}. Du starter ved {sp}")
 

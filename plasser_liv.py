@@ -205,8 +205,8 @@ def fullfor(M, G, ov, names, world, tmp, tall, linjer):
     (Path(tmp) / "kart.json").write_text(json.dumps(dict(steder=steder, liv=[(q[0], *(round(v) for v in q[1:])) for q in livkart], ruter=[dict(navn=q[0], linje=[(round(b[1]), round(b[2])) for b in q[3][::4]], stopp=[(s[0], round(s[1]), round(s[2])) for s in q[5]]) for q in rut]), ensure_ascii=False), encoding="utf8"); return sp
 
 
-def oversikt(M, G, cg, dem, ov, names, world, ut, tmp):
-    """Kartbilde, panorama, ikon, kildeliste og data til det interaktive kartet."""
+def oversikt(M, G, cg, dem, ov, names, world, ut, tmp, kartmappe=None):
+    """Kartbilde, panorama, ikon, kildeliste og data til det interaktive kartet. kartmappe brukes av prøvebygg, så kartet på nett ikke endres."""
     from PIL import Image
     import lag_kart
     g, w, s = ov["ground"], ov["water"], ov["surf"]; H, W = g.shape; st = 2; img = np.empty((H // st, W // st, 3), np.uint8)
@@ -220,5 +220,5 @@ def oversikt(M, G, cg, dem, ov, names, world, ut, tmp):
         P = lambda la, lo, y: (*(float(v) / k for v in G.cell(*M.to_local().transform(lo, la))), y / k)
         M.panorama(top, img, Path(ut) / "Rognsund_panorama.jpg", P(70.205, 23.02, 430), P(70.33, 22.96, 150), far=6000); M.panorama(top, img, Path(ut) / "Altafjorden_panorama.jpg", P(70.30, 23.03, 520), P(70.10, 23.12, 130), far=6000)
     finally: M.SEA = hav
-    d = json.loads((Path(tmp) / "kart.json").read_text(encoding="utf8")); lag_kart.skriv("rognsund", G, cg, dem, names, png, tillegg=d["liv"], ruter=d["ruter"], bakke=ov)
+    d = json.loads((Path(tmp) / "kart.json").read_text(encoding="utf8")); kartmappe and kartmappe.mkdir(parents=True, exist_ok=True); lag_kart.skriv("rognsund", G, cg, dem, names, png, **({"ut": kartmappe} if kartmappe else {}), tillegg=d["liv"], ruter=d["ruter"], bakke=ov)
     (Path(world) / "KILDER.txt").write_text("Rognsund 1:4. Stjernøya, Seiland, Sørøya og Loppa med Altafjorden, Rognsundet og Sørøysundet. Nord er opp (negativ Z).\n\nTerreng, kyst, vann, trær, hus, veier, breer, båtruter, stedsnavn: © Kartverket, CC BY 4.0\nBilde: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)\nDybder: EMODnet Bathymetry Consortium, CC BY 4.0. Ikke for navigasjon.\nHvaler, dyr, småbåter og oppdrettsanlegg er oppdiktet.\nVerdener publisert av Minecraft-worlds har lisensen CC BY 4.0. Krediter prosjektet og kildene over: https://github.com/egkristi/Minecraft-worlds\n", encoding="utf8")

@@ -1,0 +1,23 @@
+[project]
+name = "minecraft-worlds"
+version = "2.2.0.dev0"
+description = "Ekte norske steder i Minecraft, bygget av åpne kartdata"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "LICENSES/*"]
+authors = [{ name = "Erling Gustav Moland Kristiansen" }]
+requires-python = ">=3.12"
+dependencies = ["numpy>=2", "scipy>=1.14", "pillow>=11", "rasterio>=1.4", "pyproj>=3.7", "shapely>=2.0"]
+
+[project.urls]
+Kode = "https://github.com/egkristi/Minecraft-worlds"
+Nettsted = "https://egkristi.github.io/Minecraft-worlds/"
+
+[project.optional-dependencies]
+pakking = ["lz4>=4.4", "xxhash>=3.5"]
+
+[dependency-groups]
+dev = ["nbtlib>=2.0", "lz4>=4.4", "xxhash>=3.5"]
+
+[tool.uv]
+package = false                               # koden ligger i roten til AP-37 er ferdig

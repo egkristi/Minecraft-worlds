@@ -4,13 +4,25 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: tester-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      UV_FROZEN: "1"                          # bare versjonene i uv.lock
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with: {python-version: "3.12"}
-      - run: pip install "numpy>=2" scipy pillow rasterio pyproj shapely nbtlib lz4 xxhash
-      - run: python tests/test_deler.py
-      - run: python tests/test_syntetisk.py
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .testgrunnlag
+          key: testgrunnlag-${{ hashFiles('tests/data/testgrunnlag.json') }}
+      - run: uv sync
+      - run: lscpu | grep "Model name"; uv run python tests/testgrunnlag.py
+      - run: uv run python tests/test_deler.py
+      - run: uv run python tests/test_fasit.py
+      - run: uv run python tests/test_syntetisk.py

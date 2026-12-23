@@ -3,3 +3,4 @@ cache/
 pakket/
 __pycache__/
 *.pyc
+.testgrunnlag/
