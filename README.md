@@ -166,7 +166,9 @@ flowchart LR
 | `pakk_smaa.py` | Pakker en verden som én zip, eller i små deler, uten tap |
 | `rettelser/` | Egne rettelser fra GeoJSON |
 | `tests/` | Kjøres automatisk på GitHub |
-| [`IDEAS.md`](IDEAS.md) | Ideer til videre arbeid, med status |
+| [`IDEAS.md`](IDEAS.md) | Ideer til hva prosjektet kan bli |
+| [`ROADMAP.md`](ROADMAP.md) | Det som skal gjøres, i arbeidspakker |
+| [`CHANGELOG.md`](CHANGELOG.md) | Det som er gjort, etter versjon |
 
 ```bash
 pip install "numpy>=2" scipy pillow rasterio pyproj shapely nbtlib lz4 xxhash
