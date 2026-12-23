@@ -79,7 +79,7 @@ def warp_into(dst, src, src_tr, src_crs, g, how, nodata=np.nan):
         return
     tmp = np.full((r1 - r0, c1 - c0), np.nan, np.float32)
     reproject(
-        src.astype(np.float32),
+        src.astype(np.float32, copy=False),
         tmp,
         src_transform=src_tr,
         src_crs=src_crs,

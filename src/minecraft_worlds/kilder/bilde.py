@@ -31,7 +31,8 @@ def load_rgb(g, cache, kilde, ortho, near):
     b = transform_bounds(g.proj, kilde.projeksjon, *g.bounds, densify_pts=50)
     x0, x1 = int((b[0] + R) // ts), int((b[2] + R) // ts)
     y0, y1 = int((R - b[3]) // ts), int((R - b[1]) // ts)
-    mos = np.zeros((3, (y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), np.float32) * np.nan
+    mos = np.zeros((3, (y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), np.uint8)  # float32 ville tatt fire ganger så mye
+    mangler = np.ones((y1 - y0 + 1, x1 - x0 + 1), bool)
     jobs = [
         (x, y)
         for x in range(x0, x1 + 1)
@@ -52,10 +53,15 @@ def load_rgb(g, cache, kilde, ortho, near):
     with ThreadPoolExecutor(3) as ex:
         for (x, y), im in ex.map(one, jobs):
             mos[:, (y - y0) * 256 : (y - y0 + 1) * 256, (x - x0) * 256 : (x - x0 + 1) * 256] = im.transpose(2, 0, 1)
+            mangler[y - y0, x - x0] = False
     rgb = np.full((3,) + g.shape, np.nan, np.float32)
     tr = from_origin(x0 * ts - R, R - y0 * ts, ts / 256, ts / 256)
     for i in range(3):
-        warp_into(rgb[i], mos[i], tr, kilde.projeksjon, g, "bilinear")
+        farge = mos[i].astype(np.float32)
+        for rad, kol in np.argwhere(mangler) * 256:
+            farge[rad : rad + 256, kol : kol + 256] = np.nan
+        warp_into(rgb[i], farge, tr, kilde.projeksjon, g, "bilinear")
+    del mos, farge
     for f in ortho or []:
         with rasterio.open(f) as d:
             if not d.crs:
