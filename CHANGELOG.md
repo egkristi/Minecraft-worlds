@@ -1,0 +1,134 @@
+# Endringslogg
+
+Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelog](https://keepachangelog.com/no/1.1.0/). Det som skal gjøres, står i [ROADMAP.md](ROADMAP.md), og ideene bak i [IDEAS.md](IDEAS.md).
+
+**Versjonsnummer:** Første tall økes når verdenene ikke lenger passer sammen med eldre utgaver, for eksempel når koordinatene flyttes mye eller en ny verdenstype kommer til. Andre tall økes ved ny funksjonalitet, tredje ved feilretting. Versjonene til og med 2.1.0 er satt i ettertid og har ingen tagger i git.
+
+## [Ikke utgitt]
+
+### Endret
+
+- Ideer, planer og historikk er delt i `IDEAS.md`, `ROADMAP.md` og `CHANGELOG.md`.
+
+## [2.1.0] – 23. desember 2026
+
+Rognsund-verdenen ut til fylkesgrensen, med veier, virkelige båtruter og egen forside. **Koordinatene er flyttet siden 2.0.0**, så den gamle `Rognsund_1-4` må slettes før den nye pakkes ut.
+
+### Lagt til
+
+- Hele Loppa kommune, ut til Brynnilen og grensen mot Troms, og Altafjorden forbi Kåfjord. Verdenen er 27 648 × 27 136 blokker. ([152d573])
+- Veier, broer, stier, kaier, moloer, rullebaner, breer, myr, dyrket mark og store elver fra N50 og NVDB, og bygningstyper fra Matrikkelen. Naust, hytter, gammer, fjøs og kirker har egen utforming. ([8dd8f0d])
+- Rutebåter langs rutelinjene i N50: AltafjordXpressen, Skyssbåt Rognsund, VargsundXpressen, Øksfjord–Hasvik, Øksfjord–Bergsfjord, Loppa og kystskipet. De legger til ved kai, svinger gradvis og har lys. ([e3dd719])
+- Nise, sel og måker. Rein som går og beiter. ([e3dd719])
+- Side i reiseboka for midnattssol, mørketid, nordlys og uvær. ([e3dd719])
+- Kartet: søk på GPS og blokk, lenke til sted, filter, avstandsmåling, båtruter, vanlig kart og melding av feil som GeoJSON. ([01ee6cf])
+- Forside på nett med panorama, nedlasting, dyreliv og et terrengsnitt fra verdenen. ([c1d229b])
+- Kvalitetsrapport som måler høyder og kystlinje mot N50. ([eec2fb2])
+- Én vanlig zip per verden, lest tilbake og sammenlignet chunk for chunk. ([703c0a5])
+- Tester for pakking, båtruter, reisemål og bygningstyper. ([703c0a5])
+
+### Endret
+
+- Rognsund bygges i egen mappe og bytter plass med den forrige når alt er ferdig. Byggingen fortsetter bare når koden og kartutsnittet er de samme. ([152d573])
+- Små deler av modellene tegnes bare på kort avstand, og en oppdrettsmerd er 24 enheter i stedet for 60. ([e3dd719])
+- Byggemanifestet dekker alle kildefilene, ikke bare `bygg_oy.py`. Parameterne mangler fortsatt, se [AP-01](ROADMAP.md#ap-01-parameterne-inn-i-byggemanifestet). ([8dd8f0d])
+
+### Rettet
+
+- Reiseboka sendte deg til feil Kvalfjord, 55 km unna. Reisemål bruker nå Kartverkets stedsnummer, og byggingen stopper hvis et sted mangler. ([e3dd719])
+- Teleportering fra kartet til rein endte inne i fjellet. ([e3dd719])
+- Rettelser i GeoJSON kom ikke med i Rognsund-verdenen. ([152d573])
+- Kartet beholdt gammel teleportkommando når du byttet verden. ([01ee6cf])
+- Stedsnavn over 500 treff i ett område ble ikke hentet. ([8dd8f0d])
+- Antall trær i Rognsund var antall stammeblokker. ([152d573])
+- Reinen klatrer ikke i trærne, og båtrutene unngår stengte havnebasseng. ([e350a65])
+
+### Kjente mangler
+
+- Sjøbunnen har trappetrinn i øst, utenfor kanten der innlandet er kuttet bort. Se [AP-04](ROADMAP.md#ap-04-jevn-sjøbunn-mellom-byggerutene).
+- Stjernøya, Seiland og Sørøya som egne verdener er ikke bygget på nytt. Se [AP-05](ROADMAP.md#ap-05-de-tre-øyene-på-nytt).
+- Verdenen er prøvd i serverne for 1.21.1 og 26.4.1, men ikke i en vanlig klient. Se [AP-06](ROADMAP.md#ap-06-prøve-i-vanlig-klient).
+
+## [2.0.0] – 22. desember 2026
+
+Alle tre øyene i én verden.
+
+### Lagt til
+
+- Rognsund-verdenen: Stjernøya, Seiland og Sørøya med Rognsundet, Sørøysundet, Altafjorden og fastlandet rundt, bygget i ruter med felles terskler. ([9fb2f73])
+- Hvaler, båter, ørn, rein, oppdrettsanlegg og reisebok, uten mods. ([de0e57b])
+- Rognsund i det interaktive kartet, med panorama og ikon. ([b3ff3ad], [035b55b])
+- LZ4 i pakkene, som gir en tredel av plassen på disken, og færre deler. ([6ae690b], [35278fd])
+
+### Rettet
+
+- Ødelagte svar fra høydetjenesten oppdages og lagres ikke. ([47e31d7])
+
+## [1.1.0] – 22. desember 2026
+
+Sørøya, interaktivt kart og sju feilrettinger fra den første gjennomgangen.
+
+### Lagt til
+
+- Sørøya, med bånd av bergarter og mineralfunn. ([e7c5fbe])
+- Sammenhengende berg, lagdelte fjellvegger og ur under stupene. ([c9a3ffd])
+- Røde naust ved sjøen, egne farger for store bygg, og vinduer i 1:1. ([6a09585])
+- Egne rettelser fra GeoJSON. ([6f92ba1])
+- Byggemanifest i verdenen, og `gps.py` for å regne mellom GPS og Minecraft. ([45a606d])
+- Interaktivt kart med søk på norsk og samisk, og teleportkommando. ([9f0153c])
+- Støtte for å bygge store verdener i ruter. ([7647de6])
+- Pakking med 7z, som ga mye mindre nedlastinger. ([a6adb0c])
+- Raske tester og automatisk testing på GitHub. ([7b337d3])
+
+### Rettet
+
+- Snø forsvant i snørike utsnitt. ([81a37a3])
+- Små holmer falt ut av avstandsberegningen på store kart. ([bbe9059])
+- Hus fra OpenStreetMap ble erstattet av beregnede tak. ([0ef1b22])
+- Én kartlagt bekk slo av beregningen av alle de andre. ([b8203ca])
+- Et nytt bygg slettet en ferdig verden, og parallelle bygg ødela for hverandre. ([dd07949])
+- Gzip-pakkede chunker ble ødelagt av pakkeverktøyet. ([647ff46])
+
+## [1.0.0] – 22. desember 2026
+
+### Lagt til
+
+- Generator for norske øyer i 1:4, med terreng, trær, hus, vann, bekker, sjøbunn og stedsskilt fra åpne kartdata.
+- Stjernøya og Seiland. ([dbcf00f])
+
+[01ee6cf]: https://github.com/egkristi/Minecraft-worlds/commit/01ee6cf
+[035b55b]: https://github.com/egkristi/Minecraft-worlds/commit/035b55b
+[0ef1b22]: https://github.com/egkristi/Minecraft-worlds/commit/0ef1b22
+[152d573]: https://github.com/egkristi/Minecraft-worlds/commit/152d573
+[35278fd]: https://github.com/egkristi/Minecraft-worlds/commit/35278fd
+[45a606d]: https://github.com/egkristi/Minecraft-worlds/commit/45a606d
+[47e31d7]: https://github.com/egkristi/Minecraft-worlds/commit/47e31d7
+[647ff46]: https://github.com/egkristi/Minecraft-worlds/commit/647ff46
+[6a09585]: https://github.com/egkristi/Minecraft-worlds/commit/6a09585
+[6ae690b]: https://github.com/egkristi/Minecraft-worlds/commit/6ae690b
+[6f92ba1]: https://github.com/egkristi/Minecraft-worlds/commit/6f92ba1
+[703c0a5]: https://github.com/egkristi/Minecraft-worlds/commit/703c0a5
+[7647de6]: https://github.com/egkristi/Minecraft-worlds/commit/7647de6
+[7b337d3]: https://github.com/egkristi/Minecraft-worlds/commit/7b337d3
+[81a37a3]: https://github.com/egkristi/Minecraft-worlds/commit/81a37a3
+[8dd8f0d]: https://github.com/egkristi/Minecraft-worlds/commit/8dd8f0d
+[9f0153c]: https://github.com/egkristi/Minecraft-worlds/commit/9f0153c
+[9fb2f73]: https://github.com/egkristi/Minecraft-worlds/commit/9fb2f73
+[a6adb0c]: https://github.com/egkristi/Minecraft-worlds/commit/a6adb0c
+[b3ff3ad]: https://github.com/egkristi/Minecraft-worlds/commit/b3ff3ad
+[b8203ca]: https://github.com/egkristi/Minecraft-worlds/commit/b8203ca
+[bbe9059]: https://github.com/egkristi/Minecraft-worlds/commit/bbe9059
+[c1d229b]: https://github.com/egkristi/Minecraft-worlds/commit/c1d229b
+[c9a3ffd]: https://github.com/egkristi/Minecraft-worlds/commit/c9a3ffd
+[dbcf00f]: https://github.com/egkristi/Minecraft-worlds/commit/dbcf00f
+[dd07949]: https://github.com/egkristi/Minecraft-worlds/commit/dd07949
+[de0e57b]: https://github.com/egkristi/Minecraft-worlds/commit/de0e57b
+[e350a65]: https://github.com/egkristi/Minecraft-worlds/commit/e350a65
+[e3dd719]: https://github.com/egkristi/Minecraft-worlds/commit/e3dd719
+[e7c5fbe]: https://github.com/egkristi/Minecraft-worlds/commit/e7c5fbe
+[eec2fb2]: https://github.com/egkristi/Minecraft-worlds/commit/eec2fb2
+[Ikke utgitt]: https://github.com/egkristi/Minecraft-worlds/compare/4931c8d...main
+[2.1.0]: https://github.com/egkristi/Minecraft-worlds/compare/4aff302...4931c8d
+[2.0.0]: https://github.com/egkristi/Minecraft-worlds/compare/de0701d...4aff302
+[1.1.0]: https://github.com/egkristi/Minecraft-worlds/compare/dbcf00f...de0701d
+[1.0.0]: https://github.com/egkristi/Minecraft-worlds/tree/dbcf00f
