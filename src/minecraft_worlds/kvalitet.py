@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Måler en ferdig Rognsund-verden mot uavhengige kartdata og skriver docs/kvalitet.md.
 
     minecraft-worlds kontroller ut cache
@@ -5,29 +6,35 @@
 Høydepunktene og kystlinja i N50 er ikke brukt til å bygge verdenen, så de er en ekte kontroll.
 """
 
-import json, sys, time
+import json
+import sys
+import time
 from pathlib import Path
 
 import numpy as np
 from scipy import ndimage as ndi
 
-from . import bygg_oy as M, kartdata, samlet_verden as S
+from . import samlet as S
+from .kilder import geonorge
+from .kilder.cache import Cache
+from .motor.rutenett import Grid
+from .omrader import ROGNSUND
 
 
 def les(geo, G):
     """Høydepunkter (x, z, moh.) og kystpunkter (x, z) fra N50, i blokker."""
     from pyproj import Transformer
 
-    T = Transformer.from_crs("EPSG:25833", M.LOCAL, always_xy=True).transform
+    T = Transformer.from_crs("EPSG:25833", ROGNSUND.proj, always_xy=True).transform
     hp, ky = [], []
-    for k in S.KOMMUNER:
-        m = kartdata.hent(geo, "n50", k)
-        for _, e, g in kartdata.objekter(next(m.glob("*Hoyde*.gml")), {"Terrengpunkt", "TrigonometriskPunkt"}):
+    for k in ROGNSUND.kommuner:
+        m = geonorge.hent(geo, "n50", k)
+        for _, e, g in geonorge.objekter(next(m.glob("*Hoyde*.gml")), {"Terrengpunkt", "TrigonometriskPunkt"}):
             z = next((float(e[q]) for q in ("høyde", "hoyde") if q in e), None)
             p = next((q[1] for q in g if q[0] == "punkt"), None)
             if z is not None and p is not None:
                 hp.append((*(float(v) for v in G.cell(*T(p[0], p[1]))), z))
-        for _, _e, g in kartdata.objekter(next(m.glob("*Arealdekke*.gml")), {"Kystkontur"}):
+        for _, _e, g in geonorge.objekter(next(m.glob("*Arealdekke*.gml")), {"Kystkontur"}):
             for q in g:
                 if q[0] == "linje":
                     x, y = T(q[1][:, 0], q[1][:, 1])
@@ -37,17 +44,16 @@ def les(geo, G):
 
 def main(argv=None):
     ut, cache = (Path(v) for v in argv or sys.argv[1:])
-    M.ISLES["rognsund"] = S.VERDEN
-    M.use("rognsund")
+    rot = Cache(cache)
     W, H = round((S.X1 - S.X0) / S.S / 512) * 512, round((S.Y1 - S.Y0) / S.S / 512) * 512
-    G = M.Grid(S.X0, S.Y1, W, H, S.S)
+    G = Grid(S.X0, S.Y1, W, H, S.S, ROGNSUND.proj)
     tmp = ut / "_samlet"
     g, w = (np.load(tmp / f"o_{k}.npy", mmap_mode="r") for k in ("ground", "water"))
     d = json.loads((tmp / "kart.json").read_text(encoding="utf8"))
-    hp, ky = les(cache / "geonorge", G)
+    hp, ky = les(rot.under("geonorge"), G)
     r = []
     feil = []
-    P = S.plan(cache / "rognsund", cache / "geonorge")
+    P = S.plan(S.Finn(rot), rot.under("geonorge"))
     cg, taper, fin = P[0], P[4], P[6]
     inn = lambda a, m=8: a[(a[:, 0] > m) & (a[:, 1] > m) & (a[:, 0] < W - m) & (a[:, 1] < H - m)]
     c = lambda lag, a: lag[
@@ -58,7 +64,7 @@ def main(argv=None):
     hp = hp[(c(taper, hp) > 0.99) & (hp[:, 2] < 1000)]
     i, j = (hp[:, 1] // 2).astype(int), (hp[:, 0] // 2).astype(int)
     hoy = np.max([g[i + a, j + b] for a in (-1, 0, 1) for b in (-1, 0, 1)], axis=0)
-    av = (hoy - M.SEA) * G.s - hp[:, 2]
+    av = (hoy - ROGNSUND.hav) * G.s - hp[:, 2]
     paa = c(fin, hp) > 0
     for navn, m in (("Øyene, 1 m laserdata", paa), ("Fastlandet, grovere data", ~paa)):
         a = np.abs(av[m])
@@ -71,7 +77,7 @@ def main(argv=None):
         )
     ky = inn(ky)
     ky = ky[(c(taper, ky) > 0.99)][::3]
-    sjo = np.asarray(w) == M.SEA
+    sjo = np.asarray(w) == ROGNSUND.hav
     kant = sjo ^ ndi.binary_erosion(sjo)
     av = ndi.distance_transform_edt(~kant).astype(np.float32) * 2 * G.s
     a = av[(ky[:, 1] // 2).astype(int), (ky[:, 0] // 2).astype(int)]

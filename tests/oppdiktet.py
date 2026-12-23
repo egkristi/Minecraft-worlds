@@ -1,23 +1,23 @@
-"""Kjører generatoren mot falske karttjenester og kontrollerer den ferdige verdenen.
+# SPDX-License-Identifier: Apache-2.0
+"""En oppdiktet øy, og karttjenester som svarer med data om den.
 
-Øya her er oppdiktet: formen er kjent, så høydene er kjent. Veier, hus, vann og skog er også oppdiktet, i samme form som
-OpenStreetMap gir dem. Nettet er sperret.   python tests/test_syntetisk.py
+Formen er kjent, så høydene er kjent. Veier, hus, vann og skog er også oppdiktet, i samme form som OpenStreetMap gir dem.
 """
 
-import atexit, sys, io, json, shutil, struct, tempfile, zlib, urllib.parse
-from pathlib import Path
+import io
+import json
+import urllib.parse
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from minecraft_worlds import bygg_oy as M, fasit  # før numpy
-import uten_nett
 import numpy as np
+from PIL import Image
 from pyproj import Transformer
 from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
-from PIL import Image
 
-inv = Transformer.from_crs(M.LOCAL, "EPSG:4326", always_xy=True)
-fwd = lambda c: Transformer.from_crs(c, M.LOCAL, always_xy=True)
+from minecraft_worlds.omrader import STJERNOYA
+
+inv = Transformer.from_crs(STJERNOYA.proj, "EPSG:4326", always_xy=True)
+fwd = lambda c: Transformer.from_crs(c, STJERNOYA.proj, always_xy=True)
 
 
 def R(th):
@@ -52,7 +52,7 @@ def ll(x, y):
     return [dict(lon=float(a), lat=float(b)) for a, b in zip(np.atleast_1d(lo), np.atleast_1d(la))]
 
 
-calls, HUSK = [], {}
+HUSK = {}
 
 
 def firkant(x, y, b, h):
@@ -127,7 +127,9 @@ def osm():
 
 
 def http(u, data=None, *a, **k):
-    calls.append(u)
+    """Svarer som karttjenestene. Nedlastingen hos Geonorge er nede, så koden må klare seg med OpenStreetMap."""
+    if "nedlasting" in u:
+        raise RuntimeError("Geonorge er nede")
     if "interpreter" in u:
         return osm()
     if "stedsnavn" in u:
@@ -171,67 +173,3 @@ def http(u, data=None, *a, **k):
     elif "geonorge" in u and rx < 2:
         HUSK[k] = (X, Y, a)
     return tif(a, from_origin(b[0], b[3], rx, ry), q["crs"])
-
-
-M.http = http
-
-
-def solid(region, x, z):
-    """Høyeste terrengblokk i en søyle, pakket ut uavhengig av skrivekoden."""
-    import nbtlib
-
-    b = region.read_bytes()
-    i = ((z >> 4 & 31) * 32 + (x >> 4 & 31)) * 4
-    p = (struct.unpack(">I", b[i : i + 4])[0] >> 8) * 4096
-    n = struct.unpack(">I", b[p : p + 4])[0]
-    c = nbtlib.File.parse(io.BytesIO(zlib.decompress(b[p + 5 : p + 4 + n])))
-    best = -999
-    skip = {"air", "water", "short_grass", "fern", "birch_leaves", "birch_log", "oak_sign"}
-    for s in c["sections"]:
-        P = [str(q["Name"])[10:] for q in s["block_states"]["palette"]]
-        bits = max(4, (len(P) - 1).bit_length())
-        per = 64 // bits
-        D = s["block_states"].get("data")
-        for y in range(16):
-            k = y * 256 + (z & 15) * 16 + (x & 15)
-            v = P[0] if D is None else P[int(D[k // per]) % (1 << 64) >> k % per * bits & (1 << bits) - 1]
-            if v not in skip:
-                best = max(best, int(s["Y"]) * 16 + y)
-    return best
-
-
-NY = "--ny-fasit" in sys.argv
-
-
-def main():
-    aapne = uten_nett.sperr()
-    tmp = Path(tempfile.mkdtemp())
-    atexit.register(shutil.rmtree, tmp, ignore_errors=True)
-    G = []
-    init = M.Grid.__init__  # uten nett svarer ikke Geonorge, og koden bruker OpenStreetMap
-    M.Grid.__init__ = lambda self, *a: (init(self, *a), G.append(self))[0]
-    M.main(["stjernoya", "--ut", str(tmp / "ut"), "--cache", str(tmp / "cache"), "--prosesser", "2"])
-    g = G[-1]
-    aapne()
-    rng = np.random.default_rng(1)
-    err = []
-    while len(err) < 150:
-        x, z = int(rng.integers(g.W)), int(rng.integers(g.H))
-        h = float(height(g.w + (x + 0.5) * g.s, g.n - (z + 0.5) * g.s))
-        if h > 5:
-            err.append(solid(tmp / f"ut/Stjernoya_1-4/region/r.{x >> 9}.{z >> 9}.mca", x, z) - M.SEA - h / g.s)
-    e = np.abs(err)
-    print(f"høydeavvik i blokker: median {np.median(e):.2f}, 95 % {np.percentile(e, 95):.2f}, maks {e.max():.2f}")
-    assert np.percentile(e, 95) <= 1.0, "terrenget treffer ikke fasiten"
-    verden, f = tmp / "ut/Stjernoya_1-4", Path(__file__).parent / "fasit/syntetisk.json.gz"
-    if NY:
-        fasit.skriv(fasit.avtrykk(verden), f)
-        print("Ny fasit:", f)
-        return
-    ulike = fasit.forskjeller(fasit.les(f), fasit.avtrykk(verden))
-    print(fasit.rapport(verden, ulike))
-    assert not ulike
-
-
-if __name__ == "__main__":
-    main()

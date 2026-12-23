@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Henter det frosne testgrunnlaget fra GitHub-utgivelsen én gang, og kontrollerer sjekksummen.
 
     python tests/testgrunnlag.py          henter alt til .testgrunnlag/
@@ -6,7 +7,13 @@ Filene er beskrevet i tests/data/testgrunnlag.json. Ingen kartkilde blir spurt. 
 .testgrunnlag/ som data.zip og verdener.zip. Sjekksummen kontrolleres uansett.
 """
 
-import hashlib, json, os, shutil, sys, urllib.error, urllib.request, zipfile
+import hashlib
+import json
+import os
+import shutil
+import urllib.error
+import urllib.request
+import zipfile
 from pathlib import Path
 
 HER = Path(__file__).resolve().parent
@@ -17,8 +24,8 @@ class Mangler(Exception):
     """Utgivelsen med testgrunnlaget finnes ikke."""
 
 
-def hent(navn):
-    """Mappen med det utpakkede arkivet."""
+def hent(navn, frosset=False):
+    """Mappen med det utpakkede arkivet. frosset: bruk bare det som er hentet før."""
     d = json.loads((HER / "data/testgrunnlag.json").read_text(encoding="utf8"))
     q = d["filer"][navn]
     ut = MAPPE / f"{navn}-{q['sha256'][:12]}"
@@ -26,6 +33,8 @@ def hent(navn):
         return ut
     MAPPE.mkdir(parents=True, exist_ok=True)
     arkiv = MAPPE / f"{navn}.zip"
+    if frosset and not arkiv.exists():
+        raise Mangler(f"{q['fil']} er ikke hentet. Kjør python tests/testgrunnlag.py")
     if not arkiv.exists() or hashlib.sha256(arkiv.read_bytes()).hexdigest() != q["sha256"]:
         try:
             with urllib.request.urlopen(f"{d['adresse']}/{q['fil']}", timeout=300) as r:

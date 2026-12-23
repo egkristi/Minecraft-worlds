@@ -1,10 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
 """Båtruter i Rognsund-verdenen, langs rutelinjene i Kartverkets N50.
 
 En rute er en tidsplan: rette biter med start, retning og fart. Båten legger til ved hver kai, svinger gradvis og holder
 til høyre, så to båter kan møtes. Hele turen fram og tilbake er én runde. Linjene justeres til dypt vann i verdenen.
 """
 
-import heapq, math
+import heapq
+import math
 from collections import defaultdict
 
 import numpy as np

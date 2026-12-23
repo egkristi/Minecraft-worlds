@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Sperrer nettet i testene. Et forsøk på å koble til noe er en feil i testen, ikke en grunn til å vente på svar."""
 
 import socket

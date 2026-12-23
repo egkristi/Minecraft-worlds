@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Fasit: et avtrykk av innholdet i en verden, og hva som er annerledes i en annen.
 
     minecraft-worlds fasit lag ut/Stjernoya_1-4 fasit.json.gz                   lager fasiten
@@ -10,10 +11,15 @@ Med `lag --kort` lagres ett avtrykk per regionfil. Fasiten for en stor verden bl
 Filene på disken har tidsstempler og er aldri like. Derfor sammenlignes det utpakkede innholdet i hver chunk.
 """
 
-import argparse, gzip, hashlib, json, struct, sys
+import argparse
+import gzip
+import hashlib
+import json
+import struct
+import sys
 from pathlib import Path
 
-from . import pakk_smaa
+from . import pakking
 
 SKJEMA = 1
 TEGN = 6  # heksadesimale tegn per chunk: én av 16 millioner endringer slipper gjennom
@@ -52,7 +58,7 @@ def avtrykk(verden):
         if n.startswith("_"):
             continue  # arbeidsmapper
         if p.suffix == ".mca":
-            ut["chunker"][n] = {i: _hash(d, TEGN) for i, d in pakk_smaa.chunker(p).items()}
+            ut["chunker"][n] = {i: _hash(d, TEGN) for i, d in pakking.chunker(p).items()}
         else:
             ut["filer"][n] = _hash(_fil(p))
     if not ut["chunker"]:
@@ -196,7 +202,7 @@ def blokkforskjeller(verden_a, verden_b, hvor=None, maks=20):
     def hent(v, f):
         if (v, f) not in filer:
             filer.clear() if len(filer) > 3 else None
-            filer[v, f] = pakk_smaa.chunker(v / f) if (v / f).exists() else {}
+            filer[v, f] = pakking.chunker(v / f) if (v / f).exists() else {}
         return filer[v, f]
 
     for f, i, _ in hvor:
@@ -219,7 +225,7 @@ def rapport(verden, ulike, mot=None, maks=10):
     """Teksten som skrives ut når noe er annerledes."""
     if not ulike:
         return "Lik fasiten."
-    from . import gps
+    from .kart import gps
 
     v = Path(verden)
     G = gps.Verden(v) if (v / "verden.json").exists() else None
@@ -229,7 +235,7 @@ def rapport(verden, ulike, mot=None, maks=10):
     for f, i, hva in ch[:maks]:
         rx, rz = region(f)
         x, z = (rx * 32 + i % 32) * 16, (rz * 32 + i // 32) * 16
-        g = "%.5f, %.5f" % G.til_gps(x + 8, z + 8) if G else ""
+        g = "{:.5f}, {:.5f}".format(*G.til_gps(x + 8, z + 8)) if G else ""
         L.append(f"  {hva}: {f}, x {x}..{x + 15}, z {z}..{z + 15}" + (f" (ved {g})" if g else ""))
     if len(ch) > maks:
         L.append(f"  … og {len(ch) - maks} chunker til")

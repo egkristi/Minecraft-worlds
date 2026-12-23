@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Kommandoen minecraft-worlds.
 
 minecraft-worlds bygg stjernoya        bygger en verden
@@ -12,10 +13,10 @@ import importlib
 import sys
 
 DELER = {
-    "bygg": ("bygg_oy", "bygger en verden"),
-    "kart": ("lag_kart", "lager data til kartet på nett"),
-    "gps": ("gps", "regner mellom GPS og Minecraft"),
-    "pakk": ("pakk_smaa", "lager zip-filen"),
+    "bygg": ("oy", "bygger en verden"),
+    "kart": ("kart.nettkart", "lager data til kartet på nett"),
+    "gps": ("kart.gps", "regner mellom GPS og Minecraft"),
+    "pakk": ("pakking", "lager zip-filen"),
     "kontroller": ("kvalitet", "måler Rognsund mot N50"),
     "fasit": ("fasit", "lager eller kontrollerer et avtrykk av en verden"),
 }
@@ -34,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if hjelp else 2
     modul = DELER[argv[0]][0]
     if argv[:2] == ["bygg", "rognsund"]:
-        modul, argv = "samlet_verden", argv[1:]
+        modul, argv = "samlet", argv[1:]
     return importlib.import_module(f"minecraft_worlds.{modul}").main(argv[1:]) or 0
 
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Pakker en ferdig verden, enten som én vanlig zip eller i små deler for tjenester med lav filgrense.
 
     minecraft-worlds pakk ut/Rognsund_1-4 pakket/ --en      -> pakket/Rognsund_1-4.zip, som alle maskiner kan åpne
@@ -13,7 +14,13 @@ naboer ligner på hverandre. Spillet leser formatet direkte og pakker chunkene i
 Alle delene pakkes ut i samme mappe (saves). Hver del er et gyldig arkiv for seg.
 """
 
-import gzip, struct, subprocess, sys, tempfile, zlib, zipfile
+import gzip
+import struct
+import subprocess
+import sys
+import tempfile
+import zipfile
+import zlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -75,7 +82,8 @@ def slank(d):
 
 def lz4blokk(d):
     """Samme rammeformat som Minecraft bruker (LZ4BlockOutputStream i lz4-java)."""
-    import lz4.block, xxhash
+    import lz4.block
+    import xxhash
 
     ut = b""
     for i in range(0, len(d), 65536):

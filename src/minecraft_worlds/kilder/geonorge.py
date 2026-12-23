@@ -1,16 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
 """Offisielle kartdata fra Geonorge: N50 Kartdata, NVDB Vegnett Pluss og Matrikkelens bygningspunkter, som GML per kommune.
 
 Gir veier, broer, stier, kaier, moloer, breer, myr, dyrket mark, store elver, bygningstyper og båtruter til generatoren.
 Alt er åpne data fra Kartverket (CC BY 4.0) og lastes ned én gang.
 
-    python kartdata.py cache/geonorge 5601 5614
+    python -m minecraft_worlds.kilder.geonorge cache/geonorge 5601 5614
 """
 
-import io, json, pickle, sys, time, urllib.request, zipfile
+import io
+import json
+import pickle
+import sys
+import time
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 import numpy as np
+
+from .cache import Cache
 
 API = "https://nedlasting.geonorge.no/api"
 SETT = {
@@ -20,23 +28,18 @@ SETT = {
 }
 
 
-def _json(url, d=None):
-    q = urllib.request.Request(
-        url,
-        data=json.dumps(d).encode() if d else None,
-        headers={"Content-Type": "application/json", "Accept": "application/json"},
-    )
-    with urllib.request.urlopen(q, timeout=120) as r:
-        return json.load(r)
+def _json(cache, url, d=None):
+    hoder = {"Content-Type": "application/json", "Accept": "application/json"}
+    return json.loads(cache.http(url, json.dumps(d).encode() if d else None, 120, 1, hoder))
 
 
 def hent(cache, sett, kommune, epsg="25833"):
     """Mappe med GML-filene for ett datasett i én kommune. Lastes ned én gang."""
-    m = Path(cache) / f"{sett}_{kommune}"
+    m = cache.mappe / f"{sett}_{kommune}"
     if (m / "ferdig").exists():
         return m
     u = SETT[sett]
-    omr = next((a for a in _json(f"{API}/codelists/area/{u}") if a["code"] == kommune), None)
+    omr = next((a for a in _json(cache, f"{API}/codelists/area/{u}") if a["code"] == kommune), None)
     if not omr:
         raise RuntimeError(f"{sett} finnes ikke for kommune {kommune}")
     f = [
@@ -58,17 +61,15 @@ def hent(cache, sett, kommune, epsg="25833"):
             }
         ],
     }
-    o = _json(f"{API}/order", best)
+    o = _json(cache, f"{API}/order", best)
     for _ in range(60):
         if all(x.get("status") == "ReadyForDownload" for x in o["files"]):
             break
         time.sleep(5)
-        o = _json(f"{API}/order/{o['referenceNumber']}")
+        o = _json(cache, f"{API}/order/{o['referenceNumber']}")
     m.mkdir(parents=True, exist_ok=True)
     for x in o["files"]:
-        with urllib.request.urlopen(x["downloadUrl"], timeout=600) as r:
-            b = r.read()
-        with zipfile.ZipFile(io.BytesIO(b)) as z:
+        with zipfile.ZipFile(io.BytesIO(cache.http(x["downloadUrl"], timeout=600))) as z:
             for n in z.namelist():
                 if n.lower().endswith((".gml", ".xsd")):
                     (m / Path(n).name).write_bytes(z.read(n))
@@ -85,11 +86,13 @@ def omrade(cache, slag, nr):
     """Grensen for en kommune eller et fylke (lengde/breddegrad)."""
     from shapely.geometry import shape
 
-    f = Path(cache) / f"grense_{slag}_{nr}.json"
+    f = cache.mappe / f"grense_{slag}_{nr}.json"
     if not f.exists():
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(
-            json.dumps(_json(f"https://ws.geonorge.no/kommuneinfo/v1/{slag}/{nr}/omrade?utkoordsys=4258")["omrade"])
+            json.dumps(
+                _json(cache, f"https://ws.geonorge.no/kommuneinfo/v1/{slag}/{nr}/omrade?utkoordsys=4258")["omrade"]
+            )
         )
     return shape(json.loads(f.read_text())).buffer(0)
 
@@ -205,15 +208,16 @@ def _les(cache, kommuner, til):
 
 
 class Kart:
-    """Kartdata i lokale meter. felt() gir det som ligger i ett rutenett, i samme form som bygg_oy.Osm."""
+    """Kartdata i lokale meter. felt() gir det som ligger i ett rutenett, på samme form som motor.kartlag.Kartlag."""
 
     def __init__(self, cache, kommuner, proj):
-        from pyproj import Transformer
-        from shapely import STRtree
         import hashlib
 
+        from pyproj import Transformer
+        from shapely import STRtree
+
         kode = hashlib.sha256(Path(__file__).read_bytes() + repr((sorted(kommuner), proj)).encode()).hexdigest()[:12]
-        f = Path(cache) / f"kart_{kode}.pkl"
+        f = cache.mappe / f"kart_{kode}.pkl"
         if not f.exists():
             T = Transformer.from_crs("EPSG:25833", proj, always_xy=True)
             d = _les(cache, kommuner, T.transform)
@@ -294,7 +298,7 @@ if __name__ == "__main__":
     for k in sys.argv[2:]:
         for s in SETT:
             try:
-                m = hent(sys.argv[1], s, k)
+                m = hent(Cache(sys.argv[1]), s, k)
                 print(m, sum(f.stat().st_size for f in m.glob("*.gml")) // 1000, "kB")
             except Exception as e:
                 print("FEIL", s, k, e)

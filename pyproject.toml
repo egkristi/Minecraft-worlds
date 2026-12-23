@@ -26,6 +26,7 @@ dev = [
     "xxhash>=3.5",
     "ruff>=0.14",
     "pytest>=8.4",
+    "mypy>=1.18",
 ]
 
 [build-system]
@@ -38,3 +39,38 @@ packages = ["src/minecraft_worlds"]
 [tool.ruff]
 line-length = 120
 src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B", "I", "UP", "W"]
+ignore = [
+    "B023",                                   # funksjoner laget i en løkke brukes med en gang
+    "B905",                                   # zip uten strict
+    "E401",                                   # flere moduler på én linje er stilen her
+    "E731",                                   # korte lambdaer med navn
+    "E741",                                   # l er en linje i kartdata
+]
+
+[tool.ruff.lint.isort]
+force-single-line = false
+combine-as-imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.4"
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = ["--import-mode=importlib", "--strict-markers", "-m", "not nett", "-ra"]
+markers = [
+    "nett: spør en ekte karttjeneste. Kjøres bare når du ber om det, med -m nett",
+    "treg: tar flere minutter. Hopp over med -m 'not nett and not treg'",
+]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::PendingDeprecationWarning"]
+
+[tool.mypy]
+files = ["src"]
+python_version = "3.12"
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["rasterio.*", "scipy.*", "shapely.*", "pyproj.*", "lz4.*", "xxhash.*"]
+ignore_missing_imports = true

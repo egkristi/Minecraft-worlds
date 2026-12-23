@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Minecraft-verdener av åpne norske kartdata."""
 
 import os

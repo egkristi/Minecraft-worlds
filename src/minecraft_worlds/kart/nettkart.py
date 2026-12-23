@@ -1,14 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
 """Lager data til det interaktive kartet i docs/ for en ferdig verden.
 
 minecraft-worlds kart stjernoya ut/Stjernoya_1-4_kart.png cache
 """
 
-import json, math, sys
+import json
+import math
+import sys
 from pathlib import Path
 
 import numpy as np
 
-from . import bygg_oy as M
+from ..kilder import hoyde, stedsnavn
+from ..kilder.cache import Cache
+from ..motor.rutenett import Grid, main_island, til_lokal
+from ..motor.terreng import overview
+from ..omrader import OYER
 
 VIS = {
     "By": 1,
@@ -35,16 +42,15 @@ VIS = {
 }
 
 
-def grid_for(oy, cache, s=4.0, margin=1200):
-    """Samme rutenett som bygg_oy.py velger for hele øya."""
-    M.use(oy)
-    T = M.to_local()
-    w, s_, e, n = M.SEARCH
+def grid_for(omr, cache, s=4.0, margin=1200):
+    """Samme rutenett som oy.py velger for hele øya."""
+    T = til_lokal(omr.proj)
+    w, s_, e, n = omr.boks
     xs, ys = T.transform([w, e, w, e], [s_, s_, n, n])
     c = 50.0
-    cg = M.Grid(min(xs), max(ys), int((max(xs) - min(xs)) / c), int((max(ys) - min(ys)) / c), c)
-    dem = M.overview(cg, cache)
-    z, x = np.nonzero(M.main_island(dem > 0.3, cg))
+    cg = Grid(min(xs), max(ys), int((max(xs) - min(xs)) / c), int((max(ys) - min(ys)) / c), c, omr.proj)
+    dem = overview(cg, lambda kind, q, res: hoyde.wcs_tile(cache, kind, q, res), hoyde.CRS)
+    z, x = np.nonzero(main_island(dem > 0.3, cg, omr.punkt))
     b = (
         cg.w + x.min() * c - margin,
         cg.n - (z.max() + 1) * c - margin,
@@ -52,13 +58,13 @@ def grid_for(oy, cache, s=4.0, margin=1200):
         cg.n - z.min() * c + margin,
     )
     W, H = (math.ceil((b[2] - b[0]) / s / 512) * 512, math.ceil((b[3] - b[1]) / s / 512) * 512)
-    return M.Grid((b[0] + b[2]) / 2 - W * s / 2, (b[1] + b[3]) / 2 + H * s / 2, W, H, s), cg, dem
+    return Grid((b[0] + b[2]) / 2 - W * s / 2, (b[1] + b[3]) / 2 + H * s / 2, W, H, s, omr.proj), cg, dem
 
 
 def skriv(
-    oy, g, cg, dem, names, bilde, ut=Path(__file__).parents[2] / "docs/kart", tillegg=None, ruter=None, bakke=None
+    oy, omr, g, cg, dem, names, bilde, ut=Path(__file__).parents[3] / "docs/kart", tillegg=None, ruter=None, bakke=None
 ):
-    """bakke: høydelagene i halv oppløsning fra samlet_verden.py. Da lander teleporteringen rett over den virkelige bakken."""
+    """bakke: høydelagene i halv oppløsning fra samlet.py. Da lander teleporteringen rett over den virkelige bakken."""
     from PIL import Image
 
     Image.MAX_IMAGE_PIXELS = None
@@ -73,19 +79,19 @@ def skriv(
             continue
         i, j = (int(q) for q in cg.cell(x, y))
         h = float(dem[max(0, j - 2) : j + 3, max(0, i - 2) : i + 3].max())
-        ty = min(318, round(M.SEA + h / g.s) + 10)
+        ty = min(318, round(omr.hav + h / g.s) + 10)
         if bakke is not None:
             a, b = cz // 2, cx // 2
-            ty = min(318, max(int(bakke["ground"][max(0, a - 3) : a + 4, max(0, b - 3) : b + 4].max()), M.SEA) + 7)
+            ty = min(318, max(int(bakke["ground"][max(0, a - 3) : a + 4, max(0, b - 3) : b + 4].max()), omr.hav) + 7)
         navn.append([t["name"], t["sami"] if t["sami"] != t["name"] else "", t["kind"], cx, ty, cz, v, t.get("id", 0)])
     navn.sort(key=lambda q: (q[6], q[0]))
     d = dict(
-        navn=M.ISLE["navn"],
+        navn=omr.navn,
         bredde=g.W,
         hoyde=g.H,
         nv=[g.w, g.n],
         s=g.s,
-        proj=M.LOCAL,
+        proj=g.proj,
         steder=navn,
         liv=tillegg or [],
         ruter=ruter or [],
@@ -96,9 +102,9 @@ def skriv(
 
 def main(argv=None):
     oy, bilde, cache = argv or sys.argv[1:]
-    cache = Path(cache) / oy
-    g, cg, dem = grid_for(oy, cache)
-    skriv(oy, g, cg, dem, M.fetch_names(g, cache), bilde)
+    cache = Cache(cache).under(oy)
+    g, cg, dem = grid_for(OYER[oy], cache)
+    skriv(oy, OYER[oy], g, cg, dem, stedsnavn.fetch_names(g, cache), bilde)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
 """Regner mellom GPS-koordinater og Minecraft-koordinater.
 
 uv run minecraft-worlds gps ut/Stjernoya_1-4 70.3415 22.8356        -> blokk og /tp-kommando
 uv run minecraft-worlds gps ut/Stjernoya_1-4 --blokk 5079 1818      -> breddegrad og lengdegrad
 """
 
-import argparse, json
+import argparse
+import json
 from pathlib import Path
 
 
@@ -38,7 +40,7 @@ def main(argv=None):
     q = ap.parse_args(argv)
     v = Verden(q.verden)
     if q.blokk:
-        print("%.6f, %.6f" % v.til_gps(q.a, q.b))
+        print("{:.6f}, {:.6f}".format(*v.til_gps(q.a, q.b)))
     else:
         x, z = v.til_blokk(q.a, q.b)
         W, H = v.d["storrelse"]

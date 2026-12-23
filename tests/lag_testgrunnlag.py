@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Lager det frosne testgrunnlaget: kartdata for et lite område ved Pollen, klippet ut av en vanlig cache.
 
     python tests/lag_testgrunnlag.py cache testgrunnlag.zip
@@ -6,14 +7,20 @@ Resultatet har samme oppbygning som cachen, så generatoren leser det uten å vi
 satt til null eller tatt bort. Lages sjelden: når den endres, må fasiten for Pollen lages på nytt, og endringen forklares.
 """
 
-import hashlib, json, re, sys, tempfile, zipfile
+import hashlib
+import json
+import re
+import sys
+import tempfile
+import zipfile
 from pathlib import Path
 
 import numpy as np
 import rasterio
 from pyproj import Transformer
 
-from minecraft_worlds import bygg_oy as M
+from minecraft_worlds import oy
+from minecraft_worlds.kilder.cache import Cache
 
 OY, KOMMUNE, LAT, LON, RADIUS, HALV = (
     "stjernoya",
@@ -104,22 +111,12 @@ def klipp_gml(kilde, ut, r):
 
 
 def filer_i_bruk(cache, *utsnitt):
-    """Kjører vanlige bygg og noterer hvilke filer de leser."""
-    brukt, ekte = set(), M.cached
-
-    def noter(sti, fn, check=None):
-        p = ekte(sti, fn, check)
-        brukt.add(Path(p))
-        return p
-
-    M.cached = noter
-    try:
-        for arg in utsnitt:
-            with tempfile.TemporaryDirectory() as t:
-                M.main([OY, *arg, "--cache", str(cache), "--ut", t])
-    finally:
-        M.cached = ekte
-    return brukt
+    """Kjører vanlige bygg og sier hvilke filer de leste."""
+    rot = Cache(cache)
+    for arg in utsnitt:
+        with tempfile.TemporaryDirectory() as t:
+            oy.bygg(oy.argumenter().parse_args([OY, *arg, "--ut", t]), rot)
+    return rot.brukt
 
 
 def main():
