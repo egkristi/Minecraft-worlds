@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Felles for alle testene: nettet er sperret, og numpy regner likt på alle maskiner."""
 
+import minecraft_worlds  # noqa: F401  først av alt, for den bestemmer hvordan numpy regner. Se __init__.py
+
+# isort: split
 import shutil
 from datetime import timedelta
 from pathlib import Path
@@ -8,7 +11,6 @@ from pathlib import Path
 import pytest
 
 import karttjener
-import minecraft_worlds  # noqa: F401  må komme før numpy, se __init__.py
 import provested
 import testgrunnlag
 import uten_nett

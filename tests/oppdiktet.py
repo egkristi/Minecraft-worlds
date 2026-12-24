@@ -9,6 +9,7 @@ import json
 import struct
 import urllib.parse
 import zlib
+from functools import lru_cache
 
 import nbtlib
 import numpy as np
@@ -54,9 +55,6 @@ def tif(a, tr, crs):
 def ll(x, y):
     lo, la = inv.transform(x, y)
     return [dict(lon=float(a), lat=float(b)) for a, b in zip(np.atleast_1d(lo), np.atleast_1d(la))]
-
-
-HUSK = {}
 
 
 def firkant(x, y, b, h):
@@ -130,6 +128,13 @@ def osm():
     return json.dumps(dict(elements=E)).encode()
 
 
+@lru_cache(maxsize=3)  # samme rute spørres det etter to ganger, først terrenget og så overflaten
+def terreng(b, w, h, rx, ry, crs, land):
+    """(x, y, høyde) for punktene i en boks. Uten land er det dybder."""
+    X, Y = fwd(crs).transform(*np.meshgrid(b[0] + (np.arange(w) + 0.5) * rx, b[3] - (np.arange(h) + 0.5) * ry))
+    return X, Y, height(X, Y) if land else np.where(rr(X, Y) < 1, 50, -np.clip((rr(X, Y) - 1) * 2500, 5, 460))
+
+
 def http(u, data=None, *a, **k):
     """Svarer som karttjenestene. Nedlastingen hos Geonorge er nede, så koden må klare seg med OpenStreetMap."""
     if "nedlasting" in u:
@@ -167,15 +172,9 @@ def http(u, data=None, *a, **k):
     else:
         rx = ry = 1 / 960
         w, h = int((b[2] - b[0]) / rx), int((b[3] - b[1]) / ry)
-    k = (tuple(b), w)
-    X, Y, a = HUSK.pop(k, (None,) * 3)  # samme rute spørres det etter to ganger, først terrenget og så overflaten
-    if a is None:
-        X, Y = fwd(q["crs"]).transform(*np.meshgrid(b[0] + (np.arange(w) + 0.5) * rx, b[3] - (np.arange(h) + 0.5) * ry))
-        a = height(X, Y) if "geonorge" in u else np.where(rr(X, Y) < 1, 50, -np.clip((rr(X, Y) - 1) * 2500, 5, 460))
+    X, Y, a = terreng(tuple(b), w, h, rx, ry, q["crs"], "geonorge" in u)
     if "dom" in u:
         a = a + over(X, Y, a)
-    elif "geonorge" in u and rx < 2:
-        HUSK[k] = (X, Y, a)
     return tif(a, from_origin(b[0], b[3], rx, ry), q["crs"])
 
 

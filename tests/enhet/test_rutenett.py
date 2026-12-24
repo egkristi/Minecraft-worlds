@@ -9,6 +9,13 @@ from minecraft_worlds.motor.rutenett import Grid, dist_to, stoy
 from oppdiktet import STED
 
 
+def test_numpy_regner_som_naar_en_verden_bygges():
+    """Lastes numpy før minecraft_worlds, bruker den prosessorens egne instruksjoner, og noen få blokker blir ulike."""
+    from numpy._core._multiarray_umath import __cpu_features__
+
+    assert not [n for n in ("X86_V3", "X86_V4") if __cpu_features__.get(n)]
+
+
 def test_gps_fram_og_tilbake(tmp_path, oppsett):
     g = Grid(-14336, 10240, 7168, 5120, 4.0, STED.proj)
     d = tmp_path
