@@ -5,7 +5,7 @@ import argparse
 from collections.abc import Callable
 from pathlib import Path
 
-from .kilder.cache import Nett
+from .kilder.nett import Nett
 from .konfigurasjon import Oppsett, les_oppsett
 
 # argument -> (nøkkel i konfigurasjonen, type, hjelp)

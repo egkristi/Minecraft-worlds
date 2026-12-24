@@ -66,5 +66,15 @@ def test_utsnitt_bygges(navn, tmp_path):
     assert all(y < 0 for y in ute), "land utenfor grensen er med"
 
 
+def test_utsnitt_fra_kommandolinjen_starter_midt_i(tmp_path):
+    """--utsnitt gir en liten bit av en øy, og spilleren starter der."""
+    punkt = f"{LAT},{LON},400"
+    a = bygging.argumenter().parse_args(["stjernoya", "--utsnitt", punkt, "--ut", str(tmp_path / "ut")])
+    verden, g = enkel.bygg(a, oppsett_fra(a, "stjernoya"), Cache(tmp_path / "cache", http))
+    m = json.loads((verden / "verden.json").read_text("utf8"))
+    x, _, z = m["start"]
+    assert (g.W, g.H) == (512, 512) and abs(x - 256) < 20 and abs(z - 256) < 20
+
+
 def _grader(g, x, y):
     return til_lokal(g.proj).transform(x, y, direction="INVERSE")

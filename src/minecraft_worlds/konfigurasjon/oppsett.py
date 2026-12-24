@@ -61,6 +61,8 @@ class Kilde:
     datasett: str = ""
     projeksjon: str = ""
     cachenavn: str = ""
+    kontroller_etter_dager: int | None = None  # None når dataene aldri endres
+    hovedfeed: str = ""
     oversettelse: str = ""
     akser: tuple[str, ...] = ()
     filer: tuple[str, ...] = ()

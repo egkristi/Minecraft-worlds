@@ -23,7 +23,6 @@ class Kildevalg:
         self.brukt = {} if brukt is None else brukt  # kilde -> lagene den ga
         self.register = o.kilder
         tillatt = {*o["lisenser.tillatt"], EGEN}
-        felles, verden = rot.under("geonorge"), rot.under(o.verden)
         self.objekter: dict[str, Any] = {}
         self.lag: dict[str, list[str]] = {}
         for lag, navn in o["lag"].items():
@@ -46,7 +45,7 @@ class Kildevalg:
                         f"verdenen. Er det i orden, legg {k.lisens} til i lisenser.tillatt i verden.yaml, eller bruk --tillat-lisens."
                     )
                 if n not in self.objekter:
-                    self.objekter[n] = slag(k, felles if slag.FELLES else verden)
+                    self.objekter[n] = slag(k, rot.for_kilde(k))
             self.lag[lag] = list(navn)
         for lag, krav in LAG.items():
             if krav.pakrevd and not self.lag.get(lag):

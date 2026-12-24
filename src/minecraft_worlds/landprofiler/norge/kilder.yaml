@@ -18,7 +18,7 @@ lag:                                # den første kilden som dekker stedet, bruk
   grenser: [grenser]
   oppdrett: [akvakultur]
 
-kilder:
+kilder:                             # kontroller_etter_dager: så ofte spør hent om dataene er endret
   nhm_dtm:
     beskrivelse: Nasjonal høydemodell, terreng
     protokoll: wcs_1_0
@@ -27,6 +27,7 @@ kilder:
     projeksjon: "EPSG:25833"
     gjelder: {vest: -2.0, sor: 57.28, ost: 33.33, nord: 72.10}
     cachenavn: dtm
+    kontroller_etter_dager: 365
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -38,6 +39,7 @@ kilder:
     projeksjon: "EPSG:25833"
     gjelder: {vest: -2.0, sor: 57.28, ost: 33.33, nord: 72.10}
     cachenavn: dom
+    kontroller_etter_dager: 365
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -49,6 +51,8 @@ kilder:
     projeksjon: "EPSG:25833"
     oversettelse: n50.yaml
     cachenavn: n50
+    hovedfeed: https://nedlasting.geonorge.no/geonorge/Tjenestefeed.xml
+    kontroller_etter_dager: 30
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -60,6 +64,8 @@ kilder:
     projeksjon: "EPSG:25833"
     oversettelse: turruter.yaml
     cachenavn: turruter
+    hovedfeed: https://nedlasting.geonorge.no/geonorge/Tjenestefeed.xml
+    kontroller_etter_dager: 30
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -71,6 +77,8 @@ kilder:
     projeksjon: "EPSG:25833"
     oversettelse: vegnett.yaml
     cachenavn: veg
+    hovedfeed: https://nedlasting.geonorge.no/geonorge/Tjenestefeed.xml
+    kontroller_etter_dager: 30
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -82,6 +90,8 @@ kilder:
     projeksjon: "EPSG:25833"
     oversettelse: bygningspunkt.yaml
     cachenavn: bygg
+    hovedfeed: https://nedlasting.geonorge.no/geonorge/Tjenestefeed.xml
+    kontroller_etter_dager: 30
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -89,6 +99,7 @@ kilder:
     beskrivelse: Grensene for kommuner og fylker
     protokoll: kommuneinfo
     tjener: https://api.kartverket.no/kommuneinfo/v1
+    kontroller_etter_dager: 365
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -96,6 +107,7 @@ kilder:
     beskrivelse: Sentralt stedsnavnregister, på norsk, samisk og kvensk
     protokoll: stedsnavn
     tjener: https://api.kartverket.no/stedsnavn/v1/punkt
+    kontroller_etter_dager: 90
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
@@ -104,6 +116,7 @@ kilder:
     protokoll: arcgis
     tjener: https://gis.fiskeridir.no/server/rest/services/FiskeridirWFS_akva/MapServer
     deler: {lokaliteter: 0, drift: 6, anlegg: 39, tillatt: 80, fortoyninger: 93}
+    kontroller_etter_dager: 30
     lisens: NLOD-1.0
     kreditering: © Fiskeridirektoratet
 
@@ -116,6 +129,7 @@ kilder:
     akser: [Long, Lat]
     gjelder: {vest: -70.5, sor: 11, ost: 43, nord: 90}
     cachenavn: sjo
+    kontroller_etter_dager: 365
     lisens: CC-BY-4.0
     kreditering: EMODnet Bathymetry Consortium
     merknad: Ikke for navigasjon.
@@ -146,5 +160,6 @@ kilder:
     tjenere:
       - https://overpass-api.de/api/interpreter
       - https://overpass.kumi.systems/api/interpreter
+    kontroller_etter_dager: 90
     lisens: ODbL-1.0
     kreditering: © OpenStreetMap-bidragsytere

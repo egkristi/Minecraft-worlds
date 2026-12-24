@@ -4,20 +4,19 @@
 import hashlib
 import json
 import urllib.parse
-from functools import partial
 
-from ..cache import Cache
+from ..cache import Kildecache
 
 PER_SIDE = 1000
+SIDE_BYTE = 30_000  # median av sju svar for en landsdel
 
 
 class Arcgis:
     """Ett kall per del av tjenesten. Bare feltene det spørres om, blir hentet og lagret."""
 
     LAG = frozenset(("oppdrett",))
-    FELLES = False
 
-    def __init__(self, kilde, cache: Cache):
+    def __init__(self, kilde, cache: Kildecache):
         self.kilde, self.cache = kilde, cache
 
     def objekter(self, del_: str, boks, felter: tuple[str, ...]) -> list[tuple[dict, dict]]:
@@ -39,7 +38,7 @@ class Arcgis:
                 {**sporring, "resultOffset": len(ut)}
             )
             merke = hashlib.sha256(u.encode()).hexdigest()[:12]
-            fil = self.cache.fil(f"{self.kilde.navn}_{del_}_{merke}.json", partial(self.cache.http, u), _kontroller)
+            fil = self.cache.adresse(f"{self.kilde.navn}_{del_}_{merke}.json", u, _kontroller, SIDE_BYTE)
             side = json.loads(fil.read_bytes())["features"]
             ut += [(q["properties"], q["geometry"]) for q in side if q["geometry"]]
             if len(side) < PER_SIDE:

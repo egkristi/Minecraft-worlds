@@ -14,21 +14,24 @@ def navn(g, valg: Kildevalg) -> list:
     return valg.forste("stedsnavn", lambda k: _fra(k, g)) or []
 
 
-def _fra(k, g) -> list:
+def punkter(g, st: float) -> list[tuple[float, float]]:
+    """(breddegrad, lengdegrad) for punktene det spørres rundt, med st meter mellom seg."""
     from pyproj import Transformer
 
-    T = til_lokal(g.proj)
     inv = Transformer.from_crs(g.proj, "EPSG:4326", always_xy=True)
     w, s, e, n = g.bounds
-    st = k.AVSTAND
-    pts = [
+    return [
         inv.transform(x, y)[::-1]
         for x in np.arange(w + st / 2, e + st / 2, st)
         for y in np.arange(s + st / 2, n + st / 2, st)
     ]
+
+
+def _fra(k, g) -> list:
+    T = til_lokal(g.proj)
     got = {}
     with ThreadPoolExecutor(3) as ex:
-        for ns in ex.map(lambda q: k.rundt(*q), pts):
+        for ns in ex.map(lambda q: k.rundt(*q), punkter(g, k.AVSTAND)):
             for v in ns:
                 got[v["stedsnummer"]] = v
     out = []

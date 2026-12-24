@@ -8,6 +8,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Kildene har en frist, `kontroller_etter_dager`. Etter den spørres kilden om noe er endret, uten å laste det ned: med datoen i hovedfeeden til Geonorge, `ETag`, én byte av filen, eller et lite vindu av høydene. Utsnittet ved Pollen, på 502 MB, ble kontrollert med 6,6 MB. (AP-41)
+- `rydd` viser og sletter det i cachen som ingen verden bruker. (AP-41)
+- Kommandoen `hent`, som henter kartdataene en verden trenger og ser etter endringer hos kildene. `--plan` viser hva som ville blitt hentet, og hvor mange megabyte. `--oppdater` ser etter endringer nå. Se `docs/kartdata.md`. (AP-41)
 - `--overskriv` erstatter et eldre bygg av samme verden. Uten den blir det liggende. Kan også settes med `bygging.overskriv` i `configuration.yaml`.
 - `docs/bedrock.md`: hvordan en verden gjøres om til Minecraft Bedrock med Chunker, hva som blir med, og målinger for Stjernøya og Rognsund.
 - Kilden `turruter`, merkede fotruter fra Turrutebasen. Velges med `lag: {stier: [turruter, n50]}`.
@@ -34,6 +37,8 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- Tjenester som ber om lengre ventetid med `Retry-After`, får det. (AP-41)
+- Alle verdenene deler én cache. Filene ligger etter sjekksum, og et register sier hvor de kom fra. En eldre cache tas inn av seg selv uten ny nedlasting. Verdenene er uendret, kontrollert mot fasiten. (AP-41)
 - Hvaler og båter holder seg unna oppdrettsanleggene, så de fleste har fått nye steder i neste bygg av Rognsund. Fasiten for de to byggerutene er oppdatert for dyr og båter. Terrenget er likt.
 - De 2402 stedene i kartene over Stjernøya, Seiland og Sørøya har stedsnummer, så lenker til dem ikke avhenger av koordinatene. Alt annet i kartdataene er likt.
 - Kvalitetskontrollen følger båtene i rute gjennom hele runden, med hele skroget, slik den ferdige datapakken flytter dem. Før så den bare på punkter med opptil 1,8 km mellom, og meldte at alle rutene gikk over sjø. Rapporten for den publiserte Rognsund-verdenen er målt på nytt.
@@ -55,6 +60,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Var OpenStreetMap eneste kilde til et lag og ikke svarte, manglet laget uten at det sto i loggen. (AP-41)
 - Forslag fra kartet fulgte med til en annen verden når man byttet. Nå har hver verden sin egen liste, der forslag kan fjernes.
 - «En kai mangler», «En vei mangler» og «Noe annet» i kartet ga GeoJSON som ikke kunne bygges. Kaier og veier tegnes nå som linjer, og resten sendes som en observasjon i vanlig tekst. Se `docs/rettelser.md`.
 - Delte lenker i kartet ga høyde 318 for steder på øyene, og for dyr og båter i Rognsund. Nå kommer navnet, høyden og utsiktspunktet tilbake, også fra gamle lenker.

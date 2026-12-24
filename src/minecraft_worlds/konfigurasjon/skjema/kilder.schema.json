@@ -80,8 +80,17 @@
           },
           "cachenavn": {
             "type": "string",
-            "description": "Det filene heter i cachen. Endres det, lastes alt ned på nytt.",
+            "description": "Det delene heter i cachen. Endres det, lastes alt ned på nytt.",
             "pattern": "^[a-z0-9_]+$"
+          },
+          "kontroller_etter_dager": {
+            "type": "integer",
+            "description": "Så gammelt kan noe i cachen bli før hent spør kilden om det er endret. Uten verdi endres dataene aldri.",
+            "minimum": 1
+          },
+          "hovedfeed": {
+            "$ref": "felles.schema.json#/$defs/nettadresse",
+            "description": "Adressen til en Atom-feed med dato for hvert datasett. Da holder det ofte med én spørring for alle kommunene."
           },
           "lisens": {
             "$ref": "felles.schema.json#/$defs/lisens"
@@ -185,6 +194,7 @@
                 "kreditering": true,
                 "gjelder": true,
                 "merknad": true,
+                "kontroller_etter_dager": true,
                 "tjener": true,
                 "dekning": true,
                 "projeksjon": true,
@@ -217,6 +227,7 @@
                 "kreditering": true,
                 "gjelder": true,
                 "merknad": true,
+                "kontroller_etter_dager": true,
                 "tjener": true,
                 "dekning": true,
                 "projeksjon": true,
@@ -251,6 +262,7 @@
                 "kreditering": true,
                 "gjelder": true,
                 "merknad": true,
+                "kontroller_etter_dager": true,
                 "tjener": true,
                 "lag": true,
                 "projeksjon": true,
@@ -284,10 +296,12 @@
                 "kreditering": true,
                 "gjelder": true,
                 "merknad": true,
+                "kontroller_etter_dager": true,
                 "tjener": true,
                 "datasett": true,
                 "projeksjon": true,
                 "oversettelse": true,
+                "hovedfeed": true,
                 "cachenavn": true
               },
               "required": [
@@ -318,6 +332,7 @@
                 "kreditering": true,
                 "gjelder": true,
                 "merknad": true,
+                "kontroller_etter_dager": true,
                 "tjener": true
               },
               "required": [
@@ -345,6 +360,7 @@
                 "kreditering": true,
                 "gjelder": true,
                 "merknad": true,
+                "kontroller_etter_dager": true,
                 "tjener": true
               },
               "required": [
@@ -372,6 +388,7 @@
                 "kreditering": true,
                 "gjelder": true,
                 "merknad": true,
+                "kontroller_etter_dager": true,
                 "tjenere": true
               },
               "required": [
@@ -399,6 +416,7 @@
                 "kreditering": true,
                 "gjelder": true,
                 "merknad": true,
+                "kontroller_etter_dager": true,
                 "tjener": true,
                 "deler": true
               },

@@ -1,18 +1,21 @@
 # SPDX-License-Identifier: Apache-2.0
 """Kommandoen minecraft-worlds.
 
+minecraft-worlds hent <verden>         henter kartdataene
 minecraft-worlds bygg <verden>         bygger en verden
 minecraft-worlds kart <verden> …       lager data til kartet på nett
 minecraft-worlds gps ut/Verden …       regner mellom GPS og Minecraft
 minecraft-worlds pakk ut/Verden …      lager zip-filen
 minecraft-worlds kontroller <verden>   måler en verden mot N50
 minecraft-worlds fasit lag …           lager eller kontrollerer et avtrykk av en verden
+minecraft-worlds rydd                  viser hva i cachen som ikke er i bruk
 """
 
 import importlib
 import sys
 
 DELER = {
+    "hent": ("henting", "henter kartdataene en verden trenger, og ser etter endringer"),
     "bygg": ("bygging", "bygger en verden"),
     "ny": ("ny", "lager mappen for et nytt sted"),
     "vis": ("konfigurasjon.vis", "viser konfigurasjonen for en verden"),
@@ -21,6 +24,7 @@ DELER = {
     "pakk": ("pakking", "lager zip-filen"),
     "kontroller": ("kvalitet", "måler en verden mot N50"),
     "fasit": ("fasit", "lager eller kontrollerer et avtrykk av en verden"),
+    "rydd": ("rydd", "viser eller sletter det i cachen som ingen verden bruker"),
 }
 
 

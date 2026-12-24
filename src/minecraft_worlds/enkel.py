@@ -12,18 +12,21 @@ import os
 import shutil
 import sys
 import tempfile
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 from rasterio.features import rasterize
 from scipy import ndimage as ndi
 from shapely.geometry import box
+from shapely.geometry.base import BaseGeometry
 from shapely.ops import transform
 
 from .kart.bilder import panorama, preview
-from .kilder import bilde, sjo, stedsnavn
-from .kilder.cache import Cache
+from .kilder import bilde, innhenting, sjo, stedsnavn
+from .kilder.cache import Cache, IPlanen
 from .kilder.hoyde import Hoyder
 from .kilder.kart import LAGENE, Kart
 from .kilder.valg import Kildevalg
@@ -40,15 +43,43 @@ from .motor.bygg import build, samle_objekter
 from .motor.bygninger import koble
 from .motor.kartlag import Kartlag, rettelser
 from .motor.kontrakt import kontroller
-from .motor.omrade import Valg
+from .motor.omrade import Omrade, Valg
 from .motor.rutenett import Grid, main_island, near_grid, til_lokal
 from .utmappe import bytt_inn
 from .utsnitt import les_utsnitt
 
 
-def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
-    """Bygger stedet, eller bare det som er innenfor --utsnitt. Gir mappen med verdenen, og rutenettet den ligger i."""
-    s, ut = o["bygging.meter_per_blokk"], o.mappe("ut")
+@dataclass
+class Sted:
+    """Det som må være kjent før noe hentes eller bygges: hvor stedet er, og hva som er land."""
+
+    kilder: Kildevalg
+    finn: Hoyder
+    omr: Omrade
+    sentrum: tuple[float, float]
+    oy: bool
+    kommuner: list[str] | None
+    grader: tuple[float, float, float, float]
+    cg: Grid  # oversikten
+    isl: np.ndarray
+    other: np.ndarray
+    flate: BaseGeometry | None  # grensen rundt det som skal være med, i lokale meter
+    naboland: bool
+    g: Grid  # verdenen
+    near: Callable
+
+    def innenfor(self, g: Grid) -> np.ndarray:
+        assert self.flate is not None
+        return rasterize([self.flate], g.shape, transform=g.tr, dtype="uint8").astype(bool)
+
+    def kart(self, bare_hent: bool = False) -> Kart:
+        lagene = tuple(n for n in LAGENE if n != "batruter")
+        return Kart(self.kilder, self.kommuner, self.omr.proj, self.grader, lagene, bare_hent=bare_hent)
+
+
+def finn_sted(a: argparse.Namespace, o: Oppsett, rot: Cache) -> Sted:
+    """Stedet, eller bare det som er innenfor --utsnitt."""
+    s = o["bygging.meter_per_blokk"]
     valget = Kildevalg(o, rot)
     u = les_utsnitt(o, lambda nr: valget.krev("grenser", lambda k: k.omrade("kommuner", nr)))
     omr = omrade(o, u.sentrum)
@@ -58,22 +89,22 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
     grader = u.boks if u.oy and u.boks else _i_grader(hele, T)
     kilder = valget.her(grader)
     finn = Hoyder(kilder)
-
-    log("Veier, bygninger og arealdekke")
     kommuner = o.data.get("kommuner") or kilder.forste("grenser", lambda k: k.kommuner_i(box(*grader)))
-    kart = Kart(kilder, kommuner, omr.proj, grader, tuple(n for n in LAGENE if n != "batruter"))
-    if kart.feilet:
-        log(f"  uten {', '.join(sorted(kart.feilet))}")
     c = 50.0
     cg = Grid(hele[0], hele[3], int((hele[2] - hele[0]) / c), int((hele[3] - hele[1]) / c), c, omr.proj)
     log("Oversikt fra høydemodellen")
-    cl = terreng.overview(cg, finn, finn.crs) > 0.3
-    isl, other = _finn_oya(cl, cg, u.sentrum, o) if u.oy else (cl, np.zeros(cl.shape, bool))
-    innenfor = flate = None
-    if u.flate is not None:  # det som er utenfor grensen, tas bort
-        flate = transform(T.transform, u.flate)
-        innenfor = lambda g: rasterize([flate], g.shape, transform=g.tr, dtype="uint8").astype(bool)
-        isl = isl & innenfor(cg)
+    innhenting.oversikt(cg, finn)
+    kjent = True
+    try:
+        cl = terreng.overview(cg, finn, finn.crs) > 0.3
+    except (
+        IPlanen
+    ):  # planen lages før noe er hentet. Da regnes alt som land, og anslaget blir for høyt og ikke for lavt
+        kjent, cl = False, np.ones(cg.shape, bool)
+    isl, other = _finn_oya(cl, cg, u.sentrum, o) if u.oy and kjent else (cl, np.zeros(cl.shape, bool))
+    flate = transform(T.transform, u.flate) if u.flate is not None else None
+    if flate is not None:  # det som er utenfor grensen, tas bort
+        isl = isl & rasterize([flate], cg.shape, transform=cg.tr, dtype="uint8").astype(bool)
         if not isl.any():
             sys.exit(f"Stopper: det er ikke noe land innenfor grensen til {omr.navn}.")
     naboland = a.naboland or not u.oy
@@ -95,11 +126,36 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
     log(f"Verden: {W} x {H} blokker, 1:{s:g}")
     if W * H > 2e8:
         sys.exit("For stort for minnet. Bruk et større tall for --skala, eller en del av stedet med --utsnitt.")
-    near = near_grid(cl if naboland and innenfor is None else isl, g, cg, 400)
+    near = near_grid(cl if naboland and flate is None else isl, g, cg, 400)
+    return Sted(kilder, finn, omr, u.sentrum, u.oy, kommuner, grader, cg, isl, other, flate, naboland, g, near)
+
+
+def hent(a: argparse.Namespace, o: Oppsett, rot: Cache) -> list[Exception]:
+    """Henter alt bygg trenger. Gir feilene som ville stoppet byggingen."""
+    sted = finn_sted(a, o, rot)
+    log("Veier, bygninger og arealdekke")
+    sted.kart(bare_hent=True)
+    log("Høyder, dybder og bilder")
+    feil = innhenting.rutenett(sted.g, sted.kilder, sted.finn, sted.near, sted.near)
+    log("Stedsnavn")
+    innhenting.navn(sted.g, sted.kilder)
+    return feil
+
+
+def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
+    """Bygger stedet, eller bare det som er innenfor --utsnitt. Gir mappen med verdenen, og rutenettet den ligger i."""
+    s, ut = o["bygging.meter_per_blokk"], o.mappe("ut")
+    sted = finn_sted(a, o, rot)
+    kilder, finn, omr, g, cg, near = sted.kilder, sted.finn, sted.omr, sted.g, sted.cg, sted.near
+    T, W, H = til_lokal(omr.proj), g.W, g.H
+    log("Veier, bygninger og arealdekke")
+    kart = sted.kart()
+    if kart.feilet:
+        log(f"  uten {', '.join(sorted(kart.feilet))}")
     dem, chm, frac, flat, roofs = terreng.load_terrain(g, finn, finn.crs, near, use_dom=finn.har_overflate)
     kontroller("terreng", dem, g.shape)
-    if innenfor is not None:
-        frac = (frac >= 0.5) & innenfor(g)
+    if sted.flate is not None:
+        frac = (frac >= 0.5) & sted.innenfor(g)
     lag = Kartlag()
     roofs, hustype = koble(roofs, kart.felt(lag, g))
     fjern = [p for fil in o.data.get("rettelser", []) for p in rettelser(lag, fil, omr.proj)]
@@ -120,10 +176,10 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
     if not (navn := stedsnavn.navn(g, kilder)):
         log("Uten stedsnavn")
     lag.pts += navn
-    if flate is not None:
-        lag.klipp(flate)
-    valg = Valg(kantdyp=30 * s if s >= 2 else 60, naboland=naboland, utsnitt=bool(a.utsnitt) or not u.oy)
-    L = build(g, lag, D, isl, other, cg, omr, valg, np.random.default_rng(o["bygging.fro"]))
+    if sted.flate is not None:
+        lag.klipp(sted.flate)
+    valg = Valg(kantdyp=30 * s if s >= 2 else 60, naboland=sted.naboland, utsnitt=bool(a.utsnitt) or not sted.oy)
+    L = build(g, lag, D, sted.isl, sted.other, cg, omr, valg, np.random.default_rng(o["bygging.fro"]))
     if not L.land.any():
         sys.exit(f"Stopper: det er ikke noe land i utsnittet for {omr.navn}.")
     objs = samle_objekter(L)
@@ -163,8 +219,10 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
 
     if a.spawn:
         la, lo = map(float, a.spawn.split(","))
-    elif not a.utsnitt:  # ellers starter spilleren midt i utsnittet
-        la, lo = (o["start"][k] for k in ("lat", "lon")) if "start" in o.data else u.sentrum[::-1]
+    elif a.utsnitt:  # midt i utsnittet
+        la, lo = map(float, a.utsnitt.split(",")[:2])
+    else:
+        la, lo = (o["start"][k] for k in ("lat", "lon")) if "start" in o.data else sted.sentrum[::-1]
     cx, cz = (int(v) for v in g.cell(*T.transform(lo, la)))
     ok = L.land & (L.water <= L.ground) & (L.surf != B["cobblestone"])
     z, x = np.nonzero(ok)
@@ -233,7 +291,7 @@ def _finn_oya(land, cg, punkt, o: Oppsett):
     if areal and not areal["min"] < km2 < areal["maks"]:
         sys.exit(
             f"Stopper: øya skal være {areal['min']} til {areal['maks']} km², men høydemodellen ga {km2:.0f}. "
-            f"Se etter ødelagte ruter i cachen ({o.mappe('cache') / o.verden}), og prøv igjen."
+            f"Se etter ødelagte ruter i cachen med hent --sjekk-filer, og prøv igjen."
         )
     lb, nb = ndi.label(land & ~isl, np.ones((3, 3)))
     big = np.bincount(lb.ravel()) * c * c > 1.5e6

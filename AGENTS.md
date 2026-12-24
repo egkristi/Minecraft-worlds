@@ -108,7 +108,7 @@ uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # lite 
 ## Eksterne kilder
 
 - **Henting og bygging er to steg.** Koden som bygger, skal ikke bruke nettet.
-- Gå alltid gjennom cachen. Kontroller med `ETag`, `If-Modified-Since` eller én byte før du laster ned på nytt. Metoden for hver kilde står i [docs/kilder.md](docs/kilder.md#slik-oppdages-endringer-uten-å-laste-ned).
+- Gå alltid gjennom cachen. Kontroller med `ETag`, `If-Modified-Since` eller én byte før du laster ned på nytt. Metoden for hver kilde står i [docs/kilder.md](docs/kilder.md#slik-oppdages-endringer-uten-å-laste-ned), og `kilder/cache.py` gjør det for deg. Høydene har ingen dato, og kontrolleres med et lite vindu.
 - Slett aldri cachen for å «starte på nytt». Finn ut hva som er feil med den ene filen.
 - Høyst tre samtidige spørringer per tjener. Økende ventetid ved feil. Følg `Retry-After`. Ingen nye forsøk ved 400, 401, 403 og 404.
 - Bruk brukeragenten som peker til repoet.
@@ -206,5 +206,5 @@ uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # lite 
 | Trær over 16 m og over 420 moh. blir borte | Regel laget for Finnmark, se [AP-44](ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) |
 | Utenfor kartkanten er det alltid hav | Gir feil i innlandet, se samme pakke |
 | Den samme koden gir en annen steinsort på en annen maskin | Ulik prosessor eller operativsystem. Se [docs/fasit.md](docs/fasit.md#hvor-lik-er-lik) |
-| Terskler for Rognsund ligger i `cache/rognsund/felles_*.pkl` | De gjenbrukes når koden, kildene og regnemåten er like. Lager du en fasit, se i loggen at «Felles terskler» ble regnet ut |
+| Terskler for Rognsund ligger i `cache/avledet/felles_*.pkl` | De gjenbrukes når koden, kildene og regnemåten er like. Lager du en fasit, se i loggen at «Felles terskler» ble regnet ut |
 | Stegene i `motor/bygg.py` trekker tilfeldige tall fra samme rekke | Bytter du rekkefølge, eller trekker ett tall mer, endres alt etterpå |

@@ -77,12 +77,14 @@ Snakker tjenesten en protokoll som finnes, trengs ingen kode:
 | `wcs_1_0` | `terreng`, `overflate` | `tjener`, `dekning`, `projeksjon` |
 | `wcs_2_0` | `sjobunn` | `tjener`, `dekning`, `projeksjon`, `akser` |
 | `wmts` | `bilde` | `tjener`, `lag`, `projeksjon`, `zoom` |
-| `geonorge_nedlasting` | Flater, linjer og bygninger | `tjener`, `datasett`, `projeksjon`, `oversettelse` |
+| `geonorge_nedlasting` | Flater, linjer og bygninger | `tjener`, `datasett`, `projeksjon`, `oversettelse`, og gjerne `hovedfeed` |
 | `kommuneinfo` | `grenser` | `tjener` |
 | `stedsnavn` | `stedsnavn` | `tjener` |
 | `overpass` | Flater, linjer og bygninger | `tjenere` |
 | `arcgis` | `oppdrett` | `tjener`, `deler` |
 | `lokal_fil` | Raster | `filer` |
+
+Alle utenom `lokal_fil` kan ha `kontroller_etter_dager`, som sier hvor ofte `hent` skal se etter endringer. Uten den regnes dataene som faste. Se [kartdata.md](kartdata.md).
 
 Tabellen har én regel per linje, og den første som passer, gjelder:
 

@@ -101,7 +101,7 @@ At en kommune mangler, kan altså bety «ingen data», ikke feil.
 | Én kommune i ett datasett | Bestill, og hent én byte med `Range: bytes=0-0`. **Målt:** svaret har `ETag`, `Last-Modified` og full størrelse | 1 byte per fil |
 | EOX-fliser | `If-Modified-Since`. **Målt:** gir `304`. Årgangen er fast, så det er ikke nødvendig | 0 byte |
 | EMODnet | Ingen `ETag`. `Cache-Control: max-age=864000` (10 dager) | Følg utgavene |
-| Høydemodellen (WCS) | Ingen `ETag`, `Last-Modified` eller dato. **Målt:** samme spørring gir de samme bytene to ganger | **Ingen billig metode funnet** |
+| Høydemodellen (WCS) | Ingen `ETag`, `Last-Modified` eller dato. Et lite vindu sammenlignes med ruten på disken, [se under](#målt-kontroll-av-høydene) | 67 kB per rute på 13 MB |
 | Stedsnavn- og kommuneinfo-API | Ingen `ETag` eller `Last-Modified` | Bruk fila i stedet |
 | NGU, NIBIO, NVE | Ikke prøvd | – |
 
@@ -115,7 +115,7 @@ Kontroll av én kommune, med dato fra 23. desember:
 | Sjøkart, Alta | 21,6 MB | 05.10.2026 |
 | Sjøkart, Grimstad | 33,5 MB | 22.09.2025 |
 
-Datasettet kan altså være oppdatert uten at din kommune er det. `HEAD` svarer med omdirigering, så bruk `GET` med `Range`. Feedene per datasett svarer `401` uten nøkkel, og brukes ikke.
+Metodene er i bruk i `hent`, se [kartdata.md](kartdata.md). Datasettet kan altså være oppdatert uten at din kommune er det. `HEAD` svarer med omdirigering, så bruk `GET` med `Range`. Feedene per datasett svarer `401` uten nøkkel, og brukes ikke.
 
 ## Grenser og særheter
 
@@ -131,6 +131,24 @@ Datasettet kan altså være oppdatert uten at din kommune er det. `HEAD` svarer 
 ### Kommunenumre endres
 
 Alta var `2012` til 2019, `5403` fra 2020 og `5601` fra 2024 ([SSBs kommuneliste](https://dataportal.ssb.no/classifications/131/codes)). Datasettene bruker dagens nummer. Et område må derfor defineres med geometri, og kommunene slås opp.
+
+## Målt: kontroll av høydene
+
+Én rute i 1 m er 2 × 2 km og rundt 13 MB. Skulle alle rutene for Rognsund hentes på nytt for å se om de er endret, ville det blitt rundt 30 GB. To måter å gjøre det billigere på er prøvd 24. desember 2026.
+
+**Grovere ruter kan ikke brukes.** Med 4 meter mellom punktene er de fleste punktene nøyaktig snittet av 4 × 4 punkter i 1 m, i 21 av 44 ruter. I resten er de forskjøvet. Med 8 til 64 meter stemmer de ikke med de finere svarene, så det er ikke kjent hvilke data de kommer fra. En ny laserskanning kunne altså blitt oversett.
+
+**Et lite vindu i samme oppløsning virker.** Samme sted ble hentet på nytt og sammenlignet med ruten på disken:
+
+| Slag | Meter mellom punktene | Prøver | Største forskjell |
+|---|---|---|---|
+| Terreng | 1 | 8 | 0,000 m |
+| Overflate | 1 | 8 | 0,000 m |
+| Terreng | 4 | 6 | 0,000 m |
+| Overflate | 4 | 6 | 0,000 m |
+| Terreng | 25 | 5 | 0,000 m |
+
+Tjenesten deler svarene i blokker på 128 × 128 punkter, så et vindu på den størrelsen er det minste som lønner seg: 67 kB og rundt ett sekund. `hent` legger vinduet der det er mest land i ruten, og henter hele ruten på nytt hvis noe er mer enn 5 mm ulikt. En ny skanning som bare dekker en annen del av ruten, kan bli oversett.
 
 ## Målt: hva de alternative kildene gir
 

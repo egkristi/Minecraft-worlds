@@ -21,6 +21,7 @@ from shapely.geometry import box
 from . import samlet as S
 from .kilder.cache import Cache
 from .kilder.gml import objekter
+from .kilder.protokoller.geonorge import finn_gml
 from .konfigurasjon import Konfigurasjonsfeil
 from .liv import modeller
 from .liv.definisjon import Innhold
@@ -36,15 +37,15 @@ def les(n50, kommuner, G):
     T = Transformer.from_crs(n50.kilde.projeksjon, G.proj, always_xy=True).transform
     hp, ky = [], []
     for k in kommuner:
-        m = n50.hent(k)
-        if m is None:
+        filer = n50.hent(k)
+        if filer is None:
             continue
-        for _, e, g in objekter(next(m.glob("*Hoyde*.gml")), {"Terrengpunkt", "TrigonometriskPunkt"}):
+        for _, e, g in objekter(finn_gml(filer, "Hoyde"), {"Terrengpunkt", "TrigonometriskPunkt"}):
             z = next((float(e[q]) for q in ("høyde", "hoyde") if q in e), None)
             p = next((q[1] for q in g if q[0] == "punkt"), None)
             if z is not None and p is not None:
                 hp.append((*(float(v) for v in G.cell(*T(p[0], p[1]))), z))
-        for _, _e, g in objekter(next(m.glob("*Arealdekke*.gml")), {"Kystkontur"}):
+        for _, _e, g in objekter(finn_gml(filer, "Arealdekke"), {"Kystkontur"}):
             for q in g:
                 if q[0] == "linje":
                     x, y = T(q[1][:, 0], q[1][:, 1])
@@ -72,7 +73,7 @@ def _seilas(p, modell: str, sjo, g, w, til_land, s: float) -> tuple[str, str, bo
 def _oppdrett(anlegg, kilder, G, sjo) -> tuple[str, str, list[str]]:
     """Måler anleggene mot midtpunktene i Akvakulturregisteret. De er ført for seg, og er ikke brukt til å plassere noe."""
     T = til_lokal(G.proj)
-    steder = kilder.krev("oppdrett", lambda k: k.objekter("lokaliteter", kilder.sted, ("loknr",)))
+    steder = S.lokaliteter(kilder)
     midt = {p["loknr"]: G.cell(*T.transform(*g["coordinates"][:2])) for p, g in steder}
     avstand = [math.dist(np.mean(a["merder"], axis=0), midt[a["nr"]]) * G.s for a in anlegg if a["nr"] in midt]
     i_land = [a["navn"] for a in anlegg if not all(sjo[int(z) // 2, int(x) // 2] for x, z in a["merder"])]

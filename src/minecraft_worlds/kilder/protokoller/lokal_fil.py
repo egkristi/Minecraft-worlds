@@ -7,7 +7,9 @@ from pathlib import Path
 import numpy as np
 
 from ...motor.rutenett import warp_into
-from ..cache import Cache, IkkeFunnet
+from ..cache import Kildecache
+from ..lager import midlertidig
+from ..nett import IkkeFunnet
 
 INGEN = -9999.0
 
@@ -16,9 +18,8 @@ class LokalFil:
     """Én eller flere GeoTIFF-filer på denne maskinen."""
 
     LAG = frozenset(("terreng", "overflate", "sjobunn", "bilde"))
-    FELLES = False
 
-    def __init__(self, kilde, cache: Cache):
+    def __init__(self, kilde, cache: Kildecache):
         self.kilde, self.cache = kilde, cache
         self.filer = [Path(f) for f in kilde.filer]
 
@@ -51,7 +52,7 @@ class LokalFil:
         for f in self.filer:
             merke.update(f"{f.resolve()} {f.stat().st_size} {f.stat().st_mtime_ns};".encode())
         navn = self.kilde.cachenavn or self.kilde.navn
-        sti = self.cache.mappe / f"{navn}_{merke.hexdigest()[:8]}_{res:g}m_{q[0]:.0f}_{q[1]:.0f}.tif"
+        sti = self.cache.avledet / f"{navn}_{merke.hexdigest()[:8]}_{res:g}m_{q[0]:.0f}_{q[1]:.0f}.tif"
         if sti.exists():
             return sti
         for f in self.filer:
@@ -99,7 +100,7 @@ def skriv_rute(sti: Path, a: np.ndarray, tr, crs: str) -> None:
     import rasterio
 
     sti.parent.mkdir(parents=True, exist_ok=True)
-    tmp = sti.with_suffix(".tif.del")
+    tmp = midlertidig(sti)
     h, b = a.shape
     with rasterio.open(
         tmp, "w", driver="GTiff", height=h, width=b, count=1, dtype="float32", crs=crs, transform=tr, nodata=INGEN

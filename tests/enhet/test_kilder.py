@@ -191,6 +191,12 @@ def test_neste_kilde_fyller_kommunen_som_mangler(prosjekt):
     assert set(brukte(v)) == {"grunnkart", "osm"} | {"grenser"} & set(brukte(v))
 
 
+def test_naar_den_eneste_kilden_er_nede_meldes_laget_som_feilet(prosjekt):
+    """Det ble bare meldt når en nedlasting per kommune var nede. En verden kunne mangle veier uten at det sto i loggen."""
+    v = prosjekt("lag: {arealdekke: [osm], veier: [osm], stier: [], kaier: [], batruter: [], bygninger: []}\n", ingen)
+    assert Kart(v, ["4202"], UTM, STED).feilet == {"arealdekke", "veier"}
+
+
 # ---------------------------------------------------------------- valget av kilde
 def test_ikke_kommersiell_lisens_maa_godtas(prosjekt):
     with pytest.raises(Konfigurasjonsfeil) as e:

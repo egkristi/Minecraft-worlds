@@ -11,6 +11,7 @@ from .bygninger import find_roofs
 from .rutenett import dist_to, tiles, warp_into
 
 FLAT = 0.03  # vannflater er flate innenfor dette i laserdata
+OVERSIKT_M, GROVT_M = 25.0, 4.0  # meter per punkt i oversikten, og i omgivelsene til det som er med i full detalj
 
 
 def clean_dem(a, nd):
@@ -26,13 +27,22 @@ def overview(g, find, crs):
     import rasterio
 
     dem = np.full(g.shape, np.nan, np.float32)
-    for q in tiles(g, 25.0, None, crs):
-        with rasterio.open(find("dtm", q, 25.0)) as d:
+    for q in tiles(g, OVERSIKT_M, None, crs):
+        with rasterio.open(find("dtm", q, OVERSIKT_M)) as d:
             warp_into(dem, clean_dem(d.read(1), d.nodata), d.transform, d.crs, g, "average")
     return np.nan_to_num(dem)
 
 
-def load_terrain(g, find, crs, near, use_dom=True, low=None, low_res=4.0):
+def rutene(g, crs, near, use_dom=True, low=None, low_res=GROVT_M) -> list[tuple[str, tuple, float]]:
+    """Alle rutene load_terrain spør find om, når den får de samme argumentene."""
+    grove = tiles(g, low_res, low, crs) if low is not None else []
+    slag = ("dtm", "dom") if use_dom else ("dtm",)
+    return [(k, q, low_res) for q in grove for k in ("dtm", "dom")] + [
+        (k, q, 1.0) for q in tiles(g, 1.0, near, crs) for k in slag
+    ]
+
+
+def load_terrain(g, find, crs, near, use_dom=True, low=None, low_res=GROVT_M):
     """Terreng, trehøyde, landandel og vannflate i rutenettet, og takflater som polygoner. Alt fra 1 m laserdata.
 
     find(slag, rute, oppløsning) gir filen med terreng ("dtm") eller overflate ("dom") i projeksjonen crs."""

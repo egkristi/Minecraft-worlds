@@ -3,7 +3,6 @@
 
 import json
 import math
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -11,6 +10,7 @@ import pytest
 from minecraft_worlds.kilder import oppdrett
 from minecraft_worlds.kilder.cache import Cache
 from minecraft_worlds.kilder.protokoller.arcgis import PER_SIDE, Arcgis
+from minecraft_worlds.konfigurasjon.oppsett import Kilde
 from minecraft_worlds.liv import plassering, ruter
 from minecraft_worlds.motor.landskap import NOWATER
 from minecraft_worlds.motor.rutenett import Grid, til_lokal
@@ -160,8 +160,8 @@ def test_lange_svar_hentes_side_for_side(tmp_path):
         n = int(u.split("resultOffset=")[1].split("&")[0])
         return json.dumps({"features": alle[n : n + PER_SIDE]}).encode()
 
-    kilde = SimpleNamespace(navn="akvakultur", tjener="https://tjener", deler={"drift": 6})
-    k = Arcgis(kilde, Cache(tmp_path, http))
+    kilde = Kilde("akvakultur", "arcgis", "", "NLOD-1.0", "", tjener="https://tjener", deler={"drift": 6})
+    k = Arcgis(kilde, Cache(tmp_path, http).for_kilde(kilde))
     assert [p["loknr"] for p, _ in k.objekter("drift", (20, 69, 24, 71), ("loknr",))] == list(range(2100))
     assert len(spurt) == 3 and all(u.startswith("https://tjener/6/query?") for u in spurt)
     k.objekter("drift", (20, 69, 24, 71), ("loknr",))
@@ -169,8 +169,10 @@ def test_lange_svar_hentes_side_for_side(tmp_path):
 
 
 def test_en_feil_lagres_ikke_som_et_tomt_svar(tmp_path):
-    kilde = SimpleNamespace(navn="akvakultur", tjener="https://tjener", deler={"drift": 6})
-    k = Arcgis(kilde, Cache(tmp_path, lambda u: b'{"error": {"code": 499, "message": "Token Required"}}'))
+    kilde = Kilde("akvakultur", "arcgis", "", "NLOD-1.0", "", tjener="https://tjener", deler={"drift": 6})
+    k = Arcgis(
+        kilde, Cache(tmp_path, lambda u: b'{"error": {"code": 499, "message": "Token Required"}}').for_kilde(kilde)
+    )
     with pytest.raises(RuntimeError, match="Token Required"):
         k.objekter("drift", (20, 69, 24, 71), ("loknr",))
     assert not list(tmp_path.iterdir())

@@ -19,7 +19,7 @@ navn                       Stjernøya   verdener/stjernoya/verden.yaml, linje 3
 bygging.meter_per_blokk    2           kommandolinjen
 bygging.fro                960         configuration.yaml, linje 22
 minecraft.versjon          1.21.1      configuration.yaml, linje 15
-kilder.n50.cachenavn       n50         landprofiler/norge/kilder.yaml, linje 50
+kilder.n50.cachenavn       n50         landprofiler/norge/kilder.yaml, linje 53
 ```
 
 ## Hvilken verdi som vinner

@@ -19,8 +19,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-41 Lokal cache med kontroll](#ap-41-lokal-cache-med-kontroll) | v2.2 | Stor | Klar |
-| [AP-42 Hente og bygge hver for seg](#ap-42-hente-og-bygge-hver-for-seg) | v2.2 | Middels | Etter AP-41 |
+| [AP-42 Hente og bygge hver for seg](#ap-42-hente-og-bygge-hver-for-seg) | v2.2 | Middels | Klar |
 | [AP-01 Parameterne inn i byggemanifestet](#ap-01-parameterne-inn-i-byggemanifestet) | v2.2 | Liten | Etter AP-42 |
 | [AP-43 Samlede områder i motoren](#ap-43-samlede-områder-i-motoren) | v2.2 | Stor | Etter AP-42 |
 | [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Stor | Etter AP-43 |
@@ -65,7 +64,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Etter AP-01 |
 
-**Foreslått start:** [AP-41](#ap-41-lokal-cache-med-kontroll), [AP-42](#ap-42-hente-og-bygge-hver-for-seg) og [AP-01](#ap-01-parameterne-inn-i-byggemanifestet). Så [AP-02](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) og [AP-03](#ap-03-automatisk-innlasting-i-minecraft), før [AP-43](#ap-43-samlede-områder-i-motoren) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg). De to måler ferdige verdener, og AP-43 bygger alt på nytt. Da bør kontrollene være på plass først.
+**Foreslått start:** [AP-42](#ap-42-hente-og-bygge-hver-for-seg) og [AP-01](#ap-01-parameterne-inn-i-byggemanifestet). Så [AP-02](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) og [AP-03](#ap-03-automatisk-innlasting-i-minecraft), før [AP-43](#ap-43-samlede-områder-i-motoren) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg). De to måler ferdige verdener, og AP-43 bygger alt på nytt. Da bør kontrollene være på plass først.
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx).
 
@@ -140,20 +139,7 @@ uv run minecraft-worlds kontroller stjernoya   # 3. mål resultatet mot kartdata
 uv run minecraft-worlds pakk stjernoya         # 4. zip og sjekksum
 ```
 
-`hent` går gjennom hver del verdenen trenger: én kommune i ett datasett, eller én høyderute.
-
-| Delen er … | Da skjer dette | Trafikk hos kilden |
-|---|---|---|
-| kontrollert innenfor fristen | Ingenting | Ingen |
-| over fristen, men uendret | Ny kontrolldato | Én bestilling og 1 byte, eller `304` |
-| over fristen og endret | Bare denne delen lastes ned, valideres og byttes | Denne delen |
-| ikke hentet før | Lastes ned | Denne delen |
-| ødelagt på disken | Lastes ned på nytt | Denne delen |
-| over fristen, og kilden svarer ikke | Den gamle beholdes, med varsel | Ett forsøk om gangen, med økende ventetid |
-
-Til slutt skriver `hent` et **øyeblikksbilde**: en liste over nøyaktig hvilke filer verdenen skal bygges av, med sjekksum. `bygg` leser bare det. Derfor gir samme øyeblikksbilde og samme kode samme verden, også om cachen er oppdatert for en annen verden i mellomtiden.
-
-At dette lønner seg, er målt: N50 for Alta er 55 MB, og kontrollen er på én byte. Sjøkartfila for Grimstad var ikke endret på 15 måneder.
+`hent` og cachen er ferdige, se [docs/kartdata.md](docs/kartdata.md). Til slutt skriver `hent` et **øyeblikksbilde**: en liste over nøyaktig hvilke filer verdenen skal bygges av, med sjekksum. `bygg` skal lese bare det. Da gir samme øyeblikksbilde og samme kode samme verden, også om cachen er oppdatert for en annen verden i mellomtiden.
 
 ### Slik ser en definisjon ut
 
@@ -166,17 +152,7 @@ landskap:
   demp_topper: {over_moh: 1000, faktor: 0.36, gjelder: fastland}
 ```
 
-**Felles valg** ligger i [`configuration.yaml`](configuration.yaml). Disse nøklene kommer når det finnes kode som bruker dem. Fristene er forslag, og valgt etter hvor ofte kildene sier at de oppdateres:
-
-```yaml
-kilder:                             # AP-41
-  n50: {kontroller_etter_dager: 30}
-  bygningspunkt: {kontroller_etter_dager: 30}
-  vegnett: {kontroller_etter_dager: 30}
-  stedsnavn: {kontroller_etter_dager: 90}
-  sjokart: {kontroller_etter_dager: 90}
-  nhm_dtm: {kontroller_etter_dager: 365}
-```
+**Felles valg** ligger i [`configuration.yaml`](configuration.yaml).
 
 **Kildene** er beskrevet i [`kilder.yaml`](src/minecraft_worlds/landprofiler/norge/kilder.yaml), og motoren ber om et *lag* uansett hvor det kommer fra. Se [docs/lag.md](docs/lag.md).
 
@@ -209,14 +185,13 @@ kilder:                             # AP-41
 ### Det vi ikke vet ennå
 
 - Om Windows, macOS og ARM gir de samme chunkene som Ubuntu. På Ubuntu 26.04 er 2 av 14 336 chunker ulike, se [docs/kilder.md](docs/kilder.md#målt-er-bygget-likt-hver-gang).
-- Hvordan nye laserskanninger oppdages billig. Høydetjenesten gir verken dato eller `ETag`. Avklares i [AP-41](#ap-41-lokal-cache-med-kontroll).
 - Hvordan bestilling hos NGU og NIBIO virker i praksis. Bare beskrivelsene er lest. Avklares i [AP-13](#ap-13-bergarter-fra-ngu) og [AP-15](#ap-15-skog-myr-og-elver).
 
 ### Rekkefølgen
 
 ```mermaid
 flowchart LR
-    A41[AP-41<br/>Cache] --> A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
+    A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
     A42 --> A01[AP-01<br/>Manifest]
     A46[AP-46<br/>Nettstedet]
 ```
@@ -240,39 +215,11 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 - [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
 - [ ] `paakrevd` er `true` i `tests/data/testgrunnlag.json`, så GitHub ikke kan være grønn uten at Pollen er kontrollert.
 
-### AP-41 Lokal cache med kontroll
-
-**Mål:** Hente fra kildene bare når det er nødvendig, og bare det som er endret.
-
-**Størrelse:** Stor. **Status:** Klar.
-
-**Grunnlag:** Cachen er i dag delt per verden, og brukes for alltid. Rognsund leter i mappene til øyene for å slippe dobbel nedlasting. Metodene for å oppdage endringer er [målt per kilde](docs/kilder.md#slik-oppdages-endringer-uten-å-laste-ned).
-
-**Leveranse**
-
-- Én cache for alle verdener. Filene lagres etter sjekksum, og et register sier hvilken kilde og del de hører til.
-- For hver del: når den ble hentet og kontrollert, `ETag`, dato hos kilden, størrelse, sjekksum og lisens.
-- Kontroll i tre trinn: datasettet i hovedfeeden, så én byte av fila, og til slutt nedlasting.
-- Høyderutene kontrolleres etter en lang frist, eller når noen ber om det med `--oppdater nhm`. Et forsøk avklarer om den grove oversikten i 25 m avslører endringer i 1 m-dataene under.
-- Nedlasting til en midlertidig fil, validering, og bytte i ett trinn. Et avbrudd etterlater ingen halv fil.
-- Få samtidige spørringer, økende ventetid, respekt for `Retry-After`, og en brukeragent som peker til repoet.
-- `hent --plan` viser hva som ville blitt hentet, og hvor mange megabyte, uten å hente det.
-- Øyeblikksbilde per verden, og `rydd` som fjerner filer ingen øyeblikksbilder bruker.
-- Dagens cache tas inn uten ny nedlasting. For alle verdenene er den på rundt 20 GB.
-
-**Ferdig når**
-
-- [ ] `hent` to ganger på rad gir ingen spørringer andre gang.
-- [ ] Når fristen er ute og ingenting er endret, lastes ingen datafil ned.
-- [ ] Når én kommune er endret, hentes bare den.
-- [ ] En ødelagt fil oppdages og hentes på nytt.
-- [ ] Alt over er tester mot en lokal prøvetjener, ikke mot Kartverket.
-
 ### AP-42 Hente og bygge hver for seg
 
 **Mål:** Bygge så mange ganger du vil på samme data.
 
-**Størrelse:** Middels. **Status:** Etter [AP-41](#ap-41-lokal-cache-med-kontroll).
+**Størrelse:** Middels. **Status:** Klar.
 
 **Leveranse**
 

@@ -96,7 +96,8 @@ def kommuneinfo(spurt):
 )
 def test_kommunene_i_en_flate(tmp_path, oppsett, flate, ventet):
     spurt = []
-    grenser = Kommuneinfo(oppsett.kilder["grenser"], Cache(tmp_path, kommuneinfo(spurt)))
+    kilde = oppsett.kilder["grenser"]
+    grenser = Kommuneinfo(kilde, Cache(tmp_path, kommuneinfo(spurt)).for_kilde(kilde))
     assert grenser.kommuner_i(flate) == ventet
     n = len(spurt)
     assert grenser.kommuner_i(flate) == ventet

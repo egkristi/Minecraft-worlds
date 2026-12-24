@@ -9,6 +9,8 @@ import numpy as np
 
 from ..logg import log
 from ..motor.kartlag import Kartlag
+from .cache import IPlanen
+from .lager import skriv_trygt
 from .protokoller import GeonorgeNedlasting
 from .protokoller.overpass import les as les_osm
 from .valg import Boks, Kildevalg
@@ -24,7 +26,8 @@ class IkkeSvar(RuntimeError):
 class Kart:
     """felt() gir det som ligger i ett rutenett. Hver kommune får hvert lag fra den første kilden som har det.
 
-    Med stort brukes ikke kildene som gir en hel boks om gangen. Overpass skal ikke spørres om en hel landsdel."""
+    Med stort brukes ikke kildene som gir en hel boks om gangen. Overpass skal ikke spørres om en hel landsdel. Med bare_hent
+    lastes alt ned, og valget av kilder er det samme, men ingenting leses. Da er feilet det eneste resultatet."""
 
     def __init__(
         self,
@@ -34,10 +37,11 @@ class Kart:
         boks: Boks,
         lagene: tuple[str, ...] = LAGENE,
         stort: bool = False,
+        bare_hent: bool = False,
     ):
         from shapely import STRtree
 
-        self.valg, self.proj = valg, proj
+        self.valg, self.proj, self.bare_hent = valg, proj, bare_hent
         self.reserve: list[Kartlag] = []  # fra kilder som gir en hel boks om gangen
         self.feilet: set[str] = set()  # lag der en kilde ikke svarte, og ingen annen hadde dem
         self.poly: dict = {}
@@ -82,27 +86,34 @@ class Kart:
                     for n in lag:
                         igjen[n].discard(kommune)
             for k in {id(q): q for q in tur.values() if not isinstance(q, GeonorgeNedlasting)}.values():
-                self._boks(k, {n for n, q in tur.items() if q is k}, igjen, alle, boks)
+                self._boks(k, {n for n, q in tur.items() if q is k}, igjen, alle, boks, nede)
         self.feilet = {n for n, k in igjen.items() if k and any(q.kilde.navn in nede for q in kilder[n])}
 
     def _kommune(self, k: GeonorgeNedlasting, kommune: str, lag: set[str]) -> dict | None:
         """Objektene i én kommune som geometri. Det er tidkrevende å lese GML, så resultatet lagres."""
+        tomt: dict = dict(poly={}, line=[], hus=[], ruter=[], brukt=set())
+        try:  # bare nedlastingen. En feil i lesingen er en feil i koden, og skal ikke skjules av neste kilde
+            filer = k.hent(kommune)
+        except IPlanen:
+            return tomt
+        except Exception as ex:
+            raise IkkeSvar(str(ex)) from ex
+        if filer is None:
+            return None
+        if self.bare_hent:
+            return tomt
         her = Path(__file__).parent
         regler = Path(k.kilde.oversettelse).read_bytes()
         kode = hashlib.sha256(
             b"".join((her / f).read_bytes() for f in KODE)
             + regler
-            + repr((kommune, self.proj, sorted(lag), k.kilde.datasett, k.kilde.projeksjon)).encode()
+            + repr(
+                (kommune, self.proj, sorted(lag), k.kilde.projeksjon, sorted((n, p.stem) for n, p in filer.items()))
+            ).encode()
         ).hexdigest()[:12]
-        f = k.cache.mappe / f"kart_{k.kilde.navn}_{kommune}_{kode}.pkl"
+        f = k.cache.avledet / f"kart_{k.kilde.navn}_{kommune}_{kode}.pkl"
         if not f.exists():
-            try:  # bare nedlastingen. En feil i lesingen er en feil i koden, og skal ikke skjules av neste kilde
-                mappe = k.hent(kommune)
-            except Exception as ex:
-                raise IkkeSvar(str(ex)) from ex
-            if mappe is None:
-                return None
-            f.write_bytes(pickle.dumps(_geometri(k, k.les(mappe, kommune, lag), self.proj)))
+            skriv_trygt(f, pickle.dumps(_geometri(k, k.les(filer, kommune, lag), self.proj)))
         return pickle.loads(f.read_bytes())
 
     def _legg_til(self, d: dict) -> None:
@@ -112,7 +123,7 @@ class Kart:
         self.ruter += d["ruter"]
         self.hus += d["hus"]
 
-    def _boks(self, k, lag: set[str], igjen: dict, alle: set, boks: Boks) -> None:
+    def _boks(self, k, lag: set[str], igjen: dict, alle: set, boks: Boks, nede: set[str]) -> None:
         """Lagene som mangler, fra en kilde som gir en hel boks. Kommunene som har dem fra før, klippes bort."""
         from shapely.ops import transform, unary_union
 
@@ -120,9 +131,19 @@ class Kart:
 
         try:
             svar = k.hent(boks)
+            if self.bare_hent:  # det som skal klippes, trenger grensene
+                (grenser,) = self.valg.kilder("grenser")[:1]
+                for nr in sorted({nr for n in lag for nr in igjen[n] if igjen[n] != alle}):
+                    grenser.omrade("kommuner", nr)
+        except IPlanen:
+            return
         except Exception as ex:
             log(f"  {k.kilde.navn} svarte ikke: {str(ex)[:120]}")
-            self.feilet |= lag
+            nede.add(k.kilde.navn)
+            return
+        if self.bare_hent:
+            for n in lag:
+                igjen[n].clear()
             return
         for mangler in {frozenset(igjen[n]) for n in lag}:
             disse = {n for n in lag if igjen[n] == mangler}

@@ -9,7 +9,7 @@ import numpy as np
 
 from ...motor.kartlag import Kartlag
 from ...motor.rutenett import til_lokal
-from ..cache import Cache
+from ..cache import Kall, Kildecache
 
 STIER = ("path", "footway", "track", "steps", "bridleway", "cycleway")
 
@@ -24,9 +24,8 @@ class Overpass:
     """Kartdata i en boks. Ett svar har alle lagene."""
 
     LAG = frozenset(("arealdekke", "veier", "stier", "kaier", "bygninger"))
-    FELLES = False
 
-    def __init__(self, kilde, cache: Cache):
+    def __init__(self, kilde, cache: Kildecache):
         self.kilde, self.cache = kilde, cache
 
     def hent(self, boks) -> dict:
@@ -50,8 +49,8 @@ node["place"];node["natural"="peak"];);out geom;"""
                     err = ex
             raise RuntimeError(f"Overpass svarte ikke: {err}")
 
-        merke = hashlib.sha256(q.encode()).hexdigest()[:12]
-        return json.loads(self.cache.fil(f"osm_{merke}.json", go, _kontroller).read_bytes())
+        navn = f"osm_{hashlib.sha256(q.encode()).hexdigest()[:12]}.json"
+        return json.loads(self.cache.fil(navn, Kall(navn, go)).read_bytes())
 
 
 def lag_for(t: dict) -> str:
