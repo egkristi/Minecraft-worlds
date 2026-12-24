@@ -406,7 +406,7 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
         tmp,
         ut / "kart" if a.bare_ruter else oppsett.mappe("nettkart"),
     )
-    bytt_inn(world, ferdig)
+    bytt_inn(world, ferdig, oppsett["bygging.forrige"])
     stat.clear()
     (tmp / "stat.json").unlink()
     log(f"Ferdig: {ferdig}. Du starter ved {sp}")

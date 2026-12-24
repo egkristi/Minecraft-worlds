@@ -37,6 +37,22 @@ Det siste stedet en verdi er satt, gjelder:
 
 `configuration.yaml` finnes i mappen du står i, eller i den nærmeste over. En annen fil velges med `--konfigurasjon`.
 
+## Forrige bygg av samme verden
+
+`bygging.forrige` bestemmer hva som skjer med et eldre bygg i `ut/` når det nye er ferdig. Det kan settes i `configuration.yaml`, i `verden.yaml` eller for ett bygg:
+
+```bash
+uv run minecraft-worlds bygg rognsund --forrige behold       # standard
+uv run minecraft-worlds bygg rognsund --forrige overskriv
+```
+
+| Verdi | Virkning |
+|---|---|
+| `behold` | Det eldre får navnet `Rognsund_1-4_gammel_<tid>`. Rognsund tar rundt 8 GB, så slett dem du ikke trenger |
+| `overskriv` | Det eldre slettes når det nye er på plass. Avbrytes byggingen, er det urørt. Kopier som alt heter `_gammel_`, blir liggende |
+
+Valget gjelder bare `ut/`. En verden som ligger i Minecraft, blir aldri overskrevet av `--saves`.
+
 ## Et nytt sted
 
 ```bash

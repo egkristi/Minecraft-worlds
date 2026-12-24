@@ -481,6 +481,13 @@
           "description": "Startverdien for det tilfeldige. Samme tall gir samme verden. Verdener som bygges i ruter, har sitt eget til AP-43.",
           "minimum": 0
         },
+        "forrige": {
+          "enum": [
+            "behold",
+            "overskriv"
+          ],
+          "description": "Hva som skjer med et eldre bygg av samme verden når det nye er ferdig."
+        },
         "ruter": {
           "type": "object",
           "description": "For store verdener som bygges i deler.",

@@ -15,6 +15,7 @@ FELLES: dict[str, tuple[str, type, str]] = {
     "ut": ("mapper.ut", Path, "mappen for ferdige verdener"),
     "cache": ("mapper.cache", Path, "mappen for det som er lastet ned"),
     "prosesser": ("bygging.prosesser", int, "hvor mange prosesser som skriver filer"),
+    "forrige": ("bygging.forrige", str, "forrige bygg av samme verden: behold eller overskriv"),
 }
 
 

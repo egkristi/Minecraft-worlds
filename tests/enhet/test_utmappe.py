@@ -1,19 +1,25 @@
 # SPDX-License-Identifier: Apache-2.0
-"""En eldre verden skal aldri slettes av et nytt bygg."""
+"""Et eldre bygg av samme verden blir liggende, hvis ingen har bedt om noe annet."""
 
+import argparse
 import re
 from pathlib import Path
 
+import pytest
+
+from minecraft_worlds import utmappe
+from minecraft_worlds.konfigurasjon import Konfigurasjonsfeil
 from minecraft_worlds.utmappe import bytt_inn
+from minecraft_worlds.valg import FELLES, legg_til, oppsett_fra
 
-KODE = Path(__file__).resolve().parents[2] / "src/minecraft_worlds"
+ROT = Path(__file__).resolve().parents[2]
 
 
-def bygg(ut, innhold):
+def bygg(ut, innhold, *valg):
     ny = ut / "Verden.bygges"
     ny.mkdir()
     (ny / "level.dat").write_text(innhold)
-    return bytt_inn(ny, ut / "Verden")
+    return bytt_inn(ny, ut / "Verden", *valg)
 
 
 def test_alle_tidligere_bygg_blir_liggende(tmp_path):
@@ -24,8 +30,50 @@ def test_alle_tidligere_bygg_blir_liggende(tmp_path):
     assert all(re.fullmatch(r"Verden_gammel_\d{8}-\d{6}(-2)?", k.name) for k in kopier)
 
 
-def test_begge_byggerne_bruker_den():
-    """Verdenen i ruter hadde sin egen variant, og den slettet det forrige bygget."""
+def test_overskriv_fjerner_bare_det_siste_bygget(tmp_path):
+    bygg(tmp_path, "første")
+    kopi = bygg(tmp_path, "andre")
+    assert bygg(tmp_path, "tredje", "overskriv") is None
+    assert (tmp_path / "Verden/level.dat").read_text() == "tredje"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["Verden", kopi.name], "kopier fra før blir liggende"
+
+
+def test_forrige_slettes_foerst_naar_den_nye_er_paa_plass(tmp_path, monkeypatch):
+    """Stopper det midt i, skal minst én hel verden finnes."""
+    bygg(tmp_path, "første")
+
+    def stopp(mappe):
+        assert (tmp_path / "Verden/level.dat").read_text() == "andre", "den nye må være på plass først"
+        raise OSError("disken forsvant")
+
+    monkeypatch.setattr(utmappe.shutil, "rmtree", stopp)
+    with pytest.raises(OSError, match="disken"):
+        bygg(tmp_path, "andre", "overskriv")
+    assert (tmp_path / "Verden.slettes/level.dat").read_text() == "første"
+
+
+def test_et_ukjent_valg_roerer_ingenting(tmp_path):
+    bygg(tmp_path, "første")
+    with pytest.raises(ValueError, match="behold eller overskriv"):
+        bygg(tmp_path, "andre", "slett")
+    assert (tmp_path / "Verden/level.dat").read_text() == "første"
+
+
+def valgt(*argumenter):
+    ap = argparse.ArgumentParser()
+    legg_til(ap, *FELLES)
+    return oppsett_fra(ap.parse_args(["--konfigurasjon", str(ROT / "configuration.yaml"), *argumenter]), "rognsund")
+
+
+def test_valget_kommer_fra_kommandolinjen():
+    assert valgt()["bygging.forrige"] == "behold", "det trygge er standard"
+    assert valgt("--forrige", "overskriv")["bygging.forrige"] == "overskriv"
+    with pytest.raises(Konfigurasjonsfeil, match="behold"):
+        valgt("--forrige", "slett")
+
+
+def test_begge_byggerne_bruker_valget():
+    """Verdenen i ruter hadde sin egen variant, og den slettet alltid det forrige bygget."""
     for fil in ("enkel.py", "samlet.py"):
-        kode = (KODE / fil).read_text(encoding="utf8")
-        assert "bytt_inn(world, ferdig)" in kode and ".rename(" not in kode, fil
+        kode = (ROT / "src/minecraft_worlds" / fil).read_text(encoding="utf8")
+        assert re.search(r'bytt_inn\(world, ferdig, \w+\["bygging.forrige"\]\)', kode) and ".rename(" not in kode, fil
