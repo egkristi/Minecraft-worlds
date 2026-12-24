@@ -26,6 +26,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- De 2402 stedene i kartene over Stjernøya, Seiland og Sørøya har stedsnummer, så lenker til dem ikke avhenger av koordinatene. Alt annet i kartdataene er likt.
 - Kvalitetskontrollen følger båtene i rute gjennom hele runden, med hele skroget, slik den ferdige datapakken flytter dem. Før så den bare på punkter med opptil 1,8 km mellom, og meldte at alle rutene gikk over sjø. Rapporten for den publiserte Rognsund-verdenen er målt på nytt.
 - `KILDER.txt` og `verden.json` lages av kildene som faktisk ga data, og sier fra når en lisens har vilkår som følger med. Fasiten er oppdatert for disse to filene. Alt annet i verdenene er likt. (AP-40)
 - Stedsnavn og kommunegrenser hentes fra `api.kartverket.no`, som Kartverket har anbefalt siden 2023. (AP-40)
