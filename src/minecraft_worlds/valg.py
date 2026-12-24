@@ -15,7 +15,7 @@ FELLES: dict[str, tuple[str, type, str]] = {
     "ut": ("mapper.ut", Path, "mappen for ferdige verdener"),
     "cache": ("mapper.cache", Path, "mappen for det som er lastet ned"),
     "prosesser": ("bygging.prosesser", int, "hvor mange prosesser som skriver filer"),
-    "forrige": ("bygging.forrige", str, "forrige bygg av samme verden: behold eller overskriv"),
+    "overskriv": ("bygging.overskriv", bool, "erstatt forrige bygg av samme verden i stedet for å beholde det"),
 }
 
 
@@ -24,7 +24,11 @@ def legg_til(ap: argparse.ArgumentParser, *navn: str) -> None:
     ap.add_argument("--konfigurasjon", type=Path, help="en annen fil enn configuration.yaml i denne mappen eller over")
     for n in navn:
         nokkel, typ, hjelp = FELLES[n]
-        ap.add_argument(f"--{n}", type=typ, help=f"{hjelp} ({nokkel})")
+        hjelp = f"{hjelp} ({nokkel})"
+        if typ is bool:
+            ap.add_argument(f"--{n}", action="store_true", default=None, help=hjelp)
+        else:
+            ap.add_argument(f"--{n}", type=typ, help=hjelp)
 
 
 def oppsett_fra(

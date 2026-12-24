@@ -198,7 +198,7 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
         panorama(tt, arr, ut / f"{folder}_panorama.jpg", (ox * W, oz * H, oy), (lx * W, lz * H, ly), omr.hav)
     ingress = f"{omr.navn} 1:{s:g}. {W} x {H} blokker. Nord er opp (negativ Z)."
     (world / "KILDER.txt").write_text(kilder_txt(ingress, kilder), encoding="utf8")
-    bytt_inn(world, ferdig, o["bygging.forrige"])
+    bytt_inn(world, ferdig, o["bygging.overskriv"])
     world = ferdig
     shutil.rmtree(tmp, ignore_errors=True)
     zf = shutil.make_archive(str(ut / folder), "zip", ut, folder)

@@ -8,7 +8,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
-- `--forrige behold` eller `--forrige overskriv` bestemmer hva som skjer med et eldre bygg av samme verden. `behold` er standard. Kan også settes i `configuration.yaml`.
+- `--overskriv` erstatter et eldre bygg av samme verden. Uten den blir det liggende. Kan også settes med `bygging.overskriv` i `configuration.yaml`.
 - `docs/bedrock.md`: hvordan en verden gjøres om til Minecraft Bedrock med Chunker, hva som blir med, og målinger for Stjernøya og deler av Rognsund.
 - Kilden `turruter`, merkede fotruter fra Turrutebasen. Velges med `lag: {stier: [turruter, n50]}`.
 - `docs/datasett.md`: hele Geonorge gått gjennom, med de 71 datasettene som kan brukes i en verden, lisensen deres og hvor de hentes.
@@ -59,7 +59,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 - «En kai mangler», «En vei mangler» og «Noe annet» i kartet ga GeoJSON som ikke kunne bygges. Kaier og veier tegnes nå som linjer, og resten sendes som en observasjon i vanlig tekst. Se `docs/rettelser.md`.
 - Delte lenker i kartet ga høyde 318 for steder på øyene, og for dyr og båter i Rognsund. Nå kommer navnet, høyden og utsiktspunktet tilbake, også fra gamle lenker.
 - Skyssbåt Rognsund gikk over et nes mellom Pollen og Altneset i 102 av 10 484 steg, 606 meter til sammen. Hjørnene i en rute rundes nå bare av der hele kuttet har farbart vann. Verdenen som ligger ute, er bygd før rettelsen.
-- Et nytt bygg av Rognsund slettet det forrige, selv om README lover det motsatte. Nå blir det liggende som `Rognsund_1-4_gammel_<tid>`, som for øyene. Vil du heller overskrive det, bruker du `--forrige overskriv`.
+- Et nytt bygg av Rognsund slettet det forrige, selv om README lover det motsatte. Nå blir det liggende som `Rognsund_1-4_gammel_<tid>`, som for øyene. Vil du heller erstatte det, bruker du `--overskriv`.
 - En avbrutt bygging av en stor verden fortsatte på det som var ferdig, også når bergartssonene eller havnivået var endret. (AP-39)
 - Rognsund kunne bygges med felles terskler regnet ut på en annen måte enn resten, fordi cachen ikke visste hvilken versjon av numpy som ble brukt. (AP-38)
 - Testen som skulle være uten nett, lastet ned kart over Alta fra Kartverket hver gang den ble kjørt på GitHub. Nå er nettet sperret i testene. (AP-36)

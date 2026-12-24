@@ -20,7 +20,7 @@ bygging:
   meter_per_blokk: 4
   prosesser: auto
   fro: 960
-  forrige: behold                             # et eldre bygg av samme verden: behold eller overskriv
+  overskriv: false                            # true sletter et eldre bygg av samme verden når det nye er på plass
 
 lisenser:                                     # kilder med andre lisenser må godtas i verden.yaml
   tillatt: [CC-BY-4.0, NLOD-1.0, NLOD-2.0, ODbL-1.0]

@@ -106,13 +106,10 @@
           "minimum": 0,
           "default": 960
         },
-        "forrige": {
-          "enum": [
-            "behold",
-            "overskriv"
-          ],
-          "description": "Hva som skjer med et eldre bygg av samme verden når det nye er ferdig.",
-          "default": "behold"
+        "overskriv": {
+          "type": "boolean",
+          "description": "Om et eldre bygg av samme verden skal slettes når det nye er på plass. Ellers blir det liggende med et nytt navn.",
+          "default": false
         }
       },
       "additionalProperties": false

@@ -8,18 +8,18 @@ from pathlib import Path
 import pytest
 
 from minecraft_worlds import utmappe
-from minecraft_worlds.konfigurasjon import Konfigurasjonsfeil
+from minecraft_worlds.konfigurasjon import Konfigurasjonsfeil, les_oppsett
 from minecraft_worlds.utmappe import bytt_inn
 from minecraft_worlds.valg import FELLES, legg_til, oppsett_fra
 
 ROT = Path(__file__).resolve().parents[2]
 
 
-def bygg(ut, innhold, *valg):
+def bygg(ut, innhold, **valg):
     ny = ut / "Verden.bygges"
     ny.mkdir()
     (ny / "level.dat").write_text(innhold)
-    return bytt_inn(ny, ut / "Verden", *valg)
+    return bytt_inn(ny, ut / "Verden", **valg)
 
 
 def test_alle_tidligere_bygg_blir_liggende(tmp_path):
@@ -33,7 +33,7 @@ def test_alle_tidligere_bygg_blir_liggende(tmp_path):
 def test_overskriv_fjerner_bare_det_siste_bygget(tmp_path):
     bygg(tmp_path, "første")
     kopi = bygg(tmp_path, "andre")
-    assert bygg(tmp_path, "tredje", "overskriv") is None
+    assert bygg(tmp_path, "tredje", overskriv=True) is None
     assert (tmp_path / "Verden/level.dat").read_text() == "tredje"
     assert sorted(p.name for p in tmp_path.iterdir()) == ["Verden", kopi.name], "kopier fra før blir liggende"
 
@@ -48,15 +48,8 @@ def test_forrige_slettes_foerst_naar_den_nye_er_paa_plass(tmp_path, monkeypatch)
 
     monkeypatch.setattr(utmappe.shutil, "rmtree", stopp)
     with pytest.raises(OSError, match="disken"):
-        bygg(tmp_path, "andre", "overskriv")
+        bygg(tmp_path, "andre", overskriv=True)
     assert (tmp_path / "Verden.slettes/level.dat").read_text() == "første"
-
-
-def test_et_ukjent_valg_roerer_ingenting(tmp_path):
-    bygg(tmp_path, "første")
-    with pytest.raises(ValueError, match="behold eller overskriv"):
-        bygg(tmp_path, "andre", "slett")
-    assert (tmp_path / "Verden/level.dat").read_text() == "første"
 
 
 def valgt(*argumenter):
@@ -66,14 +59,23 @@ def valgt(*argumenter):
 
 
 def test_valget_kommer_fra_kommandolinjen():
-    assert valgt()["bygging.forrige"] == "behold", "det trygge er standard"
-    assert valgt("--forrige", "overskriv")["bygging.forrige"] == "overskriv"
-    with pytest.raises(Konfigurasjonsfeil, match="behold"):
-        valgt("--forrige", "slett")
+    assert valgt()["bygging.overskriv"] is False, "det trygge er standard"
+    assert valgt("--overskriv")["bygging.overskriv"] is True
+
+
+def test_uten_flagget_gjelder_konfigurasjonen(tmp_path):
+    fil = tmp_path / "configuration.yaml"
+    tekst = (ROT / "configuration.yaml").read_text(encoding="utf8")
+    for skrevet, ventet in (("true", True), ("false", False)):
+        fil.write_text(re.sub(r"overskriv: false", f"overskriv: {skrevet}", tekst), encoding="utf8")
+        assert les_oppsett(fil)["bygging.overskriv"] is ventet
+    fil.write_text(re.sub(r"overskriv: false", "overskriv: kanskje", tekst), encoding="utf8")
+    with pytest.raises(Konfigurasjonsfeil, match="overskriv"):
+        les_oppsett(fil)
 
 
 def test_begge_byggerne_bruker_valget():
     """Verdenen i ruter hadde sin egen variant, og den slettet alltid det forrige bygget."""
     for fil in ("enkel.py", "samlet.py"):
         kode = (ROT / "src/minecraft_worlds" / fil).read_text(encoding="utf8")
-        assert re.search(r'bytt_inn\(world, ferdig, \w+\["bygging.forrige"\]\)', kode) and ".rename(" not in kode, fil
+        assert re.search(r'bytt_inn\(world, ferdig, \w+\["bygging.overskriv"\]\)', kode) and ".rename(" not in kode, fil

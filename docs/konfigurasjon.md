@@ -39,17 +39,17 @@ Det siste stedet en verdi er satt, gjelder:
 
 ## Forrige bygg av samme verden
 
-`bygging.forrige` bestemmer hva som skjer med et eldre bygg i `ut/` når det nye er ferdig. Det kan settes i `configuration.yaml`, i `verden.yaml` eller for ett bygg:
+Et eldre bygg i `ut/` blir liggende når det nye er ferdig. Det får navnet `Rognsund_1-4_gammel_<tid>`. Rognsund tar rundt 8 GB, så slett dem du ikke trenger.
+
+Med `--overskriv` erstattes det i stedet:
 
 ```bash
-uv run minecraft-worlds bygg rognsund --forrige behold       # standard
-uv run minecraft-worlds bygg rognsund --forrige overskriv
+uv run minecraft-worlds bygg rognsund --overskriv
 ```
 
-| Verdi | Virkning |
-|---|---|
-| `behold` | Det eldre får navnet `Rognsund_1-4_gammel_<tid>`. Rognsund tar rundt 8 GB, så slett dem du ikke trenger |
-| `overskriv` | Det eldre slettes når det nye er på plass. Avbrytes byggingen, er det urørt. Kopier som alt heter `_gammel_`, blir liggende |
+Det eldre slettes først når det nye er på plass. Avbrytes byggingen, er det urørt. Kopier som alt heter `_gammel_`, blir liggende.
+
+Skal det alltid være slik, sett `bygging: {overskriv: true}` i `configuration.yaml` eller i `verden.yaml`.
 
 Valget gjelder bare `ut/`. En verden som ligger i Minecraft, blir aldri overskrevet av `--saves`.
 
