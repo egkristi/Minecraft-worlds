@@ -52,6 +52,17 @@ kilder:
     lisens: CC-BY-4.0
     kreditering: © Kartverket
 
+  turruter:                         # må velges, med lag: {stier: [turruter, n50]}
+    beskrivelse: Turrutebasen. Merkede fotruter, uten umerkede stier
+    protokoll: geonorge_nedlasting
+    tjener: https://nedlasting.geonorge.no/api
+    datasett: d1422d17-6d95-4ef1-96ab-8af31744dd63
+    projeksjon: "EPSG:25833"
+    oversettelse: turruter.yaml
+    cachenavn: turruter
+    lisens: CC-BY-4.0
+    kreditering: © Kartverket
+
   vegnett:
     beskrivelse: NVDB Vegnett Pluss. Veier, broer og gangveier
     protokoll: geonorge_nedlasting

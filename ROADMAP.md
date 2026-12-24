@@ -622,11 +622,11 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 
 **Størrelse:** Middels. **Status:** Klar.
 
-**Grunnlag:** Kartverket har en skyfri mosaikk av Norge fra sommeren 2019, med CC BY 4.0. EOX har nyere årganger til og med 2024, men de er [ikke-kommersielle og må deles på samme vilkår](https://eox.at/2025/03/sentinel-2-cloudless-2024).
+**Grunnlag:** Kartverket har skyfrie bilder av Norge for hvert år. Sommeren 2025 er den nyeste med CC BY 4.0, og 2026 er ikke-kommersiell, se [docs/datasett.md](docs/datasett.md#satellittbildene). EOX har nyere årganger til og med 2024, men de er [ikke-kommersielle og må deles på samme vilkår](https://eox.at/2025/03/sentinel-2-cloudless-2024).
 
 **Leveranse**
 
-- Kartverkets mosaikk fra 2019 som kilde i Norgesprofilen.
+- Kartverkets bilde fra 2025 som kilde i Norgesprofilen, med en protokoll som henter GeoTIFF-ruter fra Geonorge. Kan også brukes til dybdemodellen i [AP-16](#ap-16-strand-og-undervannslandskap).
 - Sammenligning av gammel og ny overflate for et prøveområde.
 
 **Ferdig når**

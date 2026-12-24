@@ -353,6 +353,15 @@ def test_skjemaene_og_motoren_er_enige():
     assert [n for n in (*kontrakt.LAG, *kontrakt.FLATER, *kontrakt.HUS) if f"`{n}`" not in tekst] == []
 
 
+def test_turrutene_kan_velges_som_stier():
+    o = Oversettelse.les(PROFIL / "turruter.yaml")
+    assert o.lag == {"stier"}
+    linje = lambda t, **e: (r := o.filer[0].finn(t, e)) and r.linje
+    assert linje("Fotrute", ruteFølger="ST") == {"highway": "path"}
+    assert linje("Fotrute", ruteFølger="TR") == {"highway": "track"}
+    assert not linje("Fotrute", ruteFølger="BV") and not linje("Sykkelrute"), "veiene kommer fra vegnettet"
+
+
 @pytest.mark.parametrize("fil", ["n50", "vegnett", "bygningspunkt"])
 def test_tabellene_gir_lagene_kilden_brukes_til(fil, oppsett):
     o = Oversettelse.les(PROFIL / f"{fil}.yaml")

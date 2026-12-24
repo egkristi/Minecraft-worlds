@@ -8,6 +8,8 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Kilden `turruter`, merkede fotruter fra Turrutebasen. Velges med `lag: {stier: [turruter, n50]}`.
+- `docs/datasett.md`: hele Geonorge gått gjennom, med de 71 datasettene som kan brukes i en verden, lisensen deres og hvor de hentes.
 - Protokollen `arcgis`, som henter objekter fra ArcGIS-tjenester. Se `docs/lag.md`.
 - Oppdrettsanleggene i Rognsund ligger der de er, etter Akvakulturregisteret og anleggssertifikatene fra Fiskeridirektoratet: 52 anlegg med 553 merder og 49 fôrflåter. Før var de plassert på måfå. Godkjente lokaliteter som ikke er i bruk, er utelatt. Målingene står i `docs/kilder.md`. Gjelder verdener bygget etter 2.1.0.
 - Pakkene AP-47 til AP-52 i `ROADMAP.md`, flere kontroller i AP-02, og en liste over åpne kilder som er nyttige for Rognsund i `docs/kilder.md`, med tall for dem som kunne nås.

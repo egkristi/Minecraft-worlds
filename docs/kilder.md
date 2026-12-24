@@ -31,16 +31,16 @@ Planen gjelder **Fastlands-Norge**. Høydetjenesten dekker 57,27–72,10° nord,
 | Elver | [NVE ELVIS](https://kartkatalog.geonorge.no/metadata/3f95a194-0968-4457-a500-912958de3d39) | 1:50 000 | Etter behov | NLOD | Nei |
 | Løsmasser | [NGU Løsmasser](https://kartkatalog.geonorge.no/metadata/b8cf02c7-b01b-498f-8e90-1fc9bc46056b) | Der det er kartlagt | Kontinuerlig | NLOD | Nei |
 | Kulturminner | [Riksantikvaren](https://kartkatalog.geonorge.no/metadata/c72906a0-2bc2-41d7-bea2-c92d368e3c49) | Kommune | Kontinuerlig | NLOD | Nei |
-| Turruter | [Turrutebasen](https://kartkatalog.geonorge.no/metadata/d1422d17-6d95-4ef1-96ab-8af31744dd63) | Kommune | Ukentlig | CC BY 4.0 | Nei |
+| Turruter | [Turrutebasen](https://kartkatalog.geonorge.no/metadata/d1422d17-6d95-4ef1-96ab-8af31744dd63) | Kommune | Ukentlig | CC BY 4.0 | [Kan velges](datasett.md#merkede-turer) |
 | Oppdrettsanlegg | [Akvakulturregisteret og anleggssertifikatene](https://kartkatalog.geonorge.no/metadata/4ca8af5e-ffc7-4636-847d-4eca92c4a3b0), Fiskeridirektoratet | Utsnitt, GeoJSON | Daglig | NLOD | Ja |
 | Satellittbilde | [Sentinel-2 cloudless 2016](https://eox.at/2025/03/sentinel-2-cloudless-2024) fra EOX | Fliser | Fast årgang | CC BY 4.0 | Ja |
-| Satellittbilde | [Sentinel-2 skyfritt opptak Norge 2019](https://kartkatalog.geonorge.no/metadata/9183bd1b-6fc3-4fc0-9052-5bfa205ca8eb) fra Kartverket | 42 ruter, GeoTIFF | Fast årgang | CC BY 4.0 | Nei |
+| Satellittbilde | [Sentinel-2 skyfritt opptak Norge 2025](https://kartkatalog.geonorge.no/metadata/a4b61196-c2a3-4b19-834a-07aef20377f2) fra Kartverket. [Lisensen skifter fra år til år](datasett.md#satellittbildene) | GeoTIFF i ruter | Årlig | CC BY 4.0 | Nei |
 
 [NLOD](https://data.norge.no/nlod/no/1.0) og CC BY krever begge at kilden navngis. [Kartverket](https://www.kartverket.no/api-og-data/vilkar-for-bruk) ber om å bli navngitt overalt der dataene brukes.
 
 ### Åpne, og nyttige for Rognsund
 
-Ingen av disse er tatt i bruk. Tallene er **målt** 24. desember 2026 for Alta, Hammerfest, Loppa og Hasvik kommuner, med samme nedlasting som N50. De kan derfor legges inn med en oppføring og en tabell, når motoren har noe å bruke dem til.
+Hele listen over nyttige datasett, for hele landet, står i [datasett.md](datasett.md). Disse er undersøkt nærmere, men ikke tatt i bruk. Tallene er **målt** 24. desember 2026 for Alta, Hammerfest, Loppa og Hasvik kommuner, med samme nedlasting som N50. De kan derfor legges inn med en oppføring og en tabell, når motoren har noe å bruke dem til.
 
 | Kilde | Innhold i de fire kommunene | Kan gi | Lisens | Pakke |
 |---|---|---|---|---|

@@ -136,7 +136,7 @@ Rognsund 1:4
 | Favoritter, egne merker og GPX-spor inn og ut | [AP-50](ROADMAP.md#ap-50-favoritter-og-gpx) |
 | Stå der et historisk bilde ble tatt, og se samme vei | [AP-51](ROADMAP.md#ap-51-fotopunkter-med-riktig-synsretning) |
 | Tegne et område og få en ferdig definisjon | [AP-52](ROADMAP.md#ap-52-tegn-et-nytt-sted-i-kartet) |
-| Forslag til turer, regnet ut fra stier, stigning og utsikt | – |
+| Forslag til turer, med navn og gradering fra Turrutebasen | – |
 | Vise kilde, alder og nøyaktighet for stedet du trykker på | – |
 | Verdenen i 3D i nettleseren | – |
 | Sammenligne to versjoner av samme verden i kartet. Fasiten finner allerede hvilke blokker som er ulike | – |
@@ -180,7 +180,7 @@ Rognsund 1:4
 
 ## Datakilder
 
-Vilkår, oppløsning og hva som er prøvd, står i [docs/kilder.md](docs/kilder.md).
+Vilkår, oppløsning og hva som er prøvd, står i [docs/kilder.md](docs/kilder.md). Alle datasettene i Geonorge som kan være nyttige, står i [docs/datasett.md](docs/datasett.md).
 
 | Kilde | Gir | Status |
 |---|---|---|
@@ -193,7 +193,8 @@ Vilkår, oppløsning og hva som er prøvd, står i [docs/kilder.md](docs/kilder.
 | Sentinel-2 cloudless 2016 | Farger og overflate | I bruk |
 | EMODnet | Dybder | I bruk |
 | Kartverket, Sjøkart – Dybdedata | Dybdepunkter og dybdekurver | Åpen, ikke i bruk |
-| Kartverket, Sentinel-2 skyfri 2019 | Nyere satellittbilde | Åpen, ikke i bruk |
+| Kartverket, Sentinel-2 skyfri 2025 | Nyere satellittbilde | Åpen, ikke i bruk |
+| Kartverket, Turrutebasen | Merkede turer med navn og gradering | [Kan velges](docs/datasett.md#merkede-turer) |
 | NIBIO SR16 | Gran, furu og lauv | Åpen, krever tilgang til `kartkatalog.nibio.no` |
 | OpenStreetMap | Reserve når Geonorge ikke svarer | I bruk |
 | Riksantikvaren, kulturminner | Historiske steder | Åpen, ikke i bruk |

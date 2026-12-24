@@ -1,0 +1,11 @@
+# Fra Turrutebasen til det motoren kjenner. Formatet er beskrevet i docs/lag.md.
+skjema: 1
+filer:
+  - regler:
+      - {type: Fotrute, nar: {ruteFølger: [BV, GS]}, utelates: Veiene kommer fra vegnettet}
+      - {type: Fotrute, nar: {ruteFølger: TR}, lag: stier, linje: {highway: track}}
+      - {type: Fotrute, lag: stier, linje: {highway: path}}
+      - {type: Sykkelrute, utelates: Går mest på vei}
+      - {type: Skiløype, utelates: Vises bare om vinteren}
+      - {type: AnnenRute, utelates: Ukjent underlag}
+      - {type: RuteInfoPunkt, utelates: Et punkt og ikke en rute}
