@@ -60,7 +60,7 @@ cd ut/Stjernoya_bedrock && zip -r ../Stjernoya.mcworld .
 
 ### Bare en del av verdenen
 
-Rognsund er stor. Med `-p` tar du med bare et område. Området oppgis i chunker: del koordinatene fra kartet på 16, og rund ned.
+Hele Rognsund tar rundt to timer. Med `-p` tar du med bare et område. Området oppgis i chunker: del koordinatene fra kartet på 16, og rund ned.
 
 Denne filen, `omrade.json`, tar med 16 × 16 km rundt startstedet i Rognsund:
 
@@ -95,14 +95,16 @@ Målt 24. desember 2026 med Chunker 1.22.1, bygget fra kildekoden, på en maskin
 | Verden | Størrelse i Java | I Bedrock | Som `.mcworld` | Tid | Minnegrense |
 |---|---|---|---|---|---|
 | Stjernøya, hele | 562 MB | 120 MB | 108 MB | 7 min | 3 GB |
+| Rognsund, hele | 8,1 GB | 1,7 GB | 1,5 GB | 1 t 56 min | 4 GB |
 | Rognsund, 16 × 16 km | – | 50 MB | 44 MB | 4 min | 1,5 GB |
 | Store Kvalfjord, 6 × 6 km | 38 MB | 8 MB | – | 20 s | 4 GB |
 
-Tre steder er konvertert tilbake til Java og sammenlignet med originalen, blokk for blokk:
+Fire steder er konvertert tilbake til Java og sammenlignet med originalen, blokk for blokk:
 
 | Sted | Blokker | Ulik blokktype | Skilt med hel tekst |
 |---|---|---|---|
 | Store Kvalfjord, 1:4 | 201 millioner, i to av ni regioner | 0 | 76 av 76 |
+| Rognsund, 1:4, tre regioner spredt i verdenen | 302 millioner | 0 | 8 av 8 |
 | Pollen, 1:1 | 403 millioner | 0 | 10 av 10 |
 | Kjerringa på Stjernøya, 1:1 | 298 millioner | 0 | 1 av 1 |
 
