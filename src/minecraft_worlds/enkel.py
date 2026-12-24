@@ -12,7 +12,6 @@ import os
 import shutil
 import sys
 import tempfile
-import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -43,6 +42,7 @@ from .motor.kartlag import Kartlag, rettelser
 from .motor.kontrakt import kontroller
 from .motor.omrade import Valg
 from .motor.rutenett import Grid, main_island, near_grid, til_lokal
+from .utmappe import bytt_inn
 from .utsnitt import les_utsnitt
 
 
@@ -198,11 +198,7 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
         panorama(tt, arr, ut / f"{folder}_panorama.jpg", (ox * W, oz * H, oy), (lx * W, lz * H, ly), omr.hav)
     ingress = f"{omr.navn} 1:{s:g}. {W} x {H} blokker. Nord er opp (negativ Z)."
     (world / "KILDER.txt").write_text(kilder_txt(ingress, kilder), encoding="utf8")
-    if ferdig.exists():  # først nå byttes en eldre verden ut, og den blir liggende
-        kopi = ferdig.with_name(f"{folder}_gammel_{time.strftime('%Y%m%d-%H%M%S')}")
-        ferdig.rename(kopi)
-        log(f"Forrige bygg er flyttet til {kopi}")
-    world.rename(ferdig)
+    bytt_inn(world, ferdig)
     world = ferdig
     shutil.rmtree(tmp, ignore_errors=True)
     zf = shutil.make_archive(str(ut / folder), "zip", ut, folder)

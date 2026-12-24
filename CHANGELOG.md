@@ -44,6 +44,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Et nytt bygg av Rognsund slettet det forrige, selv om README lover det motsatte. Nå blir det liggende som `Rognsund_1-4_gammel_<tid>`, som for øyene.
 - En avbrutt bygging av en stor verden fortsatte på det som var ferdig, også når bergartssonene eller havnivået var endret. (AP-39)
 - Rognsund kunne bygges med felles terskler regnet ut på en annen måte enn resten, fordi cachen ikke visste hvilken versjon av numpy som ble brukt. (AP-38)
 - Testen som skulle være uten nett, lastet ned kart over Alta fra Kartverket hver gang den ble kjørt på GitHub. Nå er nettet sperret i testene. (AP-36)

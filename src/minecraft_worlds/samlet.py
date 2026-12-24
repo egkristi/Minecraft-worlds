@@ -4,7 +4,7 @@
 Øyene bygges av 1 m laserdata. Fastlandet og naboøyene bygges av hvert fjerde målepunkt, og bare i et belte langs fjordene.
 Bygder langs fjordene får likevel hus fra 1 m data. Verdenen bygges i ruter med felles terskler, slik at skjøtene ikke synes.
 
-Verdenen bygges i en egen mappe og bytter plass med den forrige når alt er ferdig. Avbrytes byggingen, fortsetter den der den slapp,
+Verdenen bygges i en egen mappe og får sitt endelige navn når alt er ferdig. Den forrige blir liggende. Avbrytes byggingen, fortsetter den der den slapp,
 så lenge koden og definisjonen er de samme.
 """
 
@@ -46,6 +46,7 @@ from .motor.kontrakt import kontroller
 from .motor.omrade import Omrade, Valg
 from .motor.rangering import Terskler
 from .motor.rutenett import Grid, near_grid, til_lokal, upsample
+from .utmappe import bytt_inn
 
 TERRENG = (  # koden som avgjør terrenget
     "motor",
@@ -399,12 +400,7 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
         tmp,
         ut / "kart" if a.bare_ruter else oppsett.mappe("nettkart"),
     )
-    gammel = ut / f"{navn}.forrige"
-    shutil.rmtree(gammel, ignore_errors=True)
-    if ferdig.exists():
-        ferdig.rename(gammel)
-    world.rename(ferdig)
-    shutil.rmtree(gammel, ignore_errors=True)
+    bytt_inn(world, ferdig)
     stat.clear()
     (tmp / "stat.json").unlink()
     log(f"Ferdig: {ferdig}. Du starter ved {sp}")
