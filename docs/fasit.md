@@ -50,4 +50,4 @@ Testen ser ikke på dette:
 
 ## Testgrunnlaget
 
-Kartdataene for Pollen er klippet ut av en vanlig cache med `tests/lag_testgrunnlag.py`. De er for store for git og ligger i en GitHub-utgivelse. `tests/data/testgrunnlag.json` har adressen og sjekksummene. Finnes ikke utgivelsen, hoppes testene for Pollen over med et varsel. Har du zip-filene, kan de legges i `.testgrunnlag/` som `data.zip` og `verdener.zip`.
+Kartdataene for Pollen er klippet ut av en vanlig cache med `tests/lag_testgrunnlag.py`. De er for store for git og ligger i en GitHub-utgivelse. `tests/data/testgrunnlag.json` har adressen og sjekksummene. Finnes ikke utgivelsen, hoppes testene for Pollen over med et varsel. Når den er på plass, settes `paakrevd` til `true` i samme fil. Da feiler GitHub hvis Pollen ikke kan kontrolleres. Har du zip-filene, kan de legges i `.testgrunnlag/` som `data.zip` og `verdener.zip`.

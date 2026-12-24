@@ -8,6 +8,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Én bryter, `paakrevd` i `tests/data/testgrunnlag.json`, som gjør testene for Pollen obligatoriske på GitHub når utgivelsen med testgrunnlaget finnes. (AP-36)
 - Hvert kartlag har en liste over kilder i `kilder.yaml`. Den første som dekker stedet, brukes, og de neste fyller hull. En verden kan ha egne kilder, også egne GeoTIFF-filer. Et nytt datasett på en kjent protokoll trenger bare en oppføring og en tabell. Se `docs/lag.md`. (AP-40)
 - Kilder med lisenser som ikke er godtatt, blir avvist. Bilder fra 2024 velges med `--bilde satellitt_2024 --tillat-lisens CC-BY-NC-SA-4.0`. (AP-40)
 - Loggen viser objekttyper som lastes ned uten å bli brukt. (AP-40)

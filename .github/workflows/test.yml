@@ -34,4 +34,4 @@ jobs:
           key: testgrunnlag-${{ hashFiles('tests/data/testgrunnlag.json') }}
       - run: uv sync
       - run: lscpu | grep "Model name"; uv run python tests/testgrunnlag.py
-      - run: uv run pytest
+      - run: uv run pytest -rs                    # viser hva som er hoppet over, og hvorfor

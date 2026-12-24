@@ -230,6 +230,7 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 **Ferdig når**
 
 - [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
+- [ ] `paakrevd` er `true` i `tests/data/testgrunnlag.json`, så GitHub ikke kan være grønn uten at Pollen er kontrollert.
 
 ### AP-41 Lokal cache med kontroll
 

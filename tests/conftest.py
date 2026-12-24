@@ -45,8 +45,10 @@ def sperret_nett(request):
 
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_call(item):
-    """Uten utgivelsen med testgrunnlaget hoppes testene for Pollen over."""
+    """Uten utgivelsen med testgrunnlaget hoppes testene for Pollen over, til den er påkrevd."""
     try:
         return (yield)
     except testgrunnlag.Mangler as e:
+        if not testgrunnlag.kan_hoppes_over():
+            raise
         pytest.skip(str(e))
