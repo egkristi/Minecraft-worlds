@@ -23,7 +23,7 @@ from . import pakking
 
 SKJEMA = 1
 TEGN = 6  # heksadesimale tegn per chunk: én av 16 millioner endringer slipper gjennom
-UTEN = ("bygget", "generator")  # felter i verden.json som skal være ulike
+UTEN = ("bygget", "generator", "bygget_av")  # felter i verden.json som skal være ulike
 
 
 def _hash(b, n=16):

@@ -19,6 +19,7 @@ from .kilder.lager import Del
 from .kilder.nett import Nett
 from .konfigurasjon import Konfigurasjonsfeil, Oppsett
 from .logg import log
+from .manifest import nye_kartdata
 from .valg import nett
 
 
@@ -119,6 +120,12 @@ def kjor(a: argparse.Namespace, o: Oppsett, plan: bool = False) -> int:
         f"Øyeblikksbilde {b.id}: {len(b.deler)} deler, {byte / 1e6:.0f} MB. "
         + ("Dette er nye kartdata." if nytt else "Kartdataene er de samme som sist.")
     )
+    verden = o.mappe("ut") / byggeren(o).verdensnavn(a, o)
+    nye = nye_kartdata(verden, b)
+    if nye:
+        print(f"{verden.name} er bygget av andre kartdata fra {', '.join(nye)}. Bygg den på nytt for å få dem med.")
+    elif nye is not None:
+        print(f"{verden.name} er bygget av de samme kartdataene.")
     return 0
 
 

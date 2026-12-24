@@ -8,6 +8,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- `verden.json` viser nøyaktig hva verdenen er bygget av: konfigurasjonen, filene, koden og kartdataene fra hver kilde med dato. `hent` sier fra når en ferdig verden er bygget av eldre kartdata. Eldre verdener virker som før. (AP-01)
 - En test av en verden i fire ruter, der byggingen avbrytes og fortsetter. Resultatet er likt et uavbrutt bygg. (AP-02)
 - `bygg --siste` bruker de samme kartdataene som forrige bygg, også etter en ny `hent`. (AP-42)
 - `alt` henter, bygger, kontrollerer og pakker en verden. (AP-42)
@@ -97,7 +98,7 @@ Rognsund-verdenen ut til fylkesgrensen, med veier, virkelige båtruter og egen f
 
 - Rognsund bygges i egen mappe og bytter plass med den forrige når alt er ferdig. Byggingen fortsetter bare når koden og kartutsnittet er de samme. ([152d573])
 - Små deler av modellene tegnes bare på kort avstand, og en oppdrettsmerd er 24 enheter i stedet for 60. ([e3dd719])
-- Byggemanifestet dekker alle kildefilene, ikke bare `bygg_oy.py`. Parameterne mangler fortsatt, se [AP-01](ROADMAP.md#ap-01-parameterne-inn-i-byggemanifestet). ([8dd8f0d])
+- Byggemanifestet dekker alle kildefilene, ikke bare `bygg_oy.py`. Parameterne mangler fortsatt, se AP-01. ([8dd8f0d])
 
 ### Rettet
 

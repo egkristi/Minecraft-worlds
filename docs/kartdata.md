@@ -68,6 +68,23 @@ Vent med `hent` når byggingen av en stor verden er avbrutt. Er noe endret hos k
 
 Mangler noe som må til, for eksempel høydene, lagres ikke noe bilde. Det som er hentet, ligger der til neste gang. Uten dybder, stedsnavn eller kartlag kan det bygges likevel, og bildet husker hva som manglet.
 
+## Hva en verden er bygget av
+
+`verden.json` i mappen til verdenen har alt som avgjør hvordan den ble, under `bygget_av`:
+
+| Felt | Innhold |
+|---|---|
+| `versjon` | Avtrykk av alt under. Er det likt, er verdenene bygget av det samme |
+| `kode` | Avtrykk av generatoren |
+| `valg` | Argumentene om stedet, for eksempel `--utsnitt` |
+| `konfigurasjon` | Den endelige konfigurasjonen, etter arv og kommandolinje. Bare kildene som er i bruk, er med |
+| `filer` | Rettelser, geologi, dyr, ruter og tabeller, med sjekksum |
+| `kartdata` | Øyeblikksbildet, og for hver kilde: antall deler, et avtrykk av innholdet, når det ble hentet, og datoen hos kilden når den oppgir en |
+
+Etter en ny `hent` sammenlignes øyeblikksbildet med verdenen i `ut/`, og du får vite hvilke kilder som er endret siden den ble bygget. Er ingen det, gir et nytt bygg den samme verdenen.
+
+Mapper på maskinen din er ikke med. Egne filer vises bare med navn. Verdener fra før desember 2026 mangler `bygget_av`, og virker som før.
+
 ## Cachen
 
 Alle verdenene deler én mappe, `cache/`. Den kan flyttes med `mapper.cache` i `configuration.yaml`.

@@ -34,7 +34,7 @@ from .konfigurasjon import Oppsett
 from .konfigurasjon.definisjon import omrade
 from .kreditering import brukte, kilder_txt
 from .logg import log
-from .manifest import manifest
+from .manifest import grunnlag, manifest
 from .minecraft.blokker import B
 from .minecraft.niva import level_dat
 from .minecraft.region import lagre_objekter, write_region
@@ -142,6 +142,11 @@ def hent(a: argparse.Namespace, o: Oppsett, rot: Cache) -> list[Exception]:
     return feil
 
 
+def verdensnavn(a: argparse.Namespace, o: Oppsett) -> str:
+    """Navnet på mappen i ut."""
+    return o.verdensmappe + ("_utsnitt" if a.utsnitt else "")
+
+
 def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
     """Bygger stedet, eller bare det som er innenfor --utsnitt. Gir mappen med verdenen, og rutenettet den ligger i."""
     s, ut = o["bygging.meter_per_blokk"], o.mappe("ut")
@@ -194,7 +199,7 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
         + (f", utvidet byggehøyde {miny}..{maxy} (spill i {o.versjon.navn})" if pack else ", vanlig byggehøyde")
     )
 
-    folder = o.verdensmappe + ("_utsnitt" if a.utsnitt else "")
+    folder = verdensnavn(a, o)
     world = ut / folder
     ferdig = world
     ut.mkdir(parents=True, exist_ok=True)
@@ -243,7 +248,9 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
         hav=omr.hav,
         versjon=o.versjon,
     )
-    manifest(world, omr, g, (sx, sy, sz), o, brukte(kilder))
+    fra_linjen = {"utsnitt": a.utsnitt, "naboland": a.naboland, "spawn": a.spawn}
+    av = grunnlag(o, {k: v for k, v in fra_linjen.items() if v}, rot.bilde)
+    manifest(world, omr, g, (sx, sy, sz), o, brukte(kilder), bygget_av=av)
     full = preview(L.ferdig(), objs, ut / f"{folder}_kart.png")
     q = min(full.size)
     full.crop(((full.width - q) // 2, (full.height - q) // 2, (full.width + q) // 2, (full.height + q) // 2)).resize(

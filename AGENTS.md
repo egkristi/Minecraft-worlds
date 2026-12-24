@@ -42,8 +42,8 @@ Slik det virker i dag:
 ```bash
 uv sync                                    # bibliotekene fra uv.lock
 uv run python tests/testgrunnlag.py        # henter det frosne testgrunnlaget, én gang
-uv run pytest -m "not nett and not treg"   # raske tester, og Pollen mot fasiten. Rundt ett minutt
-uv run pytest                              # også en oppdiktet øy. Rundt fem minutter
+uv run pytest -m "not nett and not treg"   # raske tester, og Pollen mot fasiten. Rundt tre minutter
+uv run pytest                              # også to oppdiktede verdener. Rundt ti minutter
 uv run pytest -m nett                      # spør de ekte karttjenestene. Sjelden nødvendig
 uv run ruff check && uv run ruff format    # regler og formatering
 uv run mypy                                # typesjekk

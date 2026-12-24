@@ -19,7 +19,6 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-01 Parameterne inn i byggemanifestet](#ap-01-parameterne-inn-i-byggemanifestet) | v2.2 | Liten | Klar |
 | [AP-43 Samlede områder i motoren](#ap-43-samlede-områder-i-motoren) | v2.2 | Stor | Klar |
 | [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Stor | Etter AP-43 |
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Etter AP-44 |
@@ -51,7 +50,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-50 Favoritter og GPX](#ap-50-favoritter-og-gpx) | v2.7 | Liten | Klar |
 | [AP-51 Fotopunkter med riktig synsretning](#ap-51-fotopunkter-med-riktig-synsretning) | v2.7 | Middels | Venter på bilder |
 | [AP-52 Tegn et nytt sted i kartet](#ap-52-tegn-et-nytt-sted-i-kartet) | v2.7 | Middels | Etter AP-44 |
-| [AP-23 Pollen i 1:1](#ap-23-pollen-i-11) | v3.0 | Middels | Etter AP-01 |
+| [AP-23 Pollen i 1:1](#ap-23-pollen-i-11) | v3.0 | Middels | Klar |
 | [AP-24 Reise mellom 1:4 og 1:1](#ap-24-reise-mellom-14-og-11) | v3.0 | Middels | Etter AP-23 |
 | [AP-25 Resten av bygdene](#ap-25-resten-av-bygdene) | v3.0 | Stor | Etter AP-24 |
 | [AP-26 Håndlagde bygninger](#ap-26-håndlagde-bygninger) | v3.0 | Stor | Venter på bilder |
@@ -61,9 +60,9 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-30 En bygd før 1944](#ap-30-en-bygd-før-1944) | v4.0 | Stor | Venter på kilder |
 | [AP-31 Oppdrag og fortellinger i reiseboka](#ap-31-oppdrag-og-fortellinger-i-reiseboka) | v4.0 | Middels | Klar |
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
-| [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Etter AP-01 |
+| [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-01](#ap-01-parameterne-inn-i-byggemanifestet). Så [AP-02](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) og [AP-03](#ap-03-automatisk-innlasting-i-minecraft), før [AP-43](#ap-43-samlede-områder-i-motoren) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg). De to måler ferdige verdener, og AP-43 bygger alt på nytt. Da bør kontrollene være på plass først.
+**Foreslått start:** [AP-02](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) og [AP-03](#ap-03-automatisk-innlasting-i-minecraft), før [AP-43](#ap-43-samlede-områder-i-motoren) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg). De to måler ferdige verdener, og AP-43 bygger alt på nytt. Da bør kontrollene være på plass først.
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx).
 
@@ -179,7 +178,6 @@ landskap:
 
 ```mermaid
 flowchart LR
-    A01[AP-01<br/>Manifest]
     A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
     A46[AP-46<br/>Nettstedet]
 ```
@@ -202,23 +200,6 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 - [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
 - [ ] `paakrevd` er `true` i `tests/data/testgrunnlag.json`, så GitHub ikke kan være grønn uten at Pollen er kontrollert.
-
-### AP-01 Parameterne inn i byggemanifestet
-
-**Mål:** `verden.json` skal vise nøyaktig hva en verden er bygget av.
-
-**Størrelse:** Liten. **Status:** Klar.
-
-**Leveranse**
-
-- Manifestet får den endelige konfigurasjonen, øyeblikksbildet med datoene hos kildene, versjonen av koden og hash av rettelsene.
-- `kart/gps.py` og kartet leser både gammelt og nytt format.
-
-**Ferdig når**
-
-- [ ] To bygg med ulikt utsnitt får ulik versjon.
-- [ ] En test sammenligner manifestet med parameterne.
-- [ ] Av manifestet alene kan du se om en ny `hent` ville gitt en annen verden.
 
 ### AP-43 Samlede områder i motoren
 
@@ -780,7 +761,7 @@ Detaljerte lokalområder ved siden av oversiktsverdenen.
 
 **Mål:** Pilot for alle de andre bygdene.
 
-**Størrelse:** Middels. **Status:** Etter [AP-01](#ap-01-parameterne-inn-i-byggemanifestet).
+**Størrelse:** Middels. **Status:** Klar.
 
 **Leveranse**
 
@@ -946,7 +927,7 @@ Gir ikke noe synlig alene, og tas når en annen pakke har nytte av det.
 
 **Mål:** En rettelse skal ikke kreve en full bygging på halvannen time.
 
-**Størrelse:** Middels. **Status:** Etter [AP-01](#ap-01-parameterne-inn-i-byggemanifestet).
+**Størrelse:** Middels. **Status:** Klar.
 
 **Leveranse**
 

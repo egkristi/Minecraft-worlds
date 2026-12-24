@@ -37,7 +37,7 @@ from .kreditering import brukte
 from .liv import plassering
 from .liv.definisjon import Innhold
 from .logg import log
-from .manifest import kildehash
+from .manifest import grunnlag, kildehash
 from .minecraft.blokker import B
 from .minecraft.region import lagre_objekter, write_region
 from .motor import terreng
@@ -166,6 +166,11 @@ def plan(o: Oppsett, R: Ramme, kilder: Kildevalg, finn: Hoyder):
         f"Land i verdenen: {keep.sum() * c * c / 1e6:.0f} km², derav øyene med full detalj {isl.sum() * c * c / 1e6:.0f} km²"
     )
     return cg, dem, isl, keep, taper, vekt, fin
+
+
+def verdensnavn(a: argparse.Namespace, o: Oppsett) -> str:
+    """Navnet på mappen i ut."""
+    return o.verdensmappe
 
 
 def arbeidsmappe(o: Oppsett) -> str:
@@ -329,7 +334,7 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     navn, tmp = oppsett.verdensmappe + prove, ut / (arbeidsmappe(oppsett) + prove)
     ferdig = ut / navn
     world = ut / f"{navn}.bygges"
-    versjon = byggeversjon(oppsett, root.avtrykk)
+    versjon = byggeversjon(oppsett, root.bilde.id if root.bilde else "")
     st = json.loads((tmp / "stat.json").read_text()) if (tmp / "stat.json").exists() else {}
     if st.get("versjon") != versjon:  # annen kode eller annet utsnitt: begynn på nytt
         shutil.rmtree(world, ignore_errors=True)
@@ -453,7 +458,8 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     if a.bare_terreng:
         return world
     ov["vekt"] = upsample(vekt, cg, Grid(R.x0, R.y1, W // 2, H // 2, 2 * S, omr.proj)) > 0.02
-    sp = plassering.fullfor(omr, oppsett, inn, G, ov, names, world, tmp, tall, kart.ruter, brukte(kilder), anlegg)
+    av = grunnlag(oppsett, {"bare_ruter": a.bare_ruter} if a.bare_ruter else {}, root.bilde)
+    sp = plassering.fullfor(omr, oppsett, inn, G, ov, names, world, tmp, tall, kart.ruter, brukte(kilder), av, anlegg)
     oversikt(
         omr,
         oppsett,

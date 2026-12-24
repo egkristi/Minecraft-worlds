@@ -8,11 +8,14 @@ from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from ..logg import log
 from .lager import DELER, FILER, Del, Lager, naa, tidspunkt
 from .nett import IkkeFunnet, httpdato, sporr
+
+if TYPE_CHECKING:
+    from .oyeblikksbilde import Bilde
 
 AVLEDET, FEEDER, BILDER = "avledet", "feeder", "oyeblikksbilder"
 EGNE = {FILER, DELER, AVLEDET, FEEDER, BILDER}  # alt annet er mapper fra den gamle ordningen, én per verden
@@ -111,15 +114,11 @@ class Cache:
         self.laas = threading.Lock()
         self.laaser: dict[tuple[str, str], threading.Lock] = defaultdict(threading.Lock)
         self.feeder: dict[str, dict] = {}
+        self.bilde: Bilde | None = None  # øyeblikksbildet, når kartdataene er bestemt på forhånd
         self._gamle: dict[str, Path] | None = None
 
     def for_kilde(self, kilde) -> "Kildecache":
         return Kildecache(self, kilde)
-
-    @property
-    def avtrykk(self) -> str:
-        """Avtrykk av kartdataene, når de er bestemt på forhånd."""
-        return ""
 
     @property
     def avledet(self) -> Path:

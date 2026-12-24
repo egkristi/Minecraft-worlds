@@ -139,11 +139,7 @@ class Frossen(Cache):
 
     def __init__(self, mappe: Path | str, bilde: Bilde):
         super().__init__(mappe, _sperret)
-        self.bilde = bilde
-
-    @property
-    def avtrykk(self) -> str:
-        return self.bilde.id
+        self.bilde: Bilde = bilde
 
     def _skaff(self, kilde, navn: str, henting) -> Del:
         nokkel = kilde.navn, navn

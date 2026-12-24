@@ -194,8 +194,8 @@ flowchart LR
 
 ```bash
 uv sync                                     # nøyaktig de versjonene som er prøvd
-uv run pytest -m "not nett and not treg"    # rundt ett minutt
-uv run pytest                               # også en oppdiktet øy. Rundt fem minutter
+uv run pytest -m "not nett and not treg"    # rundt tre minutter
+uv run pytest                               # også to oppdiktede verdener. Rundt ti minutter
 uv run pytest -m nett                       # spør de ekte karttjenestene
 ```
 
