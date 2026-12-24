@@ -37,16 +37,22 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-10 Oter og fiskestimer](#ap-10-oter-og-fiskestimer) | v2.4 | Liten | Etter AP-02 |
 | [AP-11 Flere fartøy](#ap-11-flere-fartøy) | v2.4 | Liten | Klar |
 | [AP-12 Historisk skipstrafikk fra AIS](#ap-12-historisk-skipstrafikk-fra-ais) | v2.4 | Stor | Venter på data |
+| [AP-47 Fiskebåter og fisk på de registrerte plassene](#ap-47-fiskebåter-og-fisk-på-de-registrerte-plassene) | v2.4 | Middels | Klar |
 | [AP-13 Bergarter fra NGU](#ap-13-bergarter-fra-ngu) | v2.5 | Middels | Klar |
 | [AP-14 Nyere satellittbilder](#ap-14-nyere-satellittbilder) | v2.5 | Middels | Klar |
 | [AP-15 Skog, myr og elver](#ap-15-skog-myr-og-elver) | v2.5 | Middels | Klar |
 | [AP-16 Strand og undervannslandskap](#ap-16-strand-og-undervannslandskap) | v2.5 | Middels | Klar |
 | [AP-17 Kulturminner i kartet og verdenen](#ap-17-kulturminner-i-kartet-og-verdenen) | v2.5 | Liten | Klar |
+| [AP-48 Kraftledninger, fyrlys og sjømerker](#ap-48-kraftledninger-fyrlys-og-sjømerker) | v2.5 | Middels | Klar |
 | [AP-18 Vinterutgave av Rognsund](#ap-18-vinterutgave-av-rognsund) | v2.6 | Stor | Etter AP-04 |
 | [AP-19 Høstutgave](#ap-19-høstutgave) | v2.6 | Middels | Etter AP-18 |
 | [AP-20 Tåke, snøstorm og tidevann](#ap-20-tåke-snøstorm-og-tidevann) | v2.6 | Stor | Ikke avklart |
 | [AP-21 Høydeprofil mellom to punkter](#ap-21-høydeprofil-mellom-to-punkter) | v2.7 | Liten | Klar |
 | [AP-22 Vanlig kart og bilder i samme visning](#ap-22-vanlig-kart-og-bilder-i-samme-visning) | v2.7 | Middels | Klar |
+| [AP-49 Reiseplanlegger](#ap-49-reiseplanlegger) | v2.7 | Middels | Klar |
+| [AP-50 Favoritter og GPX](#ap-50-favoritter-og-gpx) | v2.7 | Liten | Klar |
+| [AP-51 Fotopunkter med riktig synsretning](#ap-51-fotopunkter-med-riktig-synsretning) | v2.7 | Middels | Venter på bilder |
+| [AP-52 Tegn et nytt sted i kartet](#ap-52-tegn-et-nytt-sted-i-kartet) | v2.7 | Middels | Etter AP-44 |
 | [AP-23 Pollen i 1:1](#ap-23-pollen-i-11) | v3.0 | Middels | Etter AP-01 |
 | [AP-24 Reise mellom 1:4 og 1:1](#ap-24-reise-mellom-14-og-11) | v3.0 | Middels | Etter AP-23 |
 | [AP-25 Resten av bygdene](#ap-25-resten-av-bygdene) | v3.0 | Stor | Etter AP-24 |
@@ -59,7 +65,9 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Etter AP-01 |
 
-**Foreslått start:** [AP-41](#ap-41-lokal-cache-med-kontroll), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg) i rekkefølge. Pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
+**Foreslått start:** [AP-41](#ap-41-lokal-cache-med-kontroll), [AP-42](#ap-42-hente-og-bygge-hver-for-seg) og [AP-01](#ap-01-parameterne-inn-i-byggemanifestet). Så [AP-02](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) og [AP-03](#ap-03-automatisk-innlasting-i-minecraft), før [AP-43](#ap-43-samlede-områder-i-motoren) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg). De to måler ferdige verdener, og AP-43 bygger alt på nytt. Da bør kontrollene være på plass først.
+
+De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx).
 
 ## v2.2: Kode og definisjoner hver for seg
 
@@ -397,11 +405,17 @@ Retter det som er halvferdig, og gjør det tryggere å bygge videre.
 - Bekker: ingen renner oppover eller stopper midt i terrenget.
 - Bygninger: andel av bygningspunktene i Matrikkelen som har et hus, og hvor langt unna det står.
 - Dyr: ingen landdyr står inne i terrenget eller i vann.
+- Kaier: avstanden mellom kaia, land og stedet båten stopper.
+- Veier: brudd, unaturlig stigning og broer som mangler.
+- Vegetasjon: trær i hus, veier og vann.
+- Skjøter mellom byggerutene både nord–sør og øst–vest, hver for seg.
+- Reisemål: fri plass i de ferdige blokkene, ikke bare i høydelagene.
+- Kilder: hvor stor del av verdenen hver kilde dekket, hvor gamle dataene er, og hvor reserven ble brukt.
 - Et avbrutt og gjenopptatt bygg gir de samme chunkene som et uavbrutt.
 
 **Ferdig når**
 
-- [ ] De tre første står i `docs/kvalitet.md`, med tall.
+- [ ] Alt utenom gjenopptakelsen står i `docs/kvalitet.md`, med tall. Bygninger måles med treffprosent, avstand, størrelse og retning.
 - [ ] Gjenopptakelse er en test som kjører på GitHub.
 
 ### AP-03 Automatisk innlasting i Minecraft
@@ -542,6 +556,7 @@ Mer naturlig bevegelse, og båter du kan reise med.
 
 - Tankskip og flere fiskebåter med riktige proporsjoner i 1:4.
 - Frie båter får svingete turer i stedet for rette strekninger.
+- Frakteskipene følger hovedled og biled fra Kystverket.
 
 **Ferdig når**
 
@@ -562,6 +577,23 @@ Mer naturlig bevegelse, og båter du kan reise med.
 
 - [ ] Et kjent anløp i Alta skjer til riktig tid og på riktig sted.
 - [ ] Vilkårene for dataene er dokumentert, og fartøyene er ikke navngitt uten at det er avklart.
+
+### AP-47 Fiskebåter og fisk på de registrerte plassene
+
+**Mål:** Sjarkene skal fiske der det faktisk fiskes.
+
+**Størrelse:** Middels. **Status:** Klar.
+
+**Grunnlag:** Fiskeridirektoratet har 165 fiskeplasser, 71 gyteområder og 32 låssettingsplasser i de fire kommunene, med åpen lisens. I dag trekkes stedene innenfor sirkler vi har tegnet. Se [docs/kilder.md](docs/kilder.md#åpne-og-nyttige-for-rognsund).
+
+**Leveranse**
+
+- Laget `fiskeplasser` fra Geonorge, med redskap og art der det er oppgitt.
+- Sjarker på fiskeplassene, og stimer i gyteområdene. Hvaler og seilbåter trekkes som før.
+
+**Ferdig når**
+
+- [ ] Alle sjarker i Rognsund ligger på en registrert plass, målt av `kvalitet.py`.
 
 ## v2.5: Natur og landskap
 
@@ -635,7 +667,8 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 
 - Svaberg, rullestein og sandstrand etter helning og bølgeutsatthet.
 - Tangbelte og tareskog etter dybde.
-- Sjøkart – Dybdedata som første kilde til sjøbunn. EMODnet fyller hullene.
+- Sjøkart – Dybdedata som første kilde til sjøbunn, og Kartverkets dybdemodell i 50 meter vurdert som den neste. EMODnet fyller hullene.
+- Korallrev og skipsvrak der de er registrert, se [docs/kilder.md](docs/kilder.md#åpne-og-nyttige-for-rognsund).
 
 **Ferdig når**
 
@@ -651,10 +684,30 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 **Leveranse**
 
 - Kulturminner fra Riksantikvaren via Geonorge, som egen kategori i kartet og skilt i verdenen.
+- Eldre hus fra SEFRAK, med alder. Registeret har 486 i de fire kommunene, mange med mål, etasjer og takform.
 
 **Ferdig når**
 
 - [ ] Bare minner som er åpne for publikum, vises.
+
+### AP-48 Kraftledninger, fyrlys og sjømerker
+
+**Mål:** Det du ser i horisonten, skal være det som står der.
+
+**Størrelse:** Middels. **Status:** Klar.
+
+**Grunnlag:** NVE har 11 224 master og 1363 luftlinjer i de fire kommunene. Kystverket har fyrlys, staker og bøyer, men på et annet nedlastingssted enn Geonorge. I dag brukes stedsnavnene til å finne fyrlyktene. Se [docs/kilder.md](docs/kilder.md#åpne-og-nyttige-for-rognsund).
+
+**Leveranse**
+
+- Kraftledninger med master, der spenningen gjør dem synlige i 1:4.
+- Master og ledninger holdes utenfor når trærne leses av laserdataene.
+- Fyrlys, staker og bøyer fra Kystverket, med riktig farge.
+
+**Ferdig når**
+
+- [ ] Det er målt hvor mange trær som egentlig var master.
+- [ ] Et kjent fyrlys og en kjent stake har riktig plass og farge.
 
 ## v2.6: Årstider
 
@@ -737,6 +790,72 @@ Kartet som egen attraksjon.
 **Ferdig når**
 
 - [ ] Bildene er brukt med tillatelse eller fri lisens.
+
+### AP-49 Reiseplanlegger
+
+**Mål:** Finne veien fra Alta til Pollen med båt.
+
+**Størrelse:** Middels. **Status:** Klar.
+
+**Grunnlag:** Sju ruter har til sammen 14 stopp, og seks av dem deles av flere ruter. Båtene stopper ikke der stedsnavnet står: avstanden er 464 meter i Pollen, 643 på Altneset, 761 i Store Kvalfjord, 1866 i Sør-Tverrfjord og 2449 i Alta.
+
+**Leveranse**
+
+- Kartdataene får tidsplanen for hver rute, og kaia som eget punkt med navn og høyde.
+- Søk fra sted til sted i kartet, med overganger, reisetid i spillet og kommando til riktig kai.
+- Neste avgang, hvis båtene viser seg å holde samme takt. De beveger seg bare der spillere er i nærheten.
+
+**Ferdig når**
+
+- [ ] Alta til Pollen gir AltafjordXpressen, bytte og Skyssbåt Rognsund, med samme tider som i datapakken.
+- [ ] En test regner ut alle reisene mellom de 14 stoppene.
+
+### AP-50 Favoritter og GPX
+
+**Mål:** Ta med egne steder og turer inn i Minecraft.
+
+**Størrelse:** Liten. **Status:** Klar.
+
+**Leveranse**
+
+- Egne merker i kartet, lagret i nettleseren, med eksport og import.
+- GPX-spor vises i kartet, og et merke kan lastes ned som GPX.
+
+**Ferdig når**
+
+- [ ] Et spor fra en virkelig tur ligger riktig på kartet i alle fire verdenene.
+- [ ] Ingen spor eller merker sendes noe sted.
+
+### AP-51 Fotopunkter med riktig synsretning
+
+**Mål:** Stå der fotografen sto, og se det samme.
+
+**Størrelse:** Middels. **Status:** Venter på bilder. **Trenger:** Bilder med sted, år og fotograf, som kan brukes.
+
+**Leveranse**
+
+- Fotopunkter i mappen til verdenen: posisjon, høyde, retning, år, fotograf, kilde og beskrivelse.
+- Teleportering med riktig retning og helning, og bildet i kartet. Henger sammen med [AP-22](#ap-22-vanlig-kart-og-bilder-i-samme-visning), [AP-29](#ap-29-kobling-til-rognsundcom) og [AP-30](#ap-30-en-bygd-før-1944).
+
+**Ferdig når**
+
+- [ ] Fjellprofilen i spillet passer med tre bilder, sett ved siden av hverandre.
+- [ ] Alle bildene er brukt med tillatelse eller fri lisens.
+
+### AP-52 Tegn et nytt sted i kartet
+
+**Mål:** Få en ferdig definisjon uten å skrive YAML.
+
+**Størrelse:** Middels. **Status:** Etter [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark).
+
+**Leveranse**
+
+- Et norgeskart der du tegner en sirkel, en boks eller et polygon, og laster ned mappen til `verdener/`.
+- Anslag over størrelse, minne og nedlasting før du begynner.
+
+**Ferdig når**
+
+- [ ] Filene fra kartet bygges uten endringer, prøvd i en test for hver form.
 
 ## v3.0: Bygdene i 1:1
 

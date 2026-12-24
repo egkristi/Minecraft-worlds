@@ -45,6 +45,7 @@ Prinsipper for alt som lages:
 |---|---|
 | Svaberg, rullesteinsfjærer og sandstrender | [AP-16](ROADMAP.md#ap-16-strand-og-undervannslandskap) |
 | Tangbelter, tareskog, undervannsrygger og bratte fjordkanter | [AP-16](ROADMAP.md#ap-16-strand-og-undervannslandskap) |
+| Korallrev og skipsvrak der de er registrert | [AP-16](ROADMAP.md#ap-16-strand-og-undervannslandskap) |
 | Sjøbunn uten trappetrinn | [AP-04](ROADMAP.md#ap-04-jevn-sjøbunn-mellom-byggerutene) |
 
 ## Bygninger og steder
@@ -55,6 +56,8 @@ Prinsipper for alt som lages:
 | Rognsund kirke, Kvalfjord skole, Nordlyskatedralen og andre kjente bygg | [AP-26](ROADMAP.md#ap-26-håndlagde-bygninger) |
 | Fjærasjå på påler, gårdsbruk og industri som egne typer | [AP-26](ROADMAP.md#ap-26-håndlagde-bygninger) |
 | Færre falske tak. `plane_rms` trekker fra for mye der bakken skråner, så ujevn mark og trær kan bli tatt for tak. **Målt:** 10 treff i to ruter ved Pollen, og ingen med riktig formel. De fleste siles bort fordi tak uten registrert bygning innen 45 m fjernes. Grensen på 0,12 m må velges på nytt, og husene i verdenene endres | – |
+| Kraftledninger og master | [AP-48](ROADMAP.md#ap-48-kraftledninger-fyrlys-og-sjømerker) |
+| Fyrlys, staker og bøyer med riktig farge | [AP-48](ROADMAP.md#ap-48-kraftledninger-fyrlys-og-sjømerker) |
 | Takfarge fra flyfoto | – |
 | «Spillbar» variant i 1:4, med litt større hus, dører og innredning | – |
 | Kulturminner og historiske installasjoner | [AP-17](ROADMAP.md#ap-17-kulturminner-i-kartet-og-verdenen) |
@@ -95,6 +98,9 @@ Rognsund 1:4
 |---|---|
 | Være passasjer fra Alta til Kvalfjord | [AP-08](ROADMAP.md#ap-08-passasjer-på-rutebåtene) |
 | Tankskip og flere fiskefartøy med riktige proporsjoner | [AP-11](ROADMAP.md#ap-11-flere-fartøy) |
+| Fiskebåter på de registrerte fiskeplassene | [AP-47](ROADMAP.md#ap-47-fiskebåter-og-fisk-på-de-registrerte-plassene) |
+| Oppdrettsanlegg der de ligger | Ferdig, ikke utgitt |
+| Arbeidsbåter og brønnbåter ved oppdrettsanleggene | – |
 | Rutetider etter den virkelige rutetabellen, fra Entur | – |
 | Kjølvann etter fart og størrelse | – |
 
@@ -106,7 +112,8 @@ Rognsund 1:4
 | Spekkhoggere i skiftende formasjoner | [AP-09](ROADMAP.md#ap-09-hvaler-og-ørn-med-variert-adferd) |
 | Havørn med glideflukt, stup og hvile på fjell | [AP-09](ROADMAP.md#ap-09-hvaler-og-ørn-med-variert-adferd) |
 | Oter mellom sjø og land, og fiskestimer etter dybde | [AP-10](ROADMAP.md#ap-10-oter-og-fiskestimer) |
-| Reinflokker som vandrer mellom beiter | – |
+| Reinflokker som vandrer mellom beiter, etter registrerte flyttleier og årstidsbeiter | – |
+| Sel, sjøfugl og tareskog der Miljødirektoratet har registrert dem | – |
 | Dyreliv etter årstid | [AP-18](ROADMAP.md#ap-18-vinterutgave-av-rognsund) |
 
 ## Årstider og vær
@@ -125,6 +132,14 @@ Rognsund 1:4
 | Høydeprofil mellom to punkter | [AP-21](ROADMAP.md#ap-21-høydeprofil-mellom-to-punkter) |
 | Veksling mellom Minecraft-kart og vanlig kart | [AP-22](ROADMAP.md#ap-22-vanlig-kart-og-bilder-i-samme-visning) |
 | Historiske bilder knyttet til steder | [AP-22](ROADMAP.md#ap-22-vanlig-kart-og-bilder-i-samme-visning) |
+| Reiseplanlegger med overganger mellom båtrutene | [AP-49](ROADMAP.md#ap-49-reiseplanlegger) |
+| Favoritter, egne merker og GPX-spor inn og ut | [AP-50](ROADMAP.md#ap-50-favoritter-og-gpx) |
+| Stå der et historisk bilde ble tatt, og se samme vei | [AP-51](ROADMAP.md#ap-51-fotopunkter-med-riktig-synsretning) |
+| Tegne et område og få en ferdig definisjon | [AP-52](ROADMAP.md#ap-52-tegn-et-nytt-sted-i-kartet) |
+| Forslag til turer, regnet ut fra stier, stigning og utsikt | – |
+| Vise kilde, alder og nøyaktighet for stedet du trykker på | – |
+| Verdenen i 3D i nettleseren | – |
+| Sammenligne to versjoner av samme verden i kartet. Fasiten finner allerede hvilke blokker som er ulike | – |
 | Skip og dyr med oppdatert posisjon | [AP-28](ROADMAP.md#ap-28-direkte-skipstrafikk-og-posisjoner) |
 
 ## Opplevelser
@@ -150,6 +165,8 @@ Rognsund 1:4
 | Idé | Pakke |
 |---|---|
 | Kontroll av bekker, bygninger, dyr og gjenopptatt bygging | [AP-02](ROADMAP.md#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) |
+| Kontroll av kaier, veier, vegetasjon, reisemål og kildenes dekning og alder | [AP-02](ROADMAP.md#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) |
+| Finne feilplasserte objekter ved å sammenligne kilder, og lage forslag til rettelser | – |
 | Automatisk innlasting i støttede Minecraft-versjoner | [AP-03](ROADMAP.md#ap-03-automatisk-innlasting-i-minecraft) |
 | Måling av bildefrekvens i en vanlig klient | [AP-06](ROADMAP.md#ap-06-prøve-i-vanlig-klient) |
 | Ferdige verdener som utgivelser med sjekksum | [AP-07](ROADMAP.md#ap-07-utgivelser-med-sjekksum) |
@@ -172,6 +189,7 @@ Vilkår, oppløsning og hva som er prøvd, står i [docs/kilder.md](docs/kilder.
 | [NVDB Vegnett Pluss](https://kartverket.no/api-og-data/samferdselsdata) | Veier og broer | I bruk |
 | Matrikkelen, bygningspunkt | Bygningstyper | I bruk |
 | Stedsnavnregisteret | Skilt og reisemål | I bruk |
+| Fiskeridirektoratet, akvakultur | Oppdrettsanlegg | I bruk |
 | Sentinel-2 cloudless 2016 | Farger og overflate | I bruk |
 | EMODnet | Dybder | I bruk |
 | Kartverket, Sjøkart – Dybdedata | Dybdepunkter og dybdekurver | Åpen, ikke i bruk |
@@ -183,9 +201,17 @@ Vilkår, oppløsning og hva som er prøvd, står i [docs/kilder.md](docs/kilder.
 | NIBIO AR50 | Skog, myr og jordbruk | Åpen, krever tilgang til `kartkatalog.nibio.no` |
 | [NVE ELVIS](https://www.nve.no/kart/kartdata/vassdragsdata/elvenettverk-elvis/) og [breatlas](https://temakart.nve.no/) | Elver og breer | Åpen, krever tilgang til `nedlasting.nve.no` |
 | [Kystverket AIS](https://www.kystverket.no/sjotransport-og-havn/ais/tilgang-pa-ais-data/) | Skipstrafikk | Krever nedlasting av data |
+| Fiskeridirektoratet, fiskeplasser og gyteområder | Fiske | Åpen, målt, ikke i bruk |
+| NVE, nettanlegg | Kraftledninger og master | Åpen, målt, ikke i bruk |
+| Riksantikvaren, SEFRAK | Eldre hus med mål og alder | Åpen, målt, ikke i bruk |
+| Havforskningsinstituttet, korallrev | Sjøbunn | Åpen, målt, ikke i bruk |
+| Kartverket, vrak og hefter | Skipsvrak | Åpen, målt, ikke i bruk |
+| Kystverket, farleder og navigasjonsinstallasjoner | Skipsleder, fyrlys og sjømerker | Åpen, farledene er målt |
+| Landbruksdirektoratet, reindrift | Beiter, flyttleier og gjerder | Åpen, krever tilgang til `kart8.nibio.no` |
+| Miljødirektoratet, arter og naturtyper | Dyreliv, tareskog og vern | Åpen, krever tilgang til `geoapi.p.aks.miljodirektoratet.no` |
 | Entur | Rutetabeller | Ikke undersøkt |
 | Norge i bilder, FKB og AR5 | Flyfoto og mer detaljerte kart | Ikke fritt tilgjengelig |
 
 ## Opphav
 
-Mange av ideene kommer fra to gjennomganger gjort med ChatGPT 22. og 23. desember 2026. Originaltekstene, med funn og vurderinger, ligger i [versjon `4931c8d` av denne filen](https://github.com/egkristi/Minecraft-worlds/blob/4931c8d/IDEAS.md).
+Mange av ideene kommer fra tre gjennomganger gjort med ChatGPT 22., 23. og 24. desember 2026. Funnene i den siste er kontrollert mot koden, og rettelsene står i [CHANGELOG.md](CHANGELOG.md). Originaltekstene til de to første, med vurderinger, ligger i [versjon `4931c8d` av denne filen](https://github.com/egkristi/Minecraft-worlds/blob/4931c8d/IDEAS.md).
