@@ -185,10 +185,10 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
     objs = samle_objekter(L)
 
     ylo, hi = int(L.ground.min()), max(int(L.ground.max()), int(objs[:, 1].max()) if len(objs) else 0)
-    pack = ylo < -62 or hi > 316
-    miny, maxy = (
-        (min(-64, (ylo - 4) // 16 * 16), min(2032, max(320, (hi + 48) // 16 * 16 + 16))) if pack else (-64, 320)
-    )
+    miny, maxy = o.versjon.bunn_y, o.versjon.topp_y
+    pack = ylo < miny + 2 or hi > maxy - 4
+    if pack:
+        miny, maxy = min(miny, (ylo - 4) // 16 * 16), min(2032, max(maxy, (hi + 48) // 16 * 16 + 16))
     log(
         f"Høyder i spillet: y {ylo} til {hi}"
         + (f", utvidet byggehøyde {miny}..{maxy} (spill i {o.versjon.navn})" if pack else ", vanlig byggehøyde")

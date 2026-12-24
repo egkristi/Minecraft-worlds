@@ -316,7 +316,7 @@ def lokaliteter(kilder: Kildevalg) -> list:
 
 def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     """Bygger verdenen, eller bare rutene i --bare-ruter. Gir mappen den ligger i."""
-    ut, prosesser = oppsett.mappe("ut"), oppsett.prosesser
+    ut, prosesser, mc = oppsett.mappe("ut"), oppsett.prosesser, oppsett.versjon
     inn, grunn = Innhold.fra(oppsett), Grunnlag.fra(oppsett, root)
     R, kilder, finn, names, P = grunn.R, grunn.kilder, grunn.finn, grunn.names, grunn.P
     omr, S, PAD = R.omr, R.s, R.pad
@@ -329,7 +329,7 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     navn, tmp = oppsett.verdensmappe + prove, ut / (arbeidsmappe(oppsett) + prove)
     ferdig = ut / navn
     world = ut / f"{navn}.bygges"
-    versjon = byggeversjon(oppsett)
+    versjon = byggeversjon(oppsett, root.avtrykk)
     st = json.loads((tmp / "stat.json").read_text()) if (tmp / "stat.json").exists() else {}
     if st.get("versjon") != versjon:  # annen kode eller annet utsnitt: begynn på nytt
         shutil.rmtree(world, ignore_errors=True)
@@ -421,13 +421,13 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
         lagre_objekter(tmp, objs, w)
         vc = va[core]
         jobs = [
-            (str(tmp), str(world / "region"), x, z, -64, 320, oppsett.versjon.data, i, j)
+            (str(tmp), str(world / "region"), x, z, mc.bunn_y, mc.topp_y, mc.data, i, j)
             for z in range(nzr)
             for x in range(nxr)
             if vc[z * 512 : z * 512 + 512 : 8, x * 512 : x * 512 + 512 : 8].max() > 0.02
         ]  # åpent hav lages av spillet
         lo, hi = int(lagene["ground"].min()), int(max(lagene["ground"].max(), objs[:, 1].max() if len(objs) else 0))
-        assert lo > -64 and hi < 320, (lo, hi)
+        assert lo > mc.bunn_y and hi < mc.topp_y, (lo, hi)
         m = objs[:, 3] == B["birch_log"]
         ntre = len(np.unique(objs[m, 0].astype(np.int64) << 20 | objs[m, 2]))
         hx = [

@@ -117,6 +117,11 @@ class Cache:
         return Kildecache(self, kilde)
 
     @property
+    def avtrykk(self) -> str:
+        """Avtrykk av kartdataene, når de er bestemt på forhånd."""
+        return ""
+
+    @property
     def avledet(self) -> Path:
         """Mappen for det som er regnet ut av filene. Den kan slettes når som helst, og lages på nytt."""
         m = self.mappe / AVLEDET

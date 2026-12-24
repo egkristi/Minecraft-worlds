@@ -7,17 +7,17 @@ import numpy as np
 import pytest
 
 import oppdiktet
-from minecraft_worlds import bygging, enkel, fasit
-from minecraft_worlds.kilder.cache import Cache
-from minecraft_worlds.valg import oppsett_fra
+from minecraft_worlds import bygging, fasit
+from provested import hent_og_bygg
 
 FASIT = Path(__file__).parent / "syntetisk.json.gz"
 
 
 @pytest.mark.treg
 def test_oppdiktet_oy(tmp_path, ny_fasit):
-    a = bygging.argumenter().parse_args(["stjernoya", "--ut", str(tmp_path / "ut"), "--prosesser", "2"])
-    verden, g = enkel.bygg(a, oppsett_fra(a, "stjernoya"), Cache(tmp_path / "cache", oppdiktet.http))
+    mapper = ["--ut", str(tmp_path / "ut"), "--cache", str(tmp_path / "cache")]
+    a = bygging.argumenter().parse_args(["stjernoya", *mapper, "--prosesser", "2"])
+    verden, g = hent_og_bygg(a, bygging.les_stedet(a), tmp_path / "cache", oppdiktet.http)
     rng, avvik = np.random.default_rng(1), []
     while len(avvik) < 150:
         x, z = int(rng.integers(g.W)), int(rng.integers(g.H))

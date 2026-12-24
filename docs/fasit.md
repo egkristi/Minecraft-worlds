@@ -20,6 +20,7 @@ uv run pytest                                   # også den oppdiktede øya
 Rognsund bygges for hånd:
 
 ```bash
+uv run minecraft-worlds hent rognsund --bare-mangler
 uv run minecraft-worlds bygg rognsund --bare-ruter 30_20 30_30 --ut ut/prove
 uv run minecraft-worlds fasit kontroller ut/prove/Rognsund_1-4_prove tests/fasit/rognsund-30_20-30_30.json.gz
 ```

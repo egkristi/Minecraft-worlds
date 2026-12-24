@@ -57,7 +57,7 @@ Valget gjelder bare `ut/`. En verden som ligger i Minecraft, blir aldri overskre
 
 ```bash
 uv run minecraft-worlds ny grimstad --punkt 58.3405,8.5934 --radius 1000
-uv run minecraft-worlds bygg grimstad
+uv run minecraft-worlds alt grimstad
 ```
 
 `ny` lager mappen `verdener/grimstad/` med en gyldig `verden.yaml`, og endrer aldri en mappe som finnes. Grimstad er prøvd og tok ett minutt, med nedlasting. Landskapsreglene er laget for Finnmark til [AP-44](../ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) er ferdig, så lenger sør mangler det blant annet høye trær, og noen flate plasser blir til vann.

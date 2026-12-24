@@ -8,6 +8,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- En test av en verden i fire ruter, der byggingen avbrytes og fortsetter. Resultatet er likt et uavbrutt bygg. (AP-02)
+- `bygg --siste` bruker de samme kartdataene som forrige bygg, også etter en ny `hent`. (AP-42)
+- `alt` henter, bygger, kontrollerer og pakker en verden. (AP-42)
 - Kildene har en frist, `kontroller_etter_dager`. Etter den spørres kilden om noe er endret, uten å laste det ned: med datoen i hovedfeeden til Geonorge, `ETag`, én byte av filen, eller et lite vindu av høydene. Utsnittet ved Pollen, på 502 MB, ble kontrollert med 6,6 MB. (AP-41)
 - `rydd` viser og sletter det i cachen som ingen verden bruker. (AP-41)
 - Kommandoen `hent`, som henter kartdataene en verden trenger og ser etter endringer hos kildene. `--plan` viser hva som ville blitt hentet, og hvor mange megabyte. `--oppdater` ser etter endringer nå. Se `docs/kartdata.md`. (AP-41)
@@ -37,6 +40,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- **Kjør `hent` før `bygg`.** `bygg` leser bare kartdataene `hent` har lagret, og bruker aldri nettet. Mangler noe, stopper den og viser kommandoen som trengs. Samme kartdata og samme kode gir da samme verden. (AP-42)
 - Tjenester som ber om lengre ventetid med `Retry-After`, får det. (AP-41)
 - Alle verdenene deler én cache. Filene ligger etter sjekksum, og et register sier hvor de kom fra. En eldre cache tas inn av seg selv uten ny nedlasting. Verdenene er uendret, kontrollert mot fasiten. (AP-41)
 - Hvaler og båter holder seg unna oppdrettsanleggene, så de fleste har fått nye steder i neste bygg av Rognsund. Fasiten for de to byggerutene er oppdatert for dyr og båter. Terrenget er likt.

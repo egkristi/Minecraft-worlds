@@ -7,6 +7,8 @@ uv run minecraft-worlds hent stjernoya                    # henter det som mangl
 uv run minecraft-worlds bygg stjernoya                    # bygger, uten nett
 ```
 
+`alt` gjør begge deler, og kontrollerer og pakker verdenen etterpå.
+
 Bygger du bare en del av stedet, får `hent` de samme argumentene: `--utsnitt`, `--skala`, `--margin`, `--naboland`, `--bilde`, `--dem` og `--ortofoto`.
 
 ## Se hva som blir hentet
@@ -55,6 +57,14 @@ Slik ser `hent` om noe er endret, uten å laste det ned:
 ## Øyeblikksbilder
 
 Til slutt lagrer `hent` et øyeblikksbilde: en liste over nøyaktig hvilke filer verdenen skal bygges av, med sjekksum. `bygg` leser bare det. Derfor gir det samme bildet og den samme koden den samme verdenen, også når kartdataene er oppdatert for en annen verden i mellomtiden.
+
+For å bygge en gang til av de samme dataene etter en ny `hent`:
+
+```bash
+uv run minecraft-worlds bygg stjernoya --siste
+```
+
+Vent med `hent` når byggingen av en stor verden er avbrutt. Er noe endret hos kildene, begynner den på nytt.
 
 Mangler noe som må til, for eksempel høydene, lagres ikke noe bilde. Det som er hentet, ligger der til neste gang. Uten dybder, stedsnavn eller kartlag kan det bygges likevel, og bildet husker hva som manglet.
 

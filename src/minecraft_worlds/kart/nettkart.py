@@ -12,15 +12,15 @@ from pathlib import Path
 import numpy as np
 
 from ..kilder import stedsnavn
-from ..kilder.cache import Cache
 from ..kilder.hoyde import Hoyder
+from ..kilder.oyeblikksbilde import HELE, apne
 from ..kilder.valg import Kildevalg
 from ..konfigurasjon import Konfigurasjonsfeil
 from ..konfigurasjon.definisjon import omrade
 from ..motor.rutenett import Grid, main_island, til_lokal
 from ..motor.terreng import overview
 from ..utsnitt import les_utsnitt
-from ..valg import legg_til, nett, oppsett_fra
+from ..valg import legg_til, oppsett_fra
 
 VIS = {
     "By": 1,
@@ -112,7 +112,7 @@ def main(argv=None):
         raise Konfigurasjonsfeil(f"{o['navn']} er ikke en øy. Kartdata for andre utsnitt lages ikke ennå.")
     u = les_utsnitt(o, lambda nr: None)
     omr = omrade(o, u.sentrum)
-    kilder = Kildevalg(o, Cache(o.mappe("cache"), nett(o)), u.boks)
+    kilder = Kildevalg(o, apne(o, HELE, siste=None), u.boks)
     g, cg, dem = grid_for(omr, u, Hoyder(kilder), float(o["bygging.meter_per_blokk"]))
     names = stedsnavn.navn(g, kilder)
     skriv(a.verden, omr, g, cg, dem, names, a.bilde, o.mappe("nettkart"))

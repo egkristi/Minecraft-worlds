@@ -10,7 +10,6 @@ for steg, slik kommandoene i den ferdige datapakken flytter dem.
 import argparse
 import json
 import math
-import sys
 import time
 
 import numpy as np
@@ -19,15 +18,16 @@ from scipy.spatial import cKDTree
 from shapely.geometry import box
 
 from . import samlet as S
-from .kilder.cache import Cache
+from .kilder import oyeblikksbilde
 from .kilder.gml import objekter
+from .kilder.oyeblikksbilde import HELE
 from .kilder.protokoller.geonorge import finn_gml
-from .konfigurasjon import Konfigurasjonsfeil
+from .konfigurasjon import Konfigurasjonsfeil, Oppsett
 from .liv import modeller
 from .liv.definisjon import Innhold
 from .liv.seilas import seilas, skrog
 from .motor.rutenett import dist_to, til_lokal
-from .valg import legg_til, nett, oppsett_fra
+from .valg import legg_til, oppsett_fra
 
 
 def les(n50, kommuner, G):
@@ -86,15 +86,19 @@ def _oppdrett(anlegg, kilder, G, sjo) -> tuple[str, str, list[str]]:
     return f"{len(anlegg)} anlegg, {n} merder", svar, i_land
 
 
-def main(argv=None):
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="minecraft-worlds kontroller", description="Måler en ferdig verden mot N50.")
     ap.add_argument("verden", help="navnet på en mappe i verdener")
     legg_til(ap, "ut", "cache")
     a = ap.parse_args(argv)
-    o = oppsett_fra(a, a.verden)
+    return kontroller(oppsett_fra(a, a.verden))
+
+
+def kontroller(o: Oppsett) -> int:
+    """Måler verdenen og skriver rapporten. Gir 1 når noe er feil."""
     if o["utsnitt.type"] != "ramme":
         raise Konfigurasjonsfeil(f"{o['navn']} bygges i ett stykke. Kontrollen virker bare for verdener i ruter ennå.")
-    ut, rot = o.mappe("ut"), Cache(o.mappe("cache"), nett(o))
+    ut, rot = o.mappe("ut"), oyeblikksbilde.apne(o, HELE, siste=None)
     R = S.Ramme.fra(o)
     G, hav = R.rutenett(), R.omr.hav
     kilder, finn = S.kildene(o, R, rot)
@@ -106,6 +110,7 @@ def main(argv=None):
     if n50 is None:
         raise Konfigurasjonsfeil(f"{o['navn']}: kontrollen måler mot n50, som ikke er med i lag.")
     boks = kilder.sted
+    assert boks
     kommuner = o.data.get("kommuner") or kilder.krev("grenser", lambda k: k.kommuner_i(box(*boks)))
     hp, ky = les(n50, kommuner, G)
     r = []
@@ -201,7 +206,7 @@ def main(argv=None):
         t += "\n## Kjente mangler\n\n" + "".join(f"- {m}\n" for m in mangler)
     (o.mappe("dokumentasjon") / "kvalitet.md").write_text(t, encoding="utf8")
     print(t)
-    sys.exit(bool(feil))
+    return int(bool(feil))
 
 
 if __name__ == "__main__":

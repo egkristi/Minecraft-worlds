@@ -50,7 +50,7 @@ def main(argv=None) -> None:
             p.unlink()
         mappe.rmdir()
         raise
-    print(f"Laget {mappe / 'verden.yaml'}. Bygg med: uv run minecraft-worlds bygg {a.mappe}")
+    print(f"Laget {mappe / 'verden.yaml'}. Hent kartdata og bygg med: uv run minecraft-worlds alt {a.mappe}")
 
 
 def _yaml(navn: str) -> str:

@@ -69,6 +69,18 @@
           "type": "integer",
           "description": "Tallet datapakker for versjonen har i pack_format, for eksempel 48 for 1.21.1.",
           "minimum": 1
+        },
+        "bunn_y": {
+          "type": "integer",
+          "description": "Laveste blokk i en vanlig verden i denne versjonen.",
+          "multipleOf": 16,
+          "default": -64
+        },
+        "topp_y": {
+          "type": "integer",
+          "description": "Første y over byggehøyden i en vanlig verden i denne versjonen. Når fjellene ikke får plass, øker en datapakke høyden.",
+          "multipleOf": 16,
+          "default": 320
         }
       },
       "required": [

@@ -1,11 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 """Felles for alle testene: nettet er sperret, og numpy regner likt på alle maskiner."""
 
+import shutil
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 
+import karttjener
 import minecraft_worlds  # noqa: F401  må komme før numpy, se __init__.py
+import provested
 import testgrunnlag
 import uten_nett
 from minecraft_worlds.konfigurasjon import les_oppsett
@@ -41,6 +45,26 @@ def sperret_nett(request):
     aapne = uten_nett.sperr()
     yield
     aapne()
+
+
+@pytest.fixture(scope="session")
+def fylt(tmp_path_factory):
+    """Et prosjekt der alt er hentet én gang: (mappen, det kildene ble spurt om, øyeblikksbildet, cachen)."""
+    rot = tmp_path_factory.mktemp("fylt")
+    provested.lag(rot)
+    with pytest.MonkeyPatch.context() as m, karttjener.kjor(provested.DAG - timedelta(days=40)) as t:
+        m.setenv("no_proxy", "127.0.0.1")
+        c, b, _ = provested.Prosjekt(rot, t).hent()
+        return rot, t.telling(), b, c
+
+
+@pytest.fixture
+def prosjekt(fylt, tmp_path, monkeypatch):
+    """En kopi av prosjektet, og en ny prøvetjener."""
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    shutil.copytree(fylt[0], tmp_path / "p")
+    with karttjener.kjor(provested.DAG - timedelta(days=40)) as t:
+        yield provested.Prosjekt(tmp_path / "p", t)
 
 
 @pytest.hookimpl(wrapper=True)

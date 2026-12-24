@@ -12,7 +12,7 @@ import argparse
 import sys
 from collections import defaultdict
 
-from .bygging import byggeren, legg_til_sted, les_stedet, som_argumenter
+from .bygging import byggeren, legg_til_sted, les_stedet, som_argumenter, stedet
 from .kilder import oyeblikksbilde
 from .kilder.cache import Cache, IPlanen
 from .kilder.lager import Del
@@ -78,6 +78,13 @@ def main(argv=None) -> int:
     )
     legg_til_sted(ap)
     ap.add_argument("--plan", action="store_true", help="vis hva som ville blitt hentet, uten å hente det")
+    legg_til_kontroll(ap)
+    a = ap.parse_args(argv)
+    return kjor(a, les_stedet(a), a.plan)
+
+
+def legg_til_kontroll(ap: argparse.ArgumentParser) -> None:
+    """Argumentene som sier hva kildene skal spørres om."""
     ap.add_argument(
         "--oppdater",
         nargs="+",
@@ -89,9 +96,11 @@ def main(argv=None) -> int:
     ap.add_argument(
         "--sjekk-filer", action="store_true", help="regn ut sjekksummen til hver fil, og hent ødelagte på nytt"
     )
-    a = ap.parse_args(argv)
-    o = les_stedet(a)
-    cache = (Planlegger if a.plan else Cache)(
+
+
+def kjor(a: argparse.Namespace, o: Oppsett, plan: bool = False) -> int:
+    """Henter alt verdenen trenger, og lagrer øyeblikksbildet. Gir 1 når noe som må til, mangler."""
+    cache = (Planlegger if plan else Cache)(
         o.mappe("cache"), nett(o), _kilder(a.oppdater, o), a.bare_mangler, a.sjekk_filer
     )
     if isinstance(cache, Planlegger):
@@ -111,11 +120,6 @@ def main(argv=None) -> int:
         + ("Dette er nye kartdata." if nytt else "Kartdataene er de samme som sist.")
     )
     return 0
-
-
-def stedet(a: argparse.Namespace) -> tuple:
-    """Argumentene som flytter eller endrer kartet, uten å stå i konfigurasjonen."""
-    return a.utsnitt, bool(a.naboland)
 
 
 def _plan(a: argparse.Namespace, o: Oppsett, cache: Planlegger) -> int:

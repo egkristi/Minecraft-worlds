@@ -50,7 +50,8 @@ uv run mypy                                # typesjekk
 
 uv run minecraft-worlds vis stjernoya      # konfigurasjonen, og hvor hver verdi kom fra
 uv run minecraft-worlds ny <navn> --punkt <lat>,<lon>    # mappen for et nytt sted
-uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # lite utsnitt, under et halvt minutt når cachen er fylt
+uv run minecraft-worlds hent stjernoya --utsnitt 70.3415,22.8356,1000    # kartdata for et lite utsnitt. --plan viser hvor mye
+uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # bygger det uten nett, under et halvt minutt
 ```
 
 - **Bruk et lite utsnitt når du prøver noe.** Hele Rognsund tar rundt halvannen time, og cachen er på mange gigabyte. Seiland og Sørøya trenger 10–12 GB minne.
@@ -107,7 +108,7 @@ uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # lite 
 
 ## Eksterne kilder
 
-- **Henting og bygging er to steg.** Koden som bygger, skal ikke bruke nettet.
+- **Henting og bygging er to steg.** `hent` er det eneste som bruker nettet. Trenger bygget noe nytt, må det hentes i `kilder/innhenting.py`, ellers stopper `bygg`.
 - Gå alltid gjennom cachen. Kontroller med `ETag`, `If-Modified-Since` eller én byte før du laster ned på nytt. Metoden for hver kilde står i [docs/kilder.md](docs/kilder.md#slik-oppdages-endringer-uten-å-laste-ned), og `kilder/cache.py` gjør det for deg. Høydene har ingen dato, og kontrolleres med et lite vindu.
 - Slett aldri cachen for å «starte på nytt». Finn ut hva som er feil med den ene filen.
 - Høyst tre samtidige spørringer per tjener. Økende ventetid ved feil. Følg `Retry-After`. Ingen nye forsøk ved 400, 401, 403 og 404.

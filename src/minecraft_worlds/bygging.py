@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Bygger en verden som er definert i verdener/.
+"""Bygger en verden som er definert i verdener/, av kartdataene hent har lagret. Bruker aldri nettet.
 
 uv run minecraft-worlds bygg <verden>                  hele stedet, i målestokken som står i konfigurasjonen
+uv run minecraft-worlds bygg <verden> --siste          av de samme kartdataene som forrige gang
 uv run minecraft-worlds bygg <verden> --saves auto     rett inn i Minecraft
 uv run minecraft-worlds bygg <verden> --skala 1 --utsnitt 58.3405,8.5934,1000    1:1 rundt et punkt
 uv run minecraft-worlds bygg <verden> --ortofoto bilde.tif     eget georeferert flyfoto oppå satellittbildet
@@ -9,13 +10,16 @@ uv run minecraft-worlds bygg <verden> --ortofoto bilde.tif     eget georeferert 
 
 import argparse
 import glob
+import shlex
+from collections.abc import Sequence
 from pathlib import Path
 
 from . import enkel, samlet
-from .kilder.cache import Cache
+from .kilder import oyeblikksbilde
+from .kilder.cache import IkkeHentet
 from .kilder.valg import EGEN
 from .konfigurasjon import Konfigurasjonsfeil, Oppsett
-from .valg import legg_til, nett, oppsett_fra
+from .valg import legg_til, oppsett_fra
 
 I_ETT = ("skala", "margin", "utsnitt", "dem", "ortofoto", "naboland", "spawn", "saves", "panorama")
 STED = (
@@ -32,12 +36,15 @@ BARE_RAMME = ("liv", "batruter", "reisemal", "tekster", "kart")  # nøkler som e
 I_RUTER = ("bare_terreng", "bare_ruter")
 
 
-def argumenter() -> argparse.ArgumentParser:
-    """Argumentene til minecraft-worlds bygg."""
+def argumenter(kommando: str = "bygg") -> argparse.ArgumentParser:
+    """Argumentene til minecraft-worlds bygg, og til kommandoer som bygger som en del av noe mer."""
     ap = argparse.ArgumentParser(
-        prog="minecraft-worlds bygg", description="Bygger et norsk sted som Minecraft-verden (Java Edition)."
+        prog=f"minecraft-worlds {kommando}", description="Bygger et norsk sted som Minecraft-verden (Java Edition)."
     )
     en = legg_til_sted(ap, "ut", "prosesser", "overskriv")
+    ap.add_argument(
+        "--siste", action="store_true", help="bruk de samme kartdataene som forrige gang, også etter en ny hent"
+    )
     en.add_argument("--spawn", help="lat,lon for startpunktet i stedet for det i definisjonen")
     en.add_argument("--saves", help="kopier ferdig verden hit, eller 'auto' for .minecraft/saves")
     en.add_argument(
@@ -103,10 +110,29 @@ def byggeren(o: Oppsett):
     return samlet if o["utsnitt.type"] == "ramme" else enkel
 
 
+def stedet(a: argparse.Namespace) -> tuple:
+    """Argumentene som flytter eller endrer kartet, uten å stå i konfigurasjonen."""
+    return a.utsnitt, bool(a.naboland)
+
+
+def kjor(a: argparse.Namespace, o: Oppsett) -> Path:
+    """Bygger verdenen av øyeblikksbildet for stedet, og husker hvilket det var. Gir mappen den ligger i."""
+    try:
+        cache = oyeblikksbilde.apne(o, stedet(a), a.siste)
+        verden = byggeren(o).bygg(a, o, cache)
+    except IkkeHentet as ex:
+        raise IkkeHentet(f"{ex}\n{slik_hentes(o, som_argumenter(a))}") from None
+    oyeblikksbilde.bygget(cache.mappe, cache.bilde)
+    return verden[0] if isinstance(verden, tuple) else verden
+
+
+def slik_hentes(o: Oppsett, valg: Sequence[str] = ()) -> str:
+    return f"Hent dem først:\n  uv run minecraft-worlds {' '.join(['hent', o.verden, *map(shlex.quote, valg)])}"
+
+
 def main(argv=None) -> None:
     a = argumenter().parse_args(argv)
-    o = les_stedet(a)
-    byggeren(o).bygg(a, o, Cache(o.mappe("cache"), nett(o), bare_mangler=True))
+    kjor(a, les_stedet(a))
 
 
 def _egne_kilder(a: argparse.Namespace, o: Oppsett) -> dict:

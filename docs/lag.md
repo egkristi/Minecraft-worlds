@@ -59,7 +59,7 @@ GeoTIFF-filer virker for `terreng`, `overflate`, `sjobunn` og `bilde`. Et eget f
 `lisenser.tillatt` i [`configuration.yaml`](../configuration.yaml) har dem som passer med at verdenene publiseres med CC BY 4.0, og ODbL for reserven fra OpenStreetMap. Andre må godtas for hver verden:
 
 ```bash
-uv run minecraft-worlds bygg stjernoya --bilde satellitt_2024 --tillat-lisens CC-BY-NC-SA-4.0
+uv run minecraft-worlds alt stjernoya --bilde satellitt_2024 --tillat-lisens CC-BY-NC-SA-4.0
 ```
 
 `KILDER.txt` sier da at vilkårene følger med når verdenen deles.

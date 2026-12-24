@@ -2,7 +2,8 @@
 """Kommandoen minecraft-worlds.
 
 minecraft-worlds hent <verden>         henter kartdataene
-minecraft-worlds bygg <verden>         bygger en verden
+minecraft-worlds bygg <verden>         bygger en verden av det som er hentet
+minecraft-worlds alt <verden>          henter, bygger, kontrollerer og pakker
 minecraft-worlds kart <verden> …       lager data til kartet på nett
 minecraft-worlds gps ut/Verden …       regner mellom GPS og Minecraft
 minecraft-worlds pakk ut/Verden …      lager zip-filen
@@ -17,6 +18,7 @@ import sys
 DELER = {
     "hent": ("henting", "henter kartdataene en verden trenger, og ser etter endringer"),
     "bygg": ("bygging", "bygger en verden"),
+    "alt": ("alt", "henter, bygger, kontrollerer og pakker"),
     "ny": ("ny", "lager mappen for et nytt sted"),
     "vis": ("konfigurasjon.vis", "viser konfigurasjonen for en verden"),
     "kart": ("kart.nettkart", "lager data til kartet på nett"),
@@ -40,12 +42,16 @@ def main(argv: list[str] | None = None) -> int:
         print("\nLegg til --help etter delen for å se argumentene.", file=ut)
         return 0 if hjelp else 2
     modul = DELER[argv[0]][0]
+    from .kilder.cache import IkkeHentet
     from .konfigurasjon import Konfigurasjonsfeil
 
     try:
         return importlib.import_module(f"minecraft_worlds.{modul}").main(argv[1:]) or 0
     except Konfigurasjonsfeil as e:
         print(f"Feil i konfigurasjonen:\n{e}", file=sys.stderr)
+        return 2
+    except IkkeHentet as e:
+        print(e, file=sys.stderr)
         return 2
 
 

@@ -11,10 +11,9 @@ from shapely.geometry import Point, Polygon, mapping
 from shapely.ops import transform
 
 import oppdiktet
-from minecraft_worlds import bygging, enkel
-from minecraft_worlds.kilder.cache import Cache
+from minecraft_worlds import bygging
 from minecraft_worlds.motor.rutenett import til_lokal
-from minecraft_worlds.valg import oppsett_fra
+from provested import hent_og_bygg
 
 ROT = Path(__file__).resolve().parents[2]
 LON, LAT = (float(v) for v in oppdiktet.inv.transform(3000, 500))  # inne på øya
@@ -46,7 +45,7 @@ def test_utsnitt_bygges(navn, tmp_path):
     f = {"type": "Feature", "properties": {}, "geometry": mapping(TREKANT)}
     (m / "omriss.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [f]}), encoding="utf8")
     a = bygging.argumenter().parse_args(["sted", "--konfigurasjon", str(tmp_path / "configuration.yaml")])
-    verden, g = enkel.bygg(a, oppsett_fra(a, "sted"), Cache(tmp_path / "cache", http))
+    verden, g = hent_og_bygg(a, bygging.les_stedet(a), tmp_path / "cache", http)
     assert verden == tmp_path / "ut/sted_1-4" and (g.W, g.H) == (512, 512)
 
     trekant = transform(til_lokal(g.proj).transform, TREKANT) if navn in ("polygon", "kommuner") else None
@@ -69,8 +68,9 @@ def test_utsnitt_bygges(navn, tmp_path):
 def test_utsnitt_fra_kommandolinjen_starter_midt_i(tmp_path):
     """--utsnitt gir en liten bit av en øy, og spilleren starter der."""
     punkt = f"{LAT},{LON},400"
-    a = bygging.argumenter().parse_args(["stjernoya", "--utsnitt", punkt, "--ut", str(tmp_path / "ut")])
-    verden, g = enkel.bygg(a, oppsett_fra(a, "stjernoya"), Cache(tmp_path / "cache", http))
+    mapper = ["--ut", str(tmp_path / "ut"), "--cache", str(tmp_path / "cache")]
+    a = bygging.argumenter().parse_args(["stjernoya", "--utsnitt", punkt, *mapper])
+    verden, g = hent_og_bygg(a, bygging.les_stedet(a), tmp_path / "cache", http)
     m = json.loads((verden / "verden.json").read_text("utf8"))
     x, _, z = m["start"]
     assert (g.W, g.H) == (512, 512) and abs(x - 256) < 20 and abs(z - 256) < 20

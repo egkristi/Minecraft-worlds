@@ -19,9 +19,8 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-42 Hente og bygge hver for seg](#ap-42-hente-og-bygge-hver-for-seg) | v2.2 | Middels | Klar |
-| [AP-01 Parameterne inn i byggemanifestet](#ap-01-parameterne-inn-i-byggemanifestet) | v2.2 | Liten | Etter AP-42 |
-| [AP-43 Samlede områder i motoren](#ap-43-samlede-områder-i-motoren) | v2.2 | Stor | Etter AP-42 |
+| [AP-01 Parameterne inn i byggemanifestet](#ap-01-parameterne-inn-i-byggemanifestet) | v2.2 | Liten | Klar |
+| [AP-43 Samlede områder i motoren](#ap-43-samlede-områder-i-motoren) | v2.2 | Stor | Klar |
 | [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Stor | Etter AP-43 |
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Etter AP-44 |
 | [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
@@ -64,7 +63,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Etter AP-01 |
 
-**Foreslått start:** [AP-42](#ap-42-hente-og-bygge-hver-for-seg) og [AP-01](#ap-01-parameterne-inn-i-byggemanifestet). Så [AP-02](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) og [AP-03](#ap-03-automatisk-innlasting-i-minecraft), før [AP-43](#ap-43-samlede-områder-i-motoren) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg). De to måler ferdige verdener, og AP-43 bygger alt på nytt. Da bør kontrollene være på plass først.
+**Foreslått start:** [AP-01](#ap-01-parameterne-inn-i-byggemanifestet). Så [AP-02](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) og [AP-03](#ap-03-automatisk-innlasting-i-minecraft), før [AP-43](#ap-43-samlede-områder-i-motoren) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg). De to måler ferdige verdener, og AP-43 bygger alt på nytt. Da bør kontrollene være på plass først.
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx).
 
@@ -130,17 +129,6 @@ Minecraft-worlds/
 
 `src/` er valgt fordi testene da kjøres mot den installerte pakken og ikke mot tilfeldige filer i mappen. Det er [anbefalt av pytest](https://docs.pytest.org/en/stable/explanation/goodpractices.html) og [beskrevet av PyPA](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/).
 
-### Byggingen i steg
-
-```bash
-uv run minecraft-worlds hent stjernoya         # 1. fyll eller oppdater cachen. Eneste steg som bruker nett
-uv run minecraft-worlds bygg stjernoya         # 2. bygg fra cachen, så mange ganger du vil
-uv run minecraft-worlds kontroller stjernoya   # 3. mål resultatet mot kartdata
-uv run minecraft-worlds pakk stjernoya         # 4. zip og sjekksum
-```
-
-`hent` og cachen er ferdige, se [docs/kartdata.md](docs/kartdata.md). Til slutt skriver `hent` et **øyeblikksbilde**: en liste over nøyaktig hvilke filer verdenen skal bygges av, med sjekksum. `bygg` skal lese bare det. Da gir samme øyeblikksbilde og samme kode samme verden, også om cachen er oppdatert for en annen verden i mellomtiden.
-
 ### Slik ser en definisjon ut
 
 Formatet, og hvilken verdi som vinner, er beskrevet i [docs/konfigurasjon.md](docs/konfigurasjon.md), med Grimstad og Stjernøya som eksempler. Resten av planen bygger på dette:
@@ -191,8 +179,8 @@ landskap:
 
 ```mermaid
 flowchart LR
-    A42[AP-42<br/>Byggesteg] --> A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
-    A42 --> A01[AP-01<br/>Manifest]
+    A01[AP-01<br/>Manifest]
+    A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
     A46[AP-46<br/>Nettstedet]
 ```
 
@@ -215,30 +203,11 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 - [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
 - [ ] `paakrevd` er `true` i `tests/data/testgrunnlag.json`, så GitHub ikke kan være grønn uten at Pollen er kontrollert.
 
-### AP-42 Hente og bygge hver for seg
-
-**Mål:** Bygge så mange ganger du vil på samme data.
-
-**Størrelse:** Middels. **Status:** Klar.
-
-**Leveranse**
-
-- Kommandoene `hent`, `bygg`, `kontroller`, `pakk`, `rydd`, `vis` og `ny`. `alt` kjører de fire første i rekkefølge.
-- `bygg` leser bare øyeblikksbildet. Mangler noe, stopper den og sier hvilken `hent` som trengs.
-- `bygg --siste` bruker det samme øyeblikksbildet som forrige gang, også etter en ny `hent`.
-- `dataversjon`, høyder og mapper tas fra konfigurasjonen.
-
-**Ferdig når**
-
-- [ ] En test bygger Pollen med nettet sperret.
-- [ ] To bygg av samme øyeblikksbilde er like, også med en `hent` for en annen verden imellom.
-- [ ] Et avbrutt bygg endrer verken cachen eller en ferdig verden.
-
 ### AP-01 Parameterne inn i byggemanifestet
 
 **Mål:** `verden.json` skal vise nøyaktig hva en verden er bygget av.
 
-**Størrelse:** Liten. **Status:** Etter [AP-42](#ap-42-hente-og-bygge-hver-for-seg).
+**Størrelse:** Liten. **Status:** Klar.
 
 **Leveranse**
 
@@ -255,7 +224,7 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 **Mål:** En stor verden bygget i ruter skal være et valg, ikke et eget program.
 
-**Størrelse:** Stor. **Status:** Etter [AP-42](#ap-42-hente-og-bygge-hver-for-seg).
+**Størrelse:** Stor. **Status:** Klar.
 
 **Leveranse**
 
@@ -358,12 +327,11 @@ Retter det som er halvferdig, og gjør det tryggere å bygge videre.
 - Skjøter mellom byggerutene både nord–sør og øst–vest, hver for seg.
 - Reisemål: fri plass i de ferdige blokkene, ikke bare i høydelagene.
 - Kilder: hvor stor del av verdenen hver kilde dekket, hvor gamle dataene er, og hvor reserven ble brukt.
-- Et avbrutt og gjenopptatt bygg gir de samme chunkene som et uavbrutt.
 
 **Ferdig når**
 
 - [ ] Alt utenom gjenopptakelsen står i `docs/kvalitet.md`, med tall. Bygninger måles med treffprosent, avstand, størrelse og retning.
-- [ ] Gjenopptakelse er en test som kjører på GitHub.
+- [x] Gjenopptakelse er en test som kjører på GitHub. Gjort sammen med AP-42.
 
 ### AP-03 Automatisk innlasting i Minecraft
 
@@ -982,7 +950,7 @@ Gir ikke noe synlig alene, og tas når en annen pakke har nytte av det.
 
 **Leveranse**
 
-- Hver byggerute får egen hash av konfigurasjonen, rettelsene og delene av [øyeblikksbildet](#byggingen-i-steg) den bruker. Bare ruter med endring bygges på nytt.
+- Hver byggerute får egen hash av konfigurasjonen, rettelsene og delene av [øyeblikksbildet](docs/kartdata.md) den bruker. Bare ruter med endring bygges på nytt.
 
 **Ferdig når**
 

@@ -96,19 +96,21 @@ uv run minecraft-worlds gps ut/Rognsund_1-4 --blokk 10775 15151
 Med [uv](https://docs.astral.sh/uv/) trengs ingen installasjon av biblioteker:
 
 ```bash
+uv run minecraft-worlds hent stjernoya                   # henter kartdataene, én gang
 uv run minecraft-worlds bygg stjernoya --saves auto      # hele Stjernøya, rett inn i Minecraft
-uv run minecraft-worlds bygg seiland                     # hele Seiland (trenger rundt 10 GB minne)
-uv run minecraft-worlds bygg soroya                      # hele Sørøya (trenger rundt 12 GB minne)
-uv run minecraft-worlds bygg rognsund                   # Rognsund-verdenen, i ruter. Kan avbrytes og gjenopptas
+
+uv run minecraft-worlds alt seiland                      # henter, bygger og pakker Seiland (trenger rundt 10 GB minne)
+uv run minecraft-worlds alt soroya                       # det samme for Sørøya (trenger rundt 12 GB minne)
+uv run minecraft-worlds alt rognsund                     # Rognsund, i ruter. Kan avbrytes og gjenopptas
 
 # 1:1 rundt et punkt: lat,lon,radius i meter (bygges for 1.21.1 med økt byggehøyde)
-uv run minecraft-worlds bygg stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000
+uv run minecraft-worlds alt stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000
 
 # eget georeferert flyfoto oppå satellittbildet
-uv run minecraft-worlds bygg seiland --ortofoto flyfoto.tif
+uv run minecraft-worlds alt seiland --ortofoto flyfoto.tif
 ```
 
-Første kjøring laster ned noen gigabyte kartdata til `cache/`, rundt 30 GB for Rognsund. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`. Et eldre bygg av samme verden blir liggende ved siden av, som `Rognsund_1-4_gammel_<tid>`, hvis du ikke bruker `--overskriv`. Se alle valg med `--help`, og hva som gjelder for én verden, med `uv run minecraft-worlds vis stjernoya`. Mapper, Minecraft-versjon og annet som er felles, står i [`configuration.yaml`](configuration.yaml).
+`hent` legger kartdataene i `cache/`, rundt 30 GB for Rognsund. Med `--plan` ser du hvor mye det blir først. Kildene blir bare spurt om det som mangler eller kan være endret, se [docs/kartdata.md](docs/kartdata.md). `bygg` bruker ikke nettet. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`. Et eldre bygg av samme verden blir liggende ved siden av, som `Rognsund_1-4_gammel_<tid>`, hvis du ikke bruker `--overskriv`. Se alle valg med `--help`, og hva som gjelder for én verden, med `uv run minecraft-worlds vis stjernoya`. Mapper, Minecraft-versjon og annet som er felles, står i [`configuration.yaml`](configuration.yaml).
 
 **Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [docs/rettelser.md](docs/rettelser.md). De gjelder både øya de hører til og Rognsund-verdenen, som arver fra øyene.
 
@@ -116,7 +118,7 @@ Første kjøring laster ned noen gigabyte kartdata til `cache/`, rundt 30 GB for
 
 ```bash
 uv run minecraft-worlds ny grimstad --punkt 58.3405,8.5934 --radius 1000
-uv run minecraft-worlds bygg grimstad
+uv run minecraft-worlds alt grimstad
 ```
 
 Et sted kan være en øy, en sirkel, en boks, et polygon eller hele kommuner, se [docs/konfigurasjon.md](docs/konfigurasjon.md#et-nytt-sted). Landskapsreglene er foreløpig laget for Finnmark, så lenger sør blir ikke alt riktig ennå.

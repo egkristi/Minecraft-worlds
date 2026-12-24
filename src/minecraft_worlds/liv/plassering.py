@@ -459,7 +459,8 @@ def fullfor(omr, oppsett, inn: Innhold, G, ov, names, world, tmp, tall, linjer, 
     nr = np.argmin((zz - n) ** 2 + (xx - n) ** 2)
     sx, sz = int(xx[nr] + j - n) * 2, int(zz[nr] + i - n) * 2
     sp = (sx, int(g[zz[nr], xx[nr]]) + 3, sz)
-    level_dat(world, omr.navn, sp, -64, 320, 40, G.W, G.H, False, [dp], hav=hav, versjon=oppsett.versjon)
+    v = oppsett.versjon
+    level_dat(world, omr.navn, sp, v.bunn_y, v.topp_y, 40, G.W, G.H, False, [dp], hav=hav, versjon=v)
     manifest(
         world, omr, G, sp, oppsett, kilder, {"antall": {**antall, "trær": tall[0], "hus": tall[1], "skilt": tall[2]}}
     )

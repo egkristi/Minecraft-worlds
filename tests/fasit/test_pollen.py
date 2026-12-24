@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 import testgrunnlag
-from minecraft_worlds import bygging, fasit
+from minecraft_worlds import fasit, kommando
 
 UTSNITT = {
     "pollen-1-4": ["--utsnitt", "70.3415,22.8356,1000"],
@@ -19,9 +19,13 @@ UTSNITT = {
 def test_pollen_er_uendret(navn, tmp_path, ny_fasit, capfd):
     data = testgrunnlag.hent("data", frosset=True)
     shutil.copytree(data, tmp_path / "cache")
-    bygging.main(["stjernoya", *UTSNITT[navn], "--cache", str(tmp_path / "cache"), "--ut", str(tmp_path / "ut")])
+    sted = ["stjernoya", *UTSNITT[navn], "--cache", str(tmp_path / "cache")]
+    assert kommando.main(["hent", *sted, "--bare-mangler"]) == 0, "testgrunnlaget skal ha alt, og nettet er sperret"
+    assert kommando.main(["bygg", *sted, "--ut", str(tmp_path / "ut")]) == 0
     logg = capfd.readouterr().out
-    assert "Uten" not in logg and "uten" not in logg, f"noe manglet i testgrunnlaget:\n{logg}"
+    assert "Uten" not in logg and "uten" not in logg and "0 spørringer" in logg, (
+        f"noe manglet i testgrunnlaget:\n{logg}"
+    )
     verden = next(p for p in (tmp_path / "ut").iterdir() if (p / "region").is_dir())
     fil = Path(__file__).parent / f"{navn}.json.gz"
     if ny_fasit:

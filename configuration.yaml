@@ -15,6 +15,8 @@ minecraft:
   versjon: "1.21.1"                           # nyere versjoner oppgraderer verdenen selv
   dataversjon: 3955
   datapakkeformat: 48
+  bunn_y: -64                                 # vanlig byggehøyde i versjonen
+  topp_y: 320
 
 bygging:
   meter_per_blokk: 4

@@ -3,7 +3,7 @@
 
     python tests/lag_testgrunnlag.py cache testgrunnlag.zip
 
-Resultatet har samme oppbygning som cachen, så generatoren leser det uten å vite at det er en prøve. Alt utenfor utsnittet er
+Resultatet er bygget opp som den gamle cachen, med én mappe per verden, så testene også viser at den tas inn uten ny nedlasting. Alt utenfor utsnittet er
 satt til null eller tatt bort. Lages sjelden: når den endres, må fasiten for Pollen lages på nytt, og endringen forklares.
 """
 
@@ -21,7 +21,7 @@ from pyproj import Transformer
 
 from minecraft_worlds import bygging, enkel
 from minecraft_worlds.kilder.cache import Cache
-from minecraft_worlds.valg import nett, oppsett_fra
+from minecraft_worlds.valg import nett
 
 OY, KOMMUNE, LAT, LON, RADIUS, HALV = (
     "stjernoya",
@@ -31,6 +31,7 @@ OY, KOMMUNE, LAT, LON, RADIUS, HALV = (
     1000,
     1024,
 )  # et utsnitt med radius 1000 m blir 512 blokker, altså 1024 m til hver side
+HENTET = "2026-12-23"
 KILDER = """Frosset testgrunnlag for Minecraft-worlds, et område på to ganger to kilometer ved Pollen på Stjernøya.
 Klippet ut og pakket på nytt. Brukes bare til å kontrollere at koden bygger det samme som før.
 
@@ -112,15 +113,15 @@ def klipp_gml(kilde, ut, r):
 
 
 def filer_i_bruk(cache, *utsnitt):
-    """Kjører vanlige bygg og sier hvilke filer de leste."""
-    rot = None
+    """(kilde, navnet på filen, stien) for alt utsnittene trenger. Henter det som mangler i cachen."""
+    ut = {}
     for arg in utsnitt:
-        with tempfile.TemporaryDirectory() as t:
-            a = bygging.argumenter().parse_args([OY, *arg, "--ut", t])
-            o = oppsett_fra(a, OY)
-            rot = rot or Cache(cache, nett(o))
-            enkel.bygg(a, o, rot)
-    return rot.brukt
+        a = bygging.argumenter().parse_args([OY, *arg, "--cache", str(cache)])
+        o = bygging.les_stedet(a)
+        rot = Cache(cache, nett(o), bare_mangler=True)
+        assert not enkel.hent(a, o, rot), "noe kunne ikke hentes"
+        ut |= {(d.kilde, d.navn, n): p for d in rot.brukt.values() for n, p in rot.lager.stier(d).items()}
+    return ut
 
 
 def main():
@@ -131,20 +132,20 @@ def main():
     )
     with tempfile.TemporaryDirectory() as t:
         ut = Path(t) / "testgrunnlag"
-        for p in sorted(brukt):
-            q = ut / p.relative_to(cache)
-            if p.name.startswith(("dtm_1m", "dom_1m")):
+        for (_, del_, navn), p in sorted(brukt.items()):
+            kommune = del_.endswith(f"_{KOMMUNE}")
+            q = ut / ("geonorge" if kommune else OY) / (f"{del_}/{navn}" if kommune else navn)
+            q.parent.mkdir(parents=True, exist_ok=True)
+            if navn.startswith(("dtm_1m", "dom_1m")):
                 klipp_raster(p, q, r)
-            elif p.name.startswith("dtm_25m"):
+            elif navn.startswith("dtm_25m"):
                 klipp_raster(p, q)
-            else:
-                q.parent.mkdir(parents=True, exist_ok=True)
+            elif navn.endswith(".gml"):
+                print(navn, *klipp_gml(p, q, r))
+            elif not kommune:
                 q.write_bytes(p.read_bytes())
-        for sett in ("n50", "veg", "bygg"):
-            m = cache / "geonorge" / f"{sett}_{KOMMUNE}"
-            for p in sorted(m.glob("*.gml")):
-                print(p.name, *klipp_gml(p, ut / "geonorge" / m.name / p.name, r))
-            (ut / "geonorge" / m.name / "ferdig").write_bytes((m / "ferdig").read_bytes())
+            if kommune:
+                (q.parent / "ferdig").write_text(json.dumps({"epsg": "25833", "hentet": HENTET, "filer": []}))
         (ut / "KILDER.txt").write_text(KILDER, encoding="utf8")
         with zipfile.ZipFile(zipfil, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             for p in sorted(q for q in ut.rglob("*") if q.is_file()):

@@ -20,6 +20,7 @@ from .lager import Del, Fil, skriv_trygt, tidspunkt
 from .nett import IkkeFunnet
 
 OVERSIKT = "oversikt.json"
+HELE = (None, False)  # ingen argumenter om stedet på kommandolinjen
 
 
 @dataclass
@@ -140,6 +141,10 @@ class Frossen(Cache):
         super().__init__(mappe, _sperret)
         self.bilde = bilde
 
+    @property
+    def avtrykk(self) -> str:
+        return self.bilde.id
+
     def _skaff(self, kilde, navn: str, henting) -> Del:
         nokkel = kilde.navn, navn
         if nokkel in self.bilde.feilet:
@@ -152,6 +157,21 @@ class Frossen(Cache):
         if not self.lager.hel(d):  # tidspunktet i bildet er ukjent, så sjekksummen regnes for hver fil som leses
             raise IkkeHentet(f"{navn} fra {kilde.navn} mangler eller er ødelagt i cachen.")
         return d
+
+
+def apne(o: Oppsett, sted: Sequence, siste: bool | None = False) -> Frossen:
+    """Kartdataene for stedet: de nyeste som er hentet, eller med siste de samme som verdenen sist ble bygget av.
+
+    Med None brukes de verdenen er bygget av når det er kjent, og ellers de nyeste. Det trengs for å måle en ferdig verden."""
+    mappe, avtrykk = o.mappe("cache"), utsnitt(o, sted)
+    b = finn(mappe, o.verden, avtrykk, siste=siste is not False)
+    if b is None and siste is None:
+        b = finn(mappe, o.verden, avtrykk)
+    if b is None and siste:
+        raise IkkeHentet(f"Fant ikke noe tidligere bygg av {o['navn']} med disse valgene, så --siste kan ikke brukes.")
+    if b is None:
+        raise IkkeHentet(f"Kartdataene for {o['navn']} er ikke hentet, eller valgene er andre enn da de ble hentet.")
+    return Frossen(mappe, b)
 
 
 def _sperret(url: str, *a, **k) -> bytes:

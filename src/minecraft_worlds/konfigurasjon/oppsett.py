@@ -101,7 +101,7 @@ class Oppsett:
     @property
     def versjon(self) -> Versjon:
         m = self["minecraft"]
-        return Versjon(m["versjon"], m["dataversjon"], m["datapakkeformat"])
+        return Versjon(m["versjon"], m["dataversjon"], m["datapakkeformat"], m["bunn_y"], m["topp_y"])
 
     @property
     def prosesser(self) -> int:
