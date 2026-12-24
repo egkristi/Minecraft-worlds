@@ -17,6 +17,10 @@ LAGENE = ("arealdekke", "veier", "stier", "kaier", "batruter", "bygninger")
 KODE = ("kart.py", "gml.py", "oversett.py", "protokoller/geonorge.py")
 
 
+class IkkeSvar(RuntimeError):
+    """Tjenesten er nede, eller vil ikke levere."""
+
+
 class Kart:
     """felt() gir det som ligger i ett rutenett. Hver kommune får hvert lag fra den første kilden som har det.
 
@@ -65,7 +69,7 @@ class Kart:
                         continue
                     try:
                         d = self._kommune(k, kommune, lag)
-                    except Exception as ex:
+                    except IkkeSvar as ex:
                         nede.add(k.kilde.navn)
                         log(f"  {k.kilde.navn} svarte ikke: {str(ex)[:120]}")
                         continue
@@ -92,10 +96,13 @@ class Kart:
         ).hexdigest()[:12]
         f = k.cache.mappe / f"kart_{k.kilde.navn}_{kommune}_{kode}.pkl"
         if not f.exists():
-            objekter = k.les(kommune, lag)
-            if objekter is None:
+            try:  # bare nedlastingen. En feil i lesingen er en feil i koden, og skal ikke skjules av neste kilde
+                mappe = k.hent(kommune)
+            except Exception as ex:
+                raise IkkeSvar(str(ex)) from ex
+            if mappe is None:
                 return None
-            f.write_bytes(pickle.dumps(_geometri(k, objekter, self.proj)))
+            f.write_bytes(pickle.dumps(_geometri(k, k.les(mappe, kommune, lag), self.proj)))
         return pickle.loads(f.read_bytes())
 
     def _legg_til(self, d: dict) -> None:

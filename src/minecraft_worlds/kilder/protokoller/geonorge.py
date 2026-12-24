@@ -21,7 +21,7 @@ def _json(cache: Cache, url: str, d: dict | None = None):
 
 
 class GeonorgeNedlasting:
-    """Ett datasett. les() gir objektene i én kommune, oversatt til det motoren kjenner."""
+    """Ett datasett. hent() laster ned én kommune, og les() oversetter objektene til det motoren kjenner."""
 
     LAG = frozenset(("arealdekke", "veier", "stier", "kaier", "batruter", "bygninger"))
     FELLES = True  # cachen deles av alle verdenene
@@ -100,19 +100,13 @@ class GeonorgeNedlasting:
         )
         return m
 
-    def les(self, kommune: str, lag: set[str]):
-        """(regel, egenskaper, geometrier, er bro) for alt i kommunen som hører til lagene. None når det ikke er data der.
+    def les(self, mappe: Path, kommune: str, lag: set[str]):
+        """(regel, egenskaper, geometrier, er bro) for alt i mappen som hører til lagene.
 
         Objekttypene som ikke er i bruk, telles og vises i loggen."""
-        mappe = self.hent(kommune)
-        if mappe is None:
-            return None
-        return self._objekter(mappe, kommune, lag)
-
-    def _objekter(self, mappe: Path, kommune: str, lag: set[str]):
         ubrukt: Counter = Counter()
         for q in self.regler.filer:
-            fil = next(iter(sorted(mappe.glob(f"*{q.fil}*.gml"))), None)
+            fil = next(iter(sorted(mappe.glob(f"*{q.fil}*.gml" if q.fil else "*.gml"))), None)
             if fil is None:
                 log(f"  {self.kilde.navn} for {kommune} har ingen fil med {q.fil or 'GML'}")
                 continue
