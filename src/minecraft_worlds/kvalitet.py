@@ -3,7 +3,8 @@
 
     minecraft-worlds kontroller <verden>
 
-Høydepunktene og kystlinja i N50 er ikke brukt til å bygge verdenen, så de er en ekte kontroll.
+Høydepunktene og kystlinja i N50 er ikke brukt til å bygge verdenen, så de er en ekte kontroll. Båtene i rute kontrolleres steg
+for steg, slik kommandoene i den ferdige datapakken flytter dem.
 """
 
 import argparse
@@ -19,6 +20,9 @@ from . import samlet as S
 from .kilder.cache import Cache
 from .kilder.gml import objekter
 from .konfigurasjon import Konfigurasjonsfeil
+from .liv import modeller
+from .liv.definisjon import Innhold
+from .liv.seilas import seilas, skrog
 from .motor.rutenett import dist_to
 from .valg import legg_til, nett, oppsett_fra
 
@@ -44,6 +48,23 @@ def les(n50, kommuner, G):
                     x, y = T(q[1][:, 0], q[1][:, 1])
                     ky.append(np.column_stack(G.cell(x, y)))
     return np.array(hp), np.concatenate(ky)
+
+
+def _seilas(p, modell: str, sjo, g, w, til_land, s: float) -> tuple[str, str, bool]:
+    """Omfang og resultat for hele seilasen til en båt, og om skroget er over land. p er (x, z, retning) for hvert steg."""
+    lengde, bredde = modeller.storrelse(modell)
+    celle = lambda v: tuple((v[..., k] // 2).astype(int) for k in (1, 0))
+    paa_land = (~sjo[celle(skrog(p, lengde, bredde))]).any(axis=1)
+    midt = celle(p)
+    meter = np.hypot(*np.diff(p[:, :2], axis=0).T).sum() * s
+    omfang = f"{len(p)} steg, {meter / 1000:.0f} km fram og tilbake"
+    if paa_land.any():
+        k = np.flatnonzero(paa_land)
+        x, z = p[k[0], :2]
+        borte = np.hypot(*np.diff(p[:, :2], axis=0).T)[k[:-1]].sum() * s
+        return omfang, f"over land i {len(k)} steg, {borte:.0f} m til sammen, først ved x={x:.0f} z={z:.0f}", True
+    dyp = (w[midt].astype(int) - g[midt]).min()
+    return omfang, f"hele skroget over sjø, minst {dyp} blokker vann og {til_land[midt].min():.0f} m til land", False
 
 
 def main(argv=None):
@@ -96,12 +117,12 @@ def main(argv=None):
     ky = ky[(c(taper, ky) > 0.99)][::3]
     sjo = np.asarray(w) == hav
     kant = sjo ^ ndi.binary_erosion(sjo)
-    av = dist_to(kant) * 2 * G.s
-    a = av[(ky[:, 1] // 2).astype(int), (ky[:, 0] // 2).astype(int)]
+    til_land = dist_to(kant) * 2 * G.s
+    a = til_land[(ky[:, 1] // 2).astype(int), (ky[:, 0] // 2).astype(int)]
     r.append(
         ("Kystlinje", f"{len(ky)} punkter", f"median {np.median(a):.0f} m, 95 % innenfor {np.percentile(a, 95):.0f} m")
     )
-    del av, kant
+    del kant
     b = [n for n, x, y, z in d["steder"] if y <= max(g[z // 2, x // 2], w[z // 2, x // 2]) + 1]
     feil += b
     r.append(
@@ -120,13 +141,13 @@ def main(argv=None):
             "alle har et fritt utsiktspunkt" if not b else "feil: " + ", ".join(b),
         )
     )
-    for q in d["ruter"]:
-        x, z = np.array(q["linje"]).T
-        n = int((~sjo[z // 2, x // 2]).sum())
-        feil += [q["navn"]] * (n > 0)
-        r.append(
-            (f"Rute: {q['navn']}", f"{len(x)} punkter", "går bare over sjø" if not n else f"{n} punkter over land")
-        )
+    slag = {q.navn: q.modell for q in Innhold.fra(o).ruter}
+    for nr, q in enumerate(d["ruter"]):
+        p = seilas(ut / o.verdensmappe, f"{o.verden}_liv", nr)
+        omfang, svar, over_land = _seilas(p, slag[q["navn"]], sjo, g, w, til_land, G.s)
+        feil += [q["navn"]] * over_land
+        r.append((f"Rute: {q['navn']}", omfang, svar))
+    del til_land
     D = np.abs(np.diff(g[::4].astype(np.int32), axis=1))
     land = ~sjo[::4]
     land = land[:, 1:] & land[:, :-1]
@@ -146,7 +167,7 @@ def main(argv=None):
         f"# Kvalitetsrapport for {o['navn']}\n\nMålt {time.strftime('%d.%m.%Y')} på byggeversjon `{v['generator']}`. Lages av `kvalitet.py`.\n\n{W} × {H} blokker, {an['trær']} trær, {an['hus']} hus og {an['skilt']} skilt. Én blokk er {G.s:g} meter.\n\n| Kontroll | Omfang | Resultat |\n|---|---|---|\n"
         + "".join(f"| {' | '.join(q)} |\n" for q in r)
     )
-    t += "\nHøydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. Høydepunkter over 1000 meter er utelatt, fordi fastlandstoppene er dempet for å få plass.\n"
+    t += "\nHøydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. Høydepunkter over 1000 meter er utelatt, fordi fastlandstoppene er dempet for å få plass.\n\nBåtene i rute er fulgt gjennom hele runden, ett steg for hvert halve sekund, slik kommandoene i datapakken flytter dem. Avstanden til land er målt fra midten av båten.\n"
     if mangler := o.innhold("tekster").get("kjente_mangler"):
         t += "\n## Kjente mangler\n\n" + "".join(f"- {m}\n" for m in mangler)
     (o.mappe("dokumentasjon") / "kvalitet.md").write_text(t, encoding="utf8")

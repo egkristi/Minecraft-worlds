@@ -242,6 +242,12 @@ MODELS = {
 REKKE = {"rein": 2.5, "rein_lys": 2.5, "merd": 4, "maake": 1.5, "sel": 1.5, "nise": 2, "orn": 5, "fyr": 12}
 
 
+def storrelse(kind: str) -> tuple[float, float]:
+    """Lengde og bredde av en båt, i blokker."""
+    ytterst = lambda k: 2 * max(abs(del_[2][k]) + del_[1][k] / 2 for del_ in MODELS[kind])
+    return ytterst(2), ytterst(0)
+
+
 def rekkevidde(kind, size):
     return min(12.0, REKKE.get(kind, 12), max(1.5, 3.2 * max(size) ** 0.8))
 
