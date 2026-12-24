@@ -157,6 +157,7 @@ Rognsund 1:4
 | Oppdagelsesoppdrag og avkryssing av besøkte steder | [AP-31](ROADMAP.md#ap-31-oppdrag-og-fortellinger-i-reiseboka) |
 | Historiske båtruter og fiskeplasser der de er dokumentert | [AP-31](ROADMAP.md#ap-31-oppdrag-og-fortellinger-i-reiseboka) |
 | Bygdene slik de var før evakueringen og nedbrenningen i 1944 | [AP-30](ROADMAP.md#ap-30-en-bygd-før-1944) |
+| Bedrock-utgave der sjøen utenfor kartet, dyr, båter og ruter er med. I dag blir bare landskapet med, se [docs/bedrock.md](docs/bedrock.md) | – |
 | Offentlig server | [AP-27](ROADMAP.md#ap-27-offentlig-server) |
 | Kobling til rognsund.com | [AP-29](ROADMAP.md#ap-29-kobling-til-rognsundcom) |
 

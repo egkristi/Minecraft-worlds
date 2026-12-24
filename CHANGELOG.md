@@ -8,6 +8,8 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- `--forrige behold` eller `--forrige overskriv` bestemmer hva som skjer med et eldre bygg av samme verden. `behold` er standard. Kan også settes i `configuration.yaml`.
+- `docs/bedrock.md`: hvordan en verden gjøres om til Minecraft Bedrock med Chunker, hva som blir med, og målinger for Stjernøya og deler av Rognsund.
 - Kilden `turruter`, merkede fotruter fra Turrutebasen. Velges med `lag: {stier: [turruter, n50]}`.
 - `docs/datasett.md`: hele Geonorge gått gjennom, med de 71 datasettene som kan brukes i en verden, lisensen deres og hvor de hentes.
 - Protokollen `arcgis`, som henter objekter fra ArcGIS-tjenester. Se `docs/lag.md`.

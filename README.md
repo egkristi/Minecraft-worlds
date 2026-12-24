@@ -71,6 +71,8 @@ Reiseboka har også en side for lys og vær: midnattssol, mørketid, nordlys og 
    - macOS: `~/Library/Application Support/minecraft/saves`
 3. Start Minecraft Java Edition (1.21.1 eller nyere) og velg verdenen. Nyere versjoner spør om å oppgradere den: svar ja.
 
+Spiller du Bedrock, på mobil, nettbrett, konsoll eller Windows? Landskapet kan konverteres, men dyr og båter blir ikke med. Se [docs/bedrock.md](docs/bedrock.md).
+
 | Verden | Plass på disken |
 |---|---|
 | Rognsund | ca. 8 GB |
@@ -180,6 +182,7 @@ flowchart LR
 | [`docs/fasit.md`](docs/fasit.md) | Slik kontrolleres det at en verden er uendret |
 | [`docs/konfigurasjon.md`](docs/konfigurasjon.md) | Hva som kan velges, og hvilken verdi som vinner |
 | [`docs/datasett.md`](docs/datasett.md) | Alle åpne datasett i Geonorge som kan brukes i en verden |
+| [`docs/bedrock.md`](docs/bedrock.md) | Slik gjør du om en verden til Bedrock Edition, og hva som blir med |
 | [`docs/rettelser.md`](docs/rettelser.md) | Slik retter du et hus, en vei eller et skilt |
 | [`docs/lag.md`](docs/lag.md) | Hvilke kartlag motoren bruker, og hvordan du bytter kilde |
 | [`docs/kilder.md`](docs/kilder.md) | Kartkildene: vilkår, oppløsning og hva som er målt |
