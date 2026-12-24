@@ -150,14 +150,17 @@ class Sjokart:
             i = j
         p = np.array(ut)
         for _ in range(4):
-            if len(p) < 3:
-                break
-            a, b = p[:-1] * 0.75 + p[1:] * 0.25, p[:-1] * 0.25 + p[1:] * 0.75
-            n = np.concatenate([p[:1], np.stack([a, b], 1).reshape(-1, 2)[1:-1], p[-1:]])
-            if not self.ok(*n.T).all():
-                break
-            p = n
+            p = np.array([p[0], *(q for i in range(1, len(p) - 1) for q in self._rund(*p[i - 1 : i + 2])), p[-1]])
         return p
+
+    def _rund(self, a, b, c):
+        """Hjørnet b kuttet så mye som mulig, eller urørt. Hele kuttet må ha farbart vann rundt seg, ikke bare endene."""
+        for f in (0.25, 0.125, 0.0625):
+            u, v = a * f + b * (1 - f), b * (1 - f) + c * f
+            n = int(np.hypot(*(v - u)) / 2) + 2
+            if self.ok(np.linspace(u[0], v[0], n), np.linspace(u[1], v[1], n), 1).all():
+                return [u, v]
+        return [b]
 
 
 def langs(p, d):

@@ -44,6 +44,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Skyssbåt Rognsund gikk over et nes mellom Pollen og Altneset i 102 av 10 484 steg, 606 meter til sammen. Hjørnene i en rute rundes nå bare av der hele kuttet har farbart vann. Verdenen som ligger ute, er bygd før rettelsen.
 - Et nytt bygg av Rognsund slettet det forrige, selv om README lover det motsatte. Nå blir det liggende som `Rognsund_1-4_gammel_<tid>`, som for øyene.
 - En avbrutt bygging av en stor verden fortsatte på det som var ferdig, også når bergartssonene eller havnivået var endret. (AP-39)
 - Rognsund kunne bygges med felles terskler regnet ut på en annen måte enn resten, fordi cachen ikke visste hvilken versjon av numpy som ble brukt. (AP-38)

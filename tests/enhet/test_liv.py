@@ -29,6 +29,18 @@ def test_ruter_gaar_utenom_land():
     assert s.ok(*q.T).all() and np.hypot(*np.diff(q, axis=0).T).max() < 3
 
 
+def test_hjoerner_kuttes_ikke_over_et_nes():
+    """Endene av et kutt kan ligge i vann på hver sin side av et smalt nes. Da må hele kuttet kontrolleres."""
+    g, w = np.full((300, 300), 30, np.int16), np.full((300, 300), 44, np.int16)
+    g[:136, 146:154], w[:136, 146:154] = 60, NOWATER
+    s = ruter.Sjokart(g, w, 44)
+    p = s.glatt(np.array([(100.0, 100.0), (300.0, 300.0), (500.0, 100.0)]))
+    n = np.linspace(0, 1, 400)[:, None]
+    linje = np.concatenate([a + (b - a) * n for a, b in zip(p, p[1:])])
+    assert s.ok(*linje.T).all(), "linja går over neset"
+    assert len(p) > 3, "hjørnet skal fortsatt rundes av"
+
+
 def test_reisemaal_finnes_paa_stedsnummeret():
     """Flere steder kan ha samme navn, så nummeret avgjør. Et sted som ikke finnes, stopper byggingen."""
     P = plassering.Plass(*verden())
