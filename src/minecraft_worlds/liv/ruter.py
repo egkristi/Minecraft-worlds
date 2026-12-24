@@ -61,13 +61,16 @@ def korteste(G, a, b):
 class Sjokart:
     """Farbart vann i celler på q blokker. dyp er sann der hele cella er sjø med minst to blokker vann."""
 
-    def __init__(self, ground, water, sea, q=8):
+    def __init__(self, ground, water, sea, q=8, sperret=None):
+        """sperret: celler på q blokker der ingen båt skal gå, for eksempel et oppdrettsanlegg."""
         from scipy import ndimage as ndi
 
         k = q // 2
         H, W = (v // k * k for v in ground.shape)
         ok = (np.asarray(water[:H, :W]) == sea) & (np.asarray(ground[:H, :W]) < sea - 1)
         self.dyp = ok.reshape(H // k, k, W // k, k).all((1, 3))
+        if sperret is not None:
+            self.dyp &= ~sperret[: self.dyp.shape[0], : self.dyp.shape[1]]
         self.q = q
         lab, _ = ndi.label(self.dyp, np.ones((3, 3)))
         n = np.bincount(lab.ravel())

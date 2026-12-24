@@ -14,6 +14,7 @@ Motoren spør aldri etter N50 eller Matrikkelen. Den ber om et **lag**, og får 
 | `veier`, `stier`, `kaier`, `batruter` | Linjer | Lokale meter | Tom liste |
 | `bygninger` | Punkter med slags hus og grunnflate | Lokale meter | Tom liste. Husene kommer da bare fra laserdataene |
 | `stedsnavn` | Punkter med norsk og samisk navn | Lokale meter | Tom liste |
+| `oppdrett` | Anlegg med merder, omriss og fôrflåter | Lokale meter | Tom liste. Svarer ikke kilden, stopper byggingen |
 | `grenser` | Flater for kommuner og fylker | Grader (ETRS89) | «Finnes ikke» |
 
 Rasterne ligger i rutenettet til verdenen. Verdier utenfor grensene stopper byggingen, se [`kontrakt.py`](../src/minecraft_worlds/motor/kontrakt.py).
@@ -80,6 +81,7 @@ Snakker tjenesten en protokoll som finnes, trengs ingen kode:
 | `kommuneinfo` | `grenser` | `tjener` |
 | `stedsnavn` | `stedsnavn` | `tjener` |
 | `overpass` | Flater, linjer og bygninger | `tjenere` |
+| `arcgis` | `oppdrett` | `tjener`, `deler` |
 | `lokal_fil` | Raster | `filer` |
 
 Tabellen har én regel per linje, og den første som passer, gjelder:

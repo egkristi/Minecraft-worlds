@@ -3,6 +3,7 @@
 
 from typing import Any
 
+from .arcgis import Arcgis
 from .geonorge import GeonorgeNedlasting
 from .kommuneinfo import Kommuneinfo
 from .lokal_fil import LokalFil
@@ -19,5 +20,6 @@ PROTOKOLLER: dict[str, Any] = {
     "kommuneinfo": Kommuneinfo,
     "stedsnavn": Stedsnavn,
     "overpass": Overpass,
+    "arcgis": Arcgis,
     "lokal_fil": LokalFil,
 }

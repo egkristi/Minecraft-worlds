@@ -16,6 +16,8 @@ They are made from open data, and these sources must be credited as well:
   Satellite image:
     Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH
     (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0
+  Fish farms (worlds built after 2.1.0):
+    Fiskeridirektoratet, NLOD 1.0. https://www.fiskeridir.no
   Sea depths:
     EMODnet Bathymetry Consortium, CC BY 4.0. Not to be used for navigation.
 

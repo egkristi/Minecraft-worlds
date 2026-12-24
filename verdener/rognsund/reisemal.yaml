@@ -38,4 +38,4 @@ punkter:                            # steder uten eget stedsnummer
   - {navn: Rognsundet, lat: 70.316, lon: 22.9926}
   - {navn: Ametysthula, lat: 70.5128, lon: 22.125}
 
-liv: [Knølhval, Spekkhoggere, Reinflokk, Oppdrettsanlegg, AltafjordXpressen]   # den første av hver
+liv: [Knølhval, Spekkhoggere, Reinflokk, Oppdrettsanlegg Store Kvalfjord, AltafjordXpressen]   # den første av hver

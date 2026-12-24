@@ -2,7 +2,7 @@
 
 Hva de norske kildene tilbyr, på hvilke vilkår, og hvordan de oppfører seg. Grunnlaget for [planen om å skille kode og definisjoner](../ROADMAP.md#v22-kode-og-definisjoner-hver-for-seg).
 
-Kontrollert 23. desember 2026. Hver opplysning er av én av disse typene:
+Kontrollert 23. og 24. desember 2026. Hver opplysning er av én av disse typene:
 
 - **Målt:** spurt tjenesten direkte, og svaret er kontrollert.
 - **Oppgitt:** står i metadataene i [Geonorges kartkatalog](https://kartkatalog.geonorge.no) eller hos eieren.
@@ -32,16 +32,36 @@ Planen gjelder **Fastlands-Norge**. Høydetjenesten dekker 57,27–72,10° nord,
 | Løsmasser | [NGU Løsmasser](https://kartkatalog.geonorge.no/metadata/b8cf02c7-b01b-498f-8e90-1fc9bc46056b) | Der det er kartlagt | Kontinuerlig | NLOD | Nei |
 | Kulturminner | [Riksantikvaren](https://kartkatalog.geonorge.no/metadata/c72906a0-2bc2-41d7-bea2-c92d368e3c49) | Kommune | Kontinuerlig | NLOD | Nei |
 | Turruter | [Turrutebasen](https://kartkatalog.geonorge.no/metadata/d1422d17-6d95-4ef1-96ab-8af31744dd63) | Kommune | Ukentlig | CC BY 4.0 | Nei |
+| Oppdrettsanlegg | [Akvakulturregisteret og anleggssertifikatene](https://kartkatalog.geonorge.no/metadata/4ca8af5e-ffc7-4636-847d-4eca92c4a3b0), Fiskeridirektoratet | Utsnitt, GeoJSON | Daglig | NLOD | Ja |
 | Satellittbilde | [Sentinel-2 cloudless 2016](https://eox.at/2025/03/sentinel-2-cloudless-2024) fra EOX | Fliser | Fast årgang | CC BY 4.0 | Ja |
 | Satellittbilde | [Sentinel-2 skyfritt opptak Norge 2019](https://kartkatalog.geonorge.no/metadata/9183bd1b-6fc3-4fc0-9052-5bfa205ca8eb) fra Kartverket | 42 ruter, GeoTIFF | Fast årgang | CC BY 4.0 | Nei |
 
 [NLOD](https://data.norge.no/nlod/no/1.0) og CC BY krever begge at kilden navngis. [Kartverket](https://www.kartverket.no/api-og-data/vilkar-for-bruk) ber om å bli navngitt overalt der dataene brukes.
 
+### Åpne, og nyttige for Rognsund
+
+Ingen av disse er tatt i bruk. Tallene er **målt** 24. desember 2026 for Alta, Hammerfest, Loppa og Hasvik kommuner, med samme nedlasting som N50. De kan derfor legges inn med en oppføring og en tabell, når motoren har noe å bruke dem til.
+
+| Kilde | Innhold i de fire kommunene | Kan gi | Lisens | Pakke |
+|---|---|---|---|---|
+| [Fiskeplasser](https://kartkatalog.geonorge.no/metadata/09a40026-00e2-4fd8-b390-afd8d6f88c63) og [gyteområder](https://kartkatalog.geonorge.no/metadata/c3d6bba0-e4b0-44e6-93a4-5b379946acb7), Fiskeridirektoratet | 165 fiskeplasser, 71 gyteområder | Sjarker og fisk der det faktisk fiskes | NLOD | [AP-47](../ROADMAP.md#ap-47-fiskebåter-og-fisk-på-de-registrerte-plassene) |
+| [Låssettingsplasser](https://kartkatalog.geonorge.no/metadata/fb59846b-edb3-4631-ba85-90dd0193e3be), Fiskeridirektoratet | 32 plasser | Steder der levende fisk holdes i not | NLOD | [AP-47](../ROADMAP.md#ap-47-fiskebåter-og-fisk-på-de-registrerte-plassene) |
+| [Nettanlegg utbygd](https://kartkatalog.geonorge.no/metadata/9f71a24b-9997-409f-8e42-ce6f0c62e073), NVE | 11 224 master, 1363 luftlinjer, 87 sjøkabler | Kraftledninger i landskapet, og færre falske trær | NLOD | [AP-48](../ROADMAP.md#ap-48-kraftledninger-fyrlys-og-sjømerker) |
+| [Navigasjonsinstallasjoner](https://kartkatalog.geonorge.no/metadata/94b8c392-e2c8-426a-8dbe-ae828049a1df), Kystverket | Ikke målt. Lastes ned et annet sted | Fyrlys, staker og bøyer | NLOD | [AP-48](../ROADMAP.md#ap-48-kraftledninger-fyrlys-og-sjømerker) |
+| [Hovedled og biled](https://kartkatalog.geonorge.no/metadata/8ff1538a-a93c-4391-8d6f-3555fc37819c), Kystverket | 51 | Riktige veier for frakteskip | NLOD | [AP-11](../ROADMAP.md#ap-11-flere-fartøy) |
+| [Korallrev](https://kartkatalog.geonorge.no/metadata/31edb985-138e-46a7-a910-a0c1cd9baf4c), Havforskningsinstituttet | 49 | Levende sjøbunn der den er kjent | NLOD | [AP-16](../ROADMAP.md#ap-16-strand-og-undervannslandskap) |
+| [Vrak og hefter](https://kartkatalog.geonorge.no/metadata/a5821b74-096d-4923-aa3c-387cfa0e6218), Kartverket | 18 vrak, 112 hefter | Vrak å dykke til | CC BY 4.0 | [AP-16](../ROADMAP.md#ap-16-strand-og-undervannslandskap) |
+| [Dybdemodell, 50 m](https://kartkatalog.geonorge.no/metadata/bbd687d0-d34f-4d95-9e60-27e330e0f76e), Kartverket | Ikke målt | Bedre sjøbunn enn EMODnet | Ingen vilkår oppgitt | [AP-16](../ROADMAP.md#ap-16-strand-og-undervannslandskap) |
+| [SEFRAK-bygninger](https://kartkatalog.geonorge.no/metadata/93f06149-037c-48cf-b294-d166f65b6838), Riksantikvaren | 486, ingen i Hasvik | Eldre hus med mål, etasjer, takform og alder | NLOD | [AP-17](../ROADMAP.md#ap-17-kulturminner-i-kartet-og-verdenen), [AP-30](../ROADMAP.md#ap-30-en-bygd-før-1944) |
+| [Kulturminner](https://kartkatalog.geonorge.no/metadata/c72906a0-2bc2-41d7-bea2-c92d368e3c49), Riksantikvaren | 2806 lokaliteter, 7226 enkeltminner | Historiske steder | NLOD | [AP-17](../ROADMAP.md#ap-17-kulturminner-i-kartet-og-verdenen) |
+| [Reindriftsanlegg](https://kartkatalog.geonorge.no/metadata/8dfa67c5-3099-4353-9ce0-72f9ebd44a2c), [flyttleier](https://kartkatalog.geonorge.no/metadata/f9c1e228-892f-4f1a-9e4e-b6d6149f373c) og [årstidsbeiter](https://kartkatalog.geonorge.no/metadata/d5d1e2d4-7dc0-47ce-8776-ff64b07d788e), Landbruksdirektoratet | Ikke målt. Krever tilgang til `kart8.nibio.no` | Rein og gjerder der de hører til | NLOD | – |
+| [Arter, funksjonsområder](https://kartkatalog.geonorge.no/metadata/49c3c642-87d5-480a-bd67-53a8fe6732b8), [marine naturtyper](https://kartkatalog.geonorge.no/metadata/e4f40b02-7a32-4163-87af-d4121de48e6d) og [naturvernområder](https://kartkatalog.geonorge.no/metadata/5857ec0a-8d2c-4cd8-baa2-0dc54ae213b4), Miljødirektoratet | Ikke målt. Krever tilgang til `geoapi.p.aks.miljodirektoratet.no` | Sel, fugl og tareskog der de er registrert, og grensen til nasjonalparken | NLOD | – |
+
 ### Ikke åpne, eller med vilkår som ikke passer
 
 | Kilde | Hvorfor ikke |
 |---|---|
-| FKB-Bygning, FKB-AR5, N5 Kartdata, Norge i bilder (WMS), «Høyde DTM/DOM Sømløs» (WCS) | Norge digitalt begrenset |
+| Havnedata, Maritim infrastruktur, FKB-Ledning, luftfartshindre, FKB-Bygning, FKB-AR5, N5 Kartdata, Norge i bilder (WMS), «Høyde DTM/DOM Sømløs» (WCS) | Norge digitalt begrenset |
 | Dybdedata, rådata | Gradert innenfor 12 nautiske mil. Data med bedre oppløsning enn 50 × 50 m i territorialfarvannet er generelt gradert |
 | Sentinel-2 cloudless 2018–2025 | [CC BY-NC-SA 4.0](https://cloudless.eox.at/license-non-commercial): ikke-kommersiell, og må deles på samme vilkår. 2024 er lagt inn som `satellitt_2024`, og må godtas for hver verden, se [lag.md](lag.md#lisenser) |
 | Dybdedata, 5 meters grid | Åpent, men følger MAREANO-kartleggingen til havs, i 665 ruter. Ikke prøvd for fjordene |
@@ -119,6 +139,27 @@ Alta var `2012` til 2019, `5403` fra 2020 og `5601` fra 2024 ([SSBs kommuneliste
 **Berggrunn.** I et utsnitt ved Lillebukt på Stjernøya har kartet i 1:50 000 ingen flater. Det i 1:250 000 har klinopyroksengabbro (`hovedbergart` 454). I et utsnitt ved Grimstad har 1:50 000 38 flater. Kildene må altså kunne falle tilbake på hverandre, og de håndtegnede sonene på Stjernøya kan være mer detaljerte enn det åpne kartet.
 
 **Treslag.** SR16 skiller mellom [gran (1), furu (2) og lauv (3)](https://register.geonorge.no/data/documents/produktark_sr16_v2_sr16-produktark-20220218-hfm_.pdf).
+
+## Målt: hvor oppdrettsanleggene ligger
+
+Tjenesten til Fiskeridirektoratet, `FiskeridirWFS_akva`, har fem lag som brukes sammen. I rammen rundt Rognsund var det 24. desember 2026:
+
+| Lag | Antall | Sier |
+|---|---|---|
+| Lokaliteter | 72, av dem 65 i sjø | Midtpunkt, navn og status |
+| Flate etter registeret | 65 | Hvor anlegget **har lov til** å ligge |
+| NYTEK-areal | 79 | Omriss av anlegget og fôrflåten, fra anleggssertifikatet |
+| NYTEK-fortøyningslinjer | 1826 | Hvor rammen er fortøyd |
+| Biomasse | 63 | Om det sto fisk der ved siste månedsrapport |
+
+Fiskeridirektoratet skriver selv at koordinatene fra sertifikatene ikke er kvalitetskontrollert. Derfor er de sammenlignet med registeret og med satellittbilder fra 2024:
+
+- **Sertifikatet viser hvor anlegget er.** På Mårsanjarga og Rakkenes ligger merdene på bildet i omrisset fra sertifikatet, 294 og 184 meter fra midtpunktet i registeret. For lokalitet 32237 gjelder sertifikatet et annet sted, 7 km unna. Omriss mer enn 1 km fra den tillatte flaten brukes derfor ikke.
+- **Godkjent betyr ikke i bruk.** Ti lokaliteter har verken nytt sertifikat eller månedsrapport fra de siste to årene. Pollen rapporterte sist i februar 2022, og på bildet er det tomt. De er utelatt.
+- **Fortøyningene viser antallet merder.** De er festet i hjørnene av et rutenett, for eksempel 5 × 2 ruter på 100 meter på Kleppenes. Er bare ytterhjørnene oppgitt, brukes at rutene er omtrent kvadratiske. Antallet er plassene i rammen, og ikke alle er alltid i bruk.
+- **Fôrflåten** ligger i 12 av anleggene som egen flate. Ellers brukes midten av flåtens fortøyninger, som er innen 12 meter fra flaten der begge finnes og er hele. Til slutt brukes spissen av den tillatte flaten. Den er innen 62 meter i 17 av 19 kjente tilfeller.
+
+Hele landet: 636 av 650 lokaliteter med fisk har et omriss. Anlegg på land er med i registeret, men tegnes ikke. De finnes som bygninger i laserdataene.
 
 ## Målt: dagens regler andre steder i landet
 

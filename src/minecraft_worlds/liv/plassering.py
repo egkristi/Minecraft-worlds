@@ -39,12 +39,15 @@ NAVN = {
 class Plass:
     """Kartlagene i halv oppløsning, med avstand til nærmeste grunne eller land."""
 
-    def __init__(self, G, ov, hav, seed=70):
+    def __init__(self, G, ov, hav, seed=70, sperret=None):
+        """sperret: celler på 8 blokker der verken hvaler eller frie båter skal være."""
         self.G, self.ov, self.hav, self.r = G, ov, hav, random.Random(seed)
         self.T = til_lokal(G.proj)
         g, w = ov["ground"][::4, ::4], ov["water"][::4, ::4]
         self.q = 8  # 8 blokker per celle
         self.dyp = (w == hav) & (g < hav - 9)
+        if sperret is not None:
+            self.dyp &= ~sperret[: self.dyp.shape[0], : self.dyp.shape[1]]
         self.fri = ndi.distance_transform_edt(self.dyp).astype(np.float32) * self.q
         self.brukt = []
 
@@ -116,9 +119,56 @@ class Plass:
         return None
 
 
-def befolk(G, ov, hav, names, linjer, inn: Innhold):
+def anleggene(G, ov, hav, anlegg) -> list[dict]:
+    """Oppdrettsanleggene i blokker: (navn, nr, midt, merder, flåter, liten). En merd eller flåte på grunt vann eller land utelates."""
+    g, w = ov["ground"], ov["water"]
+    ut = []
+
+    def flyter(x, z, r):
+        a = np.linspace(0, 2 * np.pi, 16, endpoint=False)
+        xx, zz = np.r_[x, x + r * np.cos(a)], np.r_[z, z + r * np.sin(a)]
+        if xx.min() < 60 or zz.min() < 60 or xx.max() > G.W - 60 or zz.max() > G.H - 60:
+            return False
+        i, j = zz.astype(int) // 2, xx.astype(int) // 2
+        return bool(((w[i, j] == hav) & (g[i, j] <= hav - 2)).all())
+
+    for a in anlegg:
+        liten = a.rute_m / G.s < 12
+        merder = [
+            (float(x), float(z)) for x, z in (G.cell(*p) for p in a.merder) if flyter(x, z, 2.6 if liten else 5.2)
+        ]
+        flaater = []
+        for x, y, r in a.flaater:
+            fx, fz = (float(v) for v in G.cell(x, y))
+            if flyter(fx, fz, 4.5):
+                flaater.append((fx, fz, math.degrees(math.atan2(-math.cos(r), -math.sin(r)))))
+        if merder:
+            midt = np.mean(merder, axis=0)
+            ut.append(
+                dict(navn=a.navn, nr=a.nr, midt=(float(midt[0]), float(midt[1])), merder=merder, flaater=flaater)
+                | dict(liten=liten, antall=len(a.merder))
+            )
+    borte = [a.navn for a in anlegg if a.nr not in {q["nr"] for q in ut}]
+    if borte:
+        log(f"  oppdrettsanlegg utenfor kartet, på land eller på grunt vann: {', '.join(borte)}")
+    return ut
+
+
+def sperret_av(anlegg, G, q=8, rom=16):
+    """Celler på q blokker som er opptatt av et anlegg, med rom blokker rundt."""
+    ut = np.zeros((G.H // q, G.W // q), bool)
+    for a in anlegg:
+        for x, z in [*a["merder"], *(f[:2] for f in a["flaater"])]:
+            i0, i1, j0, j1 = (int(v) // q for v in (z - rom, z + rom, x - rom, x + rom))
+            ut[max(i0, 0) : i1 + 1, max(j0, 0) : j1 + 1] = True
+    return ut
+
+
+def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
     """Alle enhetene, antallet av hvert slag, merkene til kartet, rutene og startstegene. Rekkefølgen avgjør hva som trekkes."""
-    P = Plass(G, ov, hav)
+    oppdrett = anleggene(G, ov, hav, anlegg)
+    sperret = sperret_av(oppdrett, G)
+    P = Plass(G, ov, hav, sperret=sperret)
     r = P.r
     E: list = []
     antall: dict = {}
@@ -186,7 +236,7 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold):
                     (),
                     "Niser" if k == 0 else None,
                 )
-    sjo = R.Sjokart(ov["ground"], ov["water"], hav, 8)
+    sjo = R.Sjokart(ov["ground"], ov["water"], hav, 8, sperret)
     log("Båtruter")
     rut = R.lag(inn.ruter, linjer, G, P.T, sjo, log)
     for i, (nv, modell, n, plan, runde, stopp) in enumerate(rut):
@@ -211,23 +261,16 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold):
                     ["rs_kjolvann"],
                     NAVN[kind],
                 )
-    # oppdrettsanlegg: to rekker merder og en brønnbåt ved siden av. Plasseringen er oppdiktet.
-    for q, omr in inn.i_omrader("oppdrett"):
-        for _ in range(q["anlegg"]):
-            p = P.sjo(omr, 48, 110)
-            if not p:
-                continue
-            yaw = r.uniform(0, 180)
-            a = math.radians(yaw)
-            kart.append(utsikt(P, "Oppdrettsanlegg", p[0], hav, p[1]))
-            maaker.append(p)
-            for i in range(4):
-                for k in (-1, 1):
-                    u, w = (i - 1.5) * 13.5, k * 7
-                    x, z = p[0] - math.sin(a) * u + math.cos(a) * w, p[1] + math.cos(a) * u + math.sin(a) * w
-                    sett("merd", x, H - 0.1, z, 0, [])
-                    for _s in range(3):
-                        E.append(modeller.animal("salmon", (x + r.uniform(-2, 2), hav - 3, z + r.uniform(-2, 2)), r))
+    for a in oppdrett:  # der Fiskeridirektoratet sier at de ligger
+        merd = "merd_liten" if a["liten"] else "merd"
+        kart.append(utsikt(P, f"Oppdrettsanlegg {a['navn']}", a["midt"][0], hav, a["midt"][1]))
+        maaker.append(a["midt"])
+        for x, z in a["merder"]:
+            sett(merd, x, H - 0.1, z, 0, [])
+            for _ in range(1 if a["liten"] else 3):
+                E.append(modeller.animal("salmon", (x + r.uniform(-2, 2), hav - 3, z + r.uniform(-2, 2)), r))
+        for x, z, yaw in a["flaater"]:
+            sett("forflate", x, H, z, yaw, [])
     for q, omr in inn.i_omrader("fisk"):  # ekte Minecraft-dyr i sjøen
         for i in range(q["stimer"]):
             p = P.sjo(omr, 20, 30)
@@ -319,7 +362,7 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold):
         if 10 < x < G.W - 10 and 10 < z < G.H - 10 and ov["vekt"][int(z) // 2, int(x) // 2]:
             g, w, _s = P.bakke(x, z)
             sett("fyr", x, max(g + 1.0, H if w > g else -99), z, 0, [])
-    return E, antall, kart, rut, start
+    return E, antall, kart, rut, start, oppdrett
 
 
 def utsikt(P, navn, x, y, z):
@@ -380,11 +423,11 @@ def reisemal(P, names, steder, punkter):
     return ut
 
 
-def fullfor(omr, oppsett, inn: Innhold, G, ov, names, world, tmp, tall, linjer, kilder: dict):
+def fullfor(omr, oppsett, inn: Innhold, G, ov, names, world, tmp, tall, linjer, kilder: dict, anlegg=()):
     hav = omr.hav
     world = Path(world)
     log("Setter ut hvaler, båter og dyr")
-    E, antall, livkart, rut, start = befolk(G, ov, hav, names, linjer, inn)
+    E, antall, livkart, rut, start, oppdrett = befolk(G, ov, hav, names, linjer, inn, anlegg)
     P = Plass(G, ov, hav, 7)
     registrert, punkter = inn.reisemal.get("steder", []), inn.reisemal.get("punkter", [])
     steder = reisemal(P, names, registrert, punkter)
@@ -425,6 +468,11 @@ def fullfor(omr, oppsett, inn: Innhold, G, ov, names, world, tmp, tall, linjer, 
             dict(
                 steder=steder,
                 liv=[(q[0], *(round(v) for v in q[1:])) for q in livkart],
+                oppdrett=[
+                    dict(navn=q["navn"], nr=q["nr"], ventet=q["antall"])
+                    | {k: [[round(v, 1) for v in p] for p in q[k]] for k in ("merder", "flaater")}
+                    for q in oppdrett
+                ],
                 ruter=[
                     dict(
                         navn=q[0],

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Hvaler, båter og dyr. Antall og område er valgt, og stedene trekkes. Bare fyrlyktene står der de virkelig står.
+# Hvaler, båter og dyr. Antall og område er valgt, og stedene trekkes. Fyrlyktene og oppdrettsanleggene er der de virkelig er.
 skjema: 1
 
 omrader:                            # sirkler det trekkes steder i. Rognsund får mest
@@ -59,10 +59,6 @@ bater:                              # går fram og tilbake. De i rute står i ru
   - {modell: sjark_bla, omrade: soroysundet, antall: 3, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
   - {modell: sjark_hvit, omrade: altafjorden, antall: 4, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
   - {modell: sjark_rod, omrade: soroysundet, antall: 3, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}
-oppdrett:                           # merder. Plasseringen er oppdiktet
-  - {omrade: rognsundet, anlegg: 2}
-  - {omrade: altafjorden, anlegg: 2}
-  - {omrade: soroysundet, anlegg: 1}
 fisk:                               # torsk og delfiner fra spillet
   - {omrade: rognsundet, stimer: 14}
   - {omrade: soroysundet, stimer: 10}
@@ -84,3 +80,4 @@ orn:
 husdyr: {ved: [Grend, Bygdelag (bygd), Tettsted, Tettbebyggelse], andel: 0.5}   # hvor stor del av stedene som får sauer og kaniner
 sel: {skjar: 45}                    # skjær med sel på
 fyrlykter: true                     # etter stedsnavnene fra Kartverket
+oppdrett: true                      # anleggene i bruk, etter Akvakulturregisteret og anleggssertifikatene

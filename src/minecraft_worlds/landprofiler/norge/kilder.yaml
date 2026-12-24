@@ -16,6 +16,7 @@ lag:                                # den første kilden som dekker stedet, bruk
   bygninger: [bygningspunkt, osm]
   stedsnavn: [stedsnavn]
   grenser: [grenser]
+  oppdrett: [akvakultur]
 
 kilder:
   nhm_dtm:
@@ -86,6 +87,14 @@ kilder:
     tjener: https://api.kartverket.no/stedsnavn/v1/punkt
     lisens: CC-BY-4.0
     kreditering: © Kartverket
+
+  akvakultur:
+    beskrivelse: Akvakulturregisteret og anleggssertifikatene. Oppdrettsanlegg i sjø
+    protokoll: arcgis
+    tjener: https://gis.fiskeridir.no/server/rest/services/FiskeridirWFS_akva/MapServer
+    deler: {lokaliteter: 0, drift: 6, anlegg: 39, tillatt: 80, fortoyninger: 93}
+    lisens: NLOD-1.0
+    kreditering: © Fiskeridirektoratet
 
   emodnet:
     beskrivelse: Havdybder

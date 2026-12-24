@@ -24,7 +24,7 @@ from scipy import ndimage as ndi
 from shapely.geometry import box
 
 from .kart.oversikt import oversikt
-from .kilder import bilde, sjo, stedsnavn
+from .kilder import bilde, oppdrett, sjo, stedsnavn
 from .kilder.cache import Cache
 from .kilder.hoyde import Hoyder
 from .kilder.kart import Kart
@@ -275,6 +275,12 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
             f"Fikk ikke {', '.join(sorted(kart.feilet))}. Prøv igjen senere. Det som er ferdig, brukes da."
         )
 
+    anlegg = []
+    if inn.liv.get("oppdrett"):
+        log("Oppdrettsanlegg")
+        anlegg = oppdrett.anlegg(kilder, omr.proj)
+        log(f"  {len(anlegg)} anlegg i bruk, med {sum(len(q.merder) for q in anlegg)} merder")
+
     def objekter(g, tak):
         """Alt av kartdata, hus, navn og egne rettelser i ett rutenett."""
         w, s, e, n = g.bounds
@@ -384,7 +390,7 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     if a.bare_terreng:
         return world
     ov["vekt"] = upsample(vekt, cg, Grid(X0, Y1, W // 2, H // 2, 2 * S, omr.proj)) > 0.02
-    sp = plassering.fullfor(omr, oppsett, inn, G, ov, names, world, tmp, tall, kart.ruter, brukte(kilder))
+    sp = plassering.fullfor(omr, oppsett, inn, G, ov, names, world, tmp, tall, kart.ruter, brukte(kilder), anlegg)
     oversikt(
         omr,
         oppsett,

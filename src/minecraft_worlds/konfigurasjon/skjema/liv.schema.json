@@ -180,27 +180,8 @@
       }
     },
     "oppdrett": {
-      "type": "array",
-      "description": "Oppdrettsanlegg.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "omrade": {
-            "$ref": "felles.schema.json#/$defs/nokkelnavn",
-            "description": "Navnet på et område i omrader."
-          },
-          "anlegg": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Hvor mange anlegg, med åtte merder i hvert."
-          }
-        },
-        "required": [
-          "omrade",
-          "anlegg"
-        ],
-        "additionalProperties": false
-      }
+      "type": "boolean",
+      "description": "Oppdrettsanleggene som er i bruk, der de er registrert."
     },
     "fisk": {
       "type": "array",

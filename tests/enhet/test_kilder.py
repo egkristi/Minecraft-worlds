@@ -196,7 +196,9 @@ def test_ikke_kommersiell_lisens_maa_godtas(prosjekt):
     with pytest.raises(Konfigurasjonsfeil) as e:
         prosjekt("lag: {bilde: [satellitt_2024]}\n")
     assert "linje 4: satellitt_2024 har lisensen CC-BY-NC-SA-4.0, som ikke er tillatt" in str(e.value)
-    v = prosjekt("lag: {bilde: [satellitt_2024]}\nlisenser: {tillatt: [CC-BY-4.0, ODbL-1.0, CC-BY-NC-SA-4.0]}\n")
+    v = prosjekt(
+        "lag: {bilde: [satellitt_2024]}\nlisenser: {tillatt: [CC-BY-4.0, NLOD-1.0, ODbL-1.0, CC-BY-NC-SA-4.0]}\n"
+    )
     assert [k.kilde.navn for k in v.kilder("bilde")] == ["satellitt_2024"]
 
 
@@ -311,7 +313,9 @@ def test_bare_brukte_kilder_krediteres(prosjekt):
     ("navn", "lag", "lisens"), [("osm", "veier", "ODbL 1.0"), ("satellitt_2024", "bilde", "CC BY-NC-SA 4.0")]
 )
 def test_andre_lisenser_folger_med(prosjekt, navn, lag, lisens):
-    v = prosjekt("lag: {bilde: [satellitt_2024]}\nlisenser: {tillatt: [CC-BY-4.0, ODbL-1.0, CC-BY-NC-SA-4.0]}\n")
+    v = prosjekt(
+        "lag: {bilde: [satellitt_2024]}\nlisenser: {tillatt: [CC-BY-4.0, NLOD-1.0, ODbL-1.0, CC-BY-NC-SA-4.0]}\n"
+    )
     v.noter(v.objekter[navn], lag)
     tekst = kilder_txt("A", v)
     assert f"data med lisensen {lisens}. Vilkårene der gjelder også når du deler den" in tekst

@@ -266,6 +266,14 @@
           },
           "description": "Navn på kilder, i den rekkefølgen de skal brukes."
         },
+        "oppdrett": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Oppdrettsanlegg i sjø."
+        },
         "grenser": {
           "type": "array",
           "uniqueItems": true,

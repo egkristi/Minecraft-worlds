@@ -8,6 +8,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Protokollen `arcgis`, som henter objekter fra ArcGIS-tjenester. Se `docs/lag.md`.
+- Oppdrettsanleggene i Rognsund ligger der de er, etter Akvakulturregisteret og anleggssertifikatene fra Fiskeridirektoratet: 52 anlegg med 553 merder og 49 fôrflåter. Før var de plassert på måfå. Godkjente lokaliteter som ikke er i bruk, er utelatt. Målingene står i `docs/kilder.md`. Gjelder verdener bygget etter 2.1.0.
+- Pakkene AP-47 til AP-52 i `ROADMAP.md`, flere kontroller i AP-02, og en liste over åpne kilder som er nyttige for Rognsund i `docs/kilder.md`, med tall for dem som kunne nås.
 - Én bryter, `paakrevd` i `tests/data/testgrunnlag.json`, som gjør testene for Pollen obligatoriske på GitHub når utgivelsen med testgrunnlaget finnes. (AP-36)
 - Hvert kartlag har en liste over kilder i `kilder.yaml`. Den første som dekker stedet, brukes, og de neste fyller hull. En verden kan ha egne kilder, også egne GeoTIFF-filer. Et nytt datasett på en kjent protokoll trenger bare en oppføring og en tabell. Se `docs/lag.md`. (AP-40)
 - Kilder med lisenser som ikke er godtatt, blir avvist. Bilder fra 2024 velges med `--bilde satellitt_2024 --tillat-lisens CC-BY-NC-SA-4.0`. (AP-40)
@@ -27,6 +30,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- Hvaler og båter holder seg unna oppdrettsanleggene, så de fleste har fått nye steder i neste bygg av Rognsund. Fasiten for de to byggerutene er oppdatert for dyr og båter. Terrenget er likt.
 - De 2402 stedene i kartene over Stjernøya, Seiland og Sørøya har stedsnummer, så lenker til dem ikke avhenger av koordinatene. Alt annet i kartdataene er likt.
 - Kvalitetskontrollen følger båtene i rute gjennom hele runden, med hele skroget, slik den ferdige datapakken flytter dem. Før så den bare på punkter med opptil 1,8 km mellom, og meldte at alle rutene gikk over sjø. Rapporten for den publiserte Rognsund-verdenen er målt på nytt.
 - `KILDER.txt` og `verden.json` lages av kildene som faktisk ga data, og sier fra når en lisens har vilkår som følger med. Fasiten er oppdatert for disse to filene. Alt annet i verdenene er likt. (AP-40)

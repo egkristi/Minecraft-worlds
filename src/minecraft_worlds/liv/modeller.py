@@ -156,11 +156,11 @@ def orn():
     ]
 
 
-def merd():
-    """Oppdrettsmerd: ring, gangbane og not. Ring av korte biter."""
+def merd(radius=5.2):
+    """Oppdrettsmerd: ring, gangbane og not. Ring av korte biter. radius er i blokker."""
     p = []
     n = 8
-    lengde = 2 * 5.2 * math.tan(math.pi / n) + 0.5
+    lengde = 2 * radius * math.tan(math.pi / n) + 0.5
     for i in range(n):  # åtte rette sider, vridd rundt midten: 24 deler i stedet for 60
         a = 2 * math.pi * i / n
         h = a / 2
@@ -170,11 +170,26 @@ def merd():
             ("light_gray_concrete", (lengde * 0.96, 0.12, 0.12), 1.0),
             ("black_stained_glass", (lengde * 0.96, 6.0, 0.12), -6.0),
         ):
-            u, w = -b / 2, 5.2 - d / 2
+            u, w = -b / 2, radius - d / 2
             p.append(
                 (bl, F(b, hh, d), F(u * math.cos(a) + w * math.sin(a), y, -u * math.sin(a) + w * math.cos(a)), {}, q)
             )
     return p
+
+
+def forflate():
+    """Fôrflåte på omtrent 36 x 18 meter, med siloer foran og styrhus bak."""
+    return [
+        box("gray_concrete", (4.4, 1.5, 9.0), (0, -0.6, 0)),
+        box("light_gray_concrete", (4.5, 0.2, 9.1), (0, 0.9, 0)),
+        box("white_concrete", (3.6, 1.5, 3.4), (0, 1.1, -2.4)),
+        box("black_stained_glass", (3.66, 0.5, 3.46), (0, 1.8, -2.4)),
+        box("white_concrete", (2.4, 0.9, 1.8), (0, 2.6, -2.2)),
+        box("black_stained_glass", (2.46, 0.45, 1.86), (0, 2.9, -2.2)),
+        box("light_blue_concrete", (3.4, 1.0, 3.6), (0, 1.1, 2.0)),
+        box("iron_block", (0.12, 1.8, 0.12), (0, 3.5, -2.2)),
+        box("sea_lantern", (0.3, 0.3, 0.3), (0, 5.3, -2.2)),
+    ]
 
 
 def maake():
@@ -233,13 +248,25 @@ MODELS = {
     "rein_lys": rein("light_gray_wool"),
     "orn": orn(),
     "merd": merd(),
+    "merd_liten": merd(2.6),
+    "forflate": forflate(),
     "maake": maake(),
     "sel": sel(),
     "nise": whale("gray_concrete", "white_concrete", 0.3, 0.5),
 }
 
 # Hvor langt unna en del tegnes, i enheter à 64 blokker, etter modell og hvor stor delen er
-REKKE = {"rein": 2.5, "rein_lys": 2.5, "merd": 4, "maake": 1.5, "sel": 1.5, "nise": 2, "orn": 5, "fyr": 12}
+REKKE = {
+    "rein": 2.5,
+    "rein_lys": 2.5,
+    "merd": 4,
+    "merd_liten": 3,
+    "maake": 1.5,
+    "sel": 1.5,
+    "nise": 2,
+    "orn": 5,
+    "fyr": 12,
+}
 
 
 def storrelse(kind: str) -> tuple[float, float]:

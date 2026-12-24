@@ -76,7 +76,7 @@ def test_livet_kommer_fra_definisjonen():
             | {"klaring_blokker": 16, "fart": 1.1, "strekning_blokker": 200}
         ],
     )
-    E, antall, kart, _, _ = plassering.befolk(g, ov, hav, [], [], inn)
+    E, antall, kart, *_ = plassering.befolk(g, ov, hav, [], [], inn)
     assert antall == {"knolhval": 2, "seilbat": 1} and [q[0] for q in kart] == ["Knølhval", "Knølhval", "Seilbåt"]
     assert any("rs_fart2" in e.get("Tags", []) for e in E)
     assert plassering.befolk(g, ov, hav, [], [], inn)[0] == E, "samme definisjon skal gi samme liv"
@@ -140,5 +140,8 @@ def test_innholdet_i_repoet_er_gyldig(navn):
     inn = Innhold.fra(les_oppsett(ROT / "configuration.yaml", navn))
     numre = [q["stedsnummer"] for q in inn.reisemal.get("steder", [])]
     assert len(set(numre)) == len(numre)
-    kjente = {*plassering.NAVN.values(), "Spekkhoggere", "Niser", "Oppdrettsanlegg", "Reinflokk", "Sel"}
-    assert set(inn.reisemal.get("liv", [])) <= kjente | {q.navn for q in inn.ruter}
+    kjente = {*plassering.NAVN.values(), "Spekkhoggere", "Niser", "Reinflokk", "Sel"}
+    merker = {
+        q for q in inn.reisemal.get("liv", []) if not (inn.liv.get("oppdrett") and q.startswith("Oppdrettsanlegg "))
+    }
+    assert merker <= kjente | {q.navn for q in inn.ruter}

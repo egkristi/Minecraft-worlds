@@ -64,6 +64,7 @@ class Kilde:
     oversettelse: str = ""
     akser: tuple[str, ...] = ()
     filer: tuple[str, ...] = ()
+    deler: dict | None = None  # navnet på hver del av tjenesten, og nummeret den har der
     gjelder: dict | None = None
     merknad: str = ""
 

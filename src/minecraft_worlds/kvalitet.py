@@ -9,11 +9,13 @@ for steg, slik kommandoene i den ferdige datapakken flytter dem.
 
 import argparse
 import json
+import math
 import sys
 import time
 
 import numpy as np
 from scipy import ndimage as ndi
+from scipy.spatial import cKDTree
 from shapely.geometry import box
 
 from . import samlet as S
@@ -23,7 +25,7 @@ from .konfigurasjon import Konfigurasjonsfeil
 from .liv import modeller
 from .liv.definisjon import Innhold
 from .liv.seilas import seilas, skrog
-from .motor.rutenett import dist_to
+from .motor.rutenett import dist_to, til_lokal
 from .valg import legg_til, nett, oppsett_fra
 
 
@@ -65,6 +67,22 @@ def _seilas(p, modell: str, sjo, g, w, til_land, s: float) -> tuple[str, str, bo
         return omfang, f"over land i {len(k)} steg, {borte:.0f} m til sammen, først ved x={x:.0f} z={z:.0f}", True
     dyp = (w[midt].astype(int) - g[midt]).min()
     return omfang, f"hele skroget over sjø, minst {dyp} blokker vann og {til_land[midt].min():.0f} m til land", False
+
+
+def _oppdrett(anlegg, kilder, G, sjo) -> tuple[str, str, list[str]]:
+    """Måler anleggene mot midtpunktene i Akvakulturregisteret. De er ført for seg, og er ikke brukt til å plassere noe."""
+    T = til_lokal(G.proj)
+    steder = kilder.krev("oppdrett", lambda k: k.objekter("lokaliteter", kilder.sted, ("loknr",)))
+    midt = {p["loknr"]: G.cell(*T.transform(*g["coordinates"][:2])) for p, g in steder}
+    avstand = [math.dist(np.mean(a["merder"], axis=0), midt[a["nr"]]) * G.s for a in anlegg if a["nr"] in midt]
+    i_land = [a["navn"] for a in anlegg if not all(sjo[int(z) // 2, int(x) // 2] for x, z in a["merder"])]
+    n, ventet = sum(len(a["merder"]) for a in anlegg), sum(a["ventet"] for a in anlegg)
+    svar = f"median {np.median(avstand):.0f} m fra midtpunktet i registeret, 90 % innenfor {np.percentile(avstand, 90):.0f} m"
+    if ventet > n:
+        svar += f". {ventet - n} merder er utelatt, for de ligger ved land, på grunt vann eller i kanten av kartet"
+    if i_land:
+        svar += f". På land: {', '.join(i_land)}"
+    return f"{len(anlegg)} anlegg, {n} merder", svar, i_land
 
 
 def main(argv=None):
@@ -141,10 +159,20 @@ def main(argv=None):
             "alle har et fritt utsiktspunkt" if not b else "feil: " + ", ".join(b),
         )
     )
+    if d.get("oppdrett"):
+        omfang, svar, i_land = _oppdrett(d["oppdrett"], kilder, G, sjo)
+        feil += i_land
+        r.append(("Oppdrettsanlegg", omfang, svar))
     slag = {q.navn: q.modell for q in Innhold.fra(o).ruter}
+    merder = [m for a in d.get("oppdrett", []) for m in a["merder"]]
     for nr, q in enumerate(d["ruter"]):
         p = seilas(ut / o.verdensmappe, f"{o.verden}_liv", nr)
         omfang, svar, over_land = _seilas(p, slag[q["navn"]], sjo, g, w, til_land, G.s)
+        if merder:
+            lengde, bredde = modeller.storrelse(slag[q["navn"]])
+            fra = (cKDTree(merder).query(skrog(p, lengde, bredde).reshape(-1, 2))[0]).min() * G.s
+            svar += f", {fra:.0f} m til nærmeste merd"
+            over_land |= bool(fra < 25)  # en merd er rundt 50 meter bred
         feil += [q["navn"]] * over_land
         r.append((f"Rute: {q['navn']}", omfang, svar))
     del til_land

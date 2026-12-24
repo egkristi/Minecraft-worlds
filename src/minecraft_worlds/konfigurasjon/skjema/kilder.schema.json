@@ -38,6 +38,7 @@
               "kommuneinfo",
               "stedsnavn",
               "overpass",
+              "arcgis",
               "lokal_fil"
             ],
             "description": "Hvordan tjenesten snakker."
@@ -143,6 +144,18 @@
             "type": "string",
             "minLength": 1,
             "description": "Noe som må stå sammen med krediteringen."
+          },
+          "deler": {
+            "type": "object",
+            "minProperties": 1,
+            "description": "Navnet på hver del av tjenesten, og nummeret den har der.",
+            "propertyNames": {
+              "pattern": "^[a-z_]+$"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         },
         "required": [
@@ -371,6 +384,35 @@
             "if": {
               "properties": {
                 "protokoll": {
+                  "const": "arcgis"
+                }
+              },
+              "required": [
+                "protokoll"
+              ]
+            },
+            "then": {
+              "properties": {
+                "beskrivelse": true,
+                "protokoll": true,
+                "lisens": true,
+                "kreditering": true,
+                "gjelder": true,
+                "merknad": true,
+                "tjener": true,
+                "deler": true
+              },
+              "required": [
+                "tjener",
+                "deler"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "protokoll": {
                   "const": "lokal_fil"
                 }
               },
@@ -491,6 +533,14 @@
             "$ref": "felles.schema.json#/$defs/nokkelnavn"
           },
           "description": "Navn på kilder, i den rekkefølgen de skal brukes."
+        },
+        "oppdrett": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "felles.schema.json#/$defs/nokkelnavn"
+          },
+          "description": "Oppdrettsanlegg i sjø."
         },
         "grenser": {
           "type": "array",

@@ -212,6 +212,7 @@ Har du endret noe, skal det også stå. Bygger du din egen verden med koden, er 
 
 - Terreng, overflate, veier, bygninger, arealdekke, båtruter og stedsnavn: © Kartverket, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Bilde: [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0
+- Oppdrettsanlegg: © Fiskeridirektoratet, NLOD 1.0. I verdener bygget etter 2.1.0.
 - Dybder: EMODnet Bathymetry Consortium, CC BY 4.0. **Ikke for navigasjon.**
 - Geologi, som grunnlag for de omtrentlige sonene: [NGU-rapport 2009.061](https://hdl.handle.net/11250/2664712) om Lillebukt, og [Sturt, Speedyman og Griffin](https://researchers.mq.edu.au/en/publications/the-nordre-bumandsfjord-ultramafic-pluton-seiland-north-norway-pa/) om Nordre Bumandsfjord, og [Hasvik kommune](https://www.hasvik.kommune.no/tjenester/idrett-og-friluft/friluftsliv/geologi-og-mineralogi) om Sørøya
 - Forsiden bruker skriften Barlow (OFL), se `side/LISENS-Barlow.txt`
