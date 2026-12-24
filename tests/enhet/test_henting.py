@@ -158,6 +158,24 @@ def test_kommandoen_lagrer_ingenting_naar_noe_viktig_mangler(prosjekt, monkeypat
     assert not (prosjekt.cache / "oyeblikksbilder").exists()
 
 
+def test_hent_tar_de_samme_argumentene_om_mapper_som_bygg(prosjekt, monkeypatch):
+    """--ut ble lest som en forkortelse for --utsnitt."""
+    sett = []
+    monkeypatch.setattr(henting, "kjor", lambda a, o, plan: sett.append((a.utsnitt, o.mappe("ut"))) or 0)
+    konf = ["--konfigurasjon", str(prosjekt.rot / "configuration.yaml")]
+    assert kommando.main(["hent", "sted", "--ut", str(prosjekt.rot / "et_sted"), *konf]) == 0
+    assert sett == [(None, prosjekt.rot / "et_sted")]
+    with pytest.raises(SystemExit):
+        kommando.main(["bygg", "sted", "--utsn", "70,22,100", *konf])
+
+
+@pytest.mark.parametrize("utsnitt", ["70.26,22.63", "her", "70.26 22.63 100", "70.26,22.63,-5"])
+def test_et_ugyldig_utsnitt_forklares(prosjekt, capsys, utsnitt):
+    konf = ["--konfigurasjon", str(prosjekt.rot / "configuration.yaml")]
+    assert kommando.main(["hent", "sted", "--utsnitt", utsnitt, *konf]) == 2
+    assert "skal være LAT,LON,RADIUS" in capsys.readouterr().err
+
+
 def test_kildene_i_oppdater(oppsett):
     assert henting._kilder(["nhm", "n50"], oppsett) == {"nhm_dtm", "nhm_dom", "n50"}
     assert henting._kilder(["alt"], oppsett) == set(oppsett.kilder)

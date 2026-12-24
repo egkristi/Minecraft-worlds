@@ -65,6 +65,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Et ugyldig `--utsnitt` ga en feil som ikke sa hva som var galt. Nå står det hvordan det skal skrives.
 - Var OpenStreetMap eneste kilde til et lag og ikke svarte, manglet laget uten at det sto i loggen. (AP-41)
 - Forslag fra kartet fulgte med til en annen verden når man byttet. Nå har hver verden sin egen liste, der forslag kan fjernes.
 - «En kai mangler», «En vei mangler» og «Noe annet» i kartet ga GeoJSON som ikke kunne bygges. Kaier og veier tegnes nå som linjer, og resten sendes som en observasjon i vanlig tekst. Se `docs/rettelser.md`.

@@ -10,6 +10,7 @@ uv run minecraft-worlds bygg <verden> --ortofoto bilde.tif     eget georeferert 
 
 import argparse
 import glob
+import re
 import shlex
 from collections.abc import Sequence
 from pathlib import Path
@@ -39,7 +40,9 @@ I_RUTER = ("bare_terreng", "bare_ruter")
 def argumenter(kommando: str = "bygg") -> argparse.ArgumentParser:
     """Argumentene til minecraft-worlds bygg, og til kommandoer som bygger som en del av noe mer."""
     ap = argparse.ArgumentParser(
-        prog=f"minecraft-worlds {kommando}", description="Bygger et norsk sted som Minecraft-verden (Java Edition)."
+        prog=f"minecraft-worlds {kommando}",
+        description="Bygger et norsk sted som Minecraft-verden (Java Edition).",
+        allow_abbrev=False,
     )
     en = legg_til_sted(ap, "ut", "prosesser", "overskriv")
     ap.add_argument(
@@ -92,6 +95,10 @@ def som_argumenter(a: argparse.Namespace) -> list[str]:
 def les_stedet(a: argparse.Namespace) -> Oppsett:
     """Konfigurasjonen for verdenen. Stopper når argumentene ikke passer til den."""
     o = oppsett_fra(a, a.verden, lambda o: _egne_kilder(a, o))
+    if a.utsnitt and not re.fullmatch(r"-?[\d.]+,-?[\d.]+,[\d.]+", a.utsnitt):
+        raise Konfigurasjonsfeil(
+            f"--utsnitt er «{a.utsnitt}», men skal være LAT,LON,RADIUS, for eksempel 58.3405,8.5934,1000."
+        )
     ramme = o["utsnitt.type"] == "ramme"
     if not ramme and (uvirksom := [n for n in BARE_RAMME if n in o.data]):
         raise Konfigurasjonsfeil(

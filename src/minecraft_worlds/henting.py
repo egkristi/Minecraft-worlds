@@ -75,9 +75,11 @@ class Planlegger(Cache):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
-        prog="minecraft-worlds hent", description="Henter kartdataene en verden trenger, og ser etter endringer."
+        prog="minecraft-worlds hent",
+        description="Henter kartdataene en verden trenger, og ser etter endringer.",
+        allow_abbrev=False,  # ellers ville --ut blitt lest som --utsnitt
     )
-    legg_til_sted(ap)
+    legg_til_sted(ap, "ut")
     ap.add_argument("--plan", action="store_true", help="vis hva som ville blitt hentet, uten å hente det")
     legg_til_kontroll(ap)
     a = ap.parse_args(argv)
