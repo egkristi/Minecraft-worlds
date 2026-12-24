@@ -20,3 +20,16 @@ Tegn den gjerne i [geojson.io](https://geojson.io), og gi hvert objekt en egensk
    "geometry": {"type": "Point", "coordinates": [22.8356, 70.3415]}}
 ]}
 ```
+
+## Forslag fra kartet
+
+Du trenger ikke kunne GeoJSON for å melde fra. Velg et sted i [kartet](https://egkristi.github.io/Minecraft-worlds/docs/), trykk
+**Meld feil her**, og send forslagene på GitHub. Hver verden har sin egen liste, og den forsvinner når siden lukkes.
+
+| | Rettelse | Observasjon |
+|---|---|---|
+| Hva | Skilt, hus, kai eller vei, plassert eller tegnet i kartet | «Noe annet», beskrevet med ord |
+| Form | GeoJSON som er gyldig etter skjemaet over | Tekst med sted og koordinater i saken på GitHub |
+| Videre | Kontrolleres, og limes inn i `rettelser.geojson` for verdenen | Noen må finne ut hva som er galt, og rette koden eller tegne en rettelse |
+
+Ingenting av dette endrer en verden av seg selv. En rettelse gjelder først når den ligger i `rettelser.geojson`.

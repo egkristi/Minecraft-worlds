@@ -46,6 +46,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Forslag fra kartet fulgte med til en annen verden når man byttet. Nå har hver verden sin egen liste, der forslag kan fjernes.
+- «En kai mangler», «En vei mangler» og «Noe annet» i kartet ga GeoJSON som ikke kunne bygges. Kaier og veier tegnes nå som linjer, og resten sendes som en observasjon i vanlig tekst. Se `docs/rettelser.md`.
+- Delte lenker i kartet ga høyde 318 for steder på øyene, og for dyr og båter i Rognsund. Nå kommer navnet, høyden og utsiktspunktet tilbake, også fra gamle lenker.
 - Skyssbåt Rognsund gikk over et nes mellom Pollen og Altneset i 102 av 10 484 steg, 606 meter til sammen. Hjørnene i en rute rundes nå bare av der hele kuttet har farbart vann. Verdenen som ligger ute, er bygd før rettelsen.
 - Et nytt bygg av Rognsund slettet det forrige, selv om README lover det motsatte. Nå blir det liggende som `Rognsund_1-4_gammel_<tid>`, som for øyene.
 - En avbrutt bygging av en stor verden fortsatte på det som var ferdig, også når bergartssonene eller havnivået var endret. (AP-39)
