@@ -15,6 +15,7 @@ from ..minecraft.flate import Flate
 from ..motor.landskap import NOWATER
 
 LAND, HAV = -1, -2  # i kantene av en region
+TJERN = 40  # et vann alene med færre celler enn dette er et tjern når det er bredere enn én blokk et sted
 
 
 @dataclass
@@ -24,6 +25,7 @@ class Vannflater:
     niva: np.ndarray
     celler: np.ndarray
     vann: np.ndarray  # flaten er så bred at den er et vann og ikke en bekk
+    tett: np.ndarray  # flaten er minst to blokker bred et sted
     hav: np.ndarray  # flaten ligger inntil havet
     sted: np.ndarray  # (x, z) for den første cella i hver flate
     kanter: np.ndarray  # par av flater i ulik høyde som ligger inntil hverandre
@@ -62,12 +64,16 @@ def flatene(f: Flate, hav: int, x0: int = 0, z0: int = 0) -> Vannflater:
     midt = np.zeros(m, bool)  # en celle med samme flate hele veien rundt
     indre = (ndi.minimum_filter(nr, 3, mode="nearest") == ndi.maximum_filter(nr, 3, mode="nearest")) & ferskt
     midt[nr[indre]] = True
+    tett = np.zeros(m, bool)
+    fire = (nr[1:, 1:] == nr[1:, :-1]) & (nr[1:, 1:] == nr[:-1, 1:]) & (nr[1:, 1:] == nr[:-1, :-1])
+    tett[nr[1:, 1:][fire & ferskt[1:, 1:]]] = True
     ved = np.zeros(m, bool)
     ved[nr[ndi.binary_dilation(sjo, np.ones((3, 3))) & ferskt]] = True
     return Vannflater(
         niva=niva[forste] if m else np.zeros(0, np.int32),
         celler=np.bincount(flate, minlength=m),
         vann=midt,
+        tett=tett,
         hav=ved,
         sted=np.stack([x[forste] + x0, z[forste] + z0], 1) if m else np.zeros((0, 2), np.int64),
         kanter=np.unique(kanter, axis=0).reshape(-1, 2),
@@ -99,7 +105,7 @@ def folg(ruter: dict[tuple[int, int], Vannflater], nx: int, nz: int, minst: int 
     if not n:
         return Vannlop(0, 0, 0, 0, (0, 0, 0), 0, [])
     slaa = lambda navn: np.concatenate([getattr(r, navn) for r in ruter.values()])
-    niva, celler, vann, ut, sted = (slaa(q) for q in ("niva", "celler", "vann", "hav", "sted"))
+    niva, celler, vann, tett, ut, sted = (slaa(q) for q in ("niva", "celler", "vann", "tett", "hav", "sted"))
     kanter = [r.kanter + start[k] for k, r in ruter.items()]
 
     def langs(side: str, faste: int, lengde: int, loddrett: bool) -> np.ndarray:
@@ -129,12 +135,15 @@ def folg(ruter: dict[tuple[int, int], Vannflater], nx: int, nz: int, minst: int 
 
     par = np.unique(np.sort(np.concatenate(kanter), axis=1), axis=0)
     par = par[par[:, 0] != par[:, 1]]
+    like = par[niva[par[:, 0]] == niva[par[:, 1]]]  # samme vann på begge sider av en skjøt
+    while (ulike := vann[like[:, 0]] != vann[like[:, 1]]).any():
+        vann[like[ulike]] = True
     opp = _hoyest_paa_veien(niva, ut, par) - niva
     bekk = ~vann
     naar = opp >= 0
     tell = lambda m: int(celler[m & bekk].sum())
     i = int(np.where(naar & bekk, opp, -1).argmax())
-    ender = _uten_utlop(naar, par, celler, vann, niva, sted, minst)
+    ender = _uten_utlop(naar, par, celler, vann, tett, niva, sted, minst)
     return Vannlop(
         celler=tell(naar) + sum(e[0] for e in ender),
         nedover=tell(opp == 0),
@@ -175,8 +184,10 @@ def _hoyest_paa_veien(niva: np.ndarray, ut: np.ndarray, kanter: np.ndarray) -> n
     return np.array(svar)
 
 
-def _uten_utlop(naar, kanter, celler, vann, niva, sted, minst: int) -> list[tuple[int, int, int, bool]]:
-    """Vannløpene som ikke når havet: (bekkeceller, x, z, om det ender i et vann). x og z er der det laveste vannet ligger."""
+def _uten_utlop(naar, kanter, celler, vann, tett, niva, sted, minst: int) -> list[tuple[int, int, int, bool]]:
+    """Vannløpene som ikke når havet: (bekkeceller, x, z, om det ender i et vann). x og z er der det laveste vannet ligger.
+
+    Et tjern uten bekk inn eller ut er ikke et vannløp."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
 
@@ -187,5 +198,9 @@ def _uten_utlop(naar, kanter, celler, vann, niva, sted, minst: int) -> list[tupl
     i = i[np.lexsort((niva[i], lop[i]))]  # det laveste først i hvert vannløp
     lengde = np.bincount(lop[i], np.where(vann[i], 0, celler[i]), n).astype(int)
     _, forste = np.unique(lop[i], return_index=True)
+    siste = np.r_[forste[1:], len(i)][: len(forste)] - 1
+    i_lopet = np.bincount(lop[i], tett[i], n) > 0
+    tjern = (niva[i[forste]] == niva[i[siste]]) & i_lopet[lop[i[forste]]] & (lengde[lop[i[forste]]] < TJERN)
+    forste = forste[~tjern]
     ut = [(int(lengde[lop[q]]), int(sted[q, 0]), int(sted[q, 1]), bool(vann[q])) for q in i[forste]]
     return sorted((q for q in ut if q[0] >= minst), reverse=True)

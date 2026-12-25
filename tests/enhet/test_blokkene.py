@@ -77,6 +77,22 @@ def test_en_bekk_ut_av_kartet_har_utlop_og_et_tjern_er_ikke_en_bekk():
     assert folg(b, v).ender == [(60, 600, 20, True)]
 
 
+def test_et_lite_tjern_er_ikke_en_bekk_som_stopper():
+    b, v = bekk({x: 70 + x // 100 for x in range(0, 400)})
+    v[100:110, 700:702], b[100:110, 700:702] = 90, 89  # to blokker bredt, så ingen celle har vann på alle kanter
+    assert (folg(b, v).celler, folg(b, v).stopper) == (400, 0)
+    v[200, 700:715], b[200, 700:715] = 90, 89  # en bit av en bekk i én høyde
+    assert folg(b, v).ender == [(15, 700, 200, False)]
+    v[104, 702:710], b[104, 702:710] = 91, 90  # en bekk inn i tjernet
+    assert [e[0] for e in folg(b, v).ender] == [28, 15]
+
+
+def test_et_vann_over_to_regioner_er_ett_vann():
+    b, v = bekk({x: 70 for x in range(0, 100)})
+    v[100:140, 511:560], b[100:140, 511:560] = 90, 89  # bare én kolonne av vannet er i den vestre regionen
+    assert (folg(b, v).celler, folg(b, v).stopper) == (100, 0)
+
+
 G = Grid(0, 0, 512, 512, 4, "+proj=tmerc")
 ALT = lambda x, z: np.ones(np.shape(x), bool)
 

@@ -44,6 +44,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- Kvalitetskontrollen regner ikke lenger små tjern som bekker som stopper, og et vann på tvers av to regioner er ett vann. I et utsnitt på 25 km² var alle de 15 vannløpene som gjensto, tjern.
 - **Ny utgave av Rognsund på Google Drive og i nettkartet, 25. desember 2026.** Oppdrettsanleggene ligger der de er registrert, dyrene på land står på bakken, og Skyssbåt Rognsund går ikke lenger over land. Terreng og koordinater er som i utgaven fra 23. desember. Prøvd i serverne for 1.21.1 og 26.4.1.
 - `kontroller` måler avstanden til land fra kystlinja. Før ble kartkanten også regnet som land.
 - **Kjør `hent` før `bygg`.** `bygg` leser bare kartdataene `hent` har lagret, og bruker aldri nettet. Mangler noe, stopper den og viser kommandoen som trengs. Samme kartdata og samme kode gir da samme verden. (AP-42)
