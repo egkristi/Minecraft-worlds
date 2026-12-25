@@ -1,95 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Innsjøer, elver og bekker."""
-
-import math
+"""Innsjøer og elver."""
 
 import numpy as np
 from scipy import ndimage as ndi
 
 from ..logg import log
+from . import bekker
 from .landskap import NOWATER
 from .rutenett import dist_to
 from .veier import ASFALTERTE, GRUSVEIER
 
 INNTIL_BYGD = 0.1  # et vann som ikke er i kartet, og har mer av kanten sin enn dette mot hus og vei, er en flat tomt
-
-
-def streams(h, land, lake, g):
-    """Bekker der terrenget samler vann: oversvømming fra havet innover gir hver celle ett avløp."""
-    import heapq
-
-    f = max(1, round((16 if g.s < 16 else 32) / g.s))
-    H, W = g.H // f, g.W // f
-
-    def blocks(a):
-        return a[: H * f, : W * f].reshape(H, f, W, f).transpose(0, 2, 1, 3).reshape(H, W, f * f)
-
-    hb = blocks(np.where(land, h, 0))
-    arg = hb.argmin(2)
-    z = hb.min(2)
-    z[~blocks(land).all(2)] = 0
-    del hb
-    dry = (z > 0).ravel().tolist()
-    z = z.ravel().tolist()
-    n = W * H
-    down = [-1] * n
-    seen = bytearray(n)
-    order = []
-    hp = []
-    for i in range(n):
-        if not dry[i] or i % W in (0, W - 1) or i < W or i >= n - W:
-            seen[i] = 1
-            hp.append((z[i], i))
-    heapq.heapify(hp)
-    nb = (-W - 1, -W, -W + 1, -1, 1, W - 1, W, W + 1)
-    while hp:
-        v, i = heapq.heappop(hp)
-        order.append(i)
-        if i % W in (0, W - 1) and dry[i]:
-            pass
-        for d in nb:
-            j = i + d
-            if 0 <= j < n and not seen[j] and abs(j % W - i % W) <= 1:
-                seen[j] = 1
-                down[j] = i
-                heapq.heappush(hp, (max(v, z[j]), j))
-    acc = [(f * g.s) ** 2 / 1e6] * n
-    for i in reversed(order):
-        if down[i] >= 0:
-            acc[down[i]] += acc[i]
-    a = arg.ravel()
-    out = []
-
-    def pt(i):
-        return g.w + ((i % W) * f + a[i] % f + 0.5) * g.s, g.n - ((i // W) * f + a[i] // f + 0.5) * g.s
-
-    for i in range(n):
-        if dry[i] and acc[i] > 0.22 and down[i] >= 0:
-            out.append((pt(i), pt(down[i]), acc[i]))
-    return out
-
-
-def snap(seg, h, g, r=5):
-    """Flytter bekkepunkter fra et grovt nett til bunnen av dalen i det fine."""
-    seen, out = {}, []
-    w, s, e, n = g.bounds
-
-    def low(p):
-        if p not in seen:
-            x, z = (int(v) for v in g.cell(*p))
-            z0, x0 = max(0, z - r), max(0, x - r)
-            win = h[z0 : z + r + 1, x0 : x + r + 1]
-            if not win.size:
-                seen[p] = p
-                return p
-            i = divmod(int(win.argmin()), win.shape[1])
-            seen[p] = (g.w + (x0 + i[1] + 0.5) * g.s, g.n - (z0 + i[0] + 0.5) * g.s)
-        return seen[p]
-
-    for p, q, a in seg:
-        if w < p[0] < e and s < p[1] < n and w < q[0] < e and s < q[1] < n:
-            out.append((low(p), low(q), a))
-    return out
 
 
 def grow_water(seed, h, ok, s):
@@ -200,7 +121,6 @@ def elver(L, antall_innsjoer):
         L.ground,
         L.water,
     )
-    top = np.where(water > ground, water, ground)
     riv = np.zeros(shape, bool)
     for k, wd in (("stream", 2), ("river", 9)):
         ls = [
@@ -209,28 +129,15 @@ def elver(L, antall_innsjoer):
         if ls:
             riv |= rasterize(ls, shape, transform=g.tr, all_touched=wd <= s, dtype="uint8").astype(bool)
     riv |= osm.mask(["elv"], g) & land & ~lake  # store elver har kartlagt bredde
-    if land.any():
-        from shapely.geometry import LineString
-
-        seg = L.terskler.hent("bekker", lambda: streams(h, land, lake, g))
-        if "bekker" in L.terskler.faste:
-            seg = snap(seg, h, g)
-        if riv.any():  # beregnede bekker bare der ingen kartlagt bekk går i nærheten
-            nær = dist_to(riv) * s < 60
-            ij = lambda p: tuple(int(np.clip(v, 0, m - 1)) for v, m in zip(g.cell(*p)[::-1], shape))
-            seg = [q for q in seg if not nær[ij(q[0])]]
-        ls = [
-            LineString((p, q)) if ac < 6 or s >= 8 else LineString((p, q)).buffer(max(s * 0.75, min(6, ac / 4)))
-            for p, q, ac in seg
-        ]
-        if ls:
-            riv |= rasterize(ls, shape, transform=g.tr, dtype="uint8").astype(bool)
-        log(
-            f"  {antall_innsjoer} innsjøer og tjern, {sum(math.dist(p, q) for p, q, _ in seg) / 1000:.0f} km bekker beregnet fra terrenget"
-        )
     riv &= land & ~lake
+    top = np.where(water > ground, water, ground)
+    if land.any():
+        seg = L.terskler.hent("bekker", lambda: bekker.beregn(h, land, g))
+        ny, km = bekker.tegn(L, seg, riv, top, grove="bekker" in L.terskler.faste)
+        riv |= ny
+        log(f"  {antall_innsjoer} innsjøer og tjern, {km:.0f} km bekker beregnet fra terrenget")
     up = ndi.maximum_filter(np.where(riv | lake, top, NOWATER), 3)
     fall = np.where(riv, np.clip(up - top - 1, 0, 40), 0).astype(np.uint8)
-    water[riv] = ground[riv]
-    ground[riv] -= 1
+    water[riv] = top[riv]
+    ground[riv] = top[riv] - 1
     L.riv, L.fall = riv, fall
