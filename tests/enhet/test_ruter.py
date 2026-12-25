@@ -7,6 +7,7 @@ from shapely.geometry import LineString
 
 from minecraft_worlds import bygger, kvalitet
 from minecraft_worlds.kilder import oyeblikksbilde
+from minecraft_worlds.konfigurasjon import les_oppsett
 from minecraft_worlds.minecraft import flate
 from minecraft_worlds.motor import ruter, terreng
 from minecraft_worlds.motor.rutenett import Grid
@@ -43,6 +44,14 @@ def test_det_grove_rutenettet_faar_plass_i_minnet():
     assert ruter.Deling(verden(54, 53), 10, 256).grovt().s == 16
     g = ruter.Deling(verden(150, 150), 10, 256).grovt()
     assert g.s == 32 and g.W * g.H <= ruter.MAKS_GROVT
+
+
+def test_seilandstuva_faar_plass_i_vanlig_byggehoyde():
+    """1076 m i det grove rutenettet er y 313 med havet på 44. Den ble regnet som for høy, og verdenen åpnet ikke i 26.4."""
+    o = les_oppsett(verden="seiland")
+    y = lambda moh: 44 + round((moh + bygger.SPISS_M) / 4)
+    assert bygger._byggehoyde(o, -62, y(1076)) == (-64, 320, False)
+    assert bygger._byggehoyde(o, -62, y(1100))[2] is True
 
 
 def test_froet_gjelder_hver_rute():
@@ -120,7 +129,8 @@ def test_dyr_og_baater_i_et_sted_som_ikke_er_en_ramme(prosjekt):
     (m / "verden.yaml").write_text(y + "liv: liv.yaml\nbatruter: ruter.yaml\nreisemal: reisemal.yaml\n", "utf8")
     verden, _ = bygg(prosjekt, "liv", "ved_kysten")
     slag = {t for e in les_enheter(verden) for t in e.get("Tags", [])}
-    assert {"rs_hval", "rs_rute0", "rs_rein"} <= slag
+    assert {"rs_hval", "rs_rein"} <= slag and "rs_rute0" not in slag, "rutebåtene settes inn av datapakken"
+    assert (verden / "datapacks/ved_kysten_liv/data/ved_kysten_liv/function/rute/modell_hurtigbat.mcfunction").exists()
     assert (verden / "datapacks/ved_kysten_liv/pack.mcmeta").exists()
 
 

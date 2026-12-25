@@ -236,7 +236,7 @@ def tidsplan(etapper, vmax, sjo, hoyre=5.0, anlop=()):
         snu(P[0][2])
     P = np.array(P)
     T = len(P)
-    stille = np.append((np.diff(P, axis=0)[:, :2] == 0).all(1), True)  # en båt ved kai skal ligge helt i ro
+    stille = np.r_[(np.diff(P, axis=0)[:, :2] == 0).all(1), True]  # en båt ved kai skal ligge helt i ro
     ut, i = [], 0
     while i < T:  # slå sammen steg som ligger på en rett linje med jevn fart
         j = i + 1

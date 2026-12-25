@@ -57,6 +57,11 @@ MED_LIV = ("liv", "batruter", "reisemal", "tekster", "kart")  # har verdenen noe
 HALVE = {"ground": np.int16, "water": np.int16, "surf": np.uint8}  # lagene som finnes for hele verdenen
 
 
+# Det grove rutenettet jevner ut den høyeste spissen. Med for stor margin får verdenen utvidet byggehøyde uten å trenge det,
+# og da virker den ikke i nyere versjoner. Blir marginen for liten, stopper byggingen med en forklaring
+SPISS_M = 12
+
+
 @dataclass
 class Terreng:
     """En verden med ferdige regionfiler, men uten resten."""
@@ -200,8 +205,8 @@ def _i_ruter(sted: Sted, deling: R.Deling, halv: Halvferdig, bare: list[str] | N
         skriv_trygt(felles, pickle.dumps(R.felles(sted.bygg, g, sted.data(g, felles=True)[0], fro)))
     faste = pickle.loads(felles.read_bytes())
     bunn, topp, utvidet = o.versjon.bunn_y, o.versjon.topp_y, False
-    if not sted.fast_hoyde:  # trærne på toppen er med, og det grove rutenettet jevner ut den høyeste spissen
-        bunn, topp, utvidet = _byggehoyde(o, bunn + 2, omr.hav + round((faste["hoyest_m"] + 40) / G.s))
+    if not sted.fast_hoyde:
+        bunn, topp, utvidet = _byggehoyde(o, bunn + 2, omr.hav + round((faste["hoyest_m"] + SPISS_M) / G.s))
     terskler = Terskler(faste)
     hele: dict[str, np.ndarray] = {}
     for k, slag in HALVE.items():

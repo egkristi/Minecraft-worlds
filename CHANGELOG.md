@@ -111,6 +111,7 @@ Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske va
 - En lenke til et dyr, en båt eller et anlegg som ikke finnes i den nye utgaven, ga et punkt i høyde 318. Nå går den dit det er flyttet, eller sier at det er borte.
 - Stoppet i Sør-Tverrfjord lå 1,9 km ute i fjorden, og det i Øksfjord 0,8 km fra ferjekaia. Begge har nå koordinatene til kaia i stedsnavnregisteret.
 - Båtene hadde dobbelt så stort skrog i ruteplanen og kontrollen som i spillet. En hurtigbåt er 36 × 16 meter, men ble regnet som 72 × 33.
+- En verden i ruter fikk utvidet byggehøyde når toppen var nær grensen, også når den fikk plass. Den åpnet da ikke i de nyeste versjonene. Det gjaldt Seiland, og ble oppdaget før den ble lagt ut.
 - Et reisemål i en region som manglet, sto som «fri plass» i kvalitetsrapporten. Nå står det at det ikke kunne måles, og publiseringen stoppes.
 - En båtrute på et sted uten rutelinjer i kartet stoppet byggingen. Nå går den rett mellom stoppene, utenom land.
 - Trær står ikke lenger på stier, og løv erstatter ikke bakken ved siden av treet. Over stier og veier henger løvet så høyt at det er plass til å gå under.
