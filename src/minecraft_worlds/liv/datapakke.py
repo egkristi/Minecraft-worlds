@@ -192,7 +192,7 @@ def reisebok(world, dp, navn, steder, sider, avganger=False):
             ut.append([tittel("Reis til\n"), *(trykk(sted, f"/tp @s {x} {y} {z}") for sted, x, y, z in b)])
         if avganger:
             tekst = {"text": "Stå ved et stopp og trykk her, så ser du når de neste båtene går.\n\n", "color": "black", "bold": False}  # fmt: skip
-            ut.append([tittel("Rutebåter\n\n"), tekst, trykk("Neste båt herfra", f"/function {dp}:avganger")])
+            ut.append([tittel("Rutebåter\n\n"), tekst, trykk("Neste båt herfra\n", f"/function {dp}:avganger"), trykk("Gå om bord", f"/function {dp}:ombord")])  # fmt: skip
         ut.append([tittel("Lys og vær\n\n"), *(trykk(valg, f"/function {dp}:{f}") for valg, f in MENY)])
         return ut
 

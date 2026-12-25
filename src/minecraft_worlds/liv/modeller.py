@@ -275,6 +275,10 @@ def storrelse(kind: str) -> tuple[float, float]:
     return ytterst(2), ytterst(0)
 
 
+# Plassene på dekket foran overbygget: (til siden, opp, fram) fra midten av båten. Det er én på hver side
+SETER = {"hurtigbat": (0.8, 1.25, 3.9), "ferge": (1.2, 1.7, 7.5), "kystskip": (1.4, 1.7, 13.5)}
+
+
 def rekkevidde(kind, size):
     return min(12.0, REKKE.get(kind, 12), max(1.5, 3.2 * max(size) ** 0.8))
 

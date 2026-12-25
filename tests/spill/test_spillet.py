@@ -60,7 +60,7 @@ def med_proveperson(verden: Path, til: Path) -> Path:
     shutil.copytree(verden, til)
     (her,) = (til / "datapacks").glob("*/data/*/function/rute/her.mcfunction")
     t = her.read_text("utf8")
-    assert t.count("@a[distance=..") == 2
+    assert t.count("@a[distance=..") == 4
     her.write_text(
         re.sub(r"@a\[distance=\.\.\d+\]", "@e[type=minecraft:armor_stand,tag=prove,distance=..2000]", t), "utf8"
     )
@@ -116,8 +116,19 @@ def test_verdenen_virker_i_spillet(verden, versjon, tmp_path):
         s.kjor('summon minecraft:block_display 10 60 10 {Tags:["rs_b0_0"]}')  # en del som lå igjen fra sist
         s.spol(20)
         assert s.antall("@e[tag=rs_b0_0]") == deler, "gamle deler blir ryddet bort"
+        s.kjor('summon minecraft:pig 20 60 20 {Tags:["passasjer"],NoAI:1b,Invulnerable:1b}')
+        s.kjor("execute as @e[tag=rs_b0_0,tag=rs_rot] at @s run tp @e[tag=passasjer] ~ ~3 ~")
+        s.kjor(f"execute as @e[tag=passasjer] run function {pakke}:ombord")
+        fra = s.sted("@e[tag=passasjer,limit=1]")
+        s.spol(1200)
+        sete = s.sted("@e[tag=rs_b0_0_s0,limit=1]"), s.sted("@e[tag=rs_b0_0_s1,limit=1]")
+        her = s.sted("@e[tag=passasjer,limit=1]")
+        assert min(math.dist(her[::2], q[::2]) for q in sete) < 0.1 and math.dist(fra, her) > 10, (
+            "passasjeren følger med"
+        )
+        s.kjor("ride @e[tag=passasjer,limit=1] dismount", "kill @e[tag=passasjer]")
         s.kjor(f"execute as @e[tag=prove] at @s run function {pakke}:avganger")
-        assert poeng("#n") == 1 and 0 <= poeng("#min") <= len(plan) // 120, "avgangene vises ved stoppet"
+        assert poeng("#funnet") == 1 and 0 <= poeng("#min") <= len(plan) // 120, "avgangene vises ved stoppet"
 
         minst = {"rs_hval": 5, "rs_rute0": 40, "rs_rein": 1}  # blokker hver av dem skal flytte seg
         steder: dict[str, list] = {m: [] for m in minst}

@@ -26,7 +26,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-05 De tre øyene på nytt](#ap-05-de-tre-øyene-på-nytt) | v2.3 | Middels | Klar |
 | [AP-06 Prøve i vanlig klient](#ap-06-prøve-i-vanlig-klient) | v2.3 | Liten | Venter på noen som spiller |
 | [AP-07 Utgivelser med sjekksum](#ap-07-utgivelser-med-sjekksum) | v2.3 | Liten | Venter på eier |
-| [AP-08 Passasjer på rutebåtene](#ap-08-passasjer-på-rutebåtene) | v2.4 | Middels | Klar |
+| [AP-08 Passasjer på rutebåtene](#ap-08-passasjer-på-rutebåtene) | v2.4 | Liten | Venter på noen som spiller |
 | [AP-09 Hvaler og ørn med variert adferd](#ap-09-hvaler-og-ørn-med-variert-adferd) | v2.4 | Middels | Klar |
 | [AP-10 Oter og fiskestimer](#ap-10-oter-og-fiskestimer) | v2.4 | Liten | Klar |
 | [AP-11 Flere fartøy](#ap-11-flere-fartøy) | v2.4 | Liten | Klar |
@@ -59,9 +59,9 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-08](#ap-08-passasjer-på-rutebåtene) og [AP-49](#ap-49-reiseplanlegger) for dem, og [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
+**Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-49](#ap-49-reiseplanlegger) for dem, og [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
 
-De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx). [AP-08](#ap-08-passasjer-på-rutebåtene) endrer bare båtene, og kan også tas nå.
+De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx).
 
 ## v2.2: Kode og definisjoner hver for seg
 
@@ -336,14 +336,14 @@ Mer naturlig bevegelse, og båter du kan reise med.
 
 **Mål:** Gå om bord i Alta og reise til Kvalfjord.
 
-**Størrelse:** Middels. **Status:** Klar. **Trenger:** En spiller til siste prøve.
+**Størrelse:** Liten. **Status:** Venter på noen som spiller. **Trenger:** En spiller med Minecraft Java.
 
-**Grunnlag:** Båtene legger til ved kaia, eller ved stranda der det ikke er noen. En rundtur tar fra 1 time og 9 minutter til 4 timer og 55 minutter. Målt i [docs/kvalitet/rognsund.md](docs/kvalitet/rognsund.md#båter-og-kaier). Båtene følger allerede en felles klokke, og reiseboka viser når de neste går.
+**Grunnlag:** Båtene følger en felles klokke, legger til ved kaia, og har to usynlige seter på dekket. I begge serverne følger en passasjer med når båten går. Serveren viser ikke hvordan det ser ut for den som sitter der: om bildet hakker, og hvor du havner når du går av. En rundtur tar fra 1 time og 7 minutter til 4 timer og 55 minutter.
 
 **Leveranse**
 
-- Et forsøk: kan en spiller sitte på en modell som flyttes av datapakken, i begge serverversjonene?
-- Hvis ja: på- og avstigning. For den som ikke vil vente, en kommando til neste stopp.
+- Prøve med en spiller, i 1.21.1 og i den nyeste versjonen.
+- Går det bra: i land på kaia med ett trykk, og en kommando til neste stopp for den som ikke vil vente.
 
 **Ferdig når**
 
