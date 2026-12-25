@@ -60,7 +60,8 @@ def test_skroget_har_baatens_maal():
     p = skrog(np.array([[100.0, 50.0, 0.0], [100.0, 50.0, 90.0]]), 20, 6)
     assert np.ptp(p[0], axis=0) == pytest.approx([6, 20]), "retning 0 er langs z"
     assert np.ptp(p[1], axis=0) == pytest.approx([20, 6]), "retning 90 er langs x"
-    assert modeller.storrelse("ferge") == pytest.approx((40, 10.12))
+    assert modeller.storrelse("ferge") == pytest.approx((20, 5.06)), "80 x 20 meter i 1:4"
+    assert modeller.storrelse("hurtigbat") == pytest.approx((9.06, 4.1), abs=0.01), "36 x 16 meter"
 
 
 def test_smalt_skjaer_midt_i_ruta_blir_funnet(tur):

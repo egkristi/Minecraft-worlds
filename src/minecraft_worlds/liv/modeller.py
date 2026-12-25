@@ -270,8 +270,8 @@ REKKE = {
 
 
 def storrelse(kind: str) -> tuple[float, float]:
-    """Lengde og bredde av en båt, i blokker."""
-    ytterst = lambda k: 2 * max(abs(del_[2][k]) + del_[1][k] / 2 for del_ in MODELS[kind])
+    """Lengde og bredde av en båt, i blokker. Hver del har størrelsen sin og hjørnet den begynner i."""
+    ytterst = lambda k: 2 * max(max(-fra[k], fra[k] + maal[k]) for _, maal, fra, *_ in MODELS[kind])
     return ytterst(2), ytterst(0)
 
 

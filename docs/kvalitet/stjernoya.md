@@ -63,6 +63,14 @@ Hver kartlagte vei og sti er fulgt med ett punkt for hver blokk. En bro er hel n
 
 Båtene i rute er fulgt gjennom hele runden, ett steg for hvert halve sekund, slik kommandoene i datapakken flytter dem. Avstanden til land er målt fra midten av båten, og ved stoppene fra skroget.
 
+## Avvik i kartet
+
+| Avvik | Målt mot | Antall |
+|---|---|---|
+| Registrert bygning uten hus | Matrikkelen | 1 |
+
+Hvert av dem vises på stedet sitt i kartet på nettsiden, i laget *Avvik*.
+
 ## Kilder
 
 | Kartlag | Kilde | Dekker | Dato hos kilden | Hentet |
