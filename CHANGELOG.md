@@ -84,6 +84,8 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 | Store bygninger med riktig størrelse | 11 % av 233 | 92 % |
 | Løv i stedet for bakke | 1,3 % av landet | 0 |
 
+Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske vann i byen er borte, og tjernet som finnes, står.
+
 - Trær står ikke lenger på stier, og løv erstatter ikke bakken ved siden av treet. Over stier og veier henger løvet så høyt at det er plass til å gå under.
 - Hus står ikke lenger på veier eller i bekker. De flyttes så lite som mulig, og ikke mer enn 8 m. Er det ikke plass, går veien foran, og huset mister de rutene.
 - Veier og stier går over bekkene. Før stoppet veien på den ene siden og fortsatte på den andre. Nå har den et dekke i samme høyde, og vannet renner under, som i en stikkrenne.
