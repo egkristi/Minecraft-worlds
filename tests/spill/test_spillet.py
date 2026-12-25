@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Åpner en liten verden med dyr og båter i de offisielle serverne. Se docs/spillprove.md."""
 
+import json
 import math
+import os
 import re
 import shutil
 from datetime import timedelta
@@ -95,6 +97,30 @@ def test_verdenen_virker_i_spillet(verden, versjon, tmp_path):
             s.spol(200)
         for m, q in steder.items():
             assert max(math.dist(a, b) for a in q for b in q) > minst[m], f"{m} står stille: {q}"
+        assert not s.advarsler()
+
+
+FERDIG = os.environ.get("FERDIG_VERDEN")
+
+
+@pytest.mark.skipif(not FERDIG, reason="FERDIG_VERDEN er ikke satt. Se docs/spillprove.md")
+@pytest.mark.parametrize("versjon", minecraftserver.SERVERE)
+def test_en_ferdig_verden_aapnes(versjon, tmp_path):
+    """Før en verden publiseres: rundt 30 regioner fra hele kartet, og den spilleren starter i. kontroller leser resten."""
+    fra, til = Path(FERDIG or ""), tmp_path / "verden"
+    x, _, z = json.loads((fra / "verden.json").read_text("utf8"))["start"]
+    alle = sorted(f.name for f in (fra / "region").glob("*.mca"))
+    valgt = {f"r.{x >> 9}.{z >> 9}.mca", *alle[:: max(1, len(alle) // 30)]}
+    utenom = lambda mappe, navn: [n for n in navn if n.endswith(".mca") and n not in valgt]
+    shutil.copytree(fra, til, ignore=utenom)
+    prover = stikkprover(til, 8)
+    with minecraftserver.Server(versjon, til, tmp_path / "server") as s:
+        kan_ikke = minecraftserver.SERVERE[versjon]["kan_ikke"]
+        assert all(f.endswith(kan_ikke) for f in s.feilede_funksjoner()), "disse skal virke i denne versjonen"
+        s.kjor(*(f"forceload add {x} {z}" for x, _, z, _ in prover))
+        s.spol(100)
+        t = s.kjor(*(f"execute if block {x} {y} {z} {b} run say treff" for x, y, z, b in prover))
+        assert t.count("] treff") == len(prover) >= 8 * min(len(alle), 30), "blokkene er de vi skrev"
         assert not s.advarsler()
 
 

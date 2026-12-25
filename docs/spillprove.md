@@ -29,6 +29,14 @@ uv run pytest tests/spill                       # rundt tre minutter
 
 Uten den hentes ingenting, og testene blir hoppet over. På GitHub er den satt fordi eieren av repoet godtok vilkårene 25. desember 2026. Jobben kjøres derfor ikke i kopier av repoet.
 
+## Før en verden publiseres
+
+```bash
+FERDIG_VERDEN=ut/Stjernoya_1-4 uv run pytest tests/spill -k ferdig
+```
+
+Da åpnes rundt 30 regioner fra hele kartet, og den spilleren starter i, i begge serverne. Åtte tilfeldige blokker i hver sammenlignes med filene. Resten av regionene leses av `minecraft-worlds kontroller`.
+
 ## En ny versjon av Minecraft
 
 Serverne står i [`tests/data/servere.json`](../tests/data/servere.json) med sjekksum. For en ny versjon byttes den nederste linjen. I [versjonslisten til Mojang](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json) har hver versjon en egen fil, og der står `sha1` under `downloads.server`. Den eldste, 1.21.1, er den verdenene bygges for, og blir stående.
