@@ -60,6 +60,7 @@ class Flate:
     over: np.ndarray  # bitene for det som står over bakken
     bro: np.ndarray  # y for veidekke som henger fritt over bakken, eller NOWATER
     chunker: dict[tuple[int, int], tuple[int, np.ndarray]] = field(default_factory=dict)  # (cz, cx) -> (y, blokkene)
+    avtrykk: str = ""  # av innholdet i alle chunkene, se fasit.py
 
     def har(self, bit: int) -> np.ndarray:
         return (self.over & bit) > 0
@@ -118,10 +119,11 @@ def tom() -> Flate:
 
 def les(fil: Path) -> Flate:
     """Flaten av en regionfil."""
-    f = tom()
+    f, avtrykk = tom(), {}
     ii, jj = np.ogrid[:16, :16]
     for plass, data in pakking.chunker(fil).items():
         cz, cx = divmod(plass, 32)
+        avtrykk[plass] = fasit.chunken(data)
         y0, v = _blokkene(fasit.les_nbt(data))
         f.chunker[cz, cx] = y0, v
         kode = KODER[v]
@@ -140,4 +142,5 @@ def les(fil: Path) -> Flate:
             topp = len(v) - 1 - vei[::-1].argmax(0)
             f.bro[sl] = np.where(vei.any(0), y0 + topp, NOWATER)
         f.over[sl] = over
+    f.avtrykk = fasit.samlet(avtrykk)
     return f

@@ -489,7 +489,7 @@ def fullfor(
         hav=hav,
         versjon=v,
     )
-    alle = {"antall": {**antall, "trær": tall[0], "hus": tall[1], "skilt": tall[2]}}
+    alle = {"antall": {**antall, "trær": tall[0], "hus": tall[1], "skilt": tall[2]}, "regioner": terreng.regioner}
     manifest(world, omr, G, sp, oppsett, kilder, alle, bygget_av)
     (Path(tmp) / "kart.json").write_text(
         json.dumps(

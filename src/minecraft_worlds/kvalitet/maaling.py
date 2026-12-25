@@ -60,6 +60,7 @@ class Del:
     punkter: list[Punkt | None]  # None når kolonnen ikke er skrevet
     trær: dict[str, int]
     galt: str = ""  # hvorfor regionen ikke er hel
+    avtrykk: str = ""  # av innholdet i chunkene
 
 
 def _naer(m: np.ndarray) -> np.ndarray:
@@ -147,6 +148,7 @@ def maal(o: Oppgave) -> Del:
         punkter=[_punkt(f, int(x) - o.rx * 512, int(y), int(z) - o.rz * 512) for x, y, z in o.punkter],
         trær=_trær(f),
         galt=galt,
+        avtrykk=f.avtrykk,
     )
 
 

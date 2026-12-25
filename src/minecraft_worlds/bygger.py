@@ -67,6 +67,7 @@ class Terreng:
     steg: int  # blokker mellom hver verdi i lagene
     objekter: np.ndarray | None  # enkeltblokkene, når alt er bygget i ett stykke
     antall: list[int]  # trær, hus og skilt
+    regioner: dict[str, str]  # regionfilene, med avtrykk av innholdet
     kart: Kart
     bunn: int
     topp: int
@@ -186,9 +187,9 @@ def _i_ett(sted: Sted, arbeid: Path, verden: Path) -> Terreng:
     lagene = L.ferdig()
     objekter = objekter[(objekter[:, 0] >= 0) & (objekter[:, 2] >= 0) & (objekter[:, 0] < G.W) & (objekter[:, 2] < G.H)]
     regioner = [(x, z) for z in range(G.H // 512) for x in range(G.W // 512)]
-    _skriv(arbeid, verden, lagene, objekter, L.skilt, regioner, (0, 0), (bunn, topp), o)
+    skrevet = _skriv(arbeid, verden, lagene, objekter, L.skilt, regioner, (0, 0), (bunn, topp), o)
     antall = [_stammer(objekter), len(lag.poly["building"]), len(L.skilt)]
-    return Terreng(verden, arbeid, lagene, 1, objekter, antall, kart, bunn, topp, utvidet)
+    return Terreng(verden, arbeid, lagene, 1, objekter, antall, skrevet, kart, bunn, topp, utvidet)
 
 
 def _i_ruter(sted: Sted, deling: R.Deling, halv: Halvferdig, bare: list[str] | None, felles: Path) -> Terreng:
@@ -222,7 +223,7 @@ def _i_ruter(sted: Sted, deling: R.Deling, halv: Halvferdig, bare: list[str] | N
             for k, tomt in (("ground", omr.hav - sted.havbunn), ("water", omr.hav), ("surf", int(B["gravel"]))):
                 hele[k][r.halv] = tomt
             if not utelatt:
-                halv.merk(r, [0, 0, 0], [], sted.kilder.brukt)
+                halv.merk(r, [0, 0, 0], {}, sted.kilder.brukt)
             continue
         log(f"=== Rute {r.navn} ({nr}/{len(alle)})")
         D, tak = sted.data(r.g)
@@ -246,17 +247,15 @@ def _i_ruter(sted: Sted, deling: R.Deling, halv: Halvferdig, bare: list[str] | N
         ]
         hus = sum(bool(r.inne(*r.g.cell(p.centroid.x, p.centroid.y))) for p in lag.poly["building"])
         del L, D
-        _skriv(halv.arbeid, halv.verden, lagene, objekter, skilt, regioner, (r.i, r.j), (bunn, topp), o)
+        skrevet = _skriv(halv.arbeid, halv.verden, lagene, objekter, skilt, regioner, (r.i, r.j), (bunn, topp), o)
         for v in hele.values():
             v.flush()  # type: ignore[attr-defined]
-        halv.merk(
-            r, [_stammer(objekter), hus, len(skilt)], [(r.i + x, r.j + z) for x, z in regioner], sted.kilder.brukt
-        )
+        halv.merk(r, [_stammer(objekter), hus, len(skilt)], skrevet, sted.kilder.brukt)
         log(f"    {len(regioner)} regioner skrevet, y {lav}..{hoy}")
     halv.lagre()
     antall = halv.antall
     log(f"Terrenget er ferdig: {antall[0]} trær, {antall[1]} hus, {antall[2]} skilt")
-    return Terreng(halv.verden, halv.arbeid, hele, 2, None, antall, kart, bunn, topp, utvidet)
+    return Terreng(halv.verden, halv.arbeid, hele, 2, None, antall, halv.regioner, kart, bunn, topp, utvidet)
 
 
 def _byggehoyde(o: Oppsett, lav: int, hoy: int) -> tuple[int, int, bool]:
@@ -276,8 +275,8 @@ def _stammer(objekter: np.ndarray) -> int:
     return len(np.unique(objekter[m, 0].astype(np.int64) << 20 | objekter[m, 2]))
 
 
-def _skriv(arbeid: Path, verden: Path, lagene, objekter, skilt, regioner, fra, hoyder, o: Oppsett) -> None:
-    """Skriver regionfilene. regioner og blokker regnes fra regionen fra, og hoyder er laveste og høyeste y."""
+def _skriv(arbeid: Path, verden: Path, lagene, objekter, skilt, regioner, fra, hoyder, o: Oppsett) -> dict[str, str]:
+    """Skriver regionfilene, og gir navnene med avtrykk av innholdet. regioner og blokker regnes fra regionen fra, og hoyder er laveste og høyeste y."""
     for k, v in lagene.items():
         np.save(arbeid / f"{k}.npy", v)
     (arbeid / "signs.json").write_text(json.dumps(skilt), encoding="utf8")
@@ -286,9 +285,12 @@ def _skriv(arbeid: Path, verden: Path, lagene, objekter, skilt, regioner, fra, h
     lagre_objekter(arbeid, objekter, lagene["ground"].shape[1])
     jobber = [(str(arbeid), str(verden / "region"), x, z, *hoyder, o.versjon.data, *fra) for x, z in regioner]
     with ProcessPoolExecutor(o.prosesser) as ex:
-        for i, _ in enumerate(ex.map(write_region, jobber), 1):
+        ut = {}
+        for i, (x, z, avtrykk) in enumerate(ex.map(write_region, jobber), 1):
+            ut[f"r.{x}.{z}.mca"] = avtrykk
             if i % 25 == 0:
                 log(f"  {i}/{len(jobber)} regioner")
+    return ut
 
 
 # ---------------------------------------------------------------- resten av verdenen
@@ -325,7 +327,7 @@ def _uten_liv(a: argparse.Namespace, sted: Sted, t: Terreng, av: dict, bilder: P
     sy = _overst(t, sx, sz) + 1
     navn = f"{omr.navn} 1:{G.s:g}"
     level_dat(t.verden, navn, (sx, sy, sz), t.bunn, t.topp, sted.havbunn, G.W, G.H, t.utvidet, hav=omr.hav, versjon=o.versjon)  # fmt: skip
-    manifest(t.verden, omr, G, (sx, sy, sz), o, brukte(sted.kilder), bygget_av=av)
+    manifest(t.verden, omr, G, (sx, sy, sz), o, brukte(sted.kilder), {"regioner": t.regioner}, av)
     objekter = t.objekter if t.objekter is not None else np.zeros((0, 4), np.int32)
     bilde = preview(lag, objekter, bilder.with_name(f"{bilder.name}_kart.png"))
     q = min(bilde.size)

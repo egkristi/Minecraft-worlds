@@ -85,6 +85,8 @@ Etter en ny `hent` sammenlignes øyeblikksbildet med verdenen i `ut/`, og du få
 
 Mapper på maskinen din er ikke med. Egne filer vises bare med navn. Verdener fra før desember 2026 mangler `bygget_av`, og virker som før.
 
+`regioner` er en liste over regionfilene, med et avtrykk av innholdet i hver. `kontroller` bruker den til å finne filer som mangler, er endret eller ikke hører til. Avtrykket er av blokkene og ikke av filen, så det er det samme etter `pakk`.
+
 ## Cachen
 
 Alle verdenene deler én mappe, `cache/`. Den kan flyttes med `mapper.cache` i `configuration.yaml`.

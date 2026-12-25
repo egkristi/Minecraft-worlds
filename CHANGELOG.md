@@ -8,6 +8,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- `kontroller` finner regionfiler som mangler, er endret eller ikke skulle vært der. `verden.json` har en liste over filene, med et avtrykk av innholdet i hver. Båtruter som står i oppsettet, men ikke ble bygget, stopper også en publisering.
 - En verden som er for stor for minnet, deles i ruter av seg selv. Mindre verdener kan deles med `bygging.ruter`, så de kan bygges på en maskin med lite minne. (AP-43)
 - Alle steder kan ha dyr, båter, reisebok og nettkart, ikke bare en ramme. (AP-43)
 - `--dem`, `--ortofoto`, `--spawn` og `--saves` virker også for Rognsund. (AP-43)
@@ -93,6 +94,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske vann i byen er borte, og tjernet som finnes, står.
 
+- Et reisemål i en region som manglet, sto som «fri plass» i kvalitetsrapporten. Nå står det at det ikke kunne måles, og publiseringen stoppes.
 - En båtrute på et sted uten rutelinjer i kartet stoppet byggingen. Nå går den rett mellom stoppene, utenom land.
 - Trær står ikke lenger på stier, og løv erstatter ikke bakken ved siden av treet. Over stier og veier henger løvet så høyt at det er plass til å gå under.
 - Hus står ikke lenger på veier eller i bekker. De flyttes så lite som mulig, og ikke mer enn 8 m. Er det ikke plass, går veien foran, og huset mister de rutene.

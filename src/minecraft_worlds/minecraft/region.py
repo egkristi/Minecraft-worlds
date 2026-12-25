@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .. import fasit
 from .blokker import BIOMES, BLOCKS, B
 from .nbt import I8, I64, IA, nbt, pack_longs
 
@@ -44,8 +45,8 @@ def lagre_objekter(tmp: Path, objs: np.ndarray, bredde: int) -> None:
         np.save(tmp / f"obj_{x}_{z}.npy", so[np.searchsorted(rk, r) : np.searchsorted(rk, r, "right")])
 
 
-def write_region(job):
-    """Skriver én regionfil. job er (lagene, mappen, x, z, laveste y, høyeste y, dataversjon, forskyvning x, forskyvning z)."""
+def write_region(job) -> tuple[int, int, str]:
+    """Skriver én regionfil, og gir (x, z, avtrykket av innholdet). job er (lagene, mappen, x, z, laveste y, høyeste y, dataversjon, forskyvning x, forskyvning z)."""
     tmp, out, rx, rz, miny, maxy, dataversjon, ox, oz = (*job, 0, 0)[:9]
     A = {
         k: np.load(f"{tmp}/{k}.npy", mmap_mode="r")[rz * 512 : rz * 512 + 512, rx * 512 : rx * 512 + 512]
@@ -61,6 +62,7 @@ def write_region(job):
     ob, ck = ob[o], ck[o]
     cut = np.searchsorted(ck, np.arange(1025))
     body, loc, sect = [], bytearray(8192), 2
+    avtrykk = {}
     solid = [
         {"Y": I8(y), "block_states": states(np.full(4096, B["deepslate"] if y < 0 else B["stone"]))}
         for y in range(miny >> 4, maxy >> 4)
@@ -133,7 +135,7 @@ def write_region(job):
                         "back_text": side(sami or nm),
                     }
                 )
-        root = {
+        root: dict = {
             "DataVersion": dataversjon,
             "xPos": (rx + ox) * 32 + cx,
             "yPos": miny >> 4,
@@ -149,7 +151,9 @@ def write_region(job):
             "Heightmaps": {},
             "structures": {"References": {}, "starts": {}},
         }
-        d = zlib.compress(nbt(root), 5)
+        innhold = nbt(root)
+        avtrykk[c] = fasit.chunken(innhold)
+        d = zlib.compress(innhold, 5)
         d = struct.pack(">IB", len(d) + 1, 2) + d
         n = -(-len(d) // 4096)
         body.append(d.ljust(n * 4096, b"\0"))
@@ -157,7 +161,7 @@ def write_region(job):
         struct.pack_into(">I", loc, 4096 + c * 4, now)
         sect += n
     Path(f"{out}/r.{rx + ox}.{rz + oz}.mca").write_bytes(bytes(loc) + b"".join(body))
-    return rx, rz
+    return rx + ox, rz + oz, fasit.samlet(avtrykk)
 
 
 def write_entities(world, ents, dataversjon):

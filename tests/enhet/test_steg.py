@@ -185,10 +185,21 @@ def test_kontrollen_maaler_en_verden_i_ruter(i_ruter, monkeypatch):
     spurt = p.tjener.telling()
     assert kvalitet.kontroller(o) == 0 and p.tjener.telling() == spurt
     tekst = (p.rot / "a" / "kvalitet.md").read_text("utf8")
-    for rad in ("| Regionfiler | 4 filer | alle er hele |", "| Skjøter som går nord–sør, på land | 1 skjøter |",
+    for rad in ("| Regionfiler | 4 filer | alle er der, hele og uendret |", "| Skjøter som går nord–sør, på land | 1 skjøter |",
                 "| Skjøter som går øst–vest, i sjøbunnen | 1 skjøter |", "| Terreng, kyst | nhm_dtm | 100,0 % av landet |",
                 "| Dybder | emodnet |", "Ingen reserver ble brukt.", "Ingenting i kontrollen hindrer en publisering."):  # fmt: skip
         assert rad in tekst, tekst
+    maal = lambda: (kvalitet.kontroller(o), (p.rot / "a" / "kvalitet.md").read_text("utf8"))
+    r = verden / "region"
+    (r / "r.1.1.mca").rename(r / "r.7.7.mca")  # en som mangler, og en som ikke skulle vært der
+    kode, tekst = maal()
+    assert kode == 1 and "r.1.1.mca mangler, r.7.7.mca skulle ikke vært der" in tekst
+    (r / "r.7.7.mca").rename(r / "r.1.1.mca")
+    hel = (r / "r.1.0.mca").read_bytes()
+    (r / "r.1.0.mca").write_bytes((r / "r.1.1.mca").read_bytes())  # en hel fil med annet innhold
+    kode, tekst = maal()
+    assert kode == 1 and "r.1.0.mca er endret" in tekst
+    (r / "r.1.0.mca").write_bytes(hel)
     q = verden / "region" / "r.0.0.mca"
     q.write_bytes(q.read_bytes()[:200_000])  # en fil som ble kuttet da den ble kopiert
     assert kvalitet.kontroller(o) == 1

@@ -37,15 +37,18 @@ class Halvferdig:
         """Er ruten bygd, og er alle regionfilene like store som da de ble skrevet?"""
         if r.navn not in self.ruter:
             return False
-        filer = [(self.fil(x, z), n) for x, z, n in self.ruter[r.navn]["filer"]]
-        return all(f.exists() and f.stat().st_size == n for f, n in filer)
+        filer = [(self.verden / "region" / n, byte) for n, byte, _ in self.ruter[r.navn]["filer"]]
+        return all(f.exists() and f.stat().st_size == byte for f, byte in filer)
 
-    def fil(self, x: int, z: int) -> Path:
-        return self.verden / "region" / f"r.{x}.{z}.mca"
+    @property
+    def regioner(self) -> dict[str, str]:
+        """Alle regionfilene i verdenen, med avtrykk av innholdet."""
+        return {n: a for q in self.ruter.values() for n, _, a in q["filer"]}
 
-    def merk(self, r: Rute, antall: list[int], regioner: list[tuple[int, int]], kilder: dict[str, set[str]]) -> None:
-        """Ruten er ferdig. regioner er de som ble skrevet, og antall er trær, hus og skilt."""
-        self.ruter[r.navn] = dict(antall=antall, filer=[(x, z, self.fil(x, z).stat().st_size) for x, z in regioner])
+    def merk(self, r: Rute, antall: list[int], regioner: dict[str, str], kilder: dict[str, set[str]]) -> None:
+        """Ruten er ferdig. regioner er filene som ble skrevet, med avtrykk, og antall er trær, hus og skilt."""
+        filer = [(n, (self.verden / "region" / n).stat().st_size, a) for n, a in regioner.items()]
+        self.ruter[r.navn] = dict(antall=antall, filer=filer)
         self.st["kilder"] = {k: sorted(v) for k, v in kilder.items()}
         self.lagre()
 

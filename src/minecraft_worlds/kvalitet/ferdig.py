@@ -52,6 +52,11 @@ class Ferdig:
         return self.o.mappe("ut") / self.o.verdensmappe
 
     @cached_property
+    def manifest(self) -> dict:
+        """verden.json."""
+        return json.loads((self.verden / "verden.json").read_text(encoding="utf8"))
+
+    @cached_property
     def sjo(self) -> np.ndarray:
         return self.vann == self.hav
 

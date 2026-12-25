@@ -61,8 +61,22 @@ def _innenfor(f: Ferdig, a: np.ndarray) -> np.ndarray:
 
 # ---------------------------------------------------------------- terreng og vann
 def _filene(f: Ferdig) -> Rad:
-    galt = [f"r.{d.rx}.{d.rz}.mca {d.galt}" for d in f.deler if d.galt]
-    return Rad("Regionfiler", f"{tall(len(f.deler))} filer", ", ".join(galt) or "alle er hele", galt)
+    """Filene som ligger der, mot listen byggingen skrev i verden.json."""
+    finnes = {f"r.{d.rx}.{d.rz}.mca": d for d in f.deler}
+    galt = [f"{n} {d.galt}" for n, d in finnes.items() if d.galt]
+    ventet = f.manifest.get("regioner")
+    if ventet is None:
+        svar = "verden.json sier ikke hvilke filer som skal være der, så manglende filer oppdages ikke"
+        return Rad("Regionfiler", f"{tall(len(finnes))} filer", ", ".join([*galt, svar]), galt)
+    galt += [f"{n} mangler" for n in sorted(ventet.keys() - finnes.keys())]
+    alle = {p.name for p in (f.verden / "region").glob("*.mca")}
+    galt += [f"{n} skulle ikke vært der" for n in sorted(alle - ventet.keys())]
+    galt += [f"{n} er endret" for n, d in finnes.items() if not d.galt and d.avtrykk != ventet.get(n, d.avtrykk)]
+    return Rad("Regionfiler", f"{tall(len(ventet))} filer", _kort(galt) or "alle er der, hele og uendret", galt)
+
+
+def _kort(feil: list[str], maks: int = 5) -> str:
+    return ", ".join(feil[:maks]) + (f" og {len(feil) - maks} til" if len(feil) > maks else "")
 
 
 def _terreng(f: Ferdig) -> list[Rad]:
@@ -181,7 +195,7 @@ def _traer(f: Ferdig) -> list[Rad]:
 # ---------------------------------------------------------------- dyr, båter og reisemål
 def _dyr(f: Ferdig) -> list[Rad]:
     ut = []
-    galt = [(slag, dyr.feilplassert(slag, p) if p else ("" if slag in dyr.I_SJOEN else "i vann")) for (slag, _), p in zip(f.dyrene, f.punkter["dyr"])]  # fmt: skip
+    galt = [(slag, dyr.feilplassert(slag, p) if p else ("" if slag in dyr.I_SJOEN else "utenfor regionfilene")) for (slag, _), p in zip(f.dyrene, f.punkter["dyr"])]  # fmt: skip
     for navn, slagene in (("Dyr på land", dyr.PAA_LAND), ("Fisk og delfiner", dyr.I_SJOEN)):
         alle = [(slagene[s], g) for s, g in galt if s in slagene]
         if not alle:
@@ -195,10 +209,26 @@ def _dyr(f: Ferdig) -> list[Rad]:
         if not p:
             continue
         trangt = [n for n, r in p if r and not r.fri]
+        ukjent = [n for n, r in p if r is None]  # regionen er ikke skrevet, så ingen vet hva som er der
         fall = max((r.fall for _, r in p if r), default=0)
-        svar = "ikke plass til en spiller: " + ", ".join(trangt) if trangt else "alle har fri plass"
-        ut.append(Rad(navn, f"{len(p)} steder", f"{svar}. Lengste vei ned er {fall} blokker", trangt))
+        svar = (
+            "ikke plass til en spiller: " + ", ".join(trangt)
+            if trangt
+            else "alle som er målt, har fri plass"
+            if ukjent
+            else "alle har fri plass"
+        )
+        if ukjent:
+            svar += f". Ikke målt, for regionfilen finnes ikke: {_kort(ukjent)}"
+        ut.append(Rad(navn, f"{len(p)} steder", f"{svar}. Lengste vei ned er {fall} blokker", [f"{n} har ikke plass til en spiller" for n in trangt] + [f"{n} kunne ikke måles" for n in ukjent]))  # fmt: skip
     return ut
+
+
+def _rutene(ventet: list[str], bygd: list[str]) -> list[Rad]:
+    """En rute uten farbart vann mellom stoppene blir utelatt når verdenen bygges."""
+    mangler = [n for n in ventet if n not in bygd]
+    svar = f"mangler i verdenen: {', '.join(mangler)}"
+    return [Rad("Båtruter", f"{len(ventet)} ruter", svar, [f"{n} mangler" for n in mangler])] if mangler else []
 
 
 def _baater(f: Ferdig) -> list[Rad]:
@@ -212,6 +242,7 @@ def _baater(f: Ferdig) -> list[Rad]:
         np.concatenate([d.kai for d in f.deler]) if f.deler else np.zeros((0, 3), np.int32), f.til_land
     )
     stopp = []
+    ut += _rutene(list(slag), [q["navn"] for q in f.data["ruter"]])
     for nr, q in enumerate(f.data["ruter"]):
         p = seilas(f.verden, f"{f.o.verden}_liv", nr)
         omfang, svar, over_land = _seilas(p, slag[q["navn"]], f.sjo, f.bakke, f.vann, f.til_land, s)

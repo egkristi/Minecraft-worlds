@@ -23,11 +23,21 @@ from . import pakking
 
 SKJEMA = 1
 TEGN = 6  # heksadesimale tegn per chunk: én av 16 millioner endringer slipper gjennom
-UTEN = ("bygget", "generator", "bygget_av")  # felter i verden.json som skal være ulike
+UTEN = (
+    "bygget",
+    "generator",
+    "bygget_av",
+    "regioner",
+)  # felter i verden.json som skal være ulike, eller er avtrykk selv
 
 
 def _hash(b, n=16):
     return hashlib.sha256(b).hexdigest()[:n]
+
+
+def chunken(innhold: bytes) -> str:
+    """Avtrykket av innholdet i én chunk."""
+    return _hash(innhold, TEGN)
 
 
 def _fil(p):
@@ -58,7 +68,7 @@ def avtrykk(verden):
         if n.startswith("_"):
             continue  # arbeidsmapper
         if p.suffix == ".mca":
-            ut["chunker"][n] = {i: _hash(d, TEGN) for i, d in pakking.chunker(p).items()}
+            ut["chunker"][n] = {i: chunken(d) for i, d in pakking.chunker(p).items()}
         else:
             ut["filer"][n] = _hash(_fil(p))
     if not ut["chunker"]:
@@ -66,8 +76,8 @@ def avtrykk(verden):
     return ut
 
 
-def samlet(chunker):
-    """Ett avtrykk for en hel regionfil."""
+def samlet(chunker: dict[int, str]) -> str:
+    """Ett avtrykk for en hel regionfil. Det er det samme uansett hvordan chunkene er pakket."""
     return "=" + _hash("".join(f"{i}:{h};" for i, h in sorted(chunker.items())).encode())
 
 

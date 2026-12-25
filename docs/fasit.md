@@ -46,7 +46,7 @@ På andre systemer kan noen få blokker bli andre steinsorter. Det er ikke en fe
 
 Testen ser ikke på dette:
 
-- Regionfilenes tidsstempler, `LastPlayed` i `level.dat`, og feltene `bygget`, `generator` og `bygget_av` i `verden.json`.
+- Regionfilenes tidsstempler, `LastPlayed` i `level.dat`, og feltene `bygget`, `generator`, `bygget_av` og `regioner` i `verden.json`.
 - Om en ny chunk tilfeldigvis får samme kode som den gamle. Sjansen er én av 16 millioner per endret chunk.
 
 ## Testgrunnlaget
