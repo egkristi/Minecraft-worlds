@@ -8,6 +8,8 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- `kontroller` leser alle de ferdige blokkene, og måler bekker, vann, bygninger, veier, broer, trær, dyr, kaier, reisemål, skjøter i begge retninger, og hvor mye hver kilde dekket. Dyr eller reisemål inne i en blokk, og ødelagte regionfiler, stopper en publisering. Rognsund tar rundt 11 minutter med to prosesser. (AP-02)
+- Pakken AP-53 i `ROADMAP.md`: det kontrollen fant i Rognsund, med årsak og tall. Store bygninger i byene er blitt vann, og en fjerdedel av bekkene stopper før havet.
 - `verden.json` viser nøyaktig hva verdenen er bygget av: konfigurasjonen, filene, koden og kartdataene fra hver kilde med dato. `hent` sier fra når en ferdig verden er bygget av eldre kartdata. Eldre verdener virker som før. (AP-01)
 - En test av en verden i fire ruter, der byggingen avbrytes og fortsetter. Resultatet er likt et uavbrutt bygg. (AP-02)
 - `bygg --siste` bruker de samme kartdataene som forrige bygg, også etter en ny `hent`. (AP-42)
@@ -41,6 +43,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- `kontroller` måler avstanden til land fra kystlinja. Før ble kartkanten også regnet som land.
 - **Kjør `hent` før `bygg`.** `bygg` leser bare kartdataene `hent` har lagret, og bruker aldri nettet. Mangler noe, stopper den og viser kommandoen som trengs. Samme kartdata og samme kode gir da samme verden. (AP-42)
 - Tjenester som ber om lengre ventetid med `Retry-After`, får det. (AP-41)
 - Alle verdenene deler én cache. Filene ligger etter sjekksum, og et register sier hvor de kom fra. En eldre cache tas inn av seg selv uten ny nedlasting. Verdenene er uendret, kontrollert mot fasiten. (AP-41)

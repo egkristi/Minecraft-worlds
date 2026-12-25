@@ -1,0 +1,168 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Leser alle regionene i en ferdig verden én gang, og gir det kontrollene trenger fra hver av dem."""
+
+import struct
+import zlib
+from collections.abc import Iterable, Iterator
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+
+from ..logg import log
+from ..minecraft.blokker import B
+from ..minecraft.flate import FRI, HUS, KAI, KODER, LOFT, LOV, STAMME, VEI, Flate, les, tom
+from ..motor.landskap import NOWATER
+from .vannlop import Vannflater, flatene
+
+CHUNKER = 1024  # i en hel region
+# det som er i en rute på veien
+VEIEN, BRO, I_VANN, I_HUS, I_TRE, BORTE = range(6)
+INNTIL_TORT, INNTIL_VANN = 1, 2  # det som er rett ved siden av et hus. Vann er ferskvann
+
+
+@dataclass
+class Oppgave:
+    """Én region, og punktene kontrollene spør om der. Alle koordinater er blokker i verdenen."""
+
+    fil: Path
+    rx: int
+    rz: int
+    hav: int
+    vei: np.ndarray = field(default_factory=lambda: np.zeros((0, 2), np.int32))  # (x, z)
+    punkter: np.ndarray = field(default_factory=lambda: np.zeros((0, 3), np.int32))  # (x, y, z)
+
+
+@dataclass
+class Punkt:
+    """Kolonnen ved et punkt."""
+
+    fri: bool  # plass til en spiller, to blokker
+    fast: bool  # terreng rett under
+    i_vann: bool  # blokken er vann
+    fall: int  # blokker ned til det første som ikke er luft, planter eller skilt
+    over_vann: bool  # det er vann der en faller
+
+
+@dataclass
+class Del:
+    """Det kontrollene får fra én region."""
+
+    rx: int
+    rz: int
+    bakke: np.ndarray  # halv oppløsning
+    vann: np.ndarray
+    bekker: Vannflater
+    hus: np.ndarray  # (x, z, INNTIL_TORT og INNTIL_VANN) for hver kolonne som er del av et hus
+    kai: np.ndarray  # (x, z, om den ligger inntil land)
+    vei: np.ndarray  # (y, hva som er der) for hvert veipunkt
+    punkter: list[Punkt | None]  # None når kolonnen ikke er skrevet
+    trær: dict[str, int]
+    galt: str = ""  # hvorfor regionen ikke er hel
+
+
+def _naer(m: np.ndarray) -> np.ndarray:
+    from scipy import ndimage as ndi
+
+    return ndi.binary_dilation(m, np.ones((3, 3)))
+
+
+def _steder(m: np.ndarray, o: Oppgave, *ekstra: np.ndarray) -> np.ndarray:
+    z, x = np.nonzero(m)
+    return np.stack([x + o.rx * 512, z + o.rz * 512, *(e[m] for e in ekstra)], 1).astype(np.int32)
+
+
+def _veien(f: Flate, x: np.ndarray, z: np.ndarray) -> np.ndarray:
+    """(y for veidekket, hva som er der) for hvert punkt."""
+    bro, vaatt = f.bro[z, x], f.vann[z, x] != NOWATER
+    paa_bakken = VEI[f.dekke[z, x]] & ~vaatt
+    har = lambda bit: (f.over[z, x] & bit) > 0
+    hva = np.select(
+        [bro != NOWATER, har(HUS), har(STAMME), paa_bakken, vaatt], [BRO, I_HUS, I_TRE, VEIEN, I_VANN], BORTE
+    )
+    return np.stack([np.where(bro != NOWATER, bro, f.bakke[z, x]), hva], 1).astype(np.int32)
+
+
+def _punkt(f: Flate, x: int, y: int, z: int) -> Punkt | None:
+    if (z >> 4, x >> 4) not in f.chunker:
+        return None
+    fall = 0
+    while y - fall > -2048 and FRI[f.blokk(x, y - fall - 1, z)]:
+        fall += 1
+    under = KODER[f.blokk(x, y - 1, z)]
+    return Punkt(
+        fri=bool(FRI[f.blokk(x, y, z)] and FRI[f.blokk(x, y + 1, z)]),
+        fast=not under & LOFT,
+        i_vann=f.blokk(x, y, z) == B["water"],
+        fall=fall,
+        over_vann=f.blokk(x, y - fall - 1, z) == B["water"],
+    )
+
+
+def _trær(f: Flate) -> dict[str, int]:
+    """Antall kolonner med trær, og med trær der de ikke skal være."""
+    hus, stamme, lov = f.har(HUS), f.har(STAMME), f.har(LOV)
+    inne = 0
+    for z, x in zip(*np.nonzero(hus & lov)):  # løv over taket er i orden, løv under det er inne i huset
+        y0, v = f.chunker[int(z) >> 4, int(x) >> 4]
+        kol = v[max(int(f.bakke[z, x]) + 1 - y0, 0) :, z & 15, x & 15]
+        tak = np.flatnonzero((KODER[kol] & HUS > 0) | (kol == B["moss_block"]))[-1]  # det kan være torv på taket
+        inne += bool(np.flatnonzero(kol == B["birch_leaves"])[0] < tak)
+    return dict(
+        stammer=int(stamme.sum()),
+        stamme_i_hus=int((stamme & hus).sum()),
+        stamme_i_vann=int((stamme & (f.vann != NOWATER)).sum()),
+        lov_i_hus=inne,
+        lov_i_bakken=int((lov & (f.dekke == B["dirt"])).sum()),  # jord ligger aldri øverst av seg selv
+        land=int(((f.bakke != NOWATER) & (f.vann == NOWATER)).sum()),
+    )
+
+
+def maal(o: Oppgave) -> Del:
+    """Leser én region. Er filen ødelagt, måles resten av verdenen likevel."""
+    galt = ""
+    try:
+        f = les(o.fil)
+        if mangler := CHUNKER - len(f.chunker):
+            galt = f"mangler {mangler} chunker"
+    except (ValueError, KeyError, IndexError, struct.error, zlib.error) as ex:
+        f, galt = tom(), f"kan ikke leses ({type(ex).__name__})"
+    skrevet = f.bakke != NOWATER
+    land = skrevet & (f.vann == NOWATER)
+    hus = f.har(HUS)
+    inntil = _naer(land & ~hus) * INNTIL_TORT + _naer((f.vann != NOWATER) & (f.vann != o.hav)) * INNTIL_VANN
+    vx, vz = o.vei[:, 0] - o.rx * 512, o.vei[:, 1] - o.rz * 512
+    return Del(
+        rx=o.rx,
+        rz=o.rz,
+        bakke=f.bakke[::2, ::2].copy(),
+        vann=f.vann[::2, ::2].copy(),
+        bekker=flatene(f, o.hav, o.rx * 512, o.rz * 512),
+        hus=_steder(hus, o, inntil),
+        kai=_steder(f.har(KAI), o, _naer(land)),
+        vei=_veien(f, vx, vz),
+        punkter=[_punkt(f, int(x) - o.rx * 512, int(y), int(z) - o.rz * 512) for x, y, z in o.punkter],
+        trær=_trær(f),
+        galt=galt,
+    )
+
+
+def alle(oppgaver: Iterable[Oppgave], prosesser: int) -> Iterator[Del]:
+    """Leser regionene. Rekkefølgen er den samme som i oppgaver."""
+    oppgaver = list(oppgaver)
+    with ProcessPoolExecutor(prosesser) as ex:
+        for i, d in enumerate(ex.map(maal, oppgaver, chunksize=4), 1):
+            if i % 200 == 0 or i == len(oppgaver):
+                log(f"  {i}/{len(oppgaver)} regioner")
+            yield d
+
+
+def del_opp(punkter: np.ndarray, kolonne_z: int) -> dict[tuple[int, int], np.ndarray]:
+    """Radene i punkter etter hvilken region de ligger i. x er kolonne 0, og z er kolonne_z. Gir radnumrene."""
+    if not len(punkter):
+        return {}
+    rx, rz = punkter[:, 0] >> 9, punkter[:, kolonne_z] >> 9
+    orden = np.lexsort((rx, rz))
+    skille = np.flatnonzero(np.diff(rx[orden]) | np.diff(rz[orden])) + 1
+    return {(int(rx[q[0]]), int(rz[q[0]])): q for q in np.split(orden, skille)}

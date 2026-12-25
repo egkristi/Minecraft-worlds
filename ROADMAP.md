@@ -23,7 +23,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Stor | Etter AP-43 |
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Etter AP-44 |
 | [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
-| [AP-02 Tester for landskap, dyr og avbrutt bygging](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) | v2.3 | Middels | Klar |
+| [AP-53 Byer, bekker og stier som er blitt feil](#ap-53-byer-bekker-og-stier-som-er-blitt-feil) | v2.3 | Middels | Venter på eier |
 | [AP-03 Automatisk innlasting i Minecraft](#ap-03-automatisk-innlasting-i-minecraft) | v2.3 | Middels | Klar |
 | [AP-04 Jevn sjøbunn mellom byggerutene](#ap-04-jevn-sjøbunn-mellom-byggerutene) | v2.3 | Liten | Klar |
 | [AP-05 De tre øyene på nytt](#ap-05-de-tre-øyene-på-nytt) | v2.3 | Middels | Klar |
@@ -31,7 +31,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-07 Utgivelser med sjekksum](#ap-07-utgivelser-med-sjekksum) | v2.3 | Liten | Venter på eier |
 | [AP-08 Passasjer på rutebåtene](#ap-08-passasjer-på-rutebåtene) | v2.4 | Middels | Klar |
 | [AP-09 Hvaler og ørn med variert adferd](#ap-09-hvaler-og-ørn-med-variert-adferd) | v2.4 | Middels | Klar |
-| [AP-10 Oter og fiskestimer](#ap-10-oter-og-fiskestimer) | v2.4 | Liten | Etter AP-02 |
+| [AP-10 Oter og fiskestimer](#ap-10-oter-og-fiskestimer) | v2.4 | Liten | Klar |
 | [AP-11 Flere fartøy](#ap-11-flere-fartøy) | v2.4 | Liten | Klar |
 | [AP-12 Historisk skipstrafikk fra AIS](#ap-12-historisk-skipstrafikk-fra-ais) | v2.4 | Stor | Venter på data |
 | [AP-47 Fiskebåter og fisk på de registrerte plassene](#ap-47-fiskebåter-og-fisk-på-de-registrerte-plassene) | v2.4 | Middels | Klar |
@@ -62,7 +62,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-02](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging) og [AP-03](#ap-03-automatisk-innlasting-i-minecraft), før [AP-43](#ap-43-samlede-områder-i-motoren) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg). De to måler ferdige verdener, og AP-43 bygger alt på nytt. Da bør kontrollene være på plass først.
+**Foreslått start:** [AP-53](#ap-53-byer-bekker-og-stier-som-er-blitt-feil) når eieren har sagt ja, og [AP-03](#ap-03-automatisk-innlasting-i-minecraft). De tas før [AP-43](#ap-43-samlede-områder-i-motoren) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg), for AP-43 bygger alt på nytt.
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx).
 
@@ -291,28 +291,35 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 Retter det som er halvferdig, og gjør det tryggere å bygge videre.
 
-### AP-02 Tester for landskap, dyr og avbrutt bygging
+### AP-53 Byer, bekker og stier som er blitt feil
 
-**Mål:** Feil i terreng og plassering skal oppdages før en verden publiseres.
+**Mål:** Rette det [kvalitetskontrollen](docs/kvalitet.md) fant i Rognsund, før verdenen bygges på nytt.
 
-**Størrelse:** Middels. **Status:** Klar.
+**Størrelse:** Middels. **Status:** Venter på eier, for det endrer hvordan verdenene ser ut.
+
+**Grunnlag:** Målt i den publiserte verdenen. Tallene står i [docs/kvalitet.md](docs/kvalitet.md).
 
 **Leveranse**
 
-- Bekker: ingen renner oppover eller stopper midt i terrenget.
-- Bygninger: andel av bygningspunktene i Matrikkelen som har et hus, og hvor langt unna det står.
-- Dyr: ingen landdyr står inne i terrenget eller i vann.
-- Kaier: avstanden mellom kaia, land og stedet båten stopper.
-- Veier: brudd, unaturlig stigning og broer som mangler.
-- Vegetasjon: trær i hus, veier og vann.
-- Skjøter mellom byggerutene både nord–sør og øst–vest, hver for seg.
-- Reisemål: fri plass i de ferdige blokkene, ikke bare i høydelagene.
-- Kilder: hvor stor del av verdenen hver kilde dekket, hvor gamle dataene er, og hvor reserven ble brukt.
+| Feil | Målt | Årsak i koden | Retting |
+|---|---|---|---|
+| Byer og havneområder er blitt vann | 188 vann over 5000 m² finnes ikke i N50. 58 av dem ligger på bygninger eller veier. 180 hus har vann på alle kanter | Alt som er flatt innenfor 3 cm i laserdataene, regnes som vann. Under store bygninger er terrengmodellen helt flat | Et flatt område med bygninger, veier eller noe høyt oppå seg er ikke vann |
+| Bekker når ikke elva | 24,1 % av lengden når ikke havet. 60 % av det stopper under 100 m fra en kartlagt elv | Beregnede bekker som begynner nærmere enn 60 m fra en kartlagt elv, fjernes | De går helt fram til elva. [AP-15](#ap-15-skog-myr-og-elver) bytter dem senere med kartlagte |
+| Bekker renner oppover | 0,2 % må opp mer enn én blokk, det meste 13 | Ikke undersøkt. Trolig fordi en beregnet bekk tegnes rett fra punkt til punkt, også over en rygg | Bekken følger det laveste terrenget mellom punktene |
+| Store bygninger er små hytter | 16 % av 321 grunnflater i N50 har et hus av noenlunde riktig størrelse | Takflater over 2500 m² godtas ikke, og tak måles bare der laserdataene leses i 1 m. Resten får en standardboks | Grunnflaten fra N50 når taket ikke er målt |
+| Bekker deler veier | 1956 steder på bilveiene | Veien tegnes bare på land, og en smal bekk har ikke bro i kartet | Veien får dekke over smale bekker, som en kulvert |
+| Hus står på veier | 598 steder | Huset tegnes oppå veien | Et hus med standardmål flyttes til siden |
+| Trær på stier | 5838 trær | Bare bilveier regnes som opptatt | Det regnes også for stier |
+| Løv i bakken | 0,7 % av landet | Kronen tegnes uten å se på bakken rundt stammen | Løv settes bare over bakken |
+
+- Fasiten endres for Pollen, den oppdiktede øya og de to byggerutene av Rognsund. Hver endring forklares i sin commit.
 
 **Ferdig når**
 
-- [ ] Alt utenom gjenopptakelsen står i `docs/kvalitet.md`, med tall. Bygninger måles med treffprosent, avstand, størrelse og retning.
-- [x] Gjenopptakelse er en test som kjører på GitHub. Gjort sammen med AP-42.
+- [ ] Ingen hus står i vann, og ingen vann over 5000 m² ligger der kartet har bygninger eller veier.
+- [ ] Minst 99 % av bekkene når havet eller kanten av kartet. Av det som stopper, slutter 12 % ved stranda og 25 % andre steder. Der er årsaken ikke funnet ennå.
+- [ ] Ingen trær står på en vei eller sti, og løv erstatter ikke bakken.
+- [ ] Store bygninger har riktig størrelse og retning, målt mot N50.
 
 ### AP-03 Automatisk innlasting i Minecraft
 
@@ -430,7 +437,7 @@ Mer naturlig bevegelse, og båter du kan reise med.
 
 **Mål:** Mer liv i strandsonen og under vann.
 
-**Størrelse:** Liten. **Status:** Etter [AP-02](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging).
+**Størrelse:** Liten. **Status:** Klar.
 
 **Leveranse**
 
@@ -440,7 +447,7 @@ Mer naturlig bevegelse, og båter du kan reise med.
 
 **Ferdig når**
 
-- [ ] Ingen oter eller fisk står på land der den ikke skal, målt av [AP-02](#ap-02-tester-for-landskap-dyr-og-avbrutt-bygging).
+- [ ] Ingen oter eller fisk står på land der den ikke skal, målt av `kontroller`.
 
 ### AP-11 Flere fartøy
 

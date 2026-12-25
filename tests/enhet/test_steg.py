@@ -7,7 +7,7 @@ from datetime import timedelta
 
 import pytest
 
-from minecraft_worlds import alt, bygging, enkel, fasit, kommando, samlet
+from minecraft_worlds import alt, bygging, enkel, fasit, kommando, kvalitet, samlet
 from minecraft_worlds.kilder import oyeblikksbilde
 from minecraft_worlds.kilder.cache import Cache, IkkeHentet
 from provested import DAG
@@ -172,6 +172,26 @@ def test_en_verden_i_ruter_bygges_uten_nett(i_ruter):
     verden = bygg_ruter(p, b, "a")
     assert p.tjener.telling() == {}
     assert sorted(q.name for q in (verden / "region").iterdir()) == [f"r.{x}.{z}.mca" for x in (0, 1) for z in (0, 1)]
+
+
+@pytest.mark.treg
+def test_kontrollen_maaler_en_verden_i_ruter(i_ruter, monkeypatch):
+    p, b = i_ruter
+    verden = bygg_ruter(p, b, "a")
+    _, o = p.oppsett("--ut", str(p.rot / "a"), verden="i_ruter")
+    o.data["mapper"]["dokumentasjon"] = str(p.rot / "a")
+    monkeypatch.setattr(oyeblikksbilde, "apne", lambda o, sted, siste=False: oyeblikksbilde.Frossen(p.cache, b))
+    spurt = p.tjener.telling()
+    assert kvalitet.kontroller(o) == 0 and p.tjener.telling() == spurt
+    tekst = (p.rot / "a" / "kvalitet.md").read_text("utf8")
+    for rad in ("| Regionfiler | 4 filer | alle er hele |", "| Skjøter som går nord–sør, på land | 1 skjøter |",
+                "| Skjøter som går øst–vest, i sjøbunnen | 1 skjøter |", "| Terreng, kyst | nhm_dtm | 100,0 % av landet |",
+                "| Dybder | emodnet |", "Ingen reserver ble brukt.", "Ingenting i kontrollen hindrer en publisering."):  # fmt: skip
+        assert rad in tekst, tekst
+    q = verden / "region" / "r.0.0.mca"
+    q.write_bytes(q.read_bytes()[:200_000])  # en fil som ble kuttet da den ble kopiert
+    assert kvalitet.kontroller(o) == 1
+    assert "r.0.0.mca kan ikke leses" in (p.rot / "a" / "kvalitet.md").read_text("utf8")
 
 
 @pytest.mark.treg

@@ -159,7 +159,9 @@ flowchart LR
 - **I Rognsund-verdenen** slutter fastlandet noen kilometer inn fra fjorden, og ved fylkesgrensen mot Troms. Fastlandstopper over 1000 meter er dempet for å få plass.
 - **De tre enkeltverdenene er bygget før** veiene, bygningstypene og forbedringene av berg og naust. Rognsund-verdenen har alt.
 
-[Kvalitetsrapporten](docs/kvalitet.md) viser hvor godt Rognsund stemmer med uavhengige kartdata.
+- **Noen flate tomter er blitt vann.** Det gjelder industrianlegget på Melkøya, Leirvika ved Hammerfest og store bygninger i Alta sentrum. En fjerdedel av bekkene stopper før de når havet. Rettingen er planlagt i [AP-53](ROADMAP.md#ap-53-byer-bekker-og-stier-som-er-blitt-feil).
+
+[Kvalitetsrapporten](docs/kvalitet.md) viser hvor godt Rognsund stemmer med uavhengige kartdata, målt i de ferdige blokkene.
 
 ## 📁 Innhold
 
@@ -174,7 +176,7 @@ flowchart LR
 | … `kart/` | Kartbilder, data til nettkartet, og omregning mellom GPS og Minecraft |
 | … `konfigurasjon/`, `landprofiler/` | Leser og kontrollerer konfigurasjonen, og beskriver kartkildene |
 | [`configuration.yaml`](configuration.yaml) | Felles valg: mapper, Minecraft-versjon, målestokk og nettbruk |
-| … `kvalitet.py`, `fasit.py`, `pakking.py` | Måler en verden mot kartdata, sier om den er uendret, og pakker den |
+| … `kvalitet/`, `fasit.py`, `pakking.py` | Måler en verden mot kartdata, sier om den er uendret, og pakker den |
 | `docs/` | Det interaktive kartet og dokumentasjonen |
 | `index.html`, `side/` | Forsiden på nett |
 | `tests/` | Kjøres automatisk på GitHub |

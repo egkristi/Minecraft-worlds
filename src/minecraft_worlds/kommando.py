@@ -7,7 +7,7 @@ minecraft-worlds alt <verden>          henter, bygger, kontrollerer og pakker
 minecraft-worlds kart <verden> …       lager data til kartet på nett
 minecraft-worlds gps ut/Verden …       regner mellom GPS og Minecraft
 minecraft-worlds pakk ut/Verden …      lager zip-filen
-minecraft-worlds kontroller <verden>   måler en verden mot N50
+minecraft-worlds kontroller <verden>   måler en ferdig verden mot kartet
 minecraft-worlds fasit lag …           lager eller kontrollerer et avtrykk av en verden
 minecraft-worlds rydd                  viser hva i cachen som ikke er i bruk
 """
@@ -24,7 +24,7 @@ DELER = {
     "kart": ("kart.nettkart", "lager data til kartet på nett"),
     "gps": ("kart.gps", "regner mellom GPS og Minecraft"),
     "pakk": ("pakking", "lager zip-filen"),
-    "kontroller": ("kvalitet", "måler en verden mot N50"),
+    "kontroller": ("kvalitet", "måler en ferdig verden mot kartet"),
     "fasit": ("fasit", "lager eller kontrollerer et avtrykk av en verden"),
     "rydd": ("rydd", "viser eller sletter det i cachen som ingen verden bruker"),
 }

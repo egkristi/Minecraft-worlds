@@ -4,7 +4,7 @@
 import numpy as np
 import pytest
 
-from minecraft_worlds.kvalitet import _seilas
+from minecraft_worlds.kvalitet.rapport import _seilas
 from minecraft_worlds.liv import datapakke, modeller, ruter
 from minecraft_worlds.liv.seilas import seilas, skrog
 
@@ -40,7 +40,7 @@ def test_smalt_skjaer_midt_i_ruta_blir_funnet(tur):
     verden, *_ = tur
     p = seilas(verden, "prove_liv", 0)
     g, w = np.full((600, 600), 30, np.int16), np.full((600, 600), HAV, np.int16)
-    til_land = np.full(g.shape, 80.0)
+    til_land = lambda x, z: np.full(len(x), 80.0)
     svar = lambda: _seilas(p, "hurtigbat", w == HAV, g, w, til_land, 4.0)
     assert svar()[2] is False and "minst 14 blokker vann og 80 m til land" in svar()[1]
     x, z = (int(v) // 2 for v in p[len(p) // 5, :2])
