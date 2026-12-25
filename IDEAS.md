@@ -130,7 +130,7 @@ Rognsund 1:4
 
 | Idé | Pakke |
 |---|---|
-| Høydeprofil mellom to punkter | [AP-21](ROADMAP.md#ap-21-høydeprofil-mellom-to-punkter) |
+| Høydeprofil mellom to punkter | [AP-21](CHANGELOG.md) |
 | Veksling mellom Minecraft-kart og vanlig kart | [AP-22](ROADMAP.md#ap-22-vanlig-kart-og-bilder-i-samme-visning) |
 | Historiske bilder knyttet til steder | [AP-22](ROADMAP.md#ap-22-vanlig-kart-og-bilder-i-samme-visning) |
 | Reiseplanlegger med overganger mellom båtrutene | [AP-49](CHANGELOG.md) |

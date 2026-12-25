@@ -8,6 +8,7 @@ import argparse
 import base64
 import json
 import math
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -73,6 +74,22 @@ def landkart(bakke: dict[str, np.ndarray]) -> dict:
     return {"celle": LANDCELLE, "bredde": b, "hoyde": h, "biter": base64.b64encode(biter.tobytes()).decode()}
 
 
+HOYDECELLE = 8  # blokker i hver celle i høydefilen
+
+
+def hoydefil(bakke: dict[str, np.ndarray], hav: int) -> tuple[dict, bytes]:
+    """Høydene til høydeprofilen i kartet: den høyeste blokken over havet i hver celle, rad for rad fra nord.
+
+    Hver rad er lagret som forskjeller, med alle de lave bytene først, for da blir filen en tidel så stor. Pakket med zlib."""
+    k = HOYDECELLE // 2
+    topp = np.maximum(bakke["ground"], bakke["water"]).astype(np.int16) - hav
+    h, b = (v // k for v in topp.shape)
+    celler = topp[: h * k, : b * k].reshape(h, k, b, k).max((1, 3)).clip(0)
+    trinn = np.diff(celler, axis=1, prepend=0).astype("<i2")
+    data = trinn.view(np.uint8).reshape(-1, 2).T.tobytes()
+    return {"celle": HOYDECELLE, "bredde": b, "hoyde": h}, zlib.compress(data, 9)
+
+
 def rutene(ruter: list[dict], bakke: dict[str, np.ndarray], hav: int) -> list[dict]:
     """Båtrutene slik nettkartet vil ha dem, der hver kai har fått en høyde du kan settes ned fra."""
     med_hoyde = lambda p: p and [p[0], utsikt(bakke, p[0], p[1], hav), p[1]]
@@ -132,6 +149,9 @@ def skriv(verden, omr, g, cg, hoyder, names, bilde, ut, bakke, tillegg=None, rut
         liv=tillegg or [],
         ruter=rutene(ruter or [], bakke, omr.hav),
     )
+    d["hoyder"], data = hoydefil(bakke, omr.hav)
+    (ut / "hoyder").mkdir(exist_ok=True)
+    (ut / "hoyder" / f"{verden}.bin").write_bytes(data)
     if any("avganger" in q for q in d["ruter"]):
         d["land"] = landkart(bakke)
     (ut / f"{verden}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf8")

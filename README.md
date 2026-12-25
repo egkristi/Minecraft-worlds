@@ -83,7 +83,7 @@ Verdenene åpner i kreativ modus. Trykk mellomrom to ganger for å fly, og sett 
 
 ### 🧭 Interaktivt kart
 
-[Kartet](https://egkristi.github.io/Minecraft-worlds/docs/) dekker alle verdenene. Søk på norsk eller samisk navn, båt, oppdrettsanlegg, GPS eller blokk, og kopier kommandoen som tar deg dit. Du kan også måle avstander, planlegge en reise med rutebåtene, lagre egne steder, åpne et GPX-spor fra en tur, se båtrutene og [avvikene kontrollen fant](docs/kvalitet/), dele lenke til et sted og **melde feil**: marker et hus, en kai eller et navn som ikke stemmer, og send det rett til GitHub.
+[Kartet](https://egkristi.github.io/Minecraft-worlds/docs/) dekker alle verdenene. Søk på norsk eller samisk navn, båt, oppdrettsanlegg, GPS eller blokk, og kopier kommandoen som tar deg dit. Du kan også måle avstander og se hvor bratt det er, planlegge en reise med rutebåtene, lagre egne steder, åpne et GPX-spor fra en tur, se båtrutene og [avvikene kontrollen fant](docs/kvalitet/), dele lenke til et sted og **melde feil**: marker et hus, en kai eller et navn som ikke stemmer, og send det rett til GitHub.
 
 Fra GPS til Minecraft og tilbake:
 

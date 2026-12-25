@@ -247,6 +247,29 @@
     return a <= b ? halv.slice(a, b + 1) : halv.slice(b, a + 1).reverse();
   }
 
+  // ------------------------------------------------------------ høydeprofil
+  // Høydene i kart/hoyder/*.bin etter utpakking, i blokker over havet. Hver rad er forskjeller, og de lave bytene kommer først.
+  function lesHoyder({bredde: W, hoyde: H, celle}, b) {
+    const n = W * H, h = new Int16Array(n);
+    if (b.length != 2 * n) throw new Error("Høydefilen passer ikke til kartet.");
+    for (let z = 0, i = 0; z < H; z++) for (let x = 0, v = 0; x < W; x++, i++) h[i] = v += (b[i] | b[i + n] << 8) << 16 >> 16;
+    return {W, H, celle, h};
+  }
+
+  // Terrenget i rett linje mellom to punkter i blokker. s er meter per blokk. {lengde, punkter: [[meter, moh], ...], hoyest,
+  // opp, ned, brattest}. Små ujevnheter regnes ikke som stigning, og brattest er i grader over minst 100 m.
+  function profil({W, H, celle, h}, a, b, s) {
+    const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.min(2000, Math.ceil(l / celle)));
+    const her = t => h[Math.min(H - 1, Math.max(0, Math.floor((a.z + (b.z - a.z) * t) / celle))) * W + Math.min(W - 1, Math.max(0, Math.floor((a.x + (b.x - a.x) * t) / celle)))] * s;
+    const punkter = Array.from({length: n + 1}, (_, i) => [l * s * i / n, her(i / n)]);
+    let opp = 0, ned = 0, fra = punkter[0][1], brattest = 0;
+    for (const [, y] of punkter) if (Math.abs(y - fra) >= 10) { if (y > fra) opp += y - fra; else ned += fra - y; fra = y; }
+    const steg = Math.max(1, Math.ceil(100 / (l * s / n || 1)));
+    for (let i = steg; i <= n; i++)
+      brattest = Math.max(brattest, Math.atan2(Math.abs(punkter[i][1] - punkter[i - steg][1]), punkter[i][0] - punkter[i - steg][0]) * 180 / Math.PI);
+    return {lengde: l * s, punkter, hoyest: Math.max(...punkter.map(p => p[1])), opp, ned, brattest};
+  }
+
   // ------------------------------------------------------------ egne steder og GPX
   // Egne steder er {navn, lat, lon}, og et spor er {navn, punkter: [[lat, lon], ...]}. De har GPS og ikke blokker, så de
   // gjelder i alle verdenene.
@@ -367,7 +390,7 @@ ${[...steder.map(q => `<wpt lat="${q.lat}" lon="${q.lon}"><name>${til_xml(q.navn
   }
 
   const ut = {LINJER, UKJENT, GRUPPER, gruppe, livgruppe, fraSted, fraLiv, fraAvvik, nokkel, finnPunkt, sok, lagForslag, geojson, sak,
-    GANGE, ROING, MINUTT, landet, avstander, finnBaater, reise, lesKlokke, minutter, varighet, strekning, lesGpx, lagGpx, forenkle, lesMine};
+    GANGE, ROING, MINUTT, landet, avstander, finnBaater, reise, lesKlokke, minutter, varighet, strekning, lesGpx, lagGpx, forenkle, lesMine, lesHoyder, profil};
   if (typeof module == "object") module.exports = ut;
   else rot.Kartlogikk = ut;
 })(this);
