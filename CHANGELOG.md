@@ -69,6 +69,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Flate tomter i byer og havner er ikke lenger vann. Før ble store bygninger, kaier og industriområder tatt for innsjøer, for eksempel hele Melkøya. Et flatt område er ikke vann når noe høyt står på det, eller når det ligger inntil hus og vei uten at kartet har vann der.
 - Sauer, kaniner, rein og sel står på bakken i de ferdige blokkene. Før sto 108 av 383 inne i en blokk, i lufta eller over vann, for plasseringen brukte høyder i halv oppløsning. Tre laks sto i sjøbunnen.
 - Et bygg i ruter som ble avbrutt og gjenopptatt, mistet krediteringen av kildene de ferdige rutene var laget av. `KILDER.txt` og `verden.json` nevner nå alle.
 - Et ugyldig `--utsnitt` ga en feil som ikke sa hva som var galt. Nå står det hvordan det skal skrives.

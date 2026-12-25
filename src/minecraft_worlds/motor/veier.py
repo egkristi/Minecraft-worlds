@@ -6,6 +6,10 @@ import numpy as np
 from ..minecraft.blokker import B
 from .landskap import NOWATER
 
+STIER = ("path", "footway", "steps", "bridleway")
+GRUSVEIER = ("track", "service", "unclassified")
+ASFALTERTE = ("residential", "tertiary", "secondary", "primary")
+
 
 def veier(L):
     """Tegner veiene på bakken, og broene i kartlagt høyde."""
@@ -20,9 +24,9 @@ def veier(L):
     occupied |= bane
     broer = []
     for kinds, wd, b in (
-        (("path", "footway", "steps", "bridleway"), 1.5, "coarse_dirt"),
-        (("track", "service", "unclassified"), 4, "gravel"),
-        (("residential", "tertiary", "secondary", "primary"), 6, "gray_concrete"),
+        (STIER, 1.5, "coarse_dirt"),
+        (GRUSVEIER, 4, "gravel"),
+        (ASFALTERTE, 6, "gray_concrete"),
     ):
         ls = [l.buffer(wd / 2) if wd > s else l for l, t in osm.line if t.get("highway") in kinds and "bro" not in t]
         broer += [(l, t["bro"], wd, b) for l, t in osm.line if t.get("highway") in kinds and "bro" in t]

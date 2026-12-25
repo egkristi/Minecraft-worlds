@@ -11,6 +11,7 @@ from .bygninger import find_roofs
 from .rutenett import dist_to, tiles, warp_into
 
 FLAT = 0.03  # vannflater er flate innenfor dette i laserdata
+HOYT_M = 2.0  # står det noe høyere enn dette der, er det ikke vann. Under store bygninger er terrengmodellen helt flat
 OVERSIKT_M, GROVT_M = 25.0, 4.0  # meter per punkt i oversikten, og i omgivelsene til det som er med i full detalj
 
 
@@ -42,6 +43,19 @@ def rutene(g, crs, near, use_dom=True, low=None, low_res=GROVT_M) -> list[tuple[
     ]
 
 
+def _over_bakken(a, a0, b):
+    """Høyden på det som står på bakken: trær og hus. a0 er terrenget a med 0 der målingen mangler."""
+    return np.where(a0 > 0.05, np.clip(np.nan_to_num(b - a), 0, 40), 0).astype(np.float32)
+
+
+def _flatt(a0, c, n, innenfor):
+    """Der terrenget er flatt i n × n punkter, og ikke noe høyt står på det. c er None når det ikke er målt."""
+    fl = (ndi.maximum_filter(a0, n) - ndi.minimum_filter(a0, n) < innenfor) & (a0 > 0.5)
+    if c is not None:
+        fl &= ndi.maximum_filter(c, n) < HOYT_M
+    return ndi.binary_dilation(fl, np.ones((n, n))).astype(np.float32)
+
+
 def load_terrain(g, find, crs, near, use_dom=True, low=None, low_res=GROVT_M):
     """Terreng, trehøyde, landandel og vannflate i rutenettet, og takflater som polygoner. Alt fra 1 m laserdata.
 
@@ -63,16 +77,9 @@ def load_terrain(g, find, crs, near, use_dom=True, low=None, low_res=GROVT_M):
                 how = "average" if g.s > low_res * 1.2 else "bilinear"
                 warp_into(dem, a, tr, crs, g, how)
                 warp_into(frac, (a0 > 0.05).astype(np.float32), tr, crs, g, how)
-                fl = (ndi.maximum_filter(a0, 3) - ndi.minimum_filter(a0, 3) < 0.06) & (a0 > 0.5)
-                warp_into(flat, ndi.binary_dilation(fl, np.ones((3, 3))).astype(np.float32), tr, crs, g, how)
-                warp_into(
-                    chm,
-                    np.where(a0 > 0.05, np.clip(np.nan_to_num(b - a), 0, 40), 0).astype(np.float32),
-                    tr,
-                    crs,
-                    g,
-                    "nearest",
-                )
+                c = _over_bakken(a, a0, b)
+                warp_into(flat, _flatt(a0, c, 3, 0.06), tr, crs, g, how)
+                warp_into(chm, c, tr, crs, g, "nearest")
     jobs = tiles(g, 1.0, near, crs)
     log(f"Høydedata: {len(jobs)} ruter à 2 x 2 km, 1 m, terreng{' og overflate' if use_dom else ''}")
 
@@ -87,13 +94,12 @@ def load_terrain(g, find, crs, near, use_dom=True, low=None, low_res=GROVT_M):
             how = "average" if g.s > 1 else "bilinear"
             warp_into(dem, a, tr, crs, g, how)
             warp_into(frac, (a0 > 0.05).astype(np.float32), tr, crs, g, how)
-            fl = (ndi.maximum_filter(a0, 5) - ndi.minimum_filter(a0, 5) < FLAT) & (a0 > 0.5)
-            warp_into(flat, ndi.binary_dilation(fl, np.ones((5, 5))).astype(np.float32), tr, crs, g, how)
+            c = None
             if use_dom:
                 with rasterio.open(ps[1]) as d:
-                    c = np.where(
-                        a0 > 0.05, np.clip(np.nan_to_num(clean_dem(d.read(1), d.nodata) - a), 0, 40), 0
-                    ).astype(np.float32)
+                    c = _over_bakken(a, a0, clean_dem(d.read(1), d.nodata))
+            warp_into(flat, _flatt(a0, c, 5, FLAT), tr, crs, g, how)
+            if c is not None:
                 roofs += find_roofs(a0, c, tr, crs, g.proj)
                 warp_into(chm, c, tr, crs, g, "max" if g.s > 1 else "bilinear")
             if k % 10 == 0 or k == len(jobs):

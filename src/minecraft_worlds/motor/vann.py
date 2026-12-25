@@ -9,6 +9,9 @@ from scipy import ndimage as ndi
 from ..logg import log
 from .landskap import NOWATER
 from .rutenett import dist_to
+from .veier import ASFALTERTE, GRUSVEIER
+
+INNTIL_BYGD = 0.1  # et vann som ikke er i kartet, og har mer av kanten sin enn dette mot hus og vei, er en flat tomt
 
 
 def streams(h, land, lake, g):
@@ -109,12 +112,39 @@ def grow_water(seed, h, ok, s):
     return ndi.binary_closing(out, iterations=1) & ok | out
 
 
+def bygd(kart, g):
+    """Der kartet har hus, bilvei eller rullebane. Det er tørt der, uansett hvor flatt det er. Broer er ikke med."""
+    from rasterio.features import rasterize
+
+    m = kart.mask(["building", "rullebane"], g, touched=True)
+    vei = [l.buffer(3) for l, t in kart.line if t.get("highway") in GRUSVEIER + ASFALTERTE and "bro" not in t]
+    if vei:
+        m |= rasterize(vei, g.shape, transform=g.tr, all_touched=True, dtype="uint8").astype(bool)
+    return m
+
+
+def uten_tomter(vann, kartlagt, tort):
+    """Vannet uten de flate tomtene i byer og havner. Vann som finnes i kartet, beholdes alltid."""
+    nr, n = ndi.label(vann)
+    if not n:
+        return vann
+    tell = lambda m: np.bincount(nr[m], minlength=n + 1)
+    kors = ndi.generate_binary_structure(2, 1)
+    kant = tell(vann & ~ndi.binary_erosion(vann, kors, border_value=1))
+    tomt = (tell(vann & ndi.binary_dilation(tort, kors)) > INNTIL_BYGD * kant) & (tell(vann & kartlagt) == 0)
+    return vann & ~tomt[nr]
+
+
 def innsjoer(L, flat, rod):
     """Vannflater fra laserdata og kart. flat er flate områder, og rod er det røde i bildet eller den kanalen som skiller vann fra snø. Gir antallet."""
     g, s, shape, osm, h, land, ground, water = L.g, L.g.s, L.g.shape, L.kart, L.h, L.land, L.ground, L.water
     log("Innsjøer og elver")
     lake = np.zeros(shape, bool)
-    wm = osm.mask(["water"], g) | (False if flat is None else grow_water(flat > 0.5, h, land & (rod < 170), s))
+    wm = osm.mask(["water"], g)
+    if flat is not None:
+        tort = bygd(osm, g)
+        malt = grow_water(flat > 0.5, h, land & (rod < 170) & ~tort, s)
+        wm |= uten_tomter(malt, osm.mask(["water", "innsjo", "elv"], g, touched=True), tort)
     n50 = osm.mask(["innsjo"], g) & land
     if n50.any():  # kartlagte vann som laserdataene ikke fant. Ellers er laserdataene mest nøyaktige
         lb, k = ndi.label(n50)
