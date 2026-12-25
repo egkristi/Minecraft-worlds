@@ -19,6 +19,7 @@ landskap:
   sno_fra_moh: 200
   utenfor: hav
   bygarder: false
+  bekker: beregnet
 geologi:
   standard: gabbro
   soner: [geologi.geojson]

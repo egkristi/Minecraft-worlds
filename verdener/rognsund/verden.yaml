@@ -32,6 +32,7 @@ landskap:
   sno_fra_moh: 200
   utenfor: hav
   bygarder: false
+  bekker: beregnet
   demp_topper: {over_moh: 1000, faktor: 0.36, gjelder: fastland}   # så de får plass i byggehøyden
 bygging:
   meter_per_blokk: 4

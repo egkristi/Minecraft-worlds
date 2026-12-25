@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Bekker som beregnes fra terrenget. De følger dalbunnen, renner nedover, og ender i en elv, et vann eller havet."""
+"""Bekker fra kartet, eller beregnet av terrenget. De følger dalbunnen, renner nedover, og ender i en elv, et vann eller havet."""
 
 import heapq
 import math
@@ -11,7 +11,9 @@ from .rutenett import dist_to
 
 NAER_ELV = 60  # meter. Her er elva i kartet den samme som den beregnede, og bare én av dem tegnes
 TIL_VANN = 100  # meter fra der en bekk slutter, til vannet den skal ende i
-SOK = 20  # meter fra et punkt i det grove nettet til bunnen av dalen
+SOK = 20  # meter fra et punkt i kartet eller det grove nettet til bunnen av dalen
+STYKKE_M = 40  # så lange er stykkene en bekk i kartet deles i
+HOYEST_M = 2600  # høyere enn alt land
 OPPOVER = 20  # så mange blokker lengre går en bekk heller enn å stige én blokk
 SKJAER = 6  # meter en bekk kan grave seg ned i en veifylling eller en rygg, men alltid minst to blokker
 NABOER = [(a, b, math.hypot(a, b)) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
@@ -183,6 +185,28 @@ class _Nett:
         return self.til_vannet(c, vann) if vann else []
 
 
+def fra_kartet(linjer, h, g) -> list:
+    """Bekkene i kartet som de samme stykkene beregn gir. Hver bekk renner fra den høyeste enden til den laveste.
+
+    Arealet er ikke kjent. I stedet for det brukes et tall som øker nedover, så stykkene tegnes i riktig rekkefølge."""
+    ut = []
+    for linje in linjer:
+        n = max(1, round(linje.length / STYKKE_M))
+        p = [
+            linje.coords[0],
+            *(linje.interpolate(i / n, normalized=True).coords[0] for i in range(1, n)),
+            linje.coords[-1],
+        ]
+        p = [(q[0], q[1]) for q in p]
+        x, z = (np.asarray(v).astype(int) for v in g.cell(*np.array(p).T))
+        hoyde = h[z.clip(0, g.H - 1), x.clip(0, g.W - 1)]
+        if hoyde[-1] > hoyde[0]:
+            p, hoyde = p[::-1], hoyde[::-1]
+        lavest = np.minimum.accumulate(hoyde)
+        ut += [(a, b, 1 + (HOYEST_M - float(m)) / 1000 + i * 1e-7) for i, (a, b, m) in enumerate(zip(p, p[1:], lavest))]
+    return ut
+
+
 def _bunnen(p, z: np.ndarray, g, r: int) -> Celle:
     """Cella til et punkt, flyttet til det laveste stedet innen r celler."""
     x, y = (int(v) for v in g.cell(*p))
@@ -198,7 +222,7 @@ def tegn(L, seg, elv, top, grove: bool = False) -> tuple[np.ndarray, float]:
     """Legger bekkene i landskapet. Gir (cellene de fyller, km bekk). top er høyden på bakken eller vannflaten, og endres der
     bekkene må grave seg ned for å renne nedover.
 
-    elv er elvene og bekkene i kartet. Med grove er bekkene regnet ut i et grovere rutenett enn dette."""
+    elv er elvene i kartet. Med grove er punktene mindre nøyaktige enn rutenettet, og flyttes til bunnen av dalen."""
     from rasterio.features import rasterize
     from shapely.geometry import LineString
 

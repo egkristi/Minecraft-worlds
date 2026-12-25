@@ -129,6 +129,12 @@
                         "breakwater"
                       ],
                       "description": "Kai eller molo."
+                    },
+                    "waterway": {
+                      "enum": [
+                        "kartlagt"
+                      ],
+                      "description": "En åpen bekk. Høyden på vannet leses av terrenget, så den renner nedover."
                     }
                   }
                 },

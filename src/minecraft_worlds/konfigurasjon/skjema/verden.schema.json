@@ -531,6 +531,13 @@
           "minimum": 0,
           "maximum": 2500
         },
+        "bekker": {
+          "enum": [
+            "kart",
+            "beregnet"
+          ],
+          "description": "Hvor bekkene kommer fra: åpne bekker i kartet, eller beregnet av hvor terrenget samler vann. Uten denne brukes kartet der det har bekker."
+        },
         "bygarder": {
           "type": "boolean",
           "description": "Om bygårder og andre høye bygninger i tett by får form og høyde fra laserdataene. Uten denne får de det. false gir hver registrerte bygning et vanlig hus."

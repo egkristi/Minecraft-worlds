@@ -7,10 +7,11 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from shapely.geometry import LineString
 
 from minecraft_worlds.kvalitet import avvik, ferdig
 from minecraft_worlds.kvalitet.maaling import Punkt
-from minecraft_worlds.kvalitet.rapport import _dyr, _rutene, _seilas
+from minecraft_worlds.kvalitet.rapport import _bunnen, _dyr, _kartlagte_bekker, _rutene, _seilas
 from minecraft_worlds.liv import datapakke, modeller, rutebat, ruter
 from minecraft_worlds.liv.seilas import seilas, skrog
 from minecraft_worlds.motor.rutenett import Grid
@@ -132,3 +133,17 @@ def test_avvikene_faar_hoyde_og_omraadene_blir_til_blokker(tmp_path):
     (omr,) = d["omrader"]
     assert omr["merknad"] == "Husene" and omr["flate"][0] == [0, 100] and omr["flate"][2] == [95, 72]
     assert "| Brudd på bilvei | Vegnett | 1 |" in avvik.tabell(alle) and avvik.tabell([]) == "Ingen avvik.\n"
+
+
+def test_en_bekk_over_kanten_av_kartet_er_med_saa_langt_verdenen_rekker():
+    bekk, vei = {"waterway": "kartlagt"}, {"highway": "track"}
+    linjer = [([(-90, -10), (30, -30), (90, -90)], bekk), ([(-90, 10), (-30, 30)], bekk), ([(10, -10), (90, -10)], vei)]
+    kart = SimpleNamespace(line=[(LineString(p), t) for p, t in linjer])
+    svar = _kartlagte_bekker(kart, Grid(0, 0, 100, 100, 4, ""))
+    assert [p.tolist() for p in svar] == [[[7.5, 7.5], [22.5, 22.5]]]
+
+
+def test_hoyden_ved_enden_av_en_bekk_er_fra_det_bekken_har_gravd_ut():
+    bakke = np.full((40, 40), 80, np.int16)
+    bakke[20, 5:18] = 70
+    assert _bunnen(bakke, 20, 20) == 70 and _bunnen(bakke, 30, 20) == 80 and _bunnen(bakke, 0, 20) == 80

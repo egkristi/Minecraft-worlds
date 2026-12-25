@@ -8,7 +8,7 @@ import pytest
 from shapely.geometry import LineString, box
 
 from minecraft_worlds.minecraft.blokker import B
-from minecraft_worlds.motor import bygarder, bygninger, overflate, terreng, vann, vegetasjon, veier
+from minecraft_worlds.motor import bekker, bygarder, bygninger, overflate, terreng, vann, vegetasjon, veier
 from minecraft_worlds.motor.kartlag import Kartlag
 from minecraft_worlds.motor.landskap import NOWATER, Landskap
 from minecraft_worlds.motor.omrade import Regler
@@ -349,6 +349,20 @@ def test_en_vei_gjennom_kvartalet_blir_ikke_bygget_igjen():
     L.vei[30, :] = True
     bygarder.reis(L)
     assert not any(z == 30 for _, _, z in blokkene(L)) and not L.bygard[30].any()
+
+
+def test_bekkene_i_kartet_renner_nedover_uansett_hvilken_vei_de_er_tegnet():
+    h = np.tile(np.linspace(100, 0, 200)[:, None], (1, 200)).astype(np.float32)  # lavest i sør
+    ned, opp = LineString([(400, -100), (400, -400)]), LineString([(408, -700), (400, -400)])
+    stykker = bekker.fra_kartet([ned, opp], h, G)
+    assert all(a[1] > b[1] for a, b, _ in stykker), "alle går mot sør"
+    assert (
+        stykker[0][0] == (400, -100)
+        and (400, -400) in [b for _, b, _ in stykker]
+        and (400, -400) in [a for a, *_ in stykker]
+    )
+    rekke = sorted(stykker, key=lambda q: q[2])
+    assert [a[1] for a, *_ in rekke] == sorted((a[1] for a, *_ in rekke), reverse=True), "den øverste tegnes først"
 
 
 def test_beregnede_bekker_gaar_i_roer_under_byen():

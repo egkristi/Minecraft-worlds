@@ -1,8 +1,8 @@
 # Kvalitetsrapport for Grimstad
 
-Målt 25.12.2026 på byggeversjon `0670cb5a5afe`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
+Målt 25.12.2026 på byggeversjon `f41b575183dc`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
 
-2 048 × 1 536 blokker, 112 775 trær, 9 145 hus og 122 skilt. Én blokk er 4 meter.
+2 048 × 1 536 blokker, 113 052 trær, 9 145 hus og 122 skilt. Én blokk er 4 meter.
 
 Ingenting i kontrollen hindrer en publisering.
 
@@ -20,8 +20,9 @@ Høydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge te
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Bekker og elver | 25 km | 61,6 % renner ned til havet eller ut av kartet. 0,0 % må opp én blokk, og 0,0 % mer enn det, det meste 0 blokker ved x=509 z=107 |
-| Bekker som stopper | 6 vannløp | 38,4 % av lengden når ikke havet. 0 av dem ender i et vann uten utløp. Det lengste slutter ved x=141 z=1427 |
+| Bekker og elver | 11 km | 64,7 % renner ned til havet eller ut av kartet. 0,8 % må opp én blokk, og 0,0 % mer enn det, det meste 1 blokker ved x=1036 z=115 |
+| Bekker som stopper | 1 vannløp | 7,4 % av lengden når ikke havet. 1 av dem ender i et vann uten utløp. Det lengste slutter ved x=866 z=13 |
+| Bekker som slutter i kartet | 2 vannløp | 27,1 % av lengden når ikke havet, men slutter der bekken gjør det i kartet. Der går den som regel i rør |
 | Vann over 5 000 m² som ikke er i kartet | 0 vann | alle finnes i kartet |
 
 Vannet følges fra blokk til blokk. En bekk må nå havet eller kanten av kartet uten å gå oppover. Én blokk opp kan være avrunding.
@@ -31,8 +32,8 @@ Vannet følges fra blokk til blokk. En bekk må nå havet eller kanten av kartet
 | Kontroll | Omfang | Resultat |
 |---|---|---|
 | Registrerte bygninger | 9 246 punkter | 100,0 % har et hus innen 10 m, og 92,2 % ligger inne i huset. 3 mangler hus |
-| Hus som står i vann | 7 299 hus | 0 har ferskvann på alle kanter |
-| Størrelsen på store bygninger | 123 grunnflater fra 493 m² | 100,0 % har et hus på flaten. Huset dekker 100 % av den, regnet som median. 83 % har et hus mellom halvparten og det dobbelte av riktig størrelse |
+| Hus som står i vann | 7 301 hus | 0 har ferskvann på alle kanter |
+| Størrelsen på store bygninger | 123 grunnflater fra 493 m² | 100,0 % har et hus på flaten. Huset dekker 100 % av den, regnet som median. 84 % har et hus mellom halvparten og det dobbelte av riktig størrelse |
 | Retningen på store bygninger | 91 avlange | median 5° feil, og 75 % er innenfor 15° |
 
 Bygningspunktene er fra Matrikkelen, og er brukt til å plassere husene. Grunnflatene er fra N50. De er brukt der laserdataene ikke har hele taket, så de viser om husene er bygget riktig, ikke om kartet stemmer.
@@ -54,8 +55,8 @@ Hver kartlagte vei og sti er fulgt med ett punkt for hver blokk. En bro er hel n
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Trær på feil sted | 112 774 trær | 0 i hus, 0 i vann, 6 midt på en bilvei og 0 midt på en sti |
-| Løv på feil sted | 2 046 274 kolonner land | 3 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
+| Trær på feil sted | 113 051 trær | 0 i hus, 0 i vann, 7 midt på en bilvei og 1 midt på en sti |
+| Løv på feil sted | 2 050 194 kolonner land | 3 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
 
 ## Båter og kaier
 
@@ -69,9 +70,9 @@ Båtene i rute er fulgt gjennom hele runden, ett steg for hvert halve sekund, sl
 
 | Avvik | Målt mot | Antall |
 |---|---|---|
-| Bekk som stopper | blokkene, som skal føre den til havet | 6 |
+| Bekk som stopper | blokkene, som skal føre den til havet | 1 |
 | Registrert bygning uten hus | Matrikkelen | 3 |
-| Stor bygning med feil størrelse | grunnflaten i N50 | 21 |
+| Stor bygning med feil størrelse | grunnflaten i N50 | 20 |
 | Brudd på bilvei | Vegnett | 5 |
 | Brudd på sti | N50 | 3 |
 

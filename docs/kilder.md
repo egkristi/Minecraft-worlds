@@ -226,7 +226,6 @@ Objekttyper i N50 Arealdekke som lastes ned, men ikke brukes:
 
 | Objekttype | Alta | Grimstad | Lom |
 |---|---|---|---|
-| `ElvBekk` (bekker som linjer) | 11 205 | 650 | 4636 |
 | `Tregruppe` | 744 | 5 | 215 |
 | `FerskvannTørrfall` | 124 | – | 62 |
 | `Tettbebyggelse` | 25 | 42 | 6 |

@@ -68,10 +68,11 @@ Ikke kopier `landskap` fra Finnmark til et sted lenger sør. Der står det at in
 |---|---|---|---|
 | Område | 8 × 10 km, fra Bygdøy til Maridalsvannet | 8 × 6 km, byen og skjærgården | 6 × 12 km, fra dalbunnen til Galdhøpiggen |
 | Å hente | 2,2 GB | 0,9 GB | 1,4 GB |
-| Tid og minne, én prosess | 5,0 min, 1,1 GB | 1,6 min, 0,5 GB | 1,3 min, 0,7 GB |
-| Trær | 197 801 | 112 775 | 146 274 |
+| Tid og minne, én prosess | 5,3 min, 1,1 GB | 1,6 min, 0,5 GB | 1,4 min, 0,7 GB |
+| Bekker fra kartet | 54 km | 15 km | 49 km |
+| Trær | 197 617 | 113 052 | 146 220 |
 | Hus | 53 350 | 9145 | 651 |
 | Fjellet begynner | 350 moh. | ikke noe fjell | 1200 moh. |
 | Rapport | [oslo.md](kvalitet/oslo.md) | [grimstad.md](kvalitet/grimstad.md) | [lom.md](kvalitet/lom.md) |
 
-De er definisjoner du kan bygge selv, og er ikke lagt ut ferdige. Kontrollen fant ikke noe som må rettes i noen av dem. Det som ikke er riktig ennå, er bergartene, at alle trær er bjørk, og at bekkene i og ved Oslo slutter der byen begynner.
+De er definisjoner du kan bygge selv, og er ikke lagt ut ferdige. Kontrollen fant ikke noe som må rettes i noen av dem. Det som ikke er riktig ennå, er bergartene, og at alle trær er bjørk. Mange bekker i Oslo slutter midt i byen, og det gjør de i kartet også, for der går de i rør.

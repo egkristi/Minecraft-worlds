@@ -13,6 +13,7 @@ filer:
       - {type: Steinbrudd, lag: arealdekke, flate: bare_rock}
       - {type: Rullebane, lag: arealdekke, flate: rullebane}
       - {type: SportIdrettPlass, lag: arealdekke, flate: idrettsplass}
+      - {type: ElvBekk, lag: arealdekke, linje: {waterway: kartlagt}}   # åpne bekker. De som går i rør, er ikke med
   - fil: BygningerOgAnlegg
     regler:
       - {type: KaiBrygge, lag: kaier, linje: {man_made: pier}}

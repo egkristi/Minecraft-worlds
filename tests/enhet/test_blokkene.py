@@ -297,9 +297,15 @@ def test_reserven_faar_bare_det_som_mangler():
     )
 
 
-def test_en_bekk_som_stopper_ved_byen_gaar_i_roer():
-    kvartal = np.argwhere(np.ones((60, 60), bool)) + 100
-    enebolig = np.array([[400, 400], [401, 400], [400, 401], [401, 401]])
-    svar = bygninger.i_by(np.array([[98, 130], [405, 400], [700, 700]]), np.concatenate([kvartal, enebolig]), 4)
-    assert svar.tolist() == [True, False, False]
-    assert not bygninger.i_by(np.array([[1, 1]]), np.zeros((0, 2), int), 4).any()
+def test_en_bekk_som_slutter_i_kartet_er_ikke_en_feil():
+    """I en by går bekkene i rør. Kartet viser hvor. En bekk med et brudd midt i er fortsatt en feil."""
+    hoyde = lambda x, z: 500 - z
+    oppe, nede, brutt = [(100, 100), (100, 300)], [(100, 400), (100, 300)], [(300, 100), (300, 480)]
+    slutter = vannlop.ender_i_kartet([np.array(q) for q in (oppe, nede, brutt)], hoyde)
+    assert sorted(map(tuple, slutter.tolist())) == [(100, 400), (300, 480)], "den øverste går over i den neste"
+    b, v = np.full((512, 512), 60, np.int16), np.full((512, 512), NOWATER, np.int16)
+    v[100:401, 100], v[100:240, 300] = 61, 61  # den andre mangler det siste stykket
+    ruter = {(0, 0): vannlop.flatene(flaten(b, v), HAV)}
+    svar = vannlop.folg(ruter, 1, 1, slutter=slutter)
+    assert svar.i_kartet == [(301, 100, 100, False)] and svar.ender == [(140, 300, 100, False)]
+    assert (svar.stopper, svar.celler) == (140, 441) and len(vannlop.folg(ruter, 1, 1).ender) == 2

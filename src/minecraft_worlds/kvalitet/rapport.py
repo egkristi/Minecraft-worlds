@@ -107,18 +107,31 @@ def _terreng(f: Ferdig) -> list[Rad]:
     return ut
 
 
+def _bunnen(bakke: np.ndarray, x: int, z: int, r: int = 4) -> int:
+    """Det laveste terrenget like ved. Streken i kartet kan slutte et stykke oppe på kanten av det bekken har gravd ut."""
+    return int(bakke[max(0, z - r) : z + r + 1, max(0, x - r) : x + r + 1].min())
+
+
+def _kartlagte_bekker(kart, G: Grid) -> list[np.ndarray]:
+    """(x, z) langs hver bekk i kartet, i blokker. Det som er utenfor kanten, er ikke med, for der er det ingen høyder."""
+    linjer = [
+        np.stack(G.cell(*np.array(l.coords)[:, :2].T), 1) for l, t in kart.line if t.get("waterway") == "kartlagt"
+    ]
+    linjer = [p[((p >= 0) & (p < (G.W, G.H))).all(1)] for p in linjer]
+    return [p for p in linjer if len(p) > 1]
+
+
 def _vann(f: Ferdig) -> list[Rad]:
     from rasterio.features import rasterize
     from rasterio.transform import from_origin
 
     G, ut = f.G, []
-    v = vannlop.folg({(d.rx, d.rz): d.bekker for d in f.deler}, G.W // 512, G.H // 512)
-    i_roer: list = []
-    if f.sted.omr.regler.bygarder and v.ender:
-        by = bygninger.i_by(np.array([e[1:3] for e in v.ender]), np.concatenate([d.hus for d in f.deler])[:, :2], G.s)
-        i_roer = [e for e, m in zip(v.ender, by) if m]
-        v.ender = [e for e, m in zip(v.ender, by) if not m]
-        v.stopper -= sum(e[0] for e in i_roer)
+    slutter = None
+    if f.sted.omr.regler.bekker == "kart":
+        slutter = vannlop.ender_i_kartet(
+            _kartlagte_bekker(f.kart, G), lambda x, z: _bunnen(f.bakke, int(x) // 2, int(z) // 2)
+        )
+    v = vannlop.folg({(d.rx, d.rz): d.bekker for d in f.deler}, G.W // 512, G.H // 512, slutter=slutter)
     if v.celler:
         km = lambda n: f"{tall(n * G.s / 1000)} km"
         i_vann = sum(e[3] for e in v.ender)
@@ -132,8 +145,8 @@ def _vann(f: Ferdig) -> list[Rad]:
         )
         lengst = f". Det lengste slutter ved x={v.ender[0][1]} z={v.ender[0][2]}" if v.ender else ""
         ut.append(Rad("Bekker som stopper", f"{tall(len(v.ender))} vannløp", f"{andel(v.stopper / v.celler)} av lengden når ikke havet. {i_vann} av dem ender i et vann uten utløp{lengst}", avvik=[Avvik("bekk", x, z, f"{tall(n * G.s)} m bekk når ikke havet") for n, x, z, _ in v.ender]))  # fmt: skip
-        if i_roer:
-            ut.append(Rad("Bekker som går i rør", f"{tall(len(i_roer))} vannløp", f"{andel(sum(e[0] for e in i_roer) / v.celler)} av lengden når byen. Der er bekker som bare er beregnet, lagt i rør"))  # fmt: skip
+        if v.i_kartet:
+            ut.append(Rad("Bekker som slutter i kartet", f"{tall(len(v.i_kartet))} vannløp", f"{andel(sum(e[0] for e in v.i_kartet) / v.celler)} av lengden når ikke havet, men slutter der bekken gjør det i kartet. Der går den som regel i rør"))  # fmt: skip
     flater = [p for k in ("innsjo", "elv", "water") for p in f.kart.poly.get(k, [])]
     kart = np.zeros(f.vann.shape, np.uint8)
     if flater:

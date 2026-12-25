@@ -179,11 +179,17 @@ def elver(L, antall_innsjoer):
     bakken = top.copy()
     smale = riv & ~osm.mask(["elv"], g)
     if land.any():
-        seg = bygarder.uten_bekker(L, L.terskler.hent("bekker", lambda: bekker.beregn(h, land, g)))
-        ny, km = bekker.tegn(L, seg, riv, top, grove="bekker" in L.terskler.faste)
+        kartlagt = [l for l, t in osm.line if t.get("waterway") == "kartlagt"] if L.omr.regler.bekker == "kart" else []
+        if kartlagt:
+            seg = bekker.fra_kartet(kartlagt, h, g)
+        else:
+            seg = bygarder.uten_bekker(L, L.terskler.hent("bekker", lambda: bekker.beregn(h, land, g)))
+        ny, km = bekker.tegn(L, seg, riv, top, grove=bool(kartlagt) or "bekker" in L.terskler.faste)
         riv |= ny
         smale |= ny
-        log(f"  {antall_innsjoer} innsjøer og tjern, {km:.0f} km bekker beregnet fra terrenget")
+        log(
+            f"  {antall_innsjoer} innsjøer og tjern, {km:.0f} km bekker {'fra kartet' if kartlagt else 'beregnet fra terrenget'}"
+        )
     up = ndi.maximum_filter(np.where(riv | lake, top, NOWATER), 3)
     fall = np.where(riv, np.clip(up - top - 1, 0, 40), 0).astype(np.uint8)
     water[riv] = top[riv]

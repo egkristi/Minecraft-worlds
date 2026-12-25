@@ -33,6 +33,7 @@ class Regler:
     treslag: str = "bjork"
     fjell_fra_moh: float | None = None
     sno_fra_moh: float | None = None  # uten den er det der fjellet begynner
+    bekker: str = "kart"  # eller beregnet, av hvor terrenget samler vann
     bygarder: bool = True  # bygninger i tett by får form og høyde fra laserdataene
 
 

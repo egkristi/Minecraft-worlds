@@ -1,8 +1,8 @@
 # Kvalitetsrapport for Bøverdalen
 
-Målt 25.12.2026 på byggeversjon `0670cb5a5afe`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
+Målt 25.12.2026 på byggeversjon `f41b575183dc`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
 
-1 536 × 3 072 blokker, 146 274 trær, 651 hus og 63 skilt. Én blokk er 4 meter.
+1 536 × 3 072 blokker, 146 220 trær, 651 hus og 63 skilt. Én blokk er 4 meter.
 
 Ingenting i kontrollen hindrer en publisering.
 
@@ -19,8 +19,9 @@ Høydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge te
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Bekker og elver | 73 km | 99,8 % renner ned til havet eller ut av kartet. 0,1 % må opp én blokk, og 0,1 % mer enn det, det meste 3 blokker ved x=955 z=2966 |
+| Bekker og elver | 42 km | 96,9 % renner ned til havet eller ut av kartet. 0,1 % må opp én blokk, og 0,0 % mer enn det, det meste 1 blokker ved x=141 z=344 |
 | Bekker som stopper | 0 vannløp | 0,0 % av lengden når ikke havet. 0 av dem ender i et vann uten utløp |
+| Bekker som slutter i kartet | 3 vannløp | 3,0 % av lengden når ikke havet, men slutter der bekken gjør det i kartet. Der går den som regel i rør |
 | Vann over 5 000 m² som ikke er i kartet | 1 vann | 0,01 km² til sammen. Det største er 0,5 hektar, ved x=219 z=2856 |
 
 Vannet følges fra blokk til blokk. En bekk må nå havet eller kanten av kartet uten å gå oppover. Én blokk opp kan være avrunding.
@@ -30,7 +31,7 @@ Vannet følges fra blokk til blokk. En bekk må nå havet eller kanten av kartet
 | Kontroll | Omfang | Resultat |
 |---|---|---|
 | Registrerte bygninger | 463 punkter | 100,0 % har et hus innen 10 m, og 93,5 % ligger inne i huset. 0 mangler hus |
-| Hus som står i vann | 495 hus | 0 har ferskvann på alle kanter |
+| Hus som står i vann | 494 hus | 0 har ferskvann på alle kanter |
 
 Bygningspunktene er fra Matrikkelen, og er brukt til å plassere husene. Grunnflatene er fra N50. De er brukt der laserdataene ikke har hele taket, så de viser om husene er bygget riktig, ikke om kartet stemmer.
 
@@ -50,8 +51,8 @@ Hver kartlagte vei og sti er fulgt med ett punkt for hver blokk. En bro er hel n
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Trær på feil sted | 146 274 trær | 0 i hus, 0 i vann, 0 midt på en bilvei og 0 midt på en sti |
-| Løv på feil sted | 4 646 319 kolonner land | 0 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
+| Trær på feil sted | 146 220 trær | 0 i hus, 0 i vann, 0 midt på en bilvei og 0 midt på en sti |
+| Løv på feil sted | 4 654 255 kolonner land | 0 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
 
 ## Avvik i kartet
 

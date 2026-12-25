@@ -53,7 +53,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-15](#ap-15-skog-myr-og-elver), som gir flere treslag og riktige bekker. Det som gjenstår i [v2.2](#v22-kode-og-definisjoner-hver-for-seg), venter på eieren eller en som vil prøve.
+**Foreslått start:** [AP-15](#ap-15-skog-myr-og-elver), som gir flere treslag, og riktige bekker også i de fire verdenene. Det som gjenstår i [v2.2](#v22-kode-og-definisjoner-hver-for-seg), venter på eieren eller en som vil prøve.
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient) og [AP-07](#ap-07-utgivelser-med-sjekksum).
 
@@ -401,11 +401,11 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 
 **Størrelse:** Middels. **Status:** Klar. **Trenger:** Tilgang til `kartkatalog.nibio.no` og `nedlasting.nve.no` der cachen fylles, eller filene lagt inn av eieren.
 
-**Grunnlag:** N50 har kartlagte bekker som linjer (`ElvBekk`), 11 205 bare i Alta. De lastes ned i dag, men brukes ikke. SR16 fra NIBIO skiller gran, furu og lauv i ruter på 16 m.
+**Grunnlag:** N50 har kartlagte bekker som linjer (`ElvBekk`), 11 205 bare i Alta. SR16 fra NIBIO skiller gran, furu og lauv i ruter på 16 m.
 
 **Leveranse**
 
-- Bekker fra N50. Beregnede bekker bare der kartet mangler dem. I dag slutter de beregnede der en by begynner, også når bekken er åpen: 53 vannløp i Oslo.
+- Bekker fra N50 også i de fire verdenene. Nye steder har dem. De fire har beregnede bekker, og noen av dem finnes ikke i virkeligheten. Verdenene ser annerledes ut etterpå, så eieren bestemmer når.
 - Treslag fra SR16, så skogen ikke er bjørk overalt. I dag har hele verdenen ett treslag, bjørk eller gran.
 - AR50 fra NIBIO for skog, myr og jordbruk. AR5 er mer detaljert, men er ikke åpne data.
 - ELVIS og breatlaset fra NVE, brukt der N50 mangler noe.

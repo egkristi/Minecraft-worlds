@@ -6,7 +6,7 @@ for å nå havet. Er den større enn flatens egen høyde, renner bekken oppover 
 """
 
 import heapq
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -15,6 +15,7 @@ from ..minecraft.flate import Flate
 from ..motor.landskap import NOWATER
 
 LAND, HAV = -1, -2  # i kantene av en region
+SLUTT = 20  # blokker. Så nær enden av en bekk i kartet er det den samme enden
 TJERN = 40  # et vann alene med færre celler enn dette er et tjern når det er bredere enn én blokk et sted
 
 
@@ -28,6 +29,7 @@ class Vannflater:
     tett: np.ndarray  # flaten er minst to blokker bred et sted
     hav: np.ndarray  # flaten ligger inntil havet
     sted: np.ndarray  # (x, z) for den første cella i hver flate
+    bekk: np.ndarray  # (x, z, flate) for hver celle som ikke er i et vann
     kanter: np.ndarray  # par av flater i ulik høyde som ligger inntil hverandre
     sider: dict[str, np.ndarray]  # nr, LAND eller HAV langs kantene: vest, ost, nord og sor
 
@@ -76,6 +78,7 @@ def flatene(f: Flate, hav: int, x0: int = 0, z0: int = 0) -> Vannflater:
         tett=tett,
         hav=ved,
         sted=np.stack([x[forste] + x0, z[forste] + z0], 1) if m else np.zeros((0, 2), np.int64),
+        bekk=np.stack([x + x0, z + z0, flate], 1)[~midt[flate]] if m else np.zeros((0, 3), np.int64),
         kanter=np.unique(kanter, axis=0).reshape(-1, 2),
         sider=dict(vest=nr[:, 0].copy(), ost=nr[:, -1].copy(), nord=nr[0].copy(), sor=nr[-1].copy()),
     )
@@ -92,12 +95,18 @@ class Vannlop:
     verst: tuple[int, int, int]  # blokker opp, x og z
     stopper: int  # celler i bekker som aldri når havet
     ender: list[tuple[int, int, int, bool]]  # (celler, x, z, ender i et vann) for hver av dem, den lengste først
+    i_kartet: list[tuple[int, int, int, bool]] = field(
+        default_factory=list
+    )  # de som slutter der bekken gjør det i kartet
 
 
-def folg(ruter: dict[tuple[int, int], Vannflater], nx: int, nz: int, minst: int = 3) -> Vannlop:
+def folg(
+    ruter: dict[tuple[int, int], Vannflater], nx: int, nz: int, minst: int = 3, slutter: np.ndarray | None = None
+) -> Vannlop:
     """Setter regionene sammen og følger vannet. Kanten av verdenen regnes som utløp. ruter er {(rx, rz): flatene}.
 
-    Vannløp med færre bekkeceller enn minst telles ikke."""
+    Vannløp med færre bekkeceller enn minst telles ikke. slutter er (x, z) der bekkene slutter i kartet, i blokker. Et vannløp som
+    når fram dit, stopper ikke."""
     start, n = {}, 0
     for k, r in ruter.items():
         start[k] = n
@@ -143,16 +152,28 @@ def folg(ruter: dict[tuple[int, int], Vannflater], nx: int, nz: int, minst: int 
     naar = opp >= 0
     tell = lambda m: int(celler[m & bekk].sum())
     i = int(np.where(naar & bekk, opp, -1).argmax())
-    ender = _uten_utlop(naar, par, celler, vann, tett, niva, sted, minst)
+    ved = _flatene_ved(slutter, np.concatenate([r.bekk + (0, 0, start[k]) for k, r in ruter.items()]))
+    ender, i_kartet = _uten_utlop(naar, par, celler, vann, tett, niva, sted, minst, ved)
     return Vannlop(
-        celler=tell(naar) + sum(e[0] for e in ender),
+        celler=tell(naar) + sum(e[0] for e in ender + i_kartet),
         nedover=tell(opp == 0),
         en_opp=tell(opp == 1),
         mer_opp=tell(opp > 1),
         verst=(max(int(opp[i]), 0), int(sted[i, 0]), int(sted[i, 1])),
         stopper=sum(e[0] for e in ender),
         ender=ender,
+        i_kartet=i_kartet,
     )
+
+
+def _flatene_ved(slutter: np.ndarray | None, bekk: np.ndarray) -> np.ndarray:
+    """Flatene med vann nær et av stedene. bekk er (x, z, flate)."""
+    from scipy.spatial import cKDTree
+
+    if slutter is None or not len(slutter) or not len(bekk):
+        return np.zeros(0, int)
+    treff = cKDTree(bekk[:, :2]).query_ball_point(slutter, SLUTT)
+    return np.unique(bekk[[i for q in treff for i in q], 2]).astype(int)
 
 
 def _naboer(n: int, kanter: np.ndarray) -> tuple[list[int], list[int]]:
@@ -184,10 +205,10 @@ def _hoyest_paa_veien(niva: np.ndarray, ut: np.ndarray, kanter: np.ndarray) -> n
     return np.array(svar)
 
 
-def _uten_utlop(naar, kanter, celler, vann, tett, niva, sted, minst: int) -> list[tuple[int, int, int, bool]]:
+def _uten_utlop(naar, kanter, celler, vann, tett, niva, sted, minst: int, ved: np.ndarray) -> tuple[list, list]:
     """Vannløpene som ikke når havet: (bekkeceller, x, z, om det ender i et vann). x og z er der det laveste vannet ligger.
 
-    Et tjern uten bekk inn eller ut er ikke et vannløp."""
+    Et tjern uten bekk inn eller ut er ikke et vannløp. Den andre lista er de som har en av flatene i ved."""
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
 
@@ -202,5 +223,21 @@ def _uten_utlop(naar, kanter, celler, vann, tett, niva, sted, minst: int) -> lis
     i_lopet = np.bincount(lop[i], tett[i], n) > 0
     tjern = (niva[i[forste]] == niva[i[siste]]) & i_lopet[lop[i[forste]]] & (lengde[lop[i[forste]]] < TJERN)
     forste = forste[~tjern]
-    ut = [(int(lengde[lop[q]]), int(sted[q, 0]), int(sted[q, 1]), bool(vann[q])) for q in i[forste]]
-    return sorted((q for q in ut if q[0] >= minst), reverse=True)
+    i_kartet = np.zeros(n, bool)
+    i_kartet[lop[ved]] = True
+    delt: tuple[list, list] = [], []
+    for q in i[forste]:
+        if lengde[lop[q]] >= minst:
+            delt[int(i_kartet[lop[q]])].append((int(lengde[lop[q]]), int(sted[q, 0]), int(sted[q, 1]), bool(vann[q])))
+    return sorted(delt[0], reverse=True), sorted(delt[1], reverse=True)
+
+
+def ender_i_kartet(linjer, hoyde) -> np.ndarray:
+    """(x, z) der en bekk i kartet slutter uten at en annen tar over. linjer er (x, z) langs hver bekk, og hoyde(x, z) er terrenget."""
+    begynner, slutter = set(), []
+    for p in linjer:
+        a, b = tuple(p[0]), tuple(p[-1])
+        ha, hb = hoyde(*a), hoyde(*b)
+        begynner |= {a} if ha > hb else {b} if hb > ha else set()
+        slutter += [b] if ha > hb else [a] if hb > ha else [a, b]
+    return np.array([q for q in slutter if q not in begynner]).reshape(-1, 2)

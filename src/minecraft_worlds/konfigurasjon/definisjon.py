@@ -48,6 +48,7 @@ def regler(o: Oppsett) -> Regler:
         "treslag": traer.get("slag"),
         "fjell_fra_moh": q.get("fjell_fra_moh"),
         "sno_fra_moh": q.get("sno_fra_moh"),
+        "bekker": q.get("bekker"),
         "bygarder": q.get("bygarder"),
     }
     return Regler(**{k: v for k, v in bestemt.items() if v is not None})

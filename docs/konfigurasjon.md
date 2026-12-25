@@ -139,13 +139,20 @@ landskap:
   sno_fra_moh: 200
   utenfor: hav
   bygarder: false
+  bekker: beregnet
 ```
 
 ### Byer
 
-Der bygningene står tett, får de form og høyde fra laserdataene: flate tak i riktig høyde, vinduer i veggene, bakgårder, og farge på taket fra satellittbildet. Det som er høyt og ikke grønt i bildet, er en bygning når det står en registrert bygning der, og ellers ingenting. Trærne i parkene er grønne, og blir stående. Bekker som bare er beregnet, går i rør under byen. Elver og vann i kartet beholdes.
+Der bygningene står tett, får de form og høyde fra laserdataene: flate tak i riktig høyde, vinduer i veggene, bakgårder, og farge på taket fra satellittbildet. Det som er høyt og ikke grønt i bildet, er en bygning når det står en registrert bygning der, og ellers ingenting. Trærne i parkene er grønne, og blir stående.
 
 Hus som står hver for seg, får vanlig størrelse for typen, som ellers. `landskap.bygarder: false` slår det av for hele stedet.
+
+### Bekker
+
+Bekkene kommer fra kartet. Hver av dem følger bunnen av dalen, renner nedover, og slutter der den gjør det i kartet. I en by er det som regel der den går i rør.
+
+Har ikke kartet bekker, beregnes de av hvor terrenget samler vann. Slik er det også med `landskap.bekker: beregnet`, som de fire verdenene i Finnmark har. Beregnede bekker når alltid havet, men noen av dem finnes ikke i virkeligheten.
 
 ### Havnivået, og det som er utenfor kartet
 
