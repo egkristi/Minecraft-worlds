@@ -5,8 +5,8 @@
 
 Uten --en blir det deler på under 6,9 MB.
 
-Minecraft pakker hver chunk for seg. Her lagres chunkene upakket i regionfilen, slik at zip kan utnytte at
-naboer ligner på hverandre. Spillet leser formatet direkte og pakker chunkene igjen når de lagres.
+Minecraft pakker hver chunk for seg med zlib. Her lagres de som LZ4 i stedet, slik at zip kan utnytte at naboer ligner på hverandre.
+Spillet leser formatet direkte. Alle zip-filene leses tilbake og kontrolleres.
 
     minecraft-worlds pakk ut/Verden_1-4 pakket/          -> pakket/Verden_1-4_del1av8.zip ...
     minecraft-worlds pakk ut/Verden_1-4 pakket/ --7z      -> pakket/Verden_1-4_del01.7z ... (mye mindre, trenger 7-Zip eller Windows 11)
@@ -123,61 +123,77 @@ def unpacked(path, ny=3):
     return bytes(loc) + b"".join(body)
 
 
-def deflated(job):
-    root, f = job
-    raw = unpacked(f) if f.endswith(".mca") else Path(f).read_bytes()
+def innhold(p: Path) -> bytes:
+    """Filen slik den skal ligge i arkivet. Chunkene lagres som LZ4 (Minecraft 1.20.5 og nyere). Det gir halv nedlasting, uten mer
+    plass på disken: upakkede chunker blir litt mindre å laste ned, men tar nesten tre ganger så mye plass når de er pakket ut."""
+    return unpacked(p, 4) if p.suffix == ".mca" and p.parent.name == "region" else p.read_bytes()
+
+
+def _pakket(p: Path) -> int:
     c = zlib.compressobj(9, zlib.DEFLATED, -15, 9)
-    return str(Path(f).relative_to(Path(root).parent)).replace("\\", "/"), f, len(c.compress(raw) + c.flush())
+    return len(c.compress(innhold(p)) + c.flush())
 
 
-def write_part(job):
-    out, items = job
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for name, f, _ in items:
-            z.writestr(
-                zipfile.ZipInfo(name, (2026, 12, 22, 12, 0, 0)),
-                unpacked(f) if f.endswith(".mca") else Path(f).read_bytes(),
-                zipfile.ZIP_DEFLATED,
-                9,
-            )
-    return out, Path(out).stat().st_size
-
-
-def til_lz4(p, q):
-    q.write_bytes(unpacked(p, 4) if p.suffix == ".mca" and p.parent.name == "region" else p.read_bytes())
-
-
-def en_zip(world, ut):
-    """Hele verdenen som én vanlig zip. Chunkene lagres som LZ4 (Minecraft 1.20.5 og nyere), som gir halv nedlasting uten mer plass på disken."""
-    files = sorted((p for p in world.rglob("*") if p.is_file()), key=lambda p: (p.suffix == ".mca", str(p)))
+def _zip(jobb: tuple[Path, Path, list[Path]]) -> Path:
+    """Skriver filene fra verdenen til en vanlig zip. Alle har samme dato, så samme verden gir samme zip."""
+    ut, world, filer = jobb
     with zipfile.ZipFile(ut, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for p in files:
-            z.writestr(
-                zipfile.ZipInfo(str(p.relative_to(world.parent)).replace("\\", "/"), (2026, 12, 23, 12, 0, 0)),
-                unpacked(p, 4) if p.suffix == ".mca" and p.parent.name == "region" else p.read_bytes(),
-                zipfile.ZIP_DEFLATED,
-                9,
-            )
+        for p in filer:
+            navn = zipfile.ZipInfo(p.relative_to(world.parent).as_posix(), (2026, 12, 23, 12, 0, 0))
+            z.writestr(navn, innhold(p), zipfile.ZIP_DEFLATED, 9)
     return ut
 
 
-def kontroller(world, arkiv):
-    """Leser zipen tilbake og sammenligner hver chunk med originalen."""
-    with zipfile.ZipFile(arkiv) as z:
-        navn = {p.relative_to(world.parent).as_posix(): p for p in world.rglob("*") if p.is_file()}
-        assert set(z.namelist()) == set(navn), "Filene stemmer ikke"
-        for n, p in navn.items():
-            if "/region/" in n:
-                a, b = chunker(z.read(n)), chunker(p)
-                assert a.keys() == b.keys() and all(a[i] == slank(b[i]) for i in b), n
-            else:
-                assert z.read(n) == p.read_bytes(), n
+def filene(world: Path) -> list[Path]:
+    """Alle filene i verdenen. Det som ikke er regioner, som level.dat og ikonet, kommer først."""
+    return sorted((p for p in world.rglob("*") if p.is_file()), key=lambda p: (p.suffix == ".mca", str(p)))
+
+
+def en_zip(world: Path, ut: Path) -> Path:
+    """Hele verdenen som én vanlig zip."""
+    return _zip((ut, world, filene(world)))
+
+
+def deler(world: Path, dst: Path, limit: float) -> list[Path]:
+    """Verdenen som vanlige zip-filer på høyst limit byte. Er det plass i én, blir det én."""
+    filer = filene(world)
+    with ProcessPoolExecutor() as ex:
+        biter: list[list[Path]] = [[]]
+        brukt = 0
+        for p, n in zip(filer, ex.map(_pakket, filer, chunksize=4), strict=True):
+            if brukt + n + 200 > limit * 0.985:
+                biter.append([])
+                brukt = 0
+            biter[-1].append(p)
+            brukt += n + 200
+        siffer = len(str(len(biter)))
+        ende = lambda i: f"_del{i:0{siffer}d}av{len(biter)}" if len(biter) > 1 else ""
+        return list(ex.map(_zip, [(dst / f"{world.name}{ende(i)}.zip", world, b) for i, b in enumerate(biter, 1)]))
+
+
+def kontroller(world: Path, *arkiv: Path) -> None:
+    """Leser zipene tilbake og sammenligner hver chunk med originalen."""
+    navn = {p.relative_to(world.parent).as_posix(): p for p in filene(world)}
+    lest: list[str] = []
+    for a in arkiv:
+        with zipfile.ZipFile(a) as z:
+            for n in z.namelist():
+                lest.append(n)
+                if n in navn and "/region/" in n:
+                    a_, b_ = chunker(z.read(n)), chunker(navn[n])
+                    assert a_.keys() == b_.keys() and all(a_[i] == slank(b_[i]) for i in b_), n
+                elif n in navn:
+                    assert z.read(n) == navn[n].read_bytes(), n
+    assert sorted(lest) == sorted(navn), "Filene stemmer ikke"
+
+
+def _skriv(p: Path, q: Path) -> None:
+    q.write_bytes(innhold(p))
 
 
 def seven(world, dst, limit):
     """Hver del er et eget 7z-arkiv med et sammenhengende stykke av verdenen. For store deler deles videre.
 
-    Chunkene lagres som LZ4 (Minecraft 1.20.5 og nyere): nesten like godt å pakke som upakkede, men en tredel av plassen på disken.
     Krever 7z og Python-pakkene lz4 og xxhash."""
     files = sorted(
         (p for p in world.rglob("*") if p.is_file()),
@@ -199,7 +215,7 @@ def seven(world, dst, limit):
                 maal = [Path(t) / p.relative_to(world.parent) for p in g]
                 for q in maal:
                     q.parent.mkdir(parents=True, exist_ok=True)
-                list(ex.map(til_lz4, g, maal))
+                list(ex.map(_skriv, g, maal))
                 a = Path(t) / "x.7z"
                 subprocess.run(
                     ["7z", "a", "-bd", "-bso0", "-mx=5", "-md=128m", "-mmt=2", str(a.resolve()), world.name],
@@ -225,46 +241,20 @@ def main(argv=None):
     p.add_argument("mappe", type=Path, help="der filene skal ligge")
     p.add_argument("mb", type=float, nargs="?", default=6.9, help="største del i MB, når verdenen deles (%(default)s)")
     v = p.add_mutually_exclusive_group()
-    v.add_argument("--en", action="store_true", help="én vanlig zip, som leses tilbake og kontrolleres")
+    v.add_argument("--en", action="store_true", help="én vanlig zip, uansett størrelse")
     v.add_argument("--7z", dest="syv", action="store_true", help="deler i 7z, som er mye mindre")
     a = p.parse_args(argv)
     world, dst, limit = a.verden, a.mappe, a.mb * 1e6
     if not (world / "level.dat").is_file():
         p.error(f"{world} er ikke en verden, for den mangler level.dat")
     dst.mkdir(parents=True, exist_ok=True)
-    if a.en:
-        f = en_zip(world, dst / f"{world.name}.zip")
-        kontroller(world, f)
-        print(f"{f}  {f.stat().st_size / 1e6:.0f} MB, lest tilbake uten avvik")
-        return
     if a.syv:
         return seven(world, dst, limit)
-    files = sorted(str(p) for p in world.rglob("*") if p.is_file())
-    with ProcessPoolExecutor() as ex:
-        sizes = list(ex.map(deflated, [(str(world), f) for f in files], chunksize=4))
-        parts, cur = [[]], 0
-        for it in sorted(sizes, key=lambda q: q[1].endswith(".mca")):  # level.dat og ikon i første del
-            if cur + it[2] + 200 > limit * 0.985:
-                parts.append([])
-                cur = 0
-            parts[-1].append(it)
-            cur += it[2] + 200
-        jobs = [
-            (
-                str(
-                    dst
-                    / (
-                        f"{world.name}_del{i:0{len(str(len(parts)))}d}av{len(parts)}.zip"
-                        if len(parts) > 1
-                        else f"{world.name}.zip"
-                    )
-                ),
-                p,
-            )
-            for i, p in enumerate(parts, 1)
-        ]
-        for out, n in ex.map(write_part, jobs):
-            print(f"{out}  {n / 1e6:.2f} MB")
+    ut = [en_zip(world, dst / f"{world.name}.zip")] if a.en else deler(world, dst, limit)
+    kontroller(world, *ut)
+    for f in ut:
+        print(f"{f}  {f.stat().st_size / 1e6:.2f} MB")
+    print("Lest tilbake uten avvik")
 
 
 if __name__ == "__main__":

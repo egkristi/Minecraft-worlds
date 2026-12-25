@@ -5,6 +5,7 @@ import gzip
 import shutil
 import struct
 import subprocess
+import zipfile
 import zlib
 
 import pytest
@@ -74,3 +75,24 @@ def test_7z_leses_tilbake(tmp_path):
         pakking.chunker(inn / "Prove/region/r.0.0.mca") == pakking.chunker(w / "region/r.0.0.mca")
         and (inn / "Prove/level.dat").read_bytes() == b"abc"
     )
+
+
+def test_deler_tar_ikke_mer_plass_enn_en_zip(tmp_path):
+    """Delene ble lagret med upakkede chunker. Verdenen tok da nesten tre ganger så mye plass på disken som den skulle."""
+    w = _verden(tmp_path)
+    r = (w / "region/r.0.0.mca").read_bytes()
+    for i in range(1, 4):
+        (w / f"region/r.{i}.0.mca").write_bytes(r)
+    hele = pakking.deler(w, tmp_path, 1e6)
+    en = max(pakking._pakket(p) for p in w.rglob("*.mca"))
+    delt = pakking.deler(w, tmp_path, 3 * (en + 200))
+    assert [f.name for f in hele] == ["Prove.zip"] and [f.name for f in delt] == [
+        "Prove_del1av2.zip",
+        "Prove_del2av2.zip",
+    ]
+    for ut in (hele, delt):
+        pakking.kontroller(w, *ut)
+        n = {q.filename: q.file_size for f in ut for q in zipfile.ZipFile(f).infolist()}
+        assert max(n.values()) <= len(r), "større på disken enn verdenen den er laget av"
+    with pytest.raises(AssertionError, match="Filene stemmer ikke"):
+        pakking.kontroller(w, delt[0])

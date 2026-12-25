@@ -153,6 +153,7 @@ Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske va
 - Testen som skulle være uten nett, lastet ned kart over Alta fra Kartverket hver gang den ble kjørt på GitHub. Nå er nettet sperret i testene. (AP-36)
 - Øyer med veier fra Kartverket ble kreditert OpenStreetMap i `KILDER.txt`. Ingen publisert verden er berørt.
 - Krediteringen av Sentinel-2 cloudless sier 2016 og 2017, slik EOX ber om.
+- En verden som deles i flere zip-filer, tar ikke lenger nesten tre ganger så mye plass på disken som den skal. Den første utgaven av Rognsund i to deler var pakket slik. Alle zip-filer leses nå tilbake og kontrolleres.
 
 ## [2.1.0] – 23. desember 2026
 
