@@ -14,10 +14,10 @@ naboer ligner på hverandre. Spillet leser formatet direkte og pakker chunkene i
 Alle delene pakkes ut i samme mappe (saves). Hver del er et gyldig arkiv for seg.
 """
 
+import argparse
 import gzip
 import struct
 import subprocess
-import sys
 import tempfile
 import zipfile
 import zlib
@@ -220,23 +220,25 @@ def seven(world, dst, limit):
 
 
 def main(argv=None):
-    argv = list(sys.argv[1:] if argv is None else argv)
-    if "--en" in argv:
-        argv.remove("--en")
-        w, dst = Path(argv[0]), Path(argv[1])
-        dst.mkdir(parents=True, exist_ok=True)
-        f = en_zip(w, dst / f"{w.name}.zip")
-        kontroller(w, f)
+    p = argparse.ArgumentParser(prog="minecraft-worlds pakk", description="Pakker en ferdig verden.")
+    p.add_argument("verden", type=Path, help="mappen med verdenen, for eksempel ut/Stjernoya_1-4")
+    p.add_argument("mappe", type=Path, help="der filene skal ligge")
+    p.add_argument("mb", type=float, nargs="?", default=6.9, help="største del i MB, når verdenen deles (%(default)s)")
+    v = p.add_mutually_exclusive_group()
+    v.add_argument("--en", action="store_true", help="én vanlig zip, som leses tilbake og kontrolleres")
+    v.add_argument("--7z", dest="syv", action="store_true", help="deler i 7z, som er mye mindre")
+    a = p.parse_args(argv)
+    world, dst, limit = a.verden, a.mappe, a.mb * 1e6
+    if not (world / "level.dat").is_file():
+        p.error(f"{world} er ikke en verden, for den mangler level.dat")
+    dst.mkdir(parents=True, exist_ok=True)
+    if a.en:
+        f = en_zip(world, dst / f"{world.name}.zip")
+        kontroller(world, f)
         print(f"{f}  {f.stat().st_size / 1e6:.0f} MB, lest tilbake uten avvik")
         return
-    if "--7z" in argv:
-        argv.remove("--7z")
-        dst = Path(argv[1])
-        dst.mkdir(parents=True, exist_ok=True)
-        return seven(Path(argv[0]), dst, 6.9e6)
-    world, dst = Path(argv[0]), Path(argv[1])
-    limit = float(argv[2] if len(argv) > 2 else 6.9) * 1e6
-    dst.mkdir(parents=True, exist_ok=True)
+    if a.syv:
+        return seven(world, dst, limit)
     files = sorted(str(p) for p in world.rglob("*") if p.is_file())
     with ProcessPoolExecutor() as ex:
         sizes = list(ex.map(deflated, [(str(world), f) for f in files], chunksize=4))

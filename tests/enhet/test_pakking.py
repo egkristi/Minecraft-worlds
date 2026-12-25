@@ -48,6 +48,17 @@ def test_en_zip_leses_tilbake(tmp_path):
     pakking.kontroller(w, z)
 
 
+def test_kommandoen_forklarer_seg(tmp_path, capsys):
+    with pytest.raises(SystemExit) as e:
+        pakking.main(["--help"])
+    assert e.value.code == 0 and "level.dat" not in capsys.readouterr().err
+    with pytest.raises(SystemExit) as e:
+        pakking.main([str(tmp_path), str(tmp_path / "ut"), "--en"])
+    assert e.value.code == 2 and "mangler level.dat" in capsys.readouterr().err and not (tmp_path / "ut").exists()
+    pakking.main([str(_verden(tmp_path)), str(tmp_path / "ut"), "--en"])
+    assert (tmp_path / "ut/Prove.zip").is_file() and "uten avvik" in capsys.readouterr().out
+
+
 @pytest.mark.skipif(not shutil.which("7z"), reason="7z er ikke installert")
 def test_7z_leses_tilbake(tmp_path):
     d = tmp_path

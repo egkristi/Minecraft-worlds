@@ -104,6 +104,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske vann i byen er borte, og tjernet som finnes, står.
 
+- `minecraft-worlds pakk --help` viser hva kommandoen kan. Før stoppet den med en feil.
 - Stjernøya manglet kartdata for Loppa og Hasvik, for bare Alta sto i oppsettet. Nå har vestsiden 18 hus til, veiene og stiene sine, og 30 vann på til sammen 0,99 km² finnes i kartet. Funnet av kvalitetskontrollen, som nå også måler øyene.
 - En kai, molo eller bro ved land som ikke er bygget, sto alene ute i havet. Ved Stjernøya var det en kai 3,6 km fra land.
 - Antall hus i `verden.json` og kvalitetsrapporten er de som er bygget. Før ble også hus på land utenfor verdenen talt med: 701 for Stjernøya, som har 148.
