@@ -5,8 +5,8 @@ https://github.com/egkristi/Minecraft-worlds
 The software in this repository is licensed under the Apache License,
 Version 2.0. See the file LICENSE.
 
-The published Minecraft worlds, the maps (docs/kart/) and the images (bilder/
-and side/*.webp) are licensed under the Creative Commons Attribution 4.0
+The published Minecraft worlds, the maps (the images and data in
+docs/kart/) and the images (docs/bilder/ and docs/side/*.webp) are licensed under the Creative Commons Attribution 4.0
 International License (CC BY 4.0). See the file LICENSES/CC-BY-4.0.txt.
 
 They are made from open data, and these sources must be credited as well:
@@ -25,6 +25,6 @@ The data has been modified: resampled, classified and turned into blocks.
 
 Third-party components keep their own licenses:
 
-  Leaflet (docs/lib/leaflet.*)     BSD 2-Clause, docs/lib/leaflet-LICENSE
-  Proj4js (docs/lib/proj4.js)      MIT, docs/lib/proj4-LICENSE.md
-  Barlow  (side/*.woff2)           SIL Open Font License 1.1, side/LISENS-Barlow.txt
+  Leaflet (docs/kart/lib/leaflet.*)  BSD 2-Clause, docs/kart/lib/leaflet-LICENSE
+  Proj4js (docs/kart/lib/proj4.js)   MIT, docs/kart/lib/proj4-LICENSE.md
+  Barlow  (docs/side/*.woff2)        SIL Open Font License 1.1, docs/side/LISENS-Barlow.txt

@@ -26,7 +26,7 @@ Koden og definisjonene skilles i [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver
 | Felles konfigurasjon | `configuration.yaml` | Som i dag |
 | Kartkilder og tabeller | `src/minecraft_worlds/landprofiler/norge/` | Som i dag |
 | Dokumentasjon | `docs/` | `docs/` |
-| Nettsted | `index.html`, `side/`, `bilder/`, `docs/` | `docs/` |
+| Nettsted | `docs/`. `index.html` i roten sender videre til GitHub Pages publiserer fra `docs/` | `docs/` |
 | Data og resultater | `cache/`, `ut/`, ikke i git | Som i dag |
 
 - Flytt bare det pakken du arbeider med, sier at skal flyttes.

@@ -20,7 +20,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Liten | Venter på noen som vil prøve |
-| [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
+| [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Venter på eier |
 | [AP-06 Prøve i vanlig klient](#ap-06-prøve-i-vanlig-klient) | v2.3 | Liten | Venter på noen som spiller |
 | [AP-07 Utgivelser med sjekksum](#ap-07-utgivelser-med-sjekksum) | v2.3 | Liten | Venter på eier |
 | [AP-08 Passasjer på rutebåtene](#ap-08-passasjer-på-rutebåtene) | v2.4 | Liten | Venter på noen som spiller |
@@ -53,7 +53,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-46](#ap-46-nettstedet-samlet-i-docs), som er det siste i [v2.2](#v22-kode-og-definisjoner-hver-for-seg) som kan gjøres nå. Deretter [AP-15](#ap-15-skog-myr-og-elver), som gir flere treslag og riktige bekker.
+**Foreslått start:** [AP-15](#ap-15-skog-myr-og-elver), som gir flere treslag og riktige bekker. Det som gjenstår i [v2.2](#v22-kode-og-definisjoner-hver-for-seg), venter på eieren eller en som vil prøve.
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient) og [AP-07](#ap-07-utgivelser-med-sjekksum).
 
@@ -205,20 +205,18 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 **Mål:** Forsiden, bildene og kartet ligger under `docs/`, og roten er ryddig.
 
-**Størrelse:** Liten. **Status:** Klar. Eieren må bytte én innstilling på GitHub.
+**Størrelse:** Liten. **Status:** Venter på eier.
 
-**Grunnlag:** GitHub Pages kan publisere fra roten eller fra `/docs`, [og bare de to](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). I dag brukes roten.
+**Grunnlag:** Alt er flyttet, og adressene virker både når GitHub Pages publiserer fra roten, som nå, og når det publiserer fra `/docs`. Til innstillingen er byttet, sender `index.html` i roten videre til `docs/`.
 
 **Leveranse**
 
-- `index.html`, `side/` og `bilder/` flyttes til `docs/`, og kartet til `docs/kart/`.
-- Adressen til forsiden er uendret. Den gamle adressen til kartet, `/docs/`, sender videre, også med `#sted`.
-- Listen over verdener i kartet lages av `verdener/`.
+- Eieren velger `/docs` under *Settings > Pages > Branch* på GitHub.
+- `index.html` i roten slettes, og lenkene til kartet i README peker rett på `/kart/`.
 
 **Ferdig når**
 
-- [ ] Alle lenker i README, på forsiden og i kartet virker etter byttet.
-- [ ] Gamle delte lenker til steder i kartet virker.
+- [ ] Forsiden åpner på den vanlige adressen uten å sende videre.
 
 ## v2.3: Trygt grunnlag
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Egne steder og GPX-spor i nettkartet. Kjører docs/kartlogikk.js i Node."""
+"""Egne steder og GPX-spor i nettkartet. Kjører docs/kart/kartlogikk.js i Node."""
 
 import json
 
@@ -75,7 +75,7 @@ def test_et_spor_havner_paa_de_samme_blokkene_som_i_byggingen(fil):
     lon, lat = til_lokal(G.proj).transform(G.w + x * G.s, G.n - z * G.s, direction="INVERSE")
     svar = np.array(
         js(f"""
-        const proj4 = require({json.dumps(str(DOCS / "lib/proj4.js"))});
+        const proj4 = require({json.dumps(str(DOCS / "kart/lib/proj4.js"))});
         return {json.dumps(np.stack([lon, lat], 1).tolist())}.map(p => proj4("WGS84", {json.dumps(d["proj"])}, p));
     """)
     )

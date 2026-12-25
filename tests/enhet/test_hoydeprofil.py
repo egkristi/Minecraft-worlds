@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Høydeprofilen i nettkartet. Kjører docs/kartlogikk.js i Node."""
+"""Høydeprofilen i nettkartet. Kjører docs/kart/kartlogikk.js i Node."""
 
 import base64
 import json

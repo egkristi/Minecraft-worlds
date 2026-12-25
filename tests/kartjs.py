@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Kjører docs/kartlogikk.js i Node, så det nettkartet regner ut kan prøves fra Python."""
+"""Kjører docs/kart/kartlogikk.js i Node, så det nettkartet regner ut kan prøves fra Python."""
 
 import json
 import os
@@ -19,6 +19,6 @@ def js(kode: str):
     if not NODE:
         assert not os.environ.get("CI"), "Node mangler på GitHub, og da ville disse testene blitt hoppet over"
         pytest.skip("trenger Node")
-    program = f"const K = require({json.dumps(str(DOCS / 'kartlogikk.js'))}); {GPS}"
+    program = f"const K = require({json.dumps(str(DOCS / 'kart/kartlogikk.js'))}); {GPS}"
     program += f"process.stdout.write(JSON.stringify((() => {{ {kode} }})()))"
     return json.loads(subprocess.run([NODE, "-"], input=program, capture_output=True, text=True, check=True).stdout)

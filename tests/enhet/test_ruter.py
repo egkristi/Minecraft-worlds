@@ -152,7 +152,9 @@ def test_kaier_ved_land_som_ikke_er_bygget_er_ikke_med():
     s.med[:, 20:] = False
     her, der, bro = LineString([(500, 500), (540, 500)]), LineString([(1450, 500), (1480, 500)]), LineString([(480, 500), (1520, 500)])  # fmt: skip
     assert [s.ved_landet(q.coords) for q in (her, der, bro)] == [True, False, True]
-    assert s.ved_landet([(700, 480)]) and not s.ved_landet([(1300, 480)]), "et oppdrettsanlegg i sundet hører til det nærmeste"
+    assert s.ved_landet([(700, 480)]) and not s.ved_landet([(1300, 480)]), (
+        "et oppdrettsanlegg i sundet hører til det nærmeste"
+    )
 
 
 @pytest.mark.treg

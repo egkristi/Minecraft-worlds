@@ -66,6 +66,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- Forsiden, bildene og kartet ligger samlet under `docs/`. Adressene er de samme, og lenker folk har delt til steder i kartet, virker fortsatt. Menyen i kartet lages av verdenene som har kart, og viser hvor store de er. (AP-46)
 - `minecraft-worlds kart <verden>` leser regionfilene til den ferdige verdenen, og virker for alle steder. Før gjaldt den bare øyer, og tok høydene fra kartdataene. Kartbildet finner den selv, eller det oppgis med `--bilde`.
 - **Ett program bygger alle verdenene.** En øy, en kommune og flere øyer i en ramme bygges av `bygger.py`. Før var det to programmer, og bare det ene kunne bygge i ruter eller sette ut dyr og båter. Pollen, den oppdiktede øya og de to byggerutene av Rognsund er uendret, kontrollert mot fasitene. (AP-43)
 - Hvor mye fjelltopper dempes, står i `verden.yaml` med `landskap.demp_topper`. Før var det fast i koden og gjaldt bare Rognsund. (AP-43)

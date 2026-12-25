@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>{// Kartet lå her før. Gamle lenker til det, som docs/#rognsund/fra-1234, skal fortsatt virke
+const h=location.hash.slice(1);if(h?!["forside","last-ned","dyrelivet","bygget"].includes(h):/\/docs\/(index\.html)?$/.test(location.pathname))location.replace("kart/"+location.hash)}</script>
 <title>Rognsund i Minecraft</title>
 <meta name="description" content="Stjernøya, Seiland, Sørøya og Loppa i Finnmark som Minecraft-verden, bygget av ekte kartdata. Gratis å laste ned.">
-<meta property="og:title" content="Rognsund i Minecraft"><meta property="og:description" content="Ekte fjorder og fjell i Finnmark, bygget blokk for blokk av kartdata."><meta property="og:image" content="https://egkristi.github.io/Minecraft-worlds/bilder/Rognsund_panorama.jpg"><meta property="og:type" content="website">
+<meta property="og:title" content="Rognsund i Minecraft"><meta property="og:description" content="Ekte fjorder og fjell i Finnmark, bygget blokk for blokk av kartdata."><meta property="og:image" content="https://raw.githubusercontent.com/egkristi/Minecraft-worlds/main/docs/bilder/Rognsund_panorama.jpg"><meta property="og:type" content="website">
 <style>
 @font-face{font-family:Barlow;src:url(side/barlow-latin-400-normal.woff2);font-weight:400;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F}
 @font-face{font-family:Barlow;src:url(side/barlow-latin-ext-400-normal.woff2);font-weight:400;font-display:swap;unicode-range:U+100-2AF}
@@ -32,14 +34,14 @@ footer{background:var(--blekk);color:#dbe7ef;padding:44px var(--kant);font-size:
 @media(max-width:900px){.snitt text{font-size:52px}.valg{grid-template-columns:1fr 1fr}.valg a,.valg a:first-child{padding:20px 18px;border:0;border-top:1px solid #3a5468}.last,.oyer{grid-template-columns:1fr}.oyer img{height:auto;max-height:300px}.dyr figure{grid-column:span 6}.dyr figure.stor{grid-column:span 12}.lag{grid-template-columns:1fr}.lag dt{padding-bottom:0}.lag dd{padding-top:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<header class="topp"><img src="bilder/Rognsund_panorama.jpg" width="1920" height="900" alt="Rognsundet i Minecraft, sett fra Altafjorden mot Sørøya"><div><h1>Rognsund i Minecraft</h1><p>Fjordene og fjellene i Vest-Finnmark, bygget blokk for blokk av ekte kartdata. Gratis, og uten mods.</p></div></header>
+<header class="topp" id="forside"><img src="bilder/Rognsund_panorama.jpg" width="1920" height="900" alt="Rognsundet i Minecraft, sett fra Altafjorden mot Sørøya"><div><h1>Rognsund i Minecraft</h1><p>Fjordene og fjellene i Vest-Finnmark, bygget blokk for blokk av ekte kartdata. Gratis, og uten mods.</p></div></header>
 <nav class="valg" aria-label="Hovedvalg">
-<a href="docs/"><span aria-hidden="true">🗺️</span><b>Utforsk kartet</b><small>Søk opp et sted og få kommandoen som tar deg dit</small></a>
+<a href="kart/"><span aria-hidden="true">🗺️</span><b>Utforsk kartet</b><small>Søk opp et sted og få kommandoen som tar deg dit</small></a>
 <a href="#last-ned"><span aria-hidden="true">📥</span><b>Last ned verdenene</b><small>Alt i én verden, eller én øy om gangen</small></a>
 <a href="#dyrelivet"><span aria-hidden="true">🐋</span><b>Oppdag dyrelivet</b><small>Hval, ørn og rein, og båter i rute</small></a>
 <a href="#bygget"><span aria-hidden="true">🏔️</span><b>Slik er verdenen bygget</b><small>Fra laserdata til blokker</small></a></nav>
 <main>
-<section class="last" id="last-ned"><figure><a href="docs/#rognsund"><img src="bilder/Rognsund_kart_liten.jpg" alt="Kart over hele Rognsund-verdenen, fra Loppa i vest til Hammerfest i øst" loading="lazy"></a><figcaption>Hele verdenen, fra Loppa til Hammerfest. Trykk for å åpne kartet.</figcaption></figure>
+<section class="last" id="last-ned"><figure><a href="kart/#rognsund"><img src="bilder/Rognsund_kart_liten.jpg" alt="Kart over hele Rognsund-verdenen, fra Loppa i vest til Hammerfest i øst" loading="lazy"></a><figcaption>Hele verdenen, fra Loppa til Hammerfest. Trykk for å åpne kartet.</figcaption></figure>
 <div><h2>Rognsund, alt i én verden</h2>
 <p style="margin-top:1em">Stjernøya, Seiland og Sørøya ligger der de skal, med Rognsundet, Sørøysundet og hele Altafjorden mellom seg. I vest er Loppa med, helt ut til grensen mot Troms. Du kan ta båten fra Pollen, krysse sundet til Hakkstabben og fortsette til Alta eller Hammerfest.</p>
 <p>Verdenen er 27 648 × 27 136 blokker og har 4106 km² land, 4,7 millioner trær, 24 296 hus og 3850 skilt på norsk og samisk. Én blokk er fire meter.</p>
@@ -64,6 +66,6 @@ footer{background:var(--blekk);color:#dbe7ef;padding:44px var(--kant);font-size:
 <dt>Farger</dt><dd>Satellittbilder fra Sentinel-2 skiller berg, lyng, gress og snø.</dd>
 <dt>Sjøbunn</dt><dd>Dybder fra EMODnet. Ikke bruk dem til navigasjon.</dd>
 <dt>Navn</dt><dd>Stedsnavnregisteret, med norsk navn foran og samisk bak på skiltene.</dd></dl></section></main>
-<footer><p>Koden, metodene og det som ikke er nøyaktig, står på <a href="https://github.com/egkristi/Minecraft-worlds">GitHub</a>. Ser du noe som er feil, kan du <a href="docs/">melde det rett fra kartet</a>.</p>
+<footer><p>Koden, metodene og det som ikke er nøyaktig, står på <a href="https://github.com/egkristi/Minecraft-worlds">GitHub</a>. Ser du noe som er feil, kan du <a href="kart/">melde det rett fra kartet</a>.</p>
 <p>Terreng, hus, veier og navn © Kartverket (CC BY 4.0). Bilde: Sentinel-2 cloudless, <a href="https://s2maps.eu">s2maps.eu</a> av EOX IT Services GmbH (inneholder modifiserte Copernicus Sentinel-data 2016 og 2017). Oppdrettsanlegg: Fiskeridirektoratet (<a href="https://data.norge.no/nlod/no/1.0">NLOD 1.0</a>). Dybder: EMODnet Bathymetry Consortium. Skrift: Barlow (OFL).</p><p>Verdenene, kartene og bildene kan brukes fritt når du krediterer, med lisensen <a href="https://creativecommons.org/licenses/by/4.0/deed.no">CC BY 4.0</a>. Koden har lisensen <a href="https://github.com/egkristi/Minecraft-worlds/blob/main/LICENSE">Apache-2.0</a>. <a href="https://github.com/egkristi/Minecraft-worlds#-lisens-og-kilder">Slik krediterer du</a>.</p><p style="margin:0">Ikke et offisielt Minecraft-produkt. Ikke godkjent av eller tilknyttet Mojang eller Microsoft.</p></footer>
 </body></html>

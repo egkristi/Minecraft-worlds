@@ -157,8 +157,19 @@ def skriv(verden, omr, g, cg, hoyder, names, bilde, ut, bakke, tillegg=None, rut
     if any("avganger" in q for q in d["ruter"]):
         d["land"] = landkart(bakke)
     (ut / f"{verden}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+    skriv_listen(ut)
     log(f"Kartet på nett: {len(navn)} steder. {borte} er utelatt, for landet de hører til, er ikke med i verdenen")
     return len(navn)
+
+
+def skriv_listen(mappe: Path) -> None:
+    """Verdenene som har kart i mappen, den største først, til menyen i kartet."""
+    alle = {f.stem: json.loads(f.read_text(encoding="utf8")) for f in sorted(mappe.glob("*.json"))}
+    alle = dict(sorted(alle.items(), key=lambda q: -q[1]["bredde"] * q[1]["hoyde"] * q[1]["s"] ** 2))
+    navn = {k: d["navn"] for k, d in alle.items()}
+    km = {k: [round(d[n] * d["s"] / 1000) for n in ("bredde", "hoyde")] for k, d in alle.items()}
+    tekst = lambda q: json.dumps(q, ensure_ascii=False)
+    (mappe / "verdener.js").write_text(f"const VERDENER = {tekst(navn)}, KM = {tekst(km)};\n", encoding="utf8")
 
 
 def lag(o: Oppsett, bilde: Path | None = None) -> int:

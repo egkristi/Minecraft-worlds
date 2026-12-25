@@ -11,7 +11,7 @@
 
 ### [🏠 Forside](https://egkristi.github.io/Minecraft-worlds/) &nbsp; [🗺️ Interaktivt kart](https://egkristi.github.io/Minecraft-worlds/docs/) &nbsp; [⬇️ Last ned](https://drive.google.com/drive/folders/1_HKKImS8t0piRZ-qO2lmL3mVDnQBgf7D)
 
-<img src="bilder/Rognsund_panorama.jpg" alt="Rognsundet sett fra Altafjorden, med Stjernøya til venstre, Seiland til høyre og Sørøya bakerst" width="100%">
+<img src="docs/bilder/Rognsund_panorama.jpg" alt="Rognsundet sett fra Altafjorden, med Stjernøya til venstre, Seiland til høyre og Sørøya bakerst" width="100%">
 
 <sub>Rognsundet sett fra Altafjorden: Stjernøya til venstre, Seiland til høyre og Sørøya bakerst. Tegnet direkte fra blokkene i verdenen, uten overdrevet høyde.</sub>
 
@@ -21,7 +21,7 @@
 
 ## 🐋 Rognsund: alt i én verden
 
-<img align="right" src="bilder/Rognsund_kart_liten.jpg" alt="Kart over Rognsund-verdenen" width="380">
+<img align="right" src="docs/bilder/Rognsund_kart_liten.jpg" alt="Kart over Rognsund-verdenen" width="380">
 
 Stjernøya, Seiland og Sørøya ligger der de skal i forhold til hverandre, med **Rognsundet**, **Sørøysundet** og hele **Altafjorden** inn til Alta og Kåfjord mellom seg. I vest er hele **Loppa** med, ut til Brynnilen og grensen mot Troms. Du kan ta båten fra Pollen, krysse sundet til Hakkstabben og fortsette til Alta eller Hammerfest.
 
@@ -35,7 +35,7 @@ Stjernøya, Seiland og Sørøya ligger der de skal i forhold til hverandre, med 
 
 <br clear="right">
 
-<img src="bilder/liv.jpg" alt="Modellene: knølhval, finnhval, spekkhogger, rein, havørn, sjark, seilbåt, ferge, kystskip, frakteskip, hurtigbåt og oppdrettsmerd" width="100%">
+<img src="docs/bilder/liv.jpg" alt="Modellene: knølhval, finnhval, spekkhogger, rein, havørn, sjark, seilbåt, ferge, kystskip, frakteskip, hurtigbåt og oppdrettsmerd" width="100%">
 
 Hvalene svømmer, kommer opp for å puste og blåser. Noen knølhvaler og spekkhoggere hopper. Niser går i små grupper, sel hviler på skjærene, måker kretser over kaiene, ørna sirkler over sundet, og reinen går og beiter på vidda.
 
@@ -47,7 +47,7 @@ Reiseboka har også en side for lys og vær: midnattssol, mørketid, nordlys og 
 
 | | **Stjernøya** | **Seiland** | **Sørøya** |
 |---|:---:|:---:|:---:|
-| | <img src="bilder/Stjernoya_kart_liten.jpg" alt="Kart over Stjernøya" width="260"> | <img src="bilder/Seiland_kart_liten.jpg" alt="Kart over Seiland" width="200"> | <img src="bilder/Soroya_kart_liten.jpg" alt="Kart over Sørøya" width="280"> |
+| | <img src="docs/bilder/Stjernoya_kart_liten.jpg" alt="Kart over Stjernøya" width="260"> | <img src="docs/bilder/Seiland_kart_liten.jpg" alt="Kart over Seiland" width="200"> | <img src="docs/bilder/Soroya_kart_liten.jpg" alt="Kart over Sørøya" width="280"> |
 | Landareal i modellen | 245 km² | 585 km² | 817 km² |
 | Høyeste punkt i modellen | 959 moh. | 1077 moh. | 662 moh. |
 | Verden i blokker | 7168 × 5120 | 8704 × 10 752 | 15 360 × 12 288 |
@@ -61,7 +61,7 @@ Reiseboka har også en side for lys og vær: midnattssol, mørketid, nordlys og 
 Én blokk er 4 meter i alle retninger. Da får fjellene plass i vanlig byggehøyde.
 
 <div align="center">
-<img src="bilder/Soroya_panorama.jpg" alt="Sørøya sett fra sørvest" width="49%"> <img src="bilder/Stjernoya_panorama.jpg" alt="Stjernøya sett fra nord" width="49%">
+<img src="docs/bilder/Soroya_panorama.jpg" alt="Sørøya sett fra sørvest" width="49%"> <img src="docs/bilder/Stjernoya_panorama.jpg" alt="Stjernøya sett fra nord" width="49%">
 </div>
 
 ## 🎮 Spill
@@ -177,8 +177,7 @@ flowchart LR
 | … `konfigurasjon/`, `landprofiler/` | Leser og kontrollerer konfigurasjonen, og beskriver kartkildene |
 | [`configuration.yaml`](configuration.yaml) | Felles valg: mapper, Minecraft-versjon, målestokk og nettbruk |
 | … `kvalitet/`, `fasit.py`, `pakking.py` | Måler en verden mot kartdata, sier om den er uendret, og pakker den |
-| `docs/` | Det interaktive kartet og dokumentasjonen |
-| `index.html`, `side/` | Forsiden på nett |
+| `docs/` | Dokumentasjonen, og nettstedet: forsiden, bildene og det interaktive kartet i `docs/kart/` |
 | `tests/` | Kjøres automatisk på GitHub |
 | [`IDEAS.md`](IDEAS.md) | Ideer til hva prosjektet kan bli |
 | [`ROADMAP.md`](ROADMAP.md) | Det som skal gjøres, i arbeidspakker |
@@ -209,7 +208,7 @@ Alle verdenene er åpnet i de offisielle serverne for Minecraft 1.21.1 og 26.4.1
 | Hva | Lisens |
 |---|---|
 | Koden, og alt som ikke er nevnt under | [Apache-2.0](LICENSE) |
-| De publiserte verdenene, kartene (`docs/kart/`) og bildene (`bilder/` og `side/*.webp`) | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+| De publiserte verdenene, kartene (bildene og dataene i `docs/kart/`) og bildene (`docs/bilder/` og `docs/side/*.webp`) | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
 | Leaflet, Proj4js og skriften Barlow | Sine egne, se nederst |
 
 Du kan bruke, endre og dele alt, også kommersielt, når du krediterer. For en verden, et kart eller et bilde holder dette:
@@ -225,7 +224,7 @@ Har du endret noe, skal det også stå. Bygger du din egen verden med koden, er 
 - Oppdrettsanlegg: © Fiskeridirektoratet, NLOD 1.0. I verdener bygget etter 2.1.0.
 - Dybder: EMODnet Bathymetry Consortium, CC BY 4.0. **Ikke for navigasjon.**
 - Geologi, som grunnlag for de omtrentlige sonene: [NGU-rapport 2009.061](https://hdl.handle.net/11250/2664712) om Lillebukt, og [Sturt, Speedyman og Griffin](https://researchers.mq.edu.au/en/publications/the-nordre-bumandsfjord-ultramafic-pluton-seiland-north-norway-pa/) om Nordre Bumandsfjord, og [Hasvik kommune](https://www.hasvik.kommune.no/tjenester/idrett-og-friluft/friluftsliv/geologi-og-mineralogi) om Sørøya
-- Forsiden bruker skriften Barlow (OFL), se `side/LISENS-Barlow.txt`
-- Kartet bruker [Leaflet](https://leafletjs.com) og [Proj4js](http://proj4js.org), se lisensene i `docs/lib/`
+- Forsiden bruker skriften Barlow (OFL), se `docs/side/LISENS-Barlow.txt`
+- Kartet bruker [Leaflet](https://leafletjs.com) og [Proj4js](http://proj4js.org), se lisensene i `docs/kart/lib/`
 
 <sub>Ikke et offisielt Minecraft-produkt. Ikke godkjent av eller tilknyttet Mojang eller Microsoft.</sub>

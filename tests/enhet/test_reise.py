@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Reiseplanleggeren i nettkartet: at tidene er de båtene i datapakken følger. Kjører docs/kartlogikk.js i Node."""
+"""Reiseplanleggeren i nettkartet: at tidene er de båtene i datapakken følger. Kjører docs/kart/kartlogikk.js i Node."""
 
 import json
 from itertools import permutations

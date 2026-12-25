@@ -1,0 +1,1 @@
+const VERDENER = {"rognsund": "Rognsund", "soroya": "Sørøya", "seiland": "Seiland", "stjernoya": "Stjernøya"}, KM = {"rognsund": [111, 109], "soroya": [61, 49], "seiland": [35, 43], "stjernoya": [29, 20]};

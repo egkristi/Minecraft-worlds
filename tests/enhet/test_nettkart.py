@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Kartet på nett: delte lenker, og at det folk tegner, kan bygges. Kjører docs/kartlogikk.js i Node."""
+"""Kartet på nett: delte lenker, og at det folk tegner, kan bygges. Kjører docs/kart/kartlogikk.js i Node."""
 
 import json
 
