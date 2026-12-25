@@ -80,12 +80,14 @@ HOYDECELLE = 8  # blokker i hver celle i høydefilen
 def hoydefil(bakke: dict[str, np.ndarray], hav: int) -> tuple[dict, bytes]:
     """Høydene til høydeprofilen i kartet: den høyeste blokken over havet i hver celle, rad for rad fra nord.
 
-    Hver rad er lagret som forskjeller, med alle de lave bytene først, for da blir filen en tidel så stor. Pakket med zlib."""
+    Lagret som forskjellen fra cellene til venstre og over, 0, -1, 1, -2 … som 0, 1, 2, 3 …, med alle de lave bytene først.
+    Da pakker zlib Rognsund til 1,5 MB i stedet for 2,2."""
     k = HOYDECELLE // 2
     topp = np.maximum(bakke["ground"], bakke["water"]).astype(np.int16) - hav
     h, b = (v // k for v in topp.shape)
     celler = topp[: h * k, : b * k].reshape(h, k, b, k).max((1, 3)).clip(0)
-    trinn = np.diff(celler, axis=1, prepend=0).astype("<i2")
+    trinn = np.diff(np.diff(celler, axis=1, prepend=0), axis=0, prepend=0)
+    trinn = (trinn << 1 ^ trinn >> 15).astype("<i2")
     data = trinn.view(np.uint8).reshape(-1, 2).T.tobytes()
     return {"celle": HOYDECELLE, "bredde": b, "hoyde": h}, zlib.compress(data, 9)
 

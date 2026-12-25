@@ -252,7 +252,11 @@
   function lesHoyder({bredde: W, hoyde: H, celle}, b) {
     const n = W * H, h = new Int16Array(n);
     if (b.length != 2 * n) throw new Error("Høydefilen passer ikke til kartet.");
-    for (let z = 0, i = 0; z < H; z++) for (let x = 0, v = 0; x < W; x++, i++) h[i] = v += (b[i] | b[i + n] << 8) << 16 >> 16;
+    for (let z = 0, i = 0; z < H; z++) for (let x = 0, rad = 0; x < W; x++, i++) {  // forskjellen fra venstre og over
+      const t = b[i] | b[i + n] << 8;
+      rad += t >> 1 ^ -(t & 1);
+      h[i] = rad + (z ? h[i - W] : 0);
+    }
     return {W, H, celle, h};
   }
 
