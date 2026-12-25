@@ -65,6 +65,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Sauer, kaniner, rein og sel står på bakken i de ferdige blokkene. Før sto 108 av 383 inne i en blokk, i lufta eller over vann, for plasseringen brukte høyder i halv oppløsning. Tre laks sto i sjøbunnen. Gjelder nye bygg av Rognsund.
 - Et bygg i ruter som ble avbrutt og gjenopptatt, mistet krediteringen av kildene de ferdige rutene var laget av. `KILDER.txt` og `verden.json` nevner nå alle.
 - Et ugyldig `--utsnitt` ga en feil som ikke sa hva som var galt. Nå står det hvordan det skal skrives.
 - Var OpenStreetMap eneste kilde til et lag og ikke svarte, manglet laget uten at det sto i loggen. (AP-41)

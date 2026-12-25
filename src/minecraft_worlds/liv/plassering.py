@@ -17,6 +17,7 @@ from ..minecraft.niva import level_dat
 from ..minecraft.region import write_entities
 from ..motor.rutenett import til_lokal
 from . import datapakke, modeller, ruter as R
+from .bakken import sett_ned
 from .definisjon import Innhold
 
 SNU = (60, 100, 160, 240, 360, 520)
@@ -268,7 +269,8 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
         for x, z in a["merder"]:
             sett(merd, x, H - 0.1, z, 0, [])
             for _ in range(1 if a["liten"] else 3):
-                E.append(modeller.animal("salmon", (x + r.uniform(-2, 2), hav - 3, z + r.uniform(-2, 2)), r))
+                fx, fz = x + r.uniform(-2, 2), z + r.uniform(-2, 2)
+                E.append(modeller.animal("salmon", (fx, max(hav - 3, P.bakke(fx, fz)[0] + 1), fz), r))
         for x, z, yaw in a["flaater"]:
             sett("forflate", x, H, z, yaw, [])
     for q, omr in inn.i_omrader("fisk"):  # ekte Minecraft-dyr i sjøen
@@ -430,6 +432,10 @@ def fullfor(
     world = Path(world)
     log("Setter ut hvaler, båter og dyr")
     E, antall, livkart, rut, start, oppdrett = befolk(G, ov, hav, names, linjer, inn, anlegg)
+    E, bort = sett_ned(E, world)
+    for kind, n in bort.items():
+        log(f"  {n} {kind} fikk ikke plass på bakken")
+        antall[kind] -= n
     P = Plass(G, ov, hav, 7)
     registrert, punkter = inn.reisemal.get("steder", []), inn.reisemal.get("punkter", [])
     steder = reisemal(P, names, registrert, punkter)
