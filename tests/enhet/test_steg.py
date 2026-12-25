@@ -2,6 +2,7 @@
 """Henting og bygging er to steg: bygg leser bare øyeblikksbildet, og endrer ingen kartdata."""
 
 import hashlib
+import json
 from datetime import timedelta
 
 import pytest
@@ -192,3 +193,21 @@ def test_et_avbrutt_bygg_fortsetter_og_gir_den_samme_verdenen(i_ruter, monkeypat
     capfd.readouterr()
     assert not fasit.forskjeller(hel, fasit.avtrykk(bygg_ruter(p, b, "avbrutt")))
     assert ", 2 ruter ferdige fra før" in capfd.readouterr().out
+
+
+@pytest.mark.treg
+def test_et_gjenopptatt_bygg_krediterer_kildene_til_de_ferdige_rutene(i_ruter, monkeypatch):
+    """Når alle rutene er ferdige fra før, leses verken høyder, dybder eller bilder på nytt."""
+    p, b = i_ruter
+
+    def stopp(*a, **k):
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):
+        m.setattr(samlet.plassering, "fullfor", stopp)
+        bygg_ruter(p, b, "kreditert")
+    ny = bygg_ruter(p, b, "kreditert")
+    kilder = json.loads((ny / "verden.json").read_text("utf8"))["kilder"]
+    assert kilder["satellitt"]["lag"] == ["bilde"] and kilder["emodnet"]["lag"] == ["sjobunn"]
+    tekst = (ny / "KILDER.txt").read_text("utf8")
+    assert "Sentinel-2" in tekst and "EMODnet" in tekst

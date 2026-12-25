@@ -343,6 +343,8 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
     (world / "region").mkdir(parents=True, exist_ok=True)
     tmp.mkdir(exist_ok=True)
     stat = st["ruter"]
+    for navn_, lag in st.get("kilder", {}).items():  # det de ferdige rutene er laget av, skal også krediteres
+        kilder.brukt.setdefault(navn_, set()).update(lag)
     log(f"Versjon {versjon}, {len(stat)} ruter ferdige fra før")
     kart = grunn.kart()
 
@@ -448,6 +450,7 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
                 (i + q[2], j + q[3], (world / "region" / f"r.{i + q[2]}.{j + q[3]}.mca").stat().st_size) for q in jobs
             ],
         )
+        st["kilder"] = {k: sorted(v) for k, v in kilder.brukt.items()}
         (tmp / "stat.json").write_text(json.dumps(st))
         log(f"    {len(jobs)} regioner skrevet, y {lo}..{hi}")
         for v in ov.values():
