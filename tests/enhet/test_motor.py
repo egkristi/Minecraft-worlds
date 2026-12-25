@@ -8,7 +8,7 @@ import pytest
 from shapely.geometry import LineString, box
 
 from minecraft_worlds.minecraft.blokker import B
-from minecraft_worlds.motor import bygninger, terreng, vann, veier
+from minecraft_worlds.motor import bygninger, terreng, vann, vegetasjon, veier
 from minecraft_worlds.motor.kartlag import Kartlag
 from minecraft_worlds.motor.landskap import NOWATER, Landskap
 from minecraft_worlds.motor.rutenett import Grid
@@ -93,6 +93,29 @@ def test_et_hus_uten_ledig_plass_blir_staaende():
     tomt, stengt = np.zeros((20, 20), bool), np.ones((20, 20), bool)
     z, x, igjen = bygninger.ledig_plass(fp, 9, 9, stengt, tomt, tomt, 2)
     assert (z, x) == (9, 9) and igjen.all()
+
+
+def test_traer_staar_ikke_paa_stien_og_loev_ikke_i_bakken():
+    L = flatt(([(20, 40), (90, 40)], {"highway": "path"}))
+    L.ground[:, 50:] += 4  # en skrent, 16 m
+    L.ground[:, 100], L.riv[:] = L.ground[:, 99], False
+    L.water[:] = NOWATER
+    veier.veier(L)
+    L.hus = felt((30, 60, 34, 64))
+    for k in ("veg", "wood"):
+        setattr(L, k, np.ones(G.shape, bool))
+    L.beach, L.aker = np.zeros(G.shape, bool), np.zeros(G.shape, bool)
+    L.slope, L.green, L.blob, L.grense = *(np.zeros(G.shape, np.float32) for _ in range(3)), (0.0, 1.0)
+    L.occupied |= L.hus
+    L.chm = np.where(np.add.outer(np.arange(200), 2 * np.arange(200)) % 5 == 0, 14, 1.5).astype(np.float32)  # tett skog
+    L.objekter.clear()
+    assert vegetasjon.vegetasjon(L) > 2000
+    x, y, z, b = np.concatenate(L.objekter).T
+    lov, stamme = b == B["birch_leaves"], b == B["birch_log"]
+    assert not (stamme & L.sti[z, x]).any() and (lov & L.sti[z, x]).sum() > 0, "løvet får henge over stien"
+    assert (y[lov & L.sti[z, x]] > L.ground[z, x][lov & L.sti[z, x]] + 2).all(), "det er plass til å gå under det"
+    assert (y[lov] > L.ground[z, x][lov]).all(), "skrenten er hel"
+    assert not (lov & L.hus[z, x]).any()
 
 
 def test_en_flat_tomt_under_et_hoyt_bygg_er_ikke_vann():

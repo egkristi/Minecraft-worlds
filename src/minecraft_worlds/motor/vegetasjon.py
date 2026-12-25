@@ -6,6 +6,8 @@ from scipy import ndimage as ndi
 
 from ..minecraft.blokker import B
 
+FRI_HOYDE = 2  # blokker under løvet over en sti eller vei, så det er plass til en spiller
+
 
 def vegetasjon(L):
     """Trær der laseren traff dem, og lav vegetasjon på land og i sjøen. Gir antallet trær."""
@@ -31,11 +33,13 @@ def vegetasjon(L):
         c = np.where(ndi.binary_dilation(occupied, iterations=1) | (slope > 48) | (h > 420), 0, chm).astype(np.float32)
         c[c > 16] = 0
         tz, tx = np.nonzero((c > 1.9) & (c >= ndi.maximum_filter(c, 3)))
-        bz, bx = np.nonzero((c > 1.0) & (c <= 1.9) & (veg | wood) & (rng.random(shape, np.float32) < 0.35))
+        busk = (c > 1.0) & (c <= 1.9) & (veg | wood) & (rng.random(shape, np.float32) < 0.35)
+        bz, bx = np.nonzero(busk & ~L.sti)
         add(bx, ground[bz, bx].astype(int) + 1, bz, B["birch_leaves"])
     ok = (
         (rng.random(tz.size) < prob)
         & ~occupied[tz, tx]
+        & ~L.sti[tz, tx]
         & ~beach[tz, tx]
         & (tz > 2)
         & (tx > 2)
@@ -51,6 +55,8 @@ def vegetasjon(L):
     th_ = np.maximum(1, hi - 1 + rng.integers(0, 2, tz.size))
     if chm is not None:
         th_ = np.clip(np.round(chm[tz, tx] / s * 0.8), 1, 9).astype(int)
+    # løv settes bare over bakken og vannet, og aldri der det er hus
+    fritt = np.where(L.hus, np.iinfo(np.int16).max, np.maximum(ground, water) + (L.vei | L.sti) * np.int16(FRI_HOYDE))
     for q in np.unique(th_):  # fjellbjørk: lav og buskete
         m = th_ == q
         X, Y, Z = tx[m], ty[m], tz[m]
@@ -62,7 +68,9 @@ def vegetasjon(L):
                     if r2 > (5 if big else 1):
                         continue
                     u = rng.random(X.size) < (0.95 if r2 < 2 else 0.7)
-                    add(X[u] + dx, (Y + q + dy)[u], Z[u] + dz, B["birch_leaves"])
+                    lx, ly, lz = X[u] + dx, (Y + q + dy)[u], Z[u] + dz
+                    over = ly > fritt[lz, lx]
+                    add(lx[over], ly[over], lz[over], B["birch_leaves"])
         for i in range(1, q + 1):
             add(X, Y + i, Z, B["birch_log"])
     plant = np.zeros(shape, np.uint8)

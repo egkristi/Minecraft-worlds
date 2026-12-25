@@ -71,6 +71,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Trær står ikke lenger på stier, og løv erstatter ikke bakken ved siden av treet. Over stier og veier henger løvet så høyt at det er plass til å gå under.
 - Hus står ikke lenger på veier eller i bekker. De flyttes så lite som mulig, og ikke mer enn 8 m. Er det ikke plass, går veien foran, og huset mister de rutene.
 - Veier og stier går over bekkene. Før stoppet veien på den ene siden og fortsatte på den andre. Nå har den et dekke i samme høyde, og vannet renner under, som i en stikkrenne.
 - Bekkene når fram. Før ble en beregnet bekk kuttet 60 m fra elva i kartet, og noen stoppet på stranda. Nå går den helt inn i elva, vannet eller havet, og fortsetter der elva i kartet slutter. Den følger det laveste terrenget, og graver seg gjennom veifyllinger på inntil 6 m, så vannet ikke renner oppover.
