@@ -60,6 +60,7 @@ class Rammen(Sted):
         self.start = q["lon"], q["lat"]
         self.valg = Valg(kantdyp=HAVBUNN * s, naboland=True, utsnitt=True)
         self.havbunn = HAVBUNN
+        self.plasser()
 
     def _plan(self) -> None:
         """Oversikt på 50 m: hva er land, hvilke øyer er hvilke, og hva skal være med."""

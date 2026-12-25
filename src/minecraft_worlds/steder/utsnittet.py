@@ -92,7 +92,9 @@ class Utsnittet(Sted):
         q = o.data.get("start")
         self.start = (q["lon"], q["lat"]) if q and not bit else midt
         self.valg = Valg(kantdyp=30 * s if s >= 2 else 60, naboland=naboland, utsnitt=bool(bit) or not u.oy)
-        self.havbunn = min(round(self.valg.kantdyp / s), self.omr.hav - o.versjon.bunn_y - 3)
+        if kjent:
+            self.plasser()
+        self.havbunn = max(1, min(round(self.valg.kantdyp / s), self.omr.hav - o.versjon.bunn_y - 3))
         self.lagene = LAGENE if "batruter" in o.data else tuple(n for n in LAGENE if n != "batruter")
         log("Stedsnavn")
         innhenting.navn(self.G, self.kilder)

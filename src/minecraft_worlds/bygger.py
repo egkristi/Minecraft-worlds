@@ -34,7 +34,7 @@ from .logg import log
 from .manifest import grunnlag, kildehash, manifest
 from .minecraft import flate
 from .minecraft.blokker import B
-from .minecraft.niva import level_dat
+from .minecraft.niva import kanthoyde, level_dat
 from .minecraft.region import lagre_objekter, write_region
 from .motor import ruter as R
 from .motor.bygg import samle_objekter
@@ -42,6 +42,7 @@ from .motor.rangering import Terskler
 from .motor.rutenett import Grid, til_lokal, upsample
 from .motor.vegetasjon import SLAG
 from .steder import Sted, finn, lokaliteter
+from .steder.sted import SPISS_M
 from .utmappe import bytt_inn
 
 TERRENG = (  # koden som avgjør terrenget
@@ -56,11 +57,6 @@ TERRENG = (  # koden som avgjør terrenget
 )
 MED_LIV = ("liv", "batruter", "reisemal", "tekster", "kart")  # har verdenen noe av dette, får den datapakke og reisebok
 HALVE = {"ground": np.int16, "water": np.int16, "surf": np.uint8}  # lagene som finnes for hele verdenen
-
-
-# Det grove rutenettet jevner ut den høyeste spissen. Med for stor margin får verdenen utvidet byggehøyde uten å trenge det,
-# og da virker den ikke i nyere versjoner. Blir marginen for liten, stopper byggingen med en forklaring
-SPISS_M = 12
 
 
 @dataclass
@@ -123,7 +119,7 @@ def byggeversjon(o: Oppsett, kartdata: str = "", linjen: tuple = ()) -> str:
     egne = [Path(p).read_text(encoding="utf8") for p in filer]
     oyer = [o.andre(n)["utsnitt"] for n in o["utsnitt"].get("full_detalj", {}).get("oyer", [])]
     bygging = o["bygging.meter_per_blokk"], o["bygging.fro"], o["bygging"].get("ruter")
-    sted = o["utsnitt"], oyer, bygging, o["minecraft.havniva_y"], o["geologi.standard"], o.data.get("kommuner")
+    sted = o["utsnitt"], oyer, bygging, o["minecraft"].get("havniva_y"), o["geologi.standard"], o.data.get("kommuner")
     regnemaate = np.__version__, os.environ.get("NPY_DISABLE_CPU_FEATURES")
     param = sted, o.data.get("landskap"), egne, o["lag"], avtrykk_av_kildene(o), o.versjon, regnemaate, kartdata, linjen
     return kildehash(TERRENG, param)
@@ -328,7 +324,7 @@ def _uten_liv(a: argparse.Namespace, sted: Sted, t: Terreng, av: dict, bilder: P
     sx, sz = int(x[nr]) * t.steg, int(z[nr]) * t.steg
     sy = _overst(t, sx, sz) + 1
     navn = f"{omr.navn} 1:{G.s:g}"
-    level_dat(t.verden, navn, (sx, sy, sz), t.bunn, t.topp, sted.havbunn, G.W, G.H, t.utvidet, hav=omr.hav, versjon=o.versjon)  # fmt: skip
+    level_dat(t.verden, navn, (sx, sy, sz), t.bunn, t.topp, sted.havbunn, G.W, G.H, t.utvidet, hav=omr.hav, versjon=o.versjon, utenfor=(sted.valg.utenfor, kanthoyde(lag["ground"])))  # fmt: skip
     antall = dict(zip(("trær", "hus", "skilt"), t.antall))
     manifest(t.verden, omr, G, (sx, sy, sz), o, brukte(sted.kilder), {"antall": antall, "regioner": t.regioner}, av)
     objekter = t.objekter if t.objekter is not None else np.zeros((0, 4), np.int32)

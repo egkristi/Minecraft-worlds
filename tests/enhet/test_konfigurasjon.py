@@ -245,7 +245,8 @@ def test_et_nytt_sted_har_noytrale_verdier(prosjekt):
     rot, verden = prosjekt
     verden("a", "skjema: 1\nnavn: A\n" + RADIUS)
     o = les(rot, "a")
-    assert (o["geologi.standard"], o["minecraft.havniva_y"]) == ("ukjent", 62)
+    assert o["geologi.standard"] == "ukjent" and "havniva_y" not in o["minecraft"], "det regnes ut av høydene"
+    assert omrade(o, (8.5934, 58.3405)).hav == 62
     assert o.opphav[("geologi", "standard")] == "standard"
 
 

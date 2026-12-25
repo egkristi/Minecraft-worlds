@@ -15,7 +15,7 @@ from minecraft_worlds.konfigurasjon import les_oppsett
 from minecraft_worlds.minecraft import flate
 from minecraft_worlds.motor import ruter, terreng
 from minecraft_worlds.motor.rutenett import Grid
-from minecraft_worlds.steder import Sted
+from minecraft_worlds.steder import Sted, sted
 from provested import les_enheter
 
 
@@ -53,7 +53,7 @@ def test_det_grove_rutenettet_faar_plass_i_minnet():
 def test_seilandstuva_faar_plass_i_vanlig_byggehoyde():
     """1076 m i det grove rutenettet er y 313 med havet på 44. Den ble regnet som for høy, og verdenen åpnet ikke i 26.4."""
     o = les_oppsett(verden="seiland")
-    y = lambda moh: 44 + round((moh + bygger.SPISS_M) / 4)
+    y = lambda moh: 44 + round((moh + sted.SPISS_M) / 4)
     assert bygger._byggehoyde(o, -62, y(1076)) == (-64, 320, False)
     assert bygger._byggehoyde(o, -62, y(1100))[2] is True
 

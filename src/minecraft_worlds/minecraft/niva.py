@@ -6,18 +6,32 @@ import json
 import time
 from pathlib import Path
 
+import numpy as np
+
 from .nbt import F32, I8, I64, nbt
 from .versjon import Versjon
 
 
-def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack, packs=(), *, hav: int, versjon: Versjon):
-    """Skriver level.dat, og datapakken som utvider byggehøyden når pack er sann. edge er havdybden utenfor kartet."""
+def kanthoyde(bakke: np.ndarray) -> int:
+    """Høyden på landet utenfor kartet: midt i det som er langs kanten."""
+    return int(np.median(np.concatenate([bakke[0], bakke[-1], bakke[:, 0], bakke[:, -1]])))
+
+
+def level_dat(
+    world, name, spawn, miny, maxy, edge, W, H, pack, packs=(), *, hav: int, versjon: Versjon, utenfor=("hav", 0)
+):
+    """Skriver level.dat, og datapakken som utvider byggehøyden når pack er sann. edge er havdybden utenfor kartet, og utenfor
+    er det spillet lager der: hav, tomt, eller land og høyden på det."""
+    slag, y = utenfor
     fy = hav - edge
+    under = [("bedrock", 1), ("stone", (fy if slag == "hav" else y - 3) - miny - 1)]
     layers = [
-        {"block": "minecraft:bedrock", "height": 1},
-        {"block": "minecraft:stone", "height": fy - miny - 1},
-        {"block": "minecraft:gravel", "height": 1},
-        {"block": "minecraft:water", "height": hav - fy},
+        {"block": f"minecraft:{navn}", "height": n}
+        for navn, n in {
+            "hav": [*under, ("gravel", 1), ("water", hav - fy)],
+            "land": [*under, ("dirt", 3), ("grass_block", 1)],
+            "tomt": [("air", 1)],
+        }[slag]
     ]
     dims = {
         "minecraft:overworld": {
@@ -26,7 +40,9 @@ def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack, packs=(), *, hav
                 "type": "minecraft:flat",
                 "settings": {
                     "layers": layers,
-                    "biome": "minecraft:cold_ocean",
+                    "biome": {"hav": "minecraft:cold_ocean", "land": "minecraft:taiga", "tomt": "minecraft:the_void"}[
+                        slag
+                    ],
                     "features": I8(0),
                     "lakes": I8(0),
                     "structure_overrides": [],

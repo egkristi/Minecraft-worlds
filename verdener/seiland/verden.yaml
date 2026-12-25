@@ -19,6 +19,7 @@ landskap:
   traer: {hoyeste_m: 16, tregrense_moh: 420}     # målt i laserdata, se docs/kilder.md
   fjell_fra_moh: 250
   sno_fra_moh: 200
+  utenfor: hav
 geologi:
   standard: gabbro
   soner: [geologi.geojson]

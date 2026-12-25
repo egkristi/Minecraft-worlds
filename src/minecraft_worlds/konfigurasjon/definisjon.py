@@ -11,6 +11,7 @@ from .oppsett import Oppsett
 from .yamlfil import Konfigurasjonsfeil
 
 LANGT_UNNA_KM = 500
+VANLIG_HAV = 62  # som i en vanlig verden
 
 
 def omrade(o: Oppsett, sentrum: Punkt) -> Omrade:
@@ -27,7 +28,13 @@ def omrade(o: Oppsett, sentrum: Punkt) -> Omrade:
             raise Konfigurasjonsfeil(f"{fil}: blokken {p['blokk']} er ikke i bruk. Den må inn i minecraft/blokker.py.")
         funn.append(Funn(p["navn"], (g["coordinates"][0], g["coordinates"][1]), p["blokk"]))
     return Omrade(
-        o["navn"], sentrum, o["minecraft.havniva_y"], geologi["standard"], tuple(soner), tuple(funn), regler(o)
+        o["navn"],
+        sentrum,
+        o.data.get("minecraft", {}).get("havniva_y", VANLIG_HAV),
+        geologi["standard"],
+        tuple(soner),
+        tuple(funn),
+        regler(o),
     )
 
 

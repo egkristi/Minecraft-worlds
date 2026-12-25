@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Det som er felles for alle steder: kartlagene, rutenettene og husene i en del av verdenen."""
 
+import math
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property
 
 import numpy as np
@@ -13,6 +14,7 @@ from ..kilder.hoyde import Hoyder
 from ..kilder.kart import Kart
 from ..kilder.valg import Kildevalg
 from ..konfigurasjon import Oppsett
+from ..konfigurasjon.definisjon import VANLIG_HAV
 from ..logg import log
 from ..motor import terreng
 from ..motor.bygg import build
@@ -24,6 +26,12 @@ from ..motor.omrade import Omrade, Punkt, Valg
 from ..motor.rangering import Terskler
 from ..motor.rutenett import LAND_M, Grid, naermeste_land, near_grid
 from ..motor.ruter import Deling
+
+# Det grove rutenettet jevner ut den høyeste spissen. Med for stor margin får verdenen utvidet byggehøyde uten å trenge det.
+# Blir den for liten, stopper byggingen med en forklaring
+SPISS_M = 12
+PAA_TOPPEN = 16  # blokker det skal være plass til over det høyeste fjellet
+UNDER_LAND = 20  # blokker det skal være plass til under det laveste landet, og bunnen i sjøen
 
 
 @dataclass(frozen=True)
@@ -61,6 +69,28 @@ class Sted:
     lagene: tuple[str, ...]  # kartlagene som brukes
     stort: bool = False  # for stort til å spørre om en hel boks hos OpenStreetMap
     fast_hoyde: bool = False  # verdenen skal få plass i den vanlige byggehøyden
+
+    def plasser(self) -> None:
+        """Bestemmer havnivået, og hva som er utenfor kartet, når det ikke står i verden.yaml. G, cg, hoyder og med er kjent."""
+        o, s = self.o, self.G.s
+        x, z = ((np.arange(n) + 0.5) * self.cg.s for n in (self.cg.W, self.cg.H))
+        v, sor, ost, nord = self.G.bounds
+        her = np.ix_((self.cg.n - z > sor) & (self.cg.n - z < nord), (self.cg.w + x > v) & (self.cg.w + x < ost))
+        h, land = np.nan_to_num(self.hoyder[her]).astype(np.float32), self.med[her]
+        if not h.size:
+            return
+        self._demp(h)
+        if o.data.get("minecraft", {}).get("havniva_y") is None and land.any():
+            hoyest, lavest = (h[land].max() + SPISS_M) / s, h[land].min() / s if land.all() else 0.0
+            hav = min(VANLIG_HAV, math.floor(o.versjon.topp_y - PAA_TOPPEN - hoyest))
+            if hav + lavest < o.versjon.bunn_y + UNDER_LAND:  # får ikke plass i vanlig byggehøyde
+                hav = VANLIG_HAV if not land.all() else -math.floor(lavest)
+            if hav != VANLIG_HAV:
+                log(f"  havnivået er lagt på y {hav}, så fjellene får plass")
+            self.omr = replace(self.omr, hav=hav)
+        kanten = np.concatenate([land[0], land[-1], land[:, 0], land[:, -1]])
+        utenfor = o.data.get("landskap", {}).get("utenfor") or ("land" if kanten.all() else "hav")
+        self.valg = replace(self.valg, utenfor=utenfor)
 
     @property
     def deling(self) -> Deling | None:

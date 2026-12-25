@@ -60,5 +60,6 @@ class Valg:
 
     kantdyp: float  # dybden ved kanten av kartet, i meter
     naboland: bool = False  # ta med land som ikke henger sammen med øya
+    utenfor: str = "hav"  # eller land eller tomt
     utsnitt: bool = False  # bare en del av stedet. Da får ikke høyeste punkt eget skilt
     hoydefaktor: float = 1.0

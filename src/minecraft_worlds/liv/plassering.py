@@ -14,7 +14,7 @@ from ..logg import log
 from ..manifest import manifest
 from ..minecraft.blokker import B
 from ..minecraft.nbt import F32, IA
-from ..minecraft.niva import level_dat
+from ..minecraft.niva import kanthoyde, level_dat
 from ..minecraft.region import write_entities
 from ..motor.rutenett import til_lokal
 from . import anlop, datapakke, modeller, ruter as R
@@ -521,6 +521,7 @@ def fullfor(
         [dp],
         hav=hav,
         versjon=v,
+        utenfor=(sted.valg.utenfor, kanthoyde(ov["ground"])),
     )
     alle = {"antall": {**antall, "trær": tall[0], "hus": tall[1], "skilt": tall[2]}, "regioner": terreng.regioner}
     manifest(world, omr, G, sp, oppsett, kilder, alle, bygget_av)

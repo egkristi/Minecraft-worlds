@@ -428,10 +428,9 @@
       "properties": {
         "havniva_y": {
           "type": "integer",
-          "description": "Øverste vannblokk i havet.",
+          "description": "Øverste vannblokk i havet. Uten denne er det 62, eller så mye lavere som fjellene trenger.",
           "minimum": -60,
-          "maximum": 300,
-          "default": 62
+          "maximum": 300
         }
       },
       "additionalProperties": false
@@ -531,6 +530,14 @@
           "description": "Hvite flater i satellittbildet er snø over denne høyden. Uten den er det der fjellet begynner.",
           "minimum": 0,
           "maximum": 2500
+        },
+        "utenfor": {
+          "enum": [
+            "hav",
+            "land",
+            "tomt"
+          ],
+          "description": "Det spillet lager utenfor kartet: hav, flatt land i høyde med kanten, eller ingenting. Uten denne er det hav når kanten av kartet når sjøen, og ellers land."
         }
       },
       "additionalProperties": false

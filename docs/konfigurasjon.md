@@ -137,11 +137,18 @@ landskap:
   traer: {hoyeste_m: 16, tregrense_moh: 420}   # slag: gran gir granskog i stedet for bjørk
   fjell_fra_moh: 250
   sno_fra_moh: 200
+  utenfor: hav
 ```
+
+### Havnivået, og det som er utenfor kartet
+
+Havet ligger på y 62, som i en vanlig verden, eller så mye lavere som fjellene trenger for å få plass. Er det ikke noe hav på kartet, kan nivået ligge under bunnen av verdenen. `minecraft.havniva_y` bestemmer det selv.
+
+Når kanten av kartet når sjøen, fortsetter havet utenfor. Ellers er det flatt land der, midt i høydene langs kanten. `landskap.utenfor` kan være `hav`, `land` eller `tomt`.
 
 ### Høye fjell
 
-Minecraft har plass til 276 blokker over havet når havnivået er 44. I 1:4 er det 1100 m. En verden som bygges i ett stykke, får utvidet byggehøyde når den trenger det. Skal den holde seg i den vanlige, kan toppene dempes:
+Minecraft har plass til 276 blokker over havet når havnivået er 44. I 1:4 er det 1100 m. En verden som ikke får plass, får utvidet byggehøyde. Skal den holde seg i den vanlige, kan toppene dempes:
 
 ```yaml
 landskap:
