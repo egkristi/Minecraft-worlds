@@ -18,6 +18,10 @@ from oppdiktet import STED
 ROT = Path(__file__).resolve().parents[2]
 
 
+def test_en_rute_uten_linjer_i_kartet_gaar_rett():
+    assert ruter.korteste(ruter.nett([]), (0, 0), (900, 300)).tolist() == [[0, 0], [900, 300]]
+
+
 def test_ruter_gaar_utenom_land():
     g, w = np.full((600, 600), 30, np.int16), np.full((600, 600), 44, np.int16)
     g[200:400, 280:320] = 60

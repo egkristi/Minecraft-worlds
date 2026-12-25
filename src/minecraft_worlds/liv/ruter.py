@@ -36,6 +36,8 @@ def nett(linjer, slakk=150):
 
 def korteste(G, a, b):
     """Punktene langs korteste vei i nettet mellom nodene nærmest a og b, eller rett linje når de ikke henger sammen."""
+    if not G:  # ingen rutelinjer i kartet
+        return np.array([a, b], float)
     s, t = (min(G, key=lambda q: math.dist(q, p)) for p in (a, b))
     d, fra, ko = {s: 0}, {}, [(0, s)]
     while ko:
