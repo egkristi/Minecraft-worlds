@@ -27,7 +27,7 @@ Stjernøya, Seiland og Sørøya ligger der de skal i forhold til hverandre, med 
 
 - **27 648 × 27 136 blokker**, 111 × 109 km i virkeligheten
 - **4106 km² land.** Stjernøya, Seiland, Sørøya, Loppa og Silda har full detalj. Fastlandet er grovere og følger med i et belte langs fjordene
-- **4,7 millioner trær**, **23 380 hus** og **3850 skilt** på norsk og samisk
+- **4,7 millioner trær**, **23 407 hus** og **3850 skilt** på norsk og samisk
 - **Veier, broer, kaier og moloer** fra Kartverket
 - **Rutebåter i virkelige ruter**, blant dem AltafjordXpressen
 - **Reisebok** i sekken fra start, med klikkbar teleportering
@@ -110,7 +110,7 @@ uv run minecraft-worlds alt stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000
 uv run minecraft-worlds alt seiland --ortofoto flyfoto.tif
 ```
 
-`hent` legger kartdataene i `cache/`, rundt 30 GB for Rognsund. Med `--plan` ser du hvor mye det blir først. Kildene blir bare spurt om det som mangler eller kan være endret, se [docs/kartdata.md](docs/kartdata.md). `bygg` bruker ikke nettet, og trenger 3–4 GB minne for en øy. Rognsund brukte 5,1 GB på det meste, og 84 minutter med to prosesser. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`. Et eldre bygg av samme verden blir liggende ved siden av, som `Rognsund_1-4_gammel_<tid>`, hvis du ikke bruker `--overskriv`. Se alle valg med `--help`, og hva som gjelder for én verden, med `uv run minecraft-worlds vis stjernoya`. Mapper, Minecraft-versjon og annet som er felles, står i [`configuration.yaml`](configuration.yaml).
+`hent` legger kartdataene i `cache/`, rundt 30 GB for Rognsund. Med `--plan` ser du hvor mye det blir først. Kildene blir bare spurt om det som mangler eller kan være endret, se [docs/kartdata.md](docs/kartdata.md). `bygg` bruker ikke nettet, og trenger 3–4 GB minne for en øy. Rognsund brukte 5,1 GB på det meste, og 88 minutter med to prosesser. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`. Et eldre bygg av samme verden blir liggende ved siden av, som `Rognsund_1-4_gammel_<tid>`, hvis du ikke bruker `--overskriv`. Se alle valg med `--help`, og hva som gjelder for én verden, med `uv run minecraft-worlds vis stjernoya`. Mapper, Minecraft-versjon og annet som er felles, står i [`configuration.yaml`](configuration.yaml).
 
 **Andre steder i Norge:** Oslo, Grimstad og Bøverdalen i Lom kan bygges på samme måte, for eksempel med `uv run minecraft-worlds alt oslo`. Et nytt sted er én liten fil, se [docs/nytt-sted.md](docs/nytt-sted.md).
 
@@ -159,7 +159,6 @@ flowchart LR
 - **Hus og bekker er tolket automatisk.** Hus uten målt tak får vanlig størrelse for typen, og kan stå med feil retning.
 - **I enkeltverdenene er naboøyene utelatt**, så sjøbunnen der de skulle ligget, er anslått.
 - **I Rognsund-verdenen** slutter fastlandet noen kilometer inn fra fjorden, og ved fylkesgrensen mot Troms. Fastlandstopper over 1000 meter er dempet for å få plass.
-- **Noen flate jorder og myrer i Rognsund-verdenen er blitt vann**, til sammen 1,7 km², og sjøbunnen har trinn utenfor kanten i øst og sør. Dette er [rettet i koden](CHANGELOG.md), og blir borte neste gang verdenen bygges.
 
 [Kvalitetsrapporten](docs/kvalitet/rognsund.md) viser hvor godt Rognsund stemmer med uavhengige kartdata, målt i de ferdige blokkene.
 

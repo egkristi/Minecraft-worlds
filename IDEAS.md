@@ -46,7 +46,7 @@ Prinsipper for alt som lages:
 | Svaberg, rullesteinsfjærer og sandstrender | [AP-16](ROADMAP.md#ap-16-strand-og-undervannslandskap) |
 | Tangbelter, tareskog, undervannsrygger og bratte fjordkanter | [AP-16](ROADMAP.md#ap-16-strand-og-undervannslandskap) |
 | Korallrev og skipsvrak der de er registrert | [AP-16](ROADMAP.md#ap-16-strand-og-undervannslandskap) |
-| Sjøbunn uten trappetrinn | [AP-04](ROADMAP.md#ap-04-jevn-sjøbunn-mellom-byggerutene) |
+| Sjøbunn uten trappetrinn | [AP-04](CHANGELOG.md) |
 
 ## Bygninger og steder
 

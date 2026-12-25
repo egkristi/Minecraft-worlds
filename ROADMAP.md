@@ -21,7 +21,6 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Liten | Venter på noen som vil prøve |
 | [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
-| [AP-04 Jevn sjøbunn mellom byggerutene](#ap-04-jevn-sjøbunn-mellom-byggerutene) | v2.3 | Liten | Klar |
 | [AP-06 Prøve i vanlig klient](#ap-06-prøve-i-vanlig-klient) | v2.3 | Liten | Venter på noen som spiller |
 | [AP-07 Utgivelser med sjekksum](#ap-07-utgivelser-med-sjekksum) | v2.3 | Liten | Venter på eier |
 | [AP-08 Passasjer på rutebåtene](#ap-08-passasjer-på-rutebåtene) | v2.4 | Liten | Venter på noen som spiller |
@@ -36,7 +35,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-16 Strand og undervannslandskap](#ap-16-strand-og-undervannslandskap) | v2.5 | Middels | Klar |
 | [AP-17 Kulturminner i kartet og verdenen](#ap-17-kulturminner-i-kartet-og-verdenen) | v2.5 | Liten | Klar |
 | [AP-48 Kraftledninger, fyrlys og sjømerker](#ap-48-kraftledninger-fyrlys-og-sjømerker) | v2.5 | Middels | Klar |
-| [AP-18 Vinterutgave av Rognsund](#ap-18-vinterutgave-av-rognsund) | v2.6 | Stor | Etter AP-04 |
+| [AP-18 Vinterutgave av Rognsund](#ap-18-vinterutgave-av-rognsund) | v2.6 | Stor | Klar |
 | [AP-19 Høstutgave](#ap-19-høstutgave) | v2.6 | Middels | Etter AP-18 |
 | [AP-20 Tåke, snøstorm og tidevann](#ap-20-tåke-snøstorm-og-tidevann) | v2.6 | Stor | Ikke avklart |
 | [AP-22 Vanlig kart og bilder i samme visning](#ap-22-vanlig-kart-og-bilder-i-samme-visning) | v2.7 | Middels | Klar |
@@ -224,20 +223,6 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 ## v2.3: Trygt grunnlag
 
 Retter det som er halvferdig, og gjør det tryggere å bygge videre.
-
-### AP-04 Jevn sjøbunn mellom byggerutene
-
-**Mål:** Fjerne trappetrinnene i sjøbunnen utenfor kanten i øst.
-
-**Størrelse:** Liten. **Status:** Klar. **Trenger:** Ny bygging av Rognsund. Tas sammen med neste pakke som krever det.
-
-**Leveranse**
-
-- Avstanden til land beregnes for hele kartet, ikke for hver rute.
-
-**Ferdig når**
-
-- [ ] Høydespranget i skjøtene i sjøbunnen er på nivå med området like ved. I 2.1.0 er det 1,88 blokker mot 0,04.
 
 ### AP-06 Prøve i vanlig klient
 
@@ -495,7 +480,7 @@ Bygger videre på lysmenyen i reiseboka.
 
 **Mål:** Snø etter høyde og frosne vann.
 
-**Størrelse:** Stor. **Status:** Etter [AP-04](#ap-04-jevn-sjøbunn-mellom-byggerutene).
+**Størrelse:** Stor. **Status:** Klar.
 
 **Leveranse**
 

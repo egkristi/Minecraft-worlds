@@ -1,8 +1,8 @@
 # Kvalitetsrapport for Rognsund
 
-Målt 25.12.2026 på byggeversjon `6aa10e634bc1`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
+Målt 25.12.2026 på byggeversjon `8cc1fa8ab1d5`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
 
-27 648 × 27 136 blokker, 4 685 108 trær, 23 380 hus og 3 850 skilt. Én blokk er 4 meter.
+27 648 × 27 136 blokker, 4 686 916 trær, 23 407 hus og 3 850 skilt. Én blokk er 4 meter.
 
 Ingenting i kontrollen hindrer en publisering.
 
@@ -10,14 +10,14 @@ Ingenting i kontrollen hindrer en publisering.
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Regionfiler | 2 029 filer | alle er der, hele og uendret |
+| Regionfiler | 2 041 filer | alle er der, hele og uendret |
 | Høyde, lest i 1 m | 1 141 høydepunkter | median 1,0 m, 95 % innenfor 3,0 m |
 | Høyde, lest i 4 m | 1 187 høydepunkter | median 1,0 m, 95 % innenfor 3,0 m |
 | Kystlinje | 48 032 punkter | median 8 m, 95 % innenfor 8 m |
 | Skjøter som går nord–sør, på land | 5 skjøter | høydesprang 0,56 blokker, mot 0,56 like ved |
 | Skjøter som går øst–vest, på land | 5 skjøter | høydesprang 0,57 blokker, mot 0,57 like ved |
-| Skjøter som går nord–sør, i sjøbunnen | 5 skjøter | høydesprang 1,15 blokker, mot 0,04 like ved |
-| Skjøter som går øst–vest, i sjøbunnen | 5 skjøter | høydesprang 0,43 blokker, mot 0,04 like ved |
+| Skjøter som går nord–sør, i sjøbunnen | 5 skjøter | høydesprang 0,04 blokker, mot 0,04 like ved |
+| Skjøter som går øst–vest, i sjøbunnen | 5 skjøter | høydesprang 0,05 blokker, mot 0,05 like ved |
 
 Høydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. En skjøt er god når spranget over den er like stort som like ved.
 
@@ -25,9 +25,9 @@ Høydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge te
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Bekker og elver | 2 740 km | 99,7 % renner ned til havet eller ut av kartet. 0,1 % må opp én blokk, og 0,0 % mer enn det, det meste 15 blokker ved x=23850 z=18338 |
+| Bekker og elver | 2 753 km | 99,7 % renner ned til havet eller ut av kartet. 0,1 % må opp én blokk, og 0,0 % mer enn det, det meste 15 blokker ved x=23850 z=18338 |
 | Bekker som stopper | 22 vannløp | 0,2 % av lengden når ikke havet. 0 av dem ender i et vann uten utløp. Det lengste slutter ved x=24857 z=23554 |
-| Vann over 5 000 m² som ikke er i kartet | 124 vann | 1,71 km² til sammen. Det største er 18,1 hektar, ved x=22680 z=24617 |
+| Vann over 5 000 m² som ikke er i kartet | 14 vann | 0,15 km² til sammen. Det største er 3,4 hektar, ved x=3635 z=13898 |
 
 Vannet følges fra blokk til blokk. En bekk må nå havet eller kanten av kartet uten å gå oppover. Én blokk opp kan være avrunding.
 
@@ -36,7 +36,7 @@ Vannet følges fra blokk til blokk. En bekk må nå havet eller kanten av kartet
 | Kontroll | Omfang | Resultat |
 |---|---|---|
 | Registrerte bygninger | 23 716 punkter | 99,9 % har et hus innen 10 m, og 94,5 % ligger inne i huset. 17 mangler hus |
-| Hus som står i vann | 19 880 hus | 0 har ferskvann på alle kanter |
+| Hus som står i vann | 19 906 hus | 0 har ferskvann på alle kanter |
 | Størrelsen på store bygninger | 321 grunnflater fra 770 m² | 100,0 % har et hus på flaten. Huset dekker 100 % av den, regnet som median. 92 % har et hus mellom halvparten og det dobbelte av riktig størrelse |
 | Retningen på store bygninger | 259 avlange | median 2° feil, og 84 % er innenfor 15° |
 
@@ -49,7 +49,7 @@ Bygningspunktene er fra Matrikkelen, og er brukt til å plassere husene. Grunnfl
 | Bilveier | 1 353 km | 100,0 % av lengden er vei. 17 brudd: 14 av vann, 3 av annet. Det lengste er 36 m, ved x=23835 z=7890 |
 | Bilveier, stigning | over 100 m | 0,4 % er brattere enn 20 %. 18 steder går veien mer enn én blokk opp eller ned på én blokk |
 | Bilveier, broer | 93 broer | 93 har dekke over alt vannet. Der de møter veien, er 99 % av endene innenfor én blokk, og det verste spranget er 5 |
-| Stier | 784 km | 99,6 % av lengden er vei. 81 brudd: 79 av vann, 1 av hus, 1 av trær. Det lengste er 332 m, ved x=22644 z=24607 |
+| Stier | 784 km | 99,8 % av lengden er vei. 62 brudd: 60 av vann, 1 av hus, 1 av trær. Det lengste er 140 m, ved x=2758 z=16999 |
 | Stier, stigning | over 100 m | 8,6 % er brattere enn 20 %. 79 steder går veien mer enn én blokk opp eller ned på én blokk |
 | Stier, broer | 9 broer | 9 har dekke over alt vannet. Der de møter veien, er 100 % av endene innenfor én blokk, og det verste spranget er 1 |
 
@@ -59,14 +59,14 @@ Hver kartlagte vei og sti er fulgt med ett punkt for hver blokk. En bro er hel n
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Trær på feil sted | 4 685 074 trær | 0 i hus, 0 i vann, 2 midt på en bilvei og 1 midt på en sti |
-| Løv på feil sted | 238 911 906 kolonner land | 3 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
+| Trær på feil sted | 4 686 882 trær | 0 i hus, 0 i vann, 2 midt på en bilvei og 1 midt på en sti |
+| Løv på feil sted | 239 035 297 kolonner land | 3 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
 
 ## Dyr og reisemål
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Dyr på land | 363 dyr | alle står riktig |
+| Dyr på land | 368 dyr | alle står riktig |
 | Fisk og delfiner | 1 817 dyr | alle står riktig |
 | Reisemål i reiseboka | 32 steder | alle har fri plass. Lengste vei ned er 25 blokker |
 | Utsiktspunkter for dyr og båter | 215 steder | alle har fri plass. Lengste vei ned er 11 blokker |
@@ -95,11 +95,11 @@ Båtene i rute er fulgt gjennom hele runden, ett steg for hvert halve sekund, sl
 | Avvik | Målt mot | Antall |
 |---|---|---|
 | Bekk som stopper | blokkene, som skal føre den til havet | 22 |
-| Vann som ikke er i kartet | N50 | 124 |
+| Vann som ikke er i kartet | N50 | 14 |
 | Registrert bygning uten hus | Matrikkelen | 17 |
 | Stor bygning med feil størrelse | grunnflaten i N50 | 25 |
 | Brudd på bilvei | Vegnett | 17 |
-| Brudd på sti | N50 | 81 |
+| Brudd på sti | N50 | 62 |
 | Kai uten land | blokkene rundt kaia | 5 |
 
 Hvert av dem vises på stedet sitt i kartet på nettsiden, i laget *Avvik*.
@@ -126,5 +126,4 @@ Høydene er lest i 1 m for 44,7 % av landet, og i 4 m for resten. Der dybden ikk
 - Bergartene er omtrentlige soner, ikke NGUs kartgrenser.
 - Overflaten følger satellittbilder fra 2016 med 10 meters oppløsning.
 - Troms er ikke med. Landet slutter ved fylkesgrensen.
-- Utenfor kanten i øst, der innlandet er kuttet bort, har sjøbunnen trappetrinn mellom byggerutene.
 - Dyr og småbåter er plassert på måfå.
