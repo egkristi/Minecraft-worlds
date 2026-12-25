@@ -232,7 +232,7 @@ def _dyr(f: Ferdig) -> list[Rad]:
         if not p:
             continue
         trangt = [n for n, r in p if r and not r.fri]
-        ukjent = [n for n, r in p if r is None]  # regionen er ikke skrevet, så ingen vet hva som er der
+        ukjent = [n for n, r in p if r is None]  # regionfilen mangler, så ingen vet hva som er der
         fall = max((r.fall for _, r in p if r), default=0)
         svar = (
             "ikke plass til en spiller: " + ", ".join(trangt)

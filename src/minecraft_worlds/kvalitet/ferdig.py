@@ -35,9 +35,7 @@ class Ferdig:
     vann: np.ndarray
     deler: list[maaling.Del] = field(default_factory=list)
     veisvar: list[np.ndarray] = field(default_factory=list)  # (y, hva) for hvert punkt i veipunkter
-    punkter: dict[str, list] = field(
-        default_factory=dict
-    )  # Punkt for steder, liv og dyr. None der regionen ikke er skrevet
+    punkter: dict[str, list] = field(default_factory=dict)  # Punkt for steder, liv og dyr. None der regionfilen mangler
 
     @property
     def G(self) -> Grid:
@@ -132,6 +130,11 @@ def _skann(f: Ferdig) -> None:
             svar[i] = p
         d.bakke = d.vann = np.zeros((0, 0), np.int16)  # ligger i f nå
         f.deler.append(d)
+    skrevne = f.manifest.get("regioner")
+    if skrevne is not None:  # resten er åpent hav. En fil som er skrevet og er borte, forblir umålt
+        for i, (x, y, z) in enumerate(punkter.tolist()):
+            if svar[i] is None and f"r.{x >> 9}.{z >> 9}.mca" not in skrevne and 0 <= x < f.G.W and 0 <= z < f.G.H:
+                svar[i] = maaling.i_aapent_hav(y, f.hav)
     f.veisvar = np.split(veisvar, np.cumsum([len(p.xz) for p in f.veipunkter])[:-1])
     fra = 0
     for navn, q in sporsmaal.items():

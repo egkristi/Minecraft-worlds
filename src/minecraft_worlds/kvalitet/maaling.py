@@ -104,6 +104,11 @@ def _punkt(f: Flate, x: int, y: int, z: int) -> Punkt | None:
     )
 
 
+def i_aapent_hav(y: int, hav: int) -> Punkt:
+    """Der ingen region er skrevet med vilje, for spillet lager det flate havet utenfor kartet selv."""
+    return Punkt(fri=y > hav, fast=y <= hav + 1, i_vann=y <= hav, fall=max(0, y - hav - 1), over_vann=True)
+
+
 def _trær(f: Flate) -> dict[str, int]:
     """Antall kolonner med trær, og med trær der de ikke skal være."""
     hus, stamme, lov = f.har(HUS), f.har(STAMME), f.har(LOV)

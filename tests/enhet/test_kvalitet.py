@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from minecraft_worlds.kvalitet import avvik
+from minecraft_worlds.kvalitet import avvik, ferdig
 from minecraft_worlds.kvalitet.maaling import Punkt
 from minecraft_worlds.kvalitet.rapport import _dyr, _rutene, _seilas
 from minecraft_worlds.liv import datapakke, modeller, rutebat, ruter
@@ -89,6 +89,24 @@ def test_et_reisemaal_som_ikke_er_maalt_har_ikke_fri_plass():
     assert rad.resultat.startswith("alle som er målt, har fri plass. Ikke målt, for regionfilen finnes ikke: Loppa.")
     f.punkter["steder"] = [fri, fri]
     assert _dyr(f)[0].feil == [] and _dyr(f)[0].resultat.startswith("alle har fri plass.")
+
+
+def test_aapent_hav_er_maalt_men_en_fil_som_er_borte_er_ikke(tmp_path):
+    """Langt til havs skrives ingen region, for spillet lager havet selv. Åtte oppdrettsanlegg og hvaler står der."""
+    (tmp_path / "region").mkdir()
+    f = SimpleNamespace(
+        verden=tmp_path, G=Grid(0, 0, 1536, 512, 4, "p"), hav=HAV, o=SimpleNamespace(prosesser=1), dyrene=[], deler=[],
+        punkter={}, veipunkter=[SimpleNamespace(xz=np.zeros((0, 2), int))], manifest={"regioner": {"r.0.0.mca": "abc"}},
+        data={"steder": [["Pollen", 10, 60, 10], ["Til havs", 700, 54, 10], ["I havet", 1200, 40, 10], ["Utenfor", 1600, 60, 10]], "liv": []},
+    )  # fmt: skip
+    ferdig._skann(f)
+    pollen, til_havs, i_havet, utenfor = f.punkter["steder"]
+    assert pollen is None and utenfor is None, "filen skulle vært der, og det siste er utenfor kartet"
+    assert til_havs == Punkt(fri=True, fast=False, i_vann=False, fall=9, over_vann=True)
+    assert i_havet.i_vann and not i_havet.fri
+    f.manifest = {}
+    ferdig._skann(f)
+    assert f.punkter["steder"] == [None] * 4, "en eldre verden sier ikke hvilke regioner den har"
 
 
 def test_en_rute_som_ble_utelatt_i_bygget_blir_funnet():
