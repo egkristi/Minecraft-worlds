@@ -26,7 +26,9 @@ FORST = {
 def test_forste_gang_hentes_alt_en_gang(fylt):
     _, telling, b, c = fylt
     assert not b.feilet and {k: telling[k] for k in FORST} == FORST and set(telling) == {*FORST, "eox"}
-    assert {k: len(v) for k, v in c.hva.items()} == {"hentet": len(b.deler)}
+    grenser = {n for n in c.hva["hentet"] if n.startswith("grenser/")}
+    assert len(grenser) == 2 and len(c.hva["hentet"]) == len(b.deler) + 2, "grensene viser om en kommune mangler"
+    assert not any(kilde == "grenser" for kilde, _ in b.deler), "de er ikke en del av kartdataene verdenen bygges av"
 
 
 def test_to_ganger_paa_rad_gir_ingen_sporringer(prosjekt, fylt):

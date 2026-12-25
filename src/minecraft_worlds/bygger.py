@@ -22,7 +22,7 @@ from .gjenopptak import Halvferdig
 from .kart.bilder import panorama, preview
 from .kart.oversikt import oversikt
 from .kilder import innhenting, oppdrett
-from .kilder.cache import Cache
+from .kilder.cache import Cache, IPlanen
 from .kilder.kart import Kart
 from .kilder.lager import skriv_trygt
 from .kilder.oyeblikksbilde import avtrykk_av_kildene
@@ -42,7 +42,7 @@ from .motor.rangering import Terskler
 from .motor.rutenett import Grid, til_lokal, upsample
 from .motor.vegetasjon import SLAG
 from .steder import Sted, finn, lokaliteter
-from .steder.sted import SPISS_M
+from .steder.sted import SPISS_M, kommuner_som_mangler
 from .utmappe import bytt_inn
 
 TERRENG = (  # koden som avgjør terrenget
@@ -90,6 +90,8 @@ def hent(a: argparse.Namespace, o: Oppsett, rot: Cache) -> list[Exception]:
     sted = finn_stedet(a, o, rot)
     kilder, deling = sted.kilder, sted.deling
     sted.kart(bare_hent=True)
+    if not a.utsnitt:
+        _se_etter_kommuner(sted, rot)
     feil = []
     if Innhold.fra(o).liv.get("oppdrett") and not a.utsnitt:
         log("Oppdrettsanlegg")
@@ -102,6 +104,18 @@ def hent(a: argparse.Namespace, o: Oppsett, rot: Cache) -> list[Exception]:
         n = sted.naer(g, felles)
         feil += innhenting.rutenett(g, kilder, sted.finn, n.detalj, n.bilde, n.grovt, sted.G)
     return feil
+
+
+def _se_etter_kommuner(sted: Sted, rot: Cache) -> None:
+    """Sier fra når listen over kommuner er for kort. Grensene er ikke en del av kartdataene verdenen bygges av."""
+    brukt, feilet = dict(rot.brukt), dict(rot.feilet)
+    try:
+        if mangler := kommuner_som_mangler(sted):
+            hvem = f"Kommune {mangler[0]}" if len(mangler) == 1 else f"Kommunene {', '.join(mangler)}"
+            log(f"OBS: {hvem} har land her, men står ikke i kommuner. Der ville veier, hus og vann manglet.")
+    except (RuntimeError, IPlanen) as ex:
+        log(f"Så ikke etter om noen kommuner mangler: {ex}")
+    rot.brukt, rot.feilet = brukt, feilet
 
 
 def verdensnavn(a: argparse.Namespace, o: Oppsett) -> str:

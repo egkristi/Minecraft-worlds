@@ -24,7 +24,7 @@ from ..motor.kontrakt import kontroller
 from ..motor.landskap import Landskap
 from ..motor.omrade import Omrade, Punkt, Valg
 from ..motor.rangering import Terskler
-from ..motor.rutenett import LAND_M, Grid, naermeste_land, near_grid
+from ..motor.rutenett import LAND_M, Grid, naermeste_land, near_grid, til_lokal
 from ..motor.ruter import Deling
 
 # Det grove rutenettet jevner ut den høyeste spissen. Med for stor margin får verdenen utvidet byggehøyde uten å trenge det.
@@ -188,6 +188,22 @@ class Sted:
 
     def _naer_land(self, g: Grid, meter: float, land: np.ndarray | None = None) -> Callable:
         return near_grid(self.med if land is None else land, g, self.cg, meter)
+
+
+def kommuner_som_mangler(sted: Sted) -> list[str]:
+    """Kommuner som har land i verdenen, men ikke står i verden.yaml. Der ville veier, hus og vann manglet uten at noen så det."""
+    from rasterio.features import shapes
+    from shapely import make_valid, unary_union
+    from shapely.geometry import shape
+    from shapely.ops import transform
+
+    valgt = sted.o.data.get("kommuner")
+    if not valgt or not sted.med.any():
+        return []
+    til_grader = lambda x, y: til_lokal(sted.omr.proj).transform(x, y, direction="INVERSE")
+    land = unary_union([shape(g) for g, v in shapes(sted.med.astype(np.uint8), sted.med, transform=sted.cg.tr) if v])
+    flate = make_valid(transform(til_grader, land.simplify(sted.cg.s)))
+    return sorted({*sted.kilder.krev("grenser", lambda k: k.kommuner_i(flate))} - {*valgt})
 
 
 def lokaliteter(kilder: Kildevalg) -> list:

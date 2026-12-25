@@ -123,6 +123,22 @@ def bygg(p, ut, verden, ruter=None):
     return bygger.bygg(a, o, oyeblikksbilde.Frossen(p.cache, b))
 
 
+def test_en_kommune_som_mangler_blir_oppdaget():
+    """Stjernøya hadde bare Alta i listen. Vestsiden ligger i Loppa og Hasvik, og var uten veier, hus og vann."""
+    s = Sted()
+    s.omr = SimpleNamespace(proj="+proj=tmerc +lat_0=70.3 +lon_0=22.6 +ellps=GRS80 +units=m")
+    s.cg, s.med = Grid(-1000, 1000, 40, 40, 50.0, s.omr.proj), np.zeros((40, 40), bool)
+    s.med[10:30, 5:35] = True
+    ost = lambda f, lon: f.bounds[0] < lon if lon == 22.6 else True
+    grenser = SimpleNamespace(kommuner_i=lambda f: ["5601", *(["5614"] if ost(f, 22.6) else [])])
+    s.kilder = SimpleNamespace(krev=lambda lag, bruk: bruk(grenser))
+    mangler = lambda **data: sted.kommuner_som_mangler(setattr(s, "o", SimpleNamespace(data=data)) or s)
+    assert mangler(kommuner=["5601"]) == ["5614"] and mangler(kommuner=["5614", "5601", "5616"]) == []
+    assert mangler() == [], "uten en liste slås de opp"
+    s.med[:, :21] = False  # bare det som er øst for grensen, er med
+    assert mangler(kommuner=["5601"]) == []
+
+
 def test_kaier_ved_land_som_ikke_er_bygget_er_ikke_med():
     """Stjernøya hadde en kai fra Seiland, alene ute i havet. En bro fra øya blir med, selv om den andre enden mangler."""
     s = Sted()

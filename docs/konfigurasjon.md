@@ -107,7 +107,7 @@ rettelser: [rettelser.geojson]
 | `polygon` | `polygon`, en GeoJSON-fil, og eventuelt `margin_m`. Land utenfor blir hav |
 | `ramme` | `senter`, `ramme_m`, og eventuelt `full_detalj` og `fastland` |
 
-Uten `kommuner` øverst i filen slås de opp hos Kartverket. Uten `start` begynner spilleren midt i utsnittet. Uten `geologi` er fjellet vanlig grå stein, uten at noen bergart er påstått.
+Uten `kommuner` øverst i filen slås de opp hos Kartverket. Står de der, sier `hent` fra om noen mangler. Uten `start` begynner spilleren midt i utsnittet. Uten `geologi` er fjellet vanlig grå stein, uten at noen bergart er påstått.
 
 En `ramme` er for store områder med flere øyer. [Rognsund](../verdener/rognsund/verden.yaml) er eksempelet.
 
