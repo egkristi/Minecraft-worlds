@@ -206,7 +206,7 @@ Etter at grensene leses av landskapet, målt 25. desember 2026:
 |---|---|---|---|
 | Lom, Bøverdalen, 3 × 3 km | 1000 moh. | 74 150. Før: 0 | 21 |
 | Oslo, Nordmarka, 2 × 2 km | ikke noe fjell | 25 203 | 13 |
-| Grimstad, byen, 2 × 2 km | ikke noe fjell | 8722 | 2, begge i N50. Før: 38 |
+| Grimstad, byen, 2 × 2 km | ikke noe fjell | 8722 | 1, som i N50. Før: 38 |
 
 Objekttyper i N50 Arealdekke som lastes ned, men ikke brukes:
 
