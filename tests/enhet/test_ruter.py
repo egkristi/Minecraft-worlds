@@ -16,6 +16,7 @@ from minecraft_worlds.minecraft import flate
 from minecraft_worlds.motor import ruter, terreng
 from minecraft_worlds.motor.rutenett import Grid
 from minecraft_worlds.steder import Sted, sted
+from minecraft_worlds.steder.ramme import Rammen
 from provested import les_enheter
 
 
@@ -166,6 +167,17 @@ def test_en_oy_i_ruter_er_lik_en_i_ett_stykke(prosjekt):
 
 
 @pytest.mark.treg
+def test_en_rute_uten_land_bygges_naar_den_har_maalte_dybder():
+    """Ellers er havet flatt og 40 blokker dypt på den ene siden av skjøten. I Rognsund var spranget 1,15 blokker i snitt."""
+    sted = object.__new__(Rammen)
+    sted.cg = Grid(0, 0, 300, 100, 50, "prove")  # 15 x 5 km
+    sted.med, sted.havdyp = np.zeros((100, 300), bool), np.zeros((100, 300))
+    sted.med[:, :50], sted.havdyp[:, :150] = True, 1
+    rute = lambda nr: Grid(nr * 5000, 0, 1250, 1250, 4, "prove")
+    assert [sted.tomt(rute(nr)) for nr in range(3)] == [False, False, True]
+    assert not sted.skrives(sted.havvekt(rute(2))), "en tom rute har heller ingen regioner å skrive"
+
+
 def test_dyr_og_baater_i_et_sted_som_ikke_er_en_ramme(prosjekt):
     m = prosjekt.rot / "verdener/ved_kysten"
     y = (m / "verden.yaml").read_text("utf8")

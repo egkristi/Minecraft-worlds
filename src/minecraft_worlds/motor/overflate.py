@@ -75,7 +75,7 @@ def dekke(L, rgb):
         wood |= (
             (ndi.uniform_filter((chm > 1.8).astype(np.float32), max(3, round(28 / s) | 1)) > 0.22) & land & (slope < 48)
         )
-    share = wood.sum() / land.sum()
+    share = wood.sum() / max(1, land.sum())
     if chm is None and share < 0.003:  # skog ikke kartlagt: grønneste, lune lier
         dry = land & ~lake
         q = np.quantile(green[dry & veg], 0.85) if (dry & veg).any() else 9

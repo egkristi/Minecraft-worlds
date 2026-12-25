@@ -165,7 +165,8 @@ class Rammen(Sted):
         return upsample(self.havdyp, self.cg, g).astype(np.float32)
 
     def tomt(self, g: Grid) -> bool:
-        return not (upsample(self.med, self.cg, g) > 0.01).any()
+        # også en rute uten land skal bygges når den har målte dybder. Ellers får sjøbunnen et trinn i skjøten
+        return not (upsample(self.med, self.cg, g) > 0.01).any() and not self.skrives(self.havvekt(g))
 
     def skrives(self, vekt: np.ndarray) -> bool:
         return vekt[::8, ::8].max() > 0.02
