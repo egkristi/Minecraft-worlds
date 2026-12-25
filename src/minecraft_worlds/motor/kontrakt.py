@@ -31,11 +31,12 @@ LAG = {
     "kaier": Kontrakt("linjer", "kaier", ingen_data="tom liste"),
     "batruter": Kontrakt("linjer", "båtruter", ingen_data="tom liste"),
     "bygninger": Kontrakt("punkter", "bygningstyper", ingen_data="tom liste"),
+    "grunnflater": Kontrakt("flater", "grunnflater til store bygninger", ingen_data="tom liste"),
     "stedsnavn": Kontrakt("punkter", "stedsnavn", ingen_data="tom liste"),
     "oppdrett": Kontrakt("punkter", "oppdrettsanlegg", ingen_data="tom liste"),
     "grenser": Kontrakt("grenser", "grenser", "grader (ETRS89)", ingen_data="IkkeFunnet"),
 }
-FLATER = ("innsjo", "elv", "water", "wetland", "wood", "bre", "dyrket", "bare_rock", "scree", "rullebane")
+FLATER = ("innsjo", "elv", "water", "wetland", "wood", "bre", "dyrket", "bare_rock", "scree", "rullebane", "grunnflate")
 HUS = ("ukjent", "bolig", "hytte", "gamme", "naust", "fjos", "storbygg", "kirke", "kapell")
 
 

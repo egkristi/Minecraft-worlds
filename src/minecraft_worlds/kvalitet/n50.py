@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Det N50 vet, som ikke er brukt til å bygge verdenen: høydepunkter, kystlinja og grunnflatene til større bygninger."""
+"""Det N50 vet om høydepunkter, kystlinja og store bygninger. Bare grunnflatene til bygningene er brukt i byggingen."""
 
 from collections.abc import Iterable
 from dataclasses import dataclass

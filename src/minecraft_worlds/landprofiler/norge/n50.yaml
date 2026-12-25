@@ -18,6 +18,7 @@ filer:
       - {type: Flytebrygge, lag: kaier, linje: {man_made: pier}}
       - {type: Pir, lag: kaier, linje: {man_made: pier}}
       - {type: Molo, lag: kaier, linje: {man_made: breakwater}}
+      - {type: Bygning, lag: grunnflater, flate: grunnflate}   # bare de store har flate i N50
   - fil: Samferdsel
     regler:
       - {type: Veglenke, nar: {typeVeg: [sti, barmarksløype]}, lag: stier, linje: {highway: path}}

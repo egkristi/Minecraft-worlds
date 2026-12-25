@@ -13,13 +13,14 @@ Motoren spør aldri etter N50 eller Matrikkelen. Den ber om et **lag**, og får 
 | `arealdekke` | Flater | Lokale meter | Tom liste |
 | `veier`, `stier`, `kaier`, `batruter` | Linjer | Lokale meter | Tom liste |
 | `bygninger` | Punkter med slags hus og grunnflate | Lokale meter | Tom liste. Husene kommer da bare fra laserdataene |
+| `grunnflater` | Flater for store bygninger | Lokale meter | Tom liste. Store hus får da den flaten laserdataene gir |
 | `stedsnavn` | Punkter med norsk og samisk navn | Lokale meter | Tom liste |
 | `oppdrett` | Anlegg med merder, omriss og fôrflåter | Lokale meter | Tom liste. Svarer ikke kilden, stopper byggingen |
 | `grenser` | Flater for kommuner og fylker | Grader (ETRS89) | «Finnes ikke» |
 
 Rasterne ligger i rutenettet til verdenen. Verdier utenfor grensene stopper byggingen, se [`kontrakt.py`](../src/minecraft_worlds/motor/kontrakt.py).
 
-Arealdekket kan være `innsjo`, `elv`, `water`, `wetland`, `wood`, `bre`, `dyrket`, `bare_rock`, `scree` og `rullebane`. Hus kan være `bolig`, `hytte`, `gamme`, `naust`, `fjos`, `storbygg`, `kirke`, `kapell` og `ukjent`.
+Arealdekket kan være `innsjo`, `elv`, `water`, `wetland`, `wood`, `bre`, `dyrket`, `bare_rock`, `scree`, `rullebane` og `grunnflate`. Hus kan være `bolig`, `hytte`, `gamme`, `naust`, `fjos`, `storbygg`, `kirke`, `kapell` og `ukjent`.
 
 ## Hvilken kilde som brukes
 

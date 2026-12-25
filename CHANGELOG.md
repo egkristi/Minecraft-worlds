@@ -8,6 +8,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Kartlaget `grunnflater`: omrisset av store bygninger, fra N50.
 - `kontroller` leser alle de ferdige blokkene, og måler bekker, vann, bygninger, veier, broer, trær, dyr, kaier, reisemål, skjøter i begge retninger, og hvor mye hver kilde dekket. Dyr eller reisemål inne i en blokk, og ødelagte regionfiler, stopper en publisering. Rognsund tar rundt 11 minutter med to prosesser. (AP-02)
 - Pakken AP-53 i `ROADMAP.md`: det kontrollen fant i Rognsund, med årsak og tall. Store bygninger i byene er blitt vann, og en fjerdedel av bekkene stopper før havet.
 - `verden.json` viser nøyaktig hva verdenen er bygget av: konfigurasjonen, filene, koden og kartdataene fra hver kilde med dato. `hent` sier fra når en ferdig verden er bygget av eldre kartdata. Eldre verdener virker som før. (AP-01)
@@ -69,6 +70,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Store bygninger har riktig form, størrelse og retning. Taket på en hall eller et kjøpesenter ble ikke funnet i laserdataene, og bygget ble en liten boks. Nå brukes grunnflaten i N50 når de målte takene dekker mindre enn 60 % av den. Bygninger over 700 m² har flatt tak.
 - Flate tomter i byer og havner er ikke lenger vann. Før ble store bygninger, kaier og industriområder tatt for innsjøer, for eksempel hele Melkøya. Et flatt område er ikke vann når noe høyt står på det, eller når det ligger inntil hus og vei uten at kartet har vann der.
 - Sauer, kaniner, rein og sel står på bakken i de ferdige blokkene. Før sto 108 av 383 inne i en blokk, i lufta eller over vann, for plasseringen brukte høyder i halv oppløsning. Tre laks sto i sjøbunnen.
 - Et bygg i ruter som ble avbrutt og gjenopptatt, mistet krediteringen av kildene de ferdige rutene var laget av. `KILDER.txt` og `verden.json` nevner nå alle.

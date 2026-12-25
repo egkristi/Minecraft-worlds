@@ -162,7 +162,8 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
     if sted.flate is not None:
         frac = (frac >= 0.5) & sted.innenfor(g)
     lag = Kartlag()
-    roofs, hustype = koble(roofs, kart.felt(lag, g))
+    punkt = kart.felt(lag, g)
+    roofs, hustype = koble(roofs, punkt, lag.poly.get("grunnflate", []))
     fjern = [p for fil in o.data.get("rettelser", []) for p in rettelser(lag, fil, omr.proj)]
     behold = [i for i, p in enumerate(roofs) if not any(q.intersects(p) for q in fjern)]
     roofs, hustype = [roofs[i] for i in behold], [hustype[i] for i in behold]

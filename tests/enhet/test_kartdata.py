@@ -46,6 +46,29 @@ def test_hus_faar_slag_og_grunnflate():
     assert sorted((tak[1].bounds[2] - tak[1].bounds[0], tak[1].bounds[3] - tak[1].bounds[1])) == [6, 9]
 
 
+def test_store_bygninger_faar_grunnflaten_fra_kartet():
+    hall, annen = box(0, 0, 40, 60), box(200, 0, 240, 30)
+    tak = [
+        box(5, 5, 15, 15),
+        box(20, 40, 30, 50),
+        box(60, 0, 70, 12),
+        box(199, -1, 240, 31),
+    ]  # to biter av taket på hallen
+    punkt = [
+        (20, 30, "storbygg", 25, 30),
+        (30, 10, "ukjent", 9, 13),
+        (65, 6, "bolig", 9, 12),
+        (220, 15, "fjos", 12, 20),
+    ]
+    ut, slag = koble(tak, punkt, [hall, annen])
+    assert sorted(zip([p.bounds for p in ut], slag)) == [
+        ((0, 0, 40, 60), "storbygg"),  # flaten fra kartet, og verken takbitene eller en egen boks for punktene
+        ((60, 0, 70, 12), "bolig"),
+        ((199, -1, 240, 31), "fjos"),  # taket er målt i ett stykke, og brukes
+    ]
+    assert koble([], [], [hall]) == ([hall], ["storbygg"]), "uten bygningspunkter"
+
+
 def test_klipp_tar_bort_det_som_er_utenfor():
     k = Kartlag()
     k.poly = {"wood": [box(-10, 0, 10, 10), box(50, 50, 60, 60)], "building": [box(1, 1, 3, 3), box(20, 1, 22, 3)]}

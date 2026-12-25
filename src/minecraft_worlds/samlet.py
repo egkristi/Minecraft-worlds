@@ -359,7 +359,8 @@ def bygg(a: argparse.Namespace, oppsett: Oppsett, root: Cache) -> Path:
         w, s, e, n = g.bounds
         o = Kartlag()
         o.pts = [q for q in names if w < q[0] < e and s < q[1] < n]
-        tak, typ = koble(tak, kart.felt(o, g))
+        punkt = kart.felt(o, g)
+        tak, typ = koble(tak, punkt, o.poly.get("grunnflate", []))
         fjern = [p for fil in oppsett.data.get("rettelser", []) for p in rettelser(o, fil, omr.proj)]
         egne = o.poly.get("building", [])
         ok = [

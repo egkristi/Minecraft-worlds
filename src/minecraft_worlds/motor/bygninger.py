@@ -7,6 +7,9 @@ from scipy import ndimage as ndi
 from ..minecraft.blokker import B
 from .landskap import NOWATER
 
+DEKKET = 0.6  # målte tak må dekke så mye av grunnflaten i kartet. Ellers brukes flaten fra kartet
+FLATT_TAK_M2 = 700  # så store bygninger har som regel flatt tak
+
 
 def plane_rms(z):
     """Avvik fra et plan i 3x3: takflater er glatte, trekroner er det ikke."""
@@ -61,17 +64,38 @@ def find_roofs(a, chm, tr, crs, proj):
     return out
 
 
-def koble(tak, punkt):
+def fra_kartet(tak, flater):
+    """(takene som beholdes, flatene som brukes i stedet for de andre).
+
+    Taket på et stort bygg er for stort eller for oppdelt til å bli funnet som ett. Da er grunnflaten i kartet bedre."""
+    from shapely import STRtree, area, intersection, unary_union
+
+    if not flater:
+        return list(tak), []
+    borte, bruk = set(), []
+    tre = STRtree(tak)
+    for f in flater:
+        i = tre.query(f, "intersects")
+        inne = i[area(intersection(tre.geometries[i], f)) > 0.5 * area(tre.geometries[i])] if len(i) else i
+        if len(inne) and unary_union(tre.geometries[inne]).intersection(f).area >= DEKKET * f.area:
+            continue
+        borte.update(inne.tolist())
+        bruk.append(f)
+    return [t for i, t in enumerate(tak) if i not in borte], bruk
+
+
+def koble(tak, punkt, flater=()):
     """Kobler tak fra laserdata med registrerte bygninger: (flater, slags hus). punkt er (x, y, slags hus, bredde, dybde).
 
-    Tak uten et bygningspunkt innen 45 m er som regel steinblokker og tas bort. Bygninger uten målt tak får grunnflaten som er oppgitt."""
+    flater er grunnflatene kartet har. Tak uten et bygningspunkt innen 45 m er som regel steinblokker og tas bort.
+    Bygninger uten målt tak får grunnflaten som er oppgitt."""
     from shapely import STRtree
     from shapely.geometry import Point, box
 
+    tak, store = fra_kartet(tak, flater)
     if not len(punkt):
-        return list(tak), ["ukjent"] * len(tak)
+        return tak + store, ["ukjent"] * len(tak) + ["storbygg"] * len(store)
     P = [Point(x, y) for x, y, *_ in punkt]
-    tak = list(tak)
     typ = ["ukjent"] * len(tak)
     brukt = np.zeros(len(P), bool)
     if tak:
@@ -87,6 +111,13 @@ def koble(tak, punkt):
             elif len(nær.query(p, predicate="dwithin", distance=45)):
                 behold.append(i)
         tak, typ = [tak[i] for i in behold], [typ[i] for i in behold]
+    if store:
+        nær = STRtree(P)
+        for f in store:
+            c = sorted(nær.query(f, predicate="dwithin", distance=5), key=lambda q: P[q].distance(f.centroid))
+            brukt[c] = True
+            tak.append(f)
+            typ.append(next((punkt[q][2] for q in c if punkt[q][2] != "ukjent"), "storbygg"))
     for j in np.flatnonzero(~brukt):
         t, a, b = punkt[j][2:]
         x, y = P[j].x, P[j].y
@@ -165,7 +196,8 @@ def hus(L):
             m = (wx + wz) % 4 == 1
             add(wx[m] + x0, y + 2, wz[m] + z0, B["glass"])
         lay, i = fp, hw + 1
-        while lay.any() and i <= hw + 4:  # saltak bygget innover, lag for lag
+        flatt = p.area > FLATT_TAK_M2 and slag not in ("kirke", "kapell")
+        while lay.any() and i <= hw + (1 if flatt else 4):  # saltak bygget innover, lag for lag
             rz, rx = np.nonzero(lay)
             add(rx + x0, y + i, rz + z0, tak)
             lay = ndi.binary_erosion(lay)

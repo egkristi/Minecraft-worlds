@@ -14,6 +14,7 @@ lag:                                # den første kilden som dekker stedet, bruk
   kaier: [n50, osm]
   batruter: [n50]
   bygninger: [bygningspunkt, osm]
+  grunnflater: [n50]
   stedsnavn: [stedsnavn]
   grenser: [grenser]
   oppdrett: [akvakultur]

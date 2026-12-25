@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Sammenligner husene i den ferdige verdenen med registrerte bygninger, og med grunnflater fra et annet kart."""
+"""Sammenligner husene i den ferdige verdenen med registrerte bygninger, og med grunnflatene i N50."""
 
 import math
 from dataclasses import dataclass

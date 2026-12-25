@@ -82,7 +82,8 @@
                     "stier",
                     "kaier",
                     "batruter",
-                    "bygninger"
+                    "bygninger",
+                    "grunnflater"
                   ],
                   "description": "Kartlaget objektet hører til."
                 },
@@ -97,7 +98,8 @@
                     "dyrket",
                     "bare_rock",
                     "scree",
-                    "rullebane"
+                    "rullebane",
+                    "grunnflate"
                   ],
                   "description": "Det flaten blir til."
                 },

@@ -298,7 +298,7 @@ def _kildene(f: Ferdig) -> str:
 FORKLARING = {
     "Terreng": "Høydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. Høydepunkter over 1000 meter er utelatt, fordi fastlandstoppene er dempet for å få plass. En skjøt er god når spranget over den er like stort som like ved.",
     "Vann": "Vannet følges fra blokk til blokk. En bekk må nå havet eller kanten av kartet uten å gå oppover. Én blokk opp kan være avrunding.",
-    "Bygninger": "Bygningspunktene er fra Matrikkelen, og er brukt til å plassere husene. Grunnflatene er fra N50, og er ikke brukt.",
+    "Bygninger": "Bygningspunktene er fra Matrikkelen, og er brukt til å plassere husene. Grunnflatene er fra N50. De er brukt der laserdataene ikke har hele taket, så de viser om husene er bygget riktig, ikke om kartet stemmer.",
     "Veier": "Hver kartlagte vei og sti er fulgt med ett punkt for hver blokk. En bro er hel når det er dekke over alt vannet.",
     "Trær": "",
     "Dyr og reisemål": "Et dyr på land skal ha fast grunn under seg, og ikke stå inne i en blokk eller i vann. Et reisemål må ha plass til en spiller.",

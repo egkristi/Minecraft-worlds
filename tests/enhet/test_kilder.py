@@ -123,6 +123,7 @@ lag:
   kaier: []
   batruter: []
   bygninger: []
+  grunnflater: []
 """
 REGLER = """skjema: 1
 filer:
@@ -181,7 +182,10 @@ def test_neste_kilde_fyller_kommunen_som_mangler(prosjekt):
     k = Kart(v, ["4202", "4203"], UTM, STED)
     (reserve,) = k.reserve
     hele = Kart(
-        prosjekt("lag: {arealdekke: [osm], veier: [], stier: [], kaier: [], batruter: [], bygninger: []}\n", http),
+        prosjekt(
+            "lag: {arealdekke: [osm], veier: [], stier: [], kaier: [], batruter: [], bygninger: [], grunnflater: []}\n",
+            http,
+        ),
         None,
         UTM,
         STED,
@@ -193,7 +197,10 @@ def test_neste_kilde_fyller_kommunen_som_mangler(prosjekt):
 
 def test_naar_den_eneste_kilden_er_nede_meldes_laget_som_feilet(prosjekt):
     """Det ble bare meldt når en nedlasting per kommune var nede. En verden kunne mangle veier uten at det sto i loggen."""
-    v = prosjekt("lag: {arealdekke: [osm], veier: [osm], stier: [], kaier: [], batruter: [], bygninger: []}\n", ingen)
+    v = prosjekt(
+        "lag: {arealdekke: [osm], veier: [osm], stier: [], kaier: [], batruter: [], bygninger: [], grunnflater: []}\n",
+        ingen,
+    )
     assert Kart(v, ["4202"], UTM, STED).feilet == {"arealdekke", "veier"}
 
 

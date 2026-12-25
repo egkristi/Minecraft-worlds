@@ -28,7 +28,7 @@ def _json(cache: Kildecache, url: str, d: dict | None = None):
 class GeonorgeNedlasting:
     """Ett datasett. hent() laster ned én kommune, og les() oversetter objektene til det motoren kjenner."""
 
-    LAG = frozenset(("arealdekke", "veier", "stier", "kaier", "batruter", "bygninger"))
+    LAG = frozenset(("arealdekke", "veier", "stier", "kaier", "batruter", "bygninger", "grunnflater"))
 
     def __init__(self, kilde, cache: Kildecache):
         self.kilde, self.cache = kilde, cache

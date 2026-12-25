@@ -15,7 +15,7 @@ from .protokoller import GeonorgeNedlasting
 from .protokoller.overpass import les as les_osm
 from .valg import Boks, Kildevalg
 
-LAGENE = ("arealdekke", "veier", "stier", "kaier", "batruter", "bygninger")
+LAGENE = ("arealdekke", "veier", "stier", "kaier", "batruter", "bygninger", "grunnflater")
 KODE = ("kart.py", "gml.py", "oversett.py", "protokoller/geonorge.py")
 
 

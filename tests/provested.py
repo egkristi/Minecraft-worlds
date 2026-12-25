@@ -29,7 +29,7 @@ kilder:
     kontroller_etter_dager: 30
     lisens: NLOD-2.0
     kreditering: © Oppdiktet kartverk
-lag: {{arealdekke: [grunnkart], veier: [], stier: [], kaier: [], batruter: [], bygninger: []}}
+lag: {{arealdekke: [grunnkart], veier: [], stier: [], kaier: [], batruter: [], bygninger: [], grunnflater: []}}
 """
 I_RUTER = (
     VERDEN.replace("navn: Sted", "navn: I ruter")
