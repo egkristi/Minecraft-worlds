@@ -108,7 +108,7 @@ class Sted:
         kontroller("terreng", dem, g.shape)
         D = dict(dem=dem, chm=chm, frac=frac, flat=flat)
         self.tilpass(g, D)
-        D["sea"] = sjo.dybder(g, self.kilder).astype(np.float16)
+        D["sea"] = sjo.dybder(g, self.kilder, self.G).astype(np.float16)
         D["rgb"] = bilde.compact_rgb(bilde.farger(g, self.kilder, n.bilde))
         D["vekt"] = self.havvekt(g)
         return D, tak

@@ -1,12 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 """Delingen i byggeruter, og at en verden i ruter er den samme som i ett stykke."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
+import rasterio
+from rasterio.transform import from_origin
 from shapely.geometry import LineString
 
 from minecraft_worlds import bygger, kvalitet
-from minecraft_worlds.kilder import oyeblikksbilde
+from minecraft_worlds.kilder import oyeblikksbilde, sjo
 from minecraft_worlds.konfigurasjon import les_oppsett
 from minecraft_worlds.minecraft import flate
 from minecraft_worlds.motor import ruter, terreng
@@ -62,8 +66,6 @@ def test_froet_gjelder_hver_rute():
 
 def test_en_oy_som_krysser_en_rute_er_ikke_klippet_bort():
     """Naboland som stikker inn fra kanten av verdenen, er ikke med. Kanten av en rute er ikke kanten av verdenen."""
-    from types import SimpleNamespace
-
     G = verden(2, 1)
     cg = Grid(G.w, G.n, G.W * 4 // 50 + 1, G.H * 4 // 50 + 1, 50.0, G.proj)
     ingen = np.zeros(cg.shape, bool)
@@ -80,6 +82,31 @@ def test_en_oy_som_krysser_en_rute_er_ikke_klippet_bort():
         terreng.kystlinje(L, np.where(frac, 5.0, np.nan), frac, ingen, ingen, cg, G)
         assert L.land[205, 505], "skjæret er med"
         assert not L.land[205, 5]
+
+
+def test_sjobunnen_er_den_samme_i_to_ruter_ved_siden_av_hverandre(tmp_path):
+    """Innlandet er kuttet bort og blitt sjø. I vest er den nærmeste sjøen 40 m dyp, og i øst 200 m."""
+    hele = Grid(0, 4096, 2048, 1024, 4, "EPSG:25833")
+    a = np.full((90, 170), 50, np.float32)  # 50 m per celle. Dybder er negative
+    a[:, :30], a[:, 140:] = -40, -200
+
+    class Kilde:
+        def utsnitt(self, g):
+            x0, z0 = max(0, int(g.w // 50) - 2), max(0, int((4096 - g.n) // 50) - 2)
+            b = a[z0 : z0 + int(g.H * g.s // 50) + 5, x0 : x0 + int(g.W * g.s // 50) + 5]
+            fil = tmp_path / f"{g.w:.0f}_{g.W}.tif"
+            tr = from_origin(x0 * 50, 4096 - z0 * 50, 50, 50)
+            with rasterio.open(fil, "w", driver="GTiff", height=b.shape[0], width=b.shape[1], count=1, dtype="float32", crs=g.proj, transform=tr) as d:  # fmt: skip
+                d.write(b, 1)
+            return [fil]
+
+    valg = SimpleNamespace(flett=lambda lag, les, form: les(Kilde()))
+    vest, ost = (Grid(x * 4, 4096, 1024 + 64, 1024, 4, hele.proj) for x in (0, 1024 - 64))
+    skjot = lambda h: (sjo.dybder(vest, valg, h)[:, 1024 - 64 : 1024 + 64], sjo.dybder(ost, valg, h)[:, :128])
+    v, o = skjot(hele)
+    assert np.allclose(v, o) and np.isfinite(v).all()
+    v, o = skjot(None)
+    assert np.abs(v - o).max() > 100, "hver for seg finner de hver sin sjø"
 
 
 # ---------------------------------------------------------------- hele bygg

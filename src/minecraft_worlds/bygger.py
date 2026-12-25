@@ -103,7 +103,7 @@ def hent(a: argparse.Namespace, o: Oppsett, rot: Cache) -> list[Exception]:
     for nr, (g, felles) in enumerate(alle, 1):
         log(f"Høyder, dybder og bilder{f': rute {nr}/{len(alle)}' if deling else ''}")
         n = sted.naer(g, felles)
-        feil += innhenting.rutenett(g, kilder, sted.finn, n.detalj, n.bilde, n.grovt)
+        feil += innhenting.rutenett(g, kilder, sted.finn, n.detalj, n.bilde, n.grovt, sted.G)
     return feil
 
 

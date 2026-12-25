@@ -9,21 +9,24 @@ from ..motor.rutenett import warp_into
 from .valg import Kildevalg
 
 
-def dybder(g, valg: Kildevalg) -> np.ndarray:
-    """Meter under havflaten. Der ingen kilde har data er den NaN, og motoren regner dybden av avstanden fra land."""
+def dybder(g, valg: Kildevalg, hele=None) -> np.ndarray:
+    """Meter under havflaten. Der ingen kilde har data er den NaN, og motoren regner dybden av avstanden fra land.
+
+    Der det er land i virkeligheten, men sjø i verdenen, gjelder dybden i den nærmeste sjøen. hele er rutenettet til hele
+    verdenen når g er en byggerute. Uten det finner to ruter hver sin nærmeste sjø, og bunnen får et trinn mellom dem."""
     try:
-        ut = valg.flett("sjobunn", lambda k: _fra(k, g), g.shape)
+        ut = valg.flett("sjobunn", lambda k: _fra(k, g, hele or g), g.shape)
     except RuntimeError as ex:
         log(f"Uten dybdedata ({ex}). Bruker avstand fra land.")
         ut = None
     return np.full(g.shape, np.nan, np.float32) if ut is None else ut
 
 
-def _fra(k, g) -> np.ndarray:
+def _fra(k, g, hele) -> np.ndarray:
     import rasterio
 
     out = np.full(g.shape, np.nan, np.float32)
-    for fil in k.utsnitt(g):
+    for fil in k.utsnitt(hele):
         with rasterio.open(fil) as d:
             a = d.read(1).astype(np.float32)
             a[(a < -6000) | (a > 3000) | (a == (d.nodata if d.nodata is not None else 1e9))] = np.nan

@@ -39,10 +39,10 @@ def oversikt(cg, finn: Hoyder) -> list[Exception]:
     return alle(partial(finn, "dtm", q, OVERSIKT_M) for q in tiles(cg, OVERSIKT_M, None, finn.crs))
 
 
-def rutenett(g, kilder: Kildevalg, finn: Hoyder, near, naer_bilde, grovt=None) -> list[Exception]:
-    """Høyder, dybder og bilder i ett rutenett. Gir feilene som ville stoppet byggingen. Det kan bygges uten dybder."""
+def rutenett(g, kilder: Kildevalg, finn: Hoyder, near, naer_bilde, grovt=None, hele=None) -> list[Exception]:
+    """Høyder, dybder og bilder i ett rutenett. hele er hele verdenen når g er en byggerute, se sjo.py. Gir feilene som ville stoppet byggingen. Det kan bygges uten dybder."""
     feil = alle(partial(finn, *q) for q in rutene(g, finn.crs, near, finn.har_overflate, grovt))
-    alle(partial(k.utsnitt, g) for k in kilder.kilder("sjobunn"))
+    alle(partial(k.utsnitt, hele or g) for k in kilder.kilder("sjobunn"))
     for k in kilder.kilder("bilde"):
         if not isinstance(k, LokalFil):
             feil += alle(partial(k.flis, *q) for q in k.fliser(g, naer_bilde))
