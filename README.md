@@ -51,10 +51,10 @@ Reiseboka har også en side for lys og vær: midnattssol, mørketid, nordlys og 
 | Landareal i modellen | 245 km² | 585 km² | 817 km² |
 | Høyeste punkt i modellen | 959 moh. | 1077 moh. | 662 moh. |
 | Verden i blokker | 7168 × 5120 | 8704 × 10 752 | 15 360 × 12 288 |
-| Trær | 432 002 | 705 322 | 517 747 |
+| Trær | 431 934 | 705 140 | 517 676 |
 | Hus og naust | 148 | 535 | 1801 |
-| Bekker og elver | 171 km | 429 km | 480 km |
-| Stedsskilt | 284 | 468 | 952 |
+| Bekker og elver | 172 km | 429 km | 482 km |
+| Stedsskilt | 284 | 467 | 952 |
 | Målt mot kartet | [Rapport](docs/kvalitet/stjernoya.md) | [Rapport](docs/kvalitet/seiland.md) | [Rapport](docs/kvalitet/soroya.md) |
 | Startpunkt | Pollen | Hakkstabben | Hasvik |
 

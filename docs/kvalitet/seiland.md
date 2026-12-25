@@ -1,8 +1,8 @@
 # Kvalitetsrapport for Seiland
 
-Målt 25.12.2026 på byggeversjon `99a7edbe2905`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
+Målt 25.12.2026 på byggeversjon `92f7b0d2996a`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
 
-8 704 × 10 752 blokker, 705 322 trær, 535 hus og 468 skilt. Én blokk er 4 meter.
+8 704 × 10 752 blokker, 705 140 trær, 535 hus og 467 skilt. Én blokk er 4 meter.
 
 Ingenting i kontrollen hindrer en publisering.
 
@@ -26,7 +26,7 @@ Høydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge te
 |---|---|---|
 | Bekker og elver | 429 km | 100,0 % renner ned til havet eller ut av kartet. 0,0 % må opp én blokk, og 0,0 % mer enn det, det meste 1 blokker ved x=5685 z=5211 |
 | Bekker som stopper | 1 vannløp | 0,0 % av lengden når ikke havet. 0 av dem ender i et vann uten utløp. Det lengste slutter ved x=3934 z=5358 |
-| Vann over 5 000 m² som ikke er i kartet | 9 vann | 0,09 km² til sammen. Det største er 3,1 hektar, ved x=7237 z=6421 |
+| Vann over 5 000 m² som ikke er i kartet | 1 vann | 0,01 km² til sammen. Det største er 0,8 hektar, ved x=2502 z=6160 |
 
 Vannet følges fra blokk til blokk. En bekk må nå havet eller kanten av kartet uten å gå oppover. Én blokk opp kan være avrunding.
 
@@ -57,8 +57,8 @@ Hver kartlagte vei og sti er fulgt med ett punkt for hver blokk. En bro er hel n
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Trær på feil sted | 705 318 trær | 0 i hus, 0 i vann, 0 midt på en bilvei og 0 midt på en sti |
-| Løv på feil sted | 35 188 712 kolonner land | 0 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
+| Trær på feil sted | 705 136 trær | 0 i hus, 0 i vann, 0 midt på en bilvei og 0 midt på en sti |
+| Løv på feil sted | 35 172 193 kolonner land | 0 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
 
 ## Båter og kaier
 
@@ -73,7 +73,7 @@ Båtene i rute er fulgt gjennom hele runden, ett steg for hvert halve sekund, sl
 | Avvik | Målt mot | Antall |
 |---|---|---|
 | Bekk som stopper | blokkene, som skal føre den til havet | 1 |
-| Vann som ikke er i kartet | N50 | 9 |
+| Vann som ikke er i kartet | N50 | 1 |
 | Registrert bygning uten hus | Matrikkelen | 1 |
 | Brudd på bilvei | Vegnett | 1 |
 | Brudd på sti | N50 | 3 |
@@ -86,7 +86,7 @@ Hvert av dem vises på stedet sitt i kartet på nettsiden, i laget *Avvik*.
 | Kartlag | Kilde | Dekker | Dato hos kilden | Hentet |
 |---|---|---|---|---|
 | Terreng, kyst | nhm_dtm | 100,0 % av landet | – | 2026-12-22 |
-| Dybder | emodnet | 60,2 % av sjøen | – | 2026-12-25 |
+| Dybder | emodnet | 60,2 % av sjøen | – | 2026-12-22 |
 | Bilde | satellitt | 100,0 % av landet | – | 2026-12-22 |
 | Vann, myr, skog, jorder | n50 | 100,0 % av kommunene | – | 2026-12-23 |
 | Veier | vegnett | 100,0 % av kommunene | – | 2026-12-23 |

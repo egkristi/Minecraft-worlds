@@ -1,8 +1,8 @@
 # Kvalitetsrapport for Stjernøya
 
-Målt 25.12.2026 på byggeversjon `99a7edbe2905`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
+Målt 25.12.2026 på byggeversjon `92f7b0d2996a`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
 
-7 168 × 5 120 blokker, 432 002 trær, 148 hus og 284 skilt. Én blokk er 4 meter.
+7 168 × 5 120 blokker, 431 934 trær, 148 hus og 284 skilt. Én blokk er 4 meter.
 
 Ingenting i kontrollen hindrer en publisering.
 
@@ -20,7 +20,7 @@ Høydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge te
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Bekker og elver | 171 km | 99,9 % renner ned til havet eller ut av kartet. 0,1 % må opp én blokk, og 0,0 % mer enn det, det meste 2 blokker ved x=1560 z=2719 |
+| Bekker og elver | 172 km | 99,9 % renner ned til havet eller ut av kartet. 0,1 % må opp én blokk, og 0,0 % mer enn det, det meste 2 blokker ved x=1560 z=2719 |
 | Bekker som stopper | 0 vannløp | 0,0 % av lengden når ikke havet. 0 av dem ender i et vann uten utløp |
 | Vann over 5 000 m² som ikke er i kartet | 0 vann | alle finnes i kartet |
 
@@ -52,8 +52,8 @@ Hver kartlagte vei og sti er fulgt med ett punkt for hver blokk. En bro er hel n
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Trær på feil sted | 431 998 trær | 0 i hus, 0 i vann, 0 midt på en bilvei og 0 midt på en sti |
-| Løv på feil sted | 15 094 271 kolonner land | 0 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
+| Trær på feil sted | 431 930 trær | 0 i hus, 0 i vann, 0 midt på en bilvei og 0 midt på en sti |
+| Løv på feil sted | 15 090 026 kolonner land | 0 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
 
 ## Båter og kaier
 
