@@ -185,7 +185,7 @@ Rognsund 1:4
 | Måling av bildefrekvens i en vanlig klient | [AP-06](ROADMAP.md#ap-06-prøve-i-vanlig-klient) |
 | Ferdige verdener som utgivelser med sjekksum | [AP-07](ROADMAP.md#ap-07-utgivelser-med-sjekksum) |
 | Et byggemanifest som viser nøyaktig hva verdenen er bygget av | [AP-01](CHANGELOG.md) |
-| Stjernøya, Seiland og Sørøya på samme nivå som Rognsund | [AP-05](ROADMAP.md#ap-05-de-tre-øyene-på-nytt) |
+| Stjernøya, Seiland og Sørøya på samme nivå som Rognsund | [AP-05](CHANGELOG.md) |
 | Kode, landprofil og områder hver for seg, så et nytt område er én mappe uten kode | [AP-37 til AP-40](CHANGELOG.md), og resten av [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver-for-seg) |
 | Hente kartdata bare når de er endret, og bygge mange ganger på samme data | [AP-41 og AP-42](CHANGELOG.md) |
 | Bygge bare det som er endret | [AP-34](ROADMAP.md#ap-34-bygge-bare-det-som-er-endret) |

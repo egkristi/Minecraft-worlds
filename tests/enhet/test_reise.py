@@ -7,7 +7,7 @@ from itertools import permutations
 import numpy as np
 import pytest
 
-from kartjs import js
+from kartjs import DOCS, js
 from minecraft_worlds.kart import nettkart
 from minecraft_worlds.konfigurasjon import les_oppsett
 from minecraft_worlds.liv import datapakke, rutebat, ruter
@@ -158,3 +158,17 @@ def test_de_66_reisene_uten_baat_i_rognsund():
 @pytest.mark.parametrize(("tekst", "minutter"), [("3 t 25 min", 205), ("3:25", 205), ("205 min", 205), ("7", 7), ("3 t", 180), ("", None), ("tull", None)])  # fmt: skip
 def test_baatklokka_leses_slik_den_staar_i_reiseboka(tekst, minutter):
     assert js(f"return K.lesKlokke({json.dumps(tekst)})") == (None if minutter is None else minutter * rutebat.MINUTT)
+
+
+def test_fra_alta_til_pollen_i_det_publiserte_kartet():
+    """To båter med bytte underveis. Båtene heter det samme som i ruteplanen, og turen tar rundt to timer i spillet."""
+    fil = DOCS / "kart/rognsund.json"
+    svar = js(
+        f"const d = JSON.parse(require('fs').readFileSync({json.dumps(str(fil))}, 'utf8'));"
+        "const sted = n => { const q = d.steder.find(q => q[0] == n); return {x: q[3], z: q[5]}; };"
+        "const tur = (a, b) => K.reise(d, sted(a), sted(b));"
+        "return [tur('Alta', 'Pollen'), tur('Pollen', 'Alta')]"
+    )
+    for tur in svar:
+        assert "Skyssbåt Rognsund" in [q["rute"] for q in tur["baat"]["deler"]]
+        assert 60 < tur["baat"]["steg"] / 120 < 180, "minutter. Ett steg er et halvt sekund"

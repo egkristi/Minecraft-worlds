@@ -70,7 +70,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 - `bygging.fro` gjelder også verdener som bygges i ruter. (AP-43)
 - Kvalitetskontrollen regner ikke lenger små tjern som bekker som stopper, og et vann på tvers av to regioner er ett vann. I et utsnitt på 38 km² var alle de 15 vannløpene som gjensto, tjern.
 - **Nye utgaver av Stjernøya, Seiland og Sørøya på Google Drive og i nettkartet, 25. desember 2026.** De har nå det samme som Rognsund: veier, stier, kaier, breer og bygningstyper fra Kartverket, og rettelsene i AP-53. Koordinatene er som før. Hus står der bygningene er registrert. På Stjernøya var 378 av de 449 gamle husene mer enn 200 m fra nærmeste bygning, trolig store steiner i laserdataene. Nå er det 148 hus, og 1 av 140 registrerte bygninger mangler. Hver øy har en [kvalitetsrapport](docs/kvalitet/), og er prøvd i serverne for 1.21.1 og 26.4.1. (AP-05)
-- **Ny utgave av Rognsund på Google Drive og i nettkartet, 25. desember 2026.** Oppdrettsanleggene ligger der de er registrert, dyrene på land står på bakken, og Skyssbåt Rognsund går ikke lenger over land. Terreng og koordinater er som i utgaven fra 23. desember. Prøvd i serverne for 1.21.1 og 26.4.1.
+- **Ny utgave av Rognsund på Google Drive og i nettkartet, 25. desember 2026.** Den har rettelsene i AP-53: Bekkene når havet, veiene og stiene er hele, og Melkøya, Leirvika og Alta sentrum er ikke lenger vann. Bekker som stopper, gikk fra 24,1 til 0,2 %, og brudd på stiene fra 7009 til 81. Rutebåtene følger klokka og legger til ved kaia, og du kan prøve å gå om bord. Oppdrettsanleggene ligger der de er registrert. Koordinatene er som i utgaven fra 23. desember. Se [kvalitetsrapporten](docs/kvalitet/rognsund.md). Prøvd i serverne for 1.21.1 og 26.4.1. (AP-05)
 - `kontroller` måler avstanden til land fra kystlinja. Før ble kartkanten også regnet som land.
 - **Kjør `hent` før `bygg`.** `bygg` leser bare kartdataene `hent` har lagret, og bruker aldri nettet. Mangler noe, stopper den og viser kommandoen som trengs. Samme kartdata og samme kode gir da samme verden. (AP-42)
 - Tjenester som ber om lengre ventetid med `Retry-After`, får det. (AP-41)
@@ -96,7 +96,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
-**Det kvalitetskontrollen fant i Rognsund, er rettet i koden (AP-53).** Den publiserte utgaven har feilene til den bygges på nytt. Målt i 126 km² ved Hammerfest, Alta og Store Kvalfjord på Stjernøya, med de samme kartdataene og den samme kontrollen:
+**Det kvalitetskontrollen fant i Rognsund, er rettet i koden (AP-53).** Målt i 126 km² ved Hammerfest, Alta og Store Kvalfjord på Stjernøya, med de samme kartdataene og den samme kontrollen:
 
 | | Før | Etter |
 |---|---|---|
@@ -139,7 +139,7 @@ Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske va
 - Forslag fra kartet fulgte med til en annen verden når man byttet. Nå har hver verden sin egen liste, der forslag kan fjernes.
 - «En kai mangler», «En vei mangler» og «Noe annet» i kartet ga GeoJSON som ikke kunne bygges. Kaier og veier tegnes nå som linjer, og resten sendes som en observasjon i vanlig tekst. Se `docs/rettelser.md`.
 - Delte lenker i kartet ga høyde 318 for steder på øyene, og for dyr og båter i Rognsund. Nå kommer navnet, høyden og utsiktspunktet tilbake, også fra gamle lenker.
-- Skyssbåt Rognsund gikk over et nes mellom Pollen og Altneset i 102 av 10 484 steg, 606 meter til sammen. Hjørnene i en rute rundes nå bare av der hele kuttet har farbart vann. Verdenen som ligger ute, er bygd før rettelsen.
+- Skyssbåt Rognsund gikk over et nes mellom Pollen og Altneset i 102 av 10 484 steg, 606 meter til sammen. Hjørnene i en rute rundes nå bare av der hele kuttet har farbart vann. 
 - Et nytt bygg av Rognsund slettet det forrige, selv om README lover det motsatte. Nå blir det liggende som `Rognsund_1-4_gammel_<tid>`, som for øyene. Vil du heller erstatte det, bruker du `--overskriv`.
 - En avbrutt bygging av en stor verden fortsatte på det som var ferdig, også når bergartssonene eller havnivået var endret. (AP-39)
 - Rognsund kunne bygges med felles terskler regnet ut på en annen måte enn resten, fordi cachen ikke visste hvilken versjon av numpy som ble brukt. (AP-38)
@@ -183,7 +183,7 @@ Rognsund-verdenen ut til fylkesgrensen, med veier, virkelige båtruter og egen f
 ### Kjente mangler
 
 - Sjøbunnen har trappetrinn i øst, utenfor kanten der innlandet er kuttet bort. Se [AP-04](ROADMAP.md#ap-04-jevn-sjøbunn-mellom-byggerutene).
-- Stjernøya, Seiland og Sørøya som egne verdener er ikke bygget på nytt. Se [AP-05](ROADMAP.md#ap-05-de-tre-øyene-på-nytt).
+- Stjernøya, Seiland og Sørøya som egne verdener var ikke bygget på nytt. Det ble gjort i AP-05.
 - Verdenen er prøvd i serverne for 1.21.1 og 26.4.1, men ikke i en vanlig klient. Se [AP-06](ROADMAP.md#ap-06-prøve-i-vanlig-klient).
 
 ## [2.0.0] – 22. desember 2026

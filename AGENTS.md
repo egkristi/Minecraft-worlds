@@ -55,7 +55,7 @@ uv run minecraft-worlds hent stjernoya --utsnitt 70.3415,22.8356,1000    # kartd
 uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # bygger det uten nett, under et halvt minutt
 ```
 
-- **Bruk et lite utsnitt når du prøver noe.** Hele Rognsund tar rundt halvannen time, og cachen er på mange gigabyte. Et bygg bruker rundt 3,3 GB minne, og en serverprøve 3 GB. Kjør ett tungt program om gangen.
+- **Bruk et lite utsnitt når du prøver noe.** Hele Rognsund tar rundt halvannen time, og cachen er på mange gigabyte. Et bygg bruker rundt 3,3 GB minne, Rognsund 5,1 GB på det meste, og en serverprøve 3 GB. Kjør ett tungt program om gangen.
 - Bygg til en egen mappe med `--ut`, så du ikke blander prøver med ferdige verdener.
 - Testene bruker ikke nettet. Sier fasiten «ulik» når du ikke ventet det, har du endret verdenen. Les [docs/fasit.md](docs/fasit.md) før du lager en ny.
 - Endrer du datapakken, enhetene eller hvilke blokker som brukes, kjør `tests/spill`. **Sett ikke `MINECRAFT_EULA` på vegne av noen.** Det er den som kjører testene, som godtar vilkårene.
@@ -206,8 +206,8 @@ uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # bygge
 | Nedlastingsadressene fra Geonorge svarer `302` på `HEAD` | Bruk `GET` med `Range: bytes=0-0` |
 | Stedsnavn-API-et teller feil med få treff per side | Be om minst 10, helst 500 |
 | Et datasett mangler for en kommune | Det kan være riktig. Sjøkartet har bare kommuner med kyst |
-| Trær over 16 m og over 420 moh. blir borte | Regel laget for Finnmark, se [AP-44](ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) |
-| Utenfor kartkanten er det alltid hav | Gir feil i innlandet, se samme pakke |
+| Grensene for trær, fjell og snø i `verdener/` er de gamle verdiene for Finnmark | Et nytt sted skal ikke kopiere dem. Uten dem leses de av landskapet, se [docs/konfigurasjon.md](docs/konfigurasjon.md#skog-fjell-og-snø) |
+| Bygårder leses som skog | Se [AP-44](ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) |
 | Den samme koden gir en annen steinsort på en annen maskin | Ulik prosessor eller operativsystem. Se [docs/fasit.md](docs/fasit.md#hvor-lik-er-lik) |
 | Terskler for Rognsund ligger i `cache/avledet/felles_*.pkl` | De gjenbrukes når koden, kildene og regnemåten er like. Lager du en fasit, se i loggen at «Felles terskler» ble regnet ut |
 | Stegene i `motor/bygg.py` trekker tilfeldige tall fra samme rekke | Bytter du rekkefølge, eller trekker ett tall mer, endres alt etterpå |

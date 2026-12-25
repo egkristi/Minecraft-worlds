@@ -23,7 +23,6 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Etter AP-44 |
 | [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
 | [AP-04 Jevn sjøbunn mellom byggerutene](#ap-04-jevn-sjøbunn-mellom-byggerutene) | v2.3 | Liten | Klar |
-| [AP-05 De tre øyene på nytt](#ap-05-de-tre-øyene-på-nytt) | v2.3 | Liten | Klar |
 | [AP-06 Prøve i vanlig klient](#ap-06-prøve-i-vanlig-klient) | v2.3 | Liten | Venter på noen som spiller |
 | [AP-07 Utgivelser med sjekksum](#ap-07-utgivelser-med-sjekksum) | v2.3 | Liten | Venter på eier |
 | [AP-08 Passasjer på rutebåtene](#ap-08-passasjer-på-rutebåtene) | v2.4 | Liten | Venter på noen som spiller |
@@ -56,7 +55,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
+**Foreslått start:** [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient) og [AP-07](#ap-07-utgivelser-med-sjekksum).
 
@@ -271,25 +270,6 @@ Retter det som er halvferdig, og gjør det tryggere å bygge videre.
 **Ferdig når**
 
 - [ ] Høydespranget i skjøtene i sjøbunnen er på nivå med området like ved. I 2.1.0 er det 1,88 blokker mot 0,04.
-
-### AP-05 De tre øyene på nytt
-
-**Mål:** Stjernøya, Seiland og Sørøya skal ha det samme som Rognsund, og alle fire skal ha de siste rettelsene.
-
-**Størrelse:** Liten. **Status:** Klar.
-
-Øyene er bygget på nytt og lagt ut 25. desember 2026. Rognsund gjenstår.
-
-**Leveranse**
-
-- Rognsund bygget på nytt. Rettelsene i AP-53 er i koden, men ikke i den publiserte utgaven.
-- Nytt kart, nye bilder og nye zip-filer.
-
-**Ferdig når**
-
-- [ ] Alle fire åpner uten feil i serverne.
-- [ ] `kontroller` viser ingen hus i vann, og minst 99 % av bekkene i Rognsund når havet eller kanten av kartet.
-- [ ] Zip-filene i Drive er byttet, og README sier ikke lenger at øyene er eldre.
 
 ### AP-06 Prøve i vanlig klient
 
