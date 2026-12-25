@@ -168,6 +168,7 @@ Rognsund 1:4
 | Kontroll av bekker, bygninger, dyr og gjenopptatt bygging | [AP-02](CHANGELOG.md) |
 | Kontroll av kaier, veier, vegetasjon, reisemål og kildenes dekning og alder | [AP-02](CHANGELOG.md) |
 | Finne feilplasserte objekter ved å sammenligne kilder, og lage forslag til rettelser | – |
+| Kvalitetskontroll også for verdener som bygges i ett stykke, som de tre øyene og Grimstad | – |
 | Hus, veier og bekker uten vann, trær og hull der de ikke skal være | [AP-53](ROADMAP.md#ap-53-byer-bekker-og-stier-som-er-blitt-feil) |
 | Automatisk innlasting i støttede Minecraft-versjoner | [AP-03](ROADMAP.md#ap-03-automatisk-innlasting-i-minecraft) |
 | Måling av bildefrekvens i en vanlig klient | [AP-06](ROADMAP.md#ap-06-prøve-i-vanlig-klient) |
