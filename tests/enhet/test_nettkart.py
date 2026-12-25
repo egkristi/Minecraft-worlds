@@ -2,36 +2,16 @@
 """Kartet på nett: delte lenker, og at det folk tegner, kan bygges. Kjører docs/kartlogikk.js i Node."""
 
 import json
-import os
-import shutil
-import subprocess
-from pathlib import Path
 
 import numpy as np
 import pytest
 
+from kartjs import DOCS, js
 from minecraft_worlds.kart import nettkart
 from minecraft_worlds.konfigurasjon.skjema import validator
 from minecraft_worlds.motor.rutenett import Grid
 
-DOCS = Path(__file__).resolve().parents[2] / "docs"
 KART = sorted((DOCS / "kart").glob("*.json"))
-NODE = shutil.which("node")
-GPS = "const gps = (x, z) => [70.3 - z / 1e5, 22.8 + x / 1e5];"
-
-
-@pytest.fixture(autouse=True)
-def node():
-    if not NODE:
-        assert not os.environ.get("CI"), "Node mangler på GitHub, og da ville disse testene blitt hoppet over"
-        pytest.skip("trenger Node")
-
-
-def js(kode: str):
-    """Verdien av funksjonskroppen kode, der K er kartlogikk.js."""
-    program = f"const K = require({json.dumps(str(DOCS / 'kartlogikk.js'))}); {GPS}"
-    program += f"process.stdout.write(JSON.stringify((() => {{ {kode} }})()))"
-    return json.loads(subprocess.run([NODE, "-"], input=program, capture_output=True, text=True, check=True).stdout)
 
 
 def feilene(samling) -> list[str]:

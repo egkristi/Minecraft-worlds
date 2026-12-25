@@ -98,6 +98,155 @@
     return ut.slice(0, maks);
   }
 
+  // ------------------------------------------------------------ reiser med båt
+  // Blokker på ett steg, som er et halvt sekund. Fart på flat mark og i robåt etter minecraft.wiki/w/Transportation.
+  const GANGE = 4.317 / 2, ROING = 8 / 2, MINUTT = 120;
+  const OMSTIGNING = 1.3;  // så mye lenger enn luftlinja det regnes med at det er mellom to kaier på samme sted
+
+  // Landet i grove celler, som {W, H, c, land}. Regnes ut én gang for hvert kart.
+  function landet(d) {
+    if (!d.land || d.landet) return d.landet;
+    const {celle: c, bredde: W, hoyde: H, biter} = d.land, b = atob(biter), land = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) land[i] = b.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1;
+    return d.landet = {W, H, c, land};
+  }
+
+  // Blokker fra punktet til hver celle, bare over land når paa er 1, og bare over sjø og vann når den er 0. Punktet flyttes
+  // til den nærmeste cellen av riktig slag, høyst tre celler unna.
+  function avstander({W, H, c, land}, p, paa) {
+    const d = new Float32Array(W * H).fill(Infinity), x0 = Math.floor(p.x / c), z0 = Math.floor(p.z / c);
+    let fra = -1, best = 3.5;
+    for (let z = Math.max(0, z0 - 3); z <= Math.min(H - 1, z0 + 3); z++)
+      for (let x = Math.max(0, x0 - 3); x <= Math.min(W - 1, x0 + 3); x++) {
+        const r = Math.hypot(x - x0, z - z0);
+        if (land[z * W + x] == paa && r < best) [fra, best] = [z * W + x, r];
+      }
+    if (fra < 0) return d;
+    d[fra] = best * c;
+    // Bøtter på en halv celle. Alle stegene er lengre enn det, så cellene i en bøtte påvirker ikke hverandre.
+    const botter = [[]], legg = i => (botter[Math.floor(2 * d[i] / c)] ??= []).push(i), ferdig = new Uint8Array(W * H);
+    legg(fra);
+    for (let n = 0; n < botter.length; n++) for (const i of botter[n] || []) {
+      if (ferdig[i]) continue;
+      ferdig[i] = 1;
+      const x = i % W, z = (i - x) / W;
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, nz = z + dz, j = nz * W + nx;
+        if (!(dx || dz) || nx < 0 || nz < 0 || nx >= W || nz >= H || land[j] != paa) continue;
+        const v = d[i] + c * Math.hypot(dx, dz);
+        if (v < d[j] - 1e-3) { d[j] = v; legg(j); }
+      }
+    }
+    return d;
+  }
+  // Den korteste avstanden i cellene rundt et punkt. Kaia kan ligge i en celle som mest er sjø.
+  const i_cellen = ({W, H, c}, a, x, z, rundt = 1) => {
+    let best = Infinity;
+    for (let k = -rundt; k <= rundt; k++) for (let j = -rundt; j <= rundt; j++) {
+      const q = Math.floor(x / c) + j, r = Math.floor(z / c) + k;
+      if (q >= 0 && r >= 0 && q < W && r < H) best = Math.min(best, a[r * W + q] + c * Math.hypot(j, k));
+    }
+    return best;
+  };
+
+  const rest = (a, b) => ((a % b) + b) % b;
+  // Når båten går fra stoppet neste gang, og når den er framme ved det neste. klokke er båtklokka i steg, eller null når den
+  // ikke er kjent. Da regnes det med halve tiden mellom to båter.
+  function nesteTur(r, [steg, , , framme], tid, klokke) {
+    const hvert = r.runde / r.antall;
+    if (klokke == null) return {gaar: tid + hvert / 2, framme: tid + hvert / 2 + framme - steg, hvert};
+    let vent = Infinity;
+    for (let k = 0; k < r.antall; k++)
+      vent = Math.min(vent, rest(steg - (klokke + Math.ceil(tid) + Math.floor(r.runde * k / r.antall)), r.runde));
+    return {gaar: Math.ceil(tid) + vent, framme: Math.ceil(tid) + vent + framme - steg, hvert};
+  }
+
+  // Den raskeste turen med båt. start(rute, stopp) er stegene det tar å komme til kaia der, og slutt det samme fra kaia og
+  // fram. Uendelig betyr at det ikke går. Gir null når ingen båt går dit, ellers {steg, deler}.
+  function finnBaater(d, start, slutt, klokke = null) {
+    const ruter = d.ruter || [], koe = [], sett = new Map(), id = (r, i) => r + ":" + i;
+    let best = null;
+    const legg = (r, i, tid, fra, tur) => {
+      const n = id(r, i) + (tur ? "f" : "k"), gammel = sett.get(n);
+      if (tid < (gammel ? gammel.tid : Infinity)) { const q = {r, i, tid, fra, tur}; sett.set(n, q); koe.push(q); }
+    };
+    ruter.forEach((r, a) => r.avganger && r.stopp.forEach((_, i) => legg(a, i, start(r, i), null, null)));
+    while (koe.length) {
+      let k = 0;
+      for (let n = 1; n < koe.length; n++) if (koe[n].tid < koe[k].tid) k = n;
+      const [q] = koe.splice(k, 1), r = ruter[q.r];
+      if (best && q.tid >= best.steg) break;
+      if (sett.get(id(q.r, q.i) + (q.tur ? "f" : "k")) != q || q.tid == Infinity) continue;
+      if (q.tur) {  // gått i land
+        const steg = q.tid + slutt(r, q.i);
+        if (steg < (best ? best.steg : Infinity)) best = {steg, siste: q};
+        ruter.forEach((s, a) => a != q.r && s.avganger && s.stopp.forEach((p, i) => {
+          if (p[0] != r.stopp[q.i][0]) return;
+          const [k1, k2] = [r.kai[q.i], s.kai[i]];
+          legg(a, i, q.tid + (k1 && k2 ? OMSTIGNING * Math.hypot(k1[0] - k2[0], k1[2] - k2[2]) / GANGE : 0), q, null);
+        }));
+        continue;
+      }
+      for (const a of r.avganger) if (a[1] == q.i) {
+        const retning = Math.sign(a[2] - a[1]), n = nesteTur(r, a, q.tid, klokke);
+        for (let i = q.i + retning, nr = r.avganger.indexOf(a); ; i += retning, nr++) {
+          const framme = n.framme + r.avganger[nr][3] - a[3];
+          legg(q.r, i, framme, q, {gaar: n.gaar, framme, hvert: n.hvert, mot: a[2]});
+          if (i == a[2]) break;
+        }
+      }
+    }
+    if (!best || best.steg == Infinity) return null;
+    const deler = [];
+    for (let q = best.siste; q; q = q.fra) if (q.tur) {
+      const r = ruter[q.r], fra = q.fra;
+      deler.unshift({rute: r.navn, nr: q.r, fra: r.stopp[fra.i][0], til: r.stopp[q.i][0], mot: r.stopp[q.tur.mot][0], kai: r.kai[fra.i],
+        i_land: r.kai[q.i], paa_kaia: fra.tid, gaar: q.tur.gaar, framme: q.tur.framme, hvert: q.tur.hvert});
+    }
+    return {steg: best.steg, deler};
+  }
+
+  const LANGT = 2500;  // blokker til fots til en annen kai enn den nærmeste, når det ikke går båt fra den. 10 km i 1:4
+
+  // Fra ett sted til et annet: til fots til den nærmeste kaia, med båt, og til fots fram fra kaia nærmest målet. gaa og ro er
+  // blokker hele veien uten rutebåt, eller null når det ikke går. {baat, gaa, ro, til_kai, fra_kai}
+  function reise(d, fra, til, klokke = null) {
+    const l = landet(d);
+    if (!l) return null;
+    const a = avstander(l, fra, 1), b = avstander(l, til, 1), ved = (q, r, i) => r.kai[i] ? i_cellen(l, q, r.kai[i][0], r.kai[i][2]) : Infinity;
+    const hel = v => v == Infinity ? null : v, sjo = avstander(l, fra, 0);
+    const bare = q => {  // kaiene ved stoppet nærmest q
+      let naermest = null, v = Infinity;
+      for (const r of d.ruter) r.stopp.forEach((s, i) => { const w = ved(q, r, i); if (w < v) [naermest, v] = [s[0], w]; });
+      return (r, i) => r.stopp[i][0] == naermest ? ved(q, r, i) / GANGE : Infinity;
+    };
+    const alle = q => (r, i) => { const w = ved(q, r, i); return w <= LANGT ? w / GANGE : Infinity; };
+    const baat = finnBaater(d, bare(a), bare(b), klokke) || finnBaater(d, alle(a), alle(b), klokke);
+    const ut = {baat, gaa: hel(i_cellen(l, a, til.x, til.z)), ro: hel(i_cellen(l, sjo, til.x, til.z, 3))};
+    if (baat) {
+      ut.til_kai = baat.deler[0].paa_kaia * GANGE;
+      ut.fra_kai = (baat.steg - baat.deler.at(-1).framme) * GANGE;
+    }
+    return ut;
+  }
+
+  // Båtklokka slik den står i reiseboka, for eksempel «3 t 25 min», «3:25» eller «205 min», i steg. null når den ikke er skrevet.
+  function lesKlokke(tekst) {
+    const t = (tekst.match(/\d+/g) || []).map(Number);
+    if (!t.length || t.length > 2) return null;
+    return (t.length == 2 ? t[0] * 60 + t[1] : /t/i.test(tekst) ? t[0] * 60 : t[0]) * MINUTT;
+  }
+  const minutter = steg => Math.max(1, Math.round(steg / MINUTT));
+  const varighet = steg => { const m = minutter(steg), r = m % 60; return m < 90 ? m + " min" : Math.floor(m / 60) + " t" + (r ? ` ${r} min` : ""); };
+
+  // Punktene på rutelinja fra én kai til en annen.
+  function strekning(r, fra, til) {
+    const halv = r.linje.slice(0, Math.ceil(r.linje.length / 2) + 1);
+    const naer = k => halv.reduce((b, q, i) => { const v = Math.hypot(q[0] - k[0], q[1] - k[2]); return v < b[0] ? [v, i] : b; }, [Infinity, 0])[1];
+    const [a, b] = [naer(fra), naer(til)];
+    return a <= b ? halv.slice(a, b + 1) : halv.slice(b, a + 1).reverse();
+  }
+
   // ------------------------------------------------------------ forslag
   // En rettelse kan bygges rett inn i verdenen, og er gyldig etter rettelser.schema.json. En observasjon er bare tekst.
   // gps(x, z) gir [breddegrad, lengdegrad]. punkter er [x, z] i blokker.
@@ -147,7 +296,8 @@
     return adresse.length <= MAKS_ADRESSE || !tegnet ? {adresse, vedlegg: false} : {adresse: lag(true), vedlegg: true};
   }
 
-  const ut = {LINJER, UKJENT, GRUPPER, gruppe, livgruppe, fraSted, fraLiv, fraAvvik, nokkel, finnPunkt, sok, lagForslag, geojson, sak};
+  const ut = {LINJER, UKJENT, GRUPPER, gruppe, livgruppe, fraSted, fraLiv, fraAvvik, nokkel, finnPunkt, sok, lagForslag, geojson, sak,
+    GANGE, ROING, MINUTT, landet, avstander, finnBaater, reise, lesKlokke, minutter, varighet, strekning};
   if (typeof module == "object") module.exports = ut;
   else rot.Kartlogikk = ut;
 })(this);

@@ -43,7 +43,6 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-20 Tåke, snøstorm og tidevann](#ap-20-tåke-snøstorm-og-tidevann) | v2.6 | Stor | Ikke avklart |
 | [AP-21 Høydeprofil mellom to punkter](#ap-21-høydeprofil-mellom-to-punkter) | v2.7 | Liten | Klar |
 | [AP-22 Vanlig kart og bilder i samme visning](#ap-22-vanlig-kart-og-bilder-i-samme-visning) | v2.7 | Middels | Klar |
-| [AP-49 Reiseplanlegger](#ap-49-reiseplanlegger) | v2.7 | Middels | Klar |
 | [AP-50 Favoritter og GPX](#ap-50-favoritter-og-gpx) | v2.7 | Liten | Klar |
 | [AP-51 Fotopunkter med riktig synsretning](#ap-51-fotopunkter-med-riktig-synsretning) | v2.7 | Middels | Venter på bilder |
 | [AP-52 Tegn et nytt sted i kartet](#ap-52-tegn-et-nytt-sted-i-kartet) | v2.7 | Middels | Etter AP-44 |
@@ -59,9 +58,9 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-49](#ap-49-reiseplanlegger) for dem, og [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
+**Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
 
-De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx).
+De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter) og [AP-50](#ap-50-favoritter-og-gpx).
 
 ## v2.2: Kode og definisjoner hver for seg
 
@@ -629,26 +628,6 @@ Kartet som egen attraksjon.
 **Ferdig når**
 
 - [ ] Bildene er brukt med tillatelse eller fri lisens.
-
-### AP-49 Reiseplanlegger
-
-**Mål:** Finne veien fra Alta til Pollen med båt.
-
-**Størrelse:** Middels. **Status:** Klar.
-
-**Grunnlag:** Sju ruter har til sammen 14 stopp, og seks av dem deles av flere ruter. Rutene er to nett: Sør-Tverrfjord, Sandland og Loppa for seg, og de 11 andre for seg. Av 182 reiser fra ett stopp til et annet kan 116 gjøres med båt.
-
-**Leveranse**
-
-- Kartdataene får tidsplanen for hver rute, og kaia som eget punkt med navn og høyde.
-- Søk fra sted til sted i kartet, med gange til kaia, overganger, reisetid i spillet og kommando til riktig kai.
-- Går det ingen båt, sier kartet det, og viser hvor langt det er å ro eller gå.
-- Neste avgang, etter klokka båtene følger. Kartet kjenner ikke tiden i spillet, så spilleren leser den av i reiseboka.
-
-**Ferdig når**
-
-- [ ] Alta til Pollen gir AltafjordXpressen, bytte og Skyssbåt Rognsund, med samme tider som i datapakken.
-- [ ] En test regner ut alle reisene mellom de 14 stoppene, og finner de 66 som mangler båt.
 
 ### AP-50 Favoritter og GPX
 
