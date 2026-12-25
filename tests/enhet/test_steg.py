@@ -138,7 +138,7 @@ def test_alt_tar_stegene_i_rekkefolge_og_stopper_naar_noe_ikke_gaar(prosjekt, mo
     monkeypatch.setattr(alt.kvalitet, "kontroller", lambda o: steg.append("kontroller") or 0)
     monkeypatch.setattr(alt.pakking, "main", lambda argv: steg.append("pakk"))
     kode = 0
-    assert kommando.main(["alt", "sted"]) == 0 and steg == ["hent", "bygg", "pakk"]
+    assert kommando.main(["alt", "sted"]) == 0 and steg == ["hent", "bygg", "kontroller", "pakk"]
     kode = 1
     steg.clear()
     assert kommando.main(["alt", "sted"]) == 1 and steg == ["hent"]
