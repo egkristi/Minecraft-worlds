@@ -26,8 +26,11 @@ geologi:
   standard: kvartsitt
   soner: [geologi.geojson]          # Seiland-provinsen. Sonene fra øyene tegnes oppå
 rettelser: [rettelser.geojson]
+landskap:
+  demp_topper: {over_moh: 1000, faktor: 0.36, gjelder: fastland}   # så de får plass i byggehøyden
 bygging:
   meter_per_blokk: 4
+  fro: 0                            # det rutene alltid er bygd med
   ruter: {regioner: 10, overlapp_blokker: 256}
 liv: liv.yaml
 batruter: ruter.yaml

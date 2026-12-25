@@ -167,7 +167,8 @@ flowchart LR
 | Fil | |
 |---|---|
 | [`verdener/`](verdener/) | Stedene som kan bygges, én mappe for hvert: utsnitt, geologi, rettelser, dyr, båtruter og reisemål |
-| `src/minecraft_worlds/enkel.py`, `samlet.py` | Bygger ett sted i ett stykke, eller en stor verden i ruter |
+| `src/minecraft_worlds/bygger.py` | Bygger en verden, i ett stykke eller i ruter når den er stor |
+| … `steder/` | Hva som er med: en øy, en kommune, et polygon eller en ramme rundt flere øyer |
 | … `motor/` | Terreng, vann, bergarter, vegetasjon, veier, hus og skilt. Kjenner ingen steder og ingen kartkilder |
 | … `kilder/` | Velger kilde for hvert kartlag, og henter gjennom en lokal cache som er felles for alle verdenene. Nye datasett på en kjent protokoll trenger ingen kode |
 | … `minecraft/` | Blokker, NBT, regionfiler og `level.dat` |

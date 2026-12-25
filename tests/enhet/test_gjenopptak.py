@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from minecraft_worlds.bygger import byggeversjon
 from minecraft_worlds.konfigurasjon import les_oppsett
-from minecraft_worlds.samlet import byggeversjon
 
 
 @pytest.fixture

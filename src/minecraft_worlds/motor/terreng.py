@@ -113,8 +113,8 @@ def load_terrain(g, find, crs, near, use_dom=True, low=None, low_res=GROVT_M):
     return dem, (np.nan_to_num(chm, copy=False).astype(np.float16) if use_dom else None), frac, flat, keep
 
 
-def kystlinje(L, dem, frac, main_c, other_c, cg):
-    """Hva som er land, og hvor høyt det er. main_c og other_c er øya og naboene i det grove rutenettet cg."""
+def kystlinje(L, dem, frac, main_c, other_c, cg, G):
+    """Hva som er land, og hvor høyt det er. main_c og other_c er øya og naboene i det grove rutenettet cg. G er hele verdenen."""
     g, s = L.g, L.g.s
     log("Kystlinje og øyer")
     cz = np.clip(((cg.n - (g.n - (np.arange(g.H) + 0.5) * s)) / cg.s).astype(int), 0, cg.H - 1)
@@ -125,7 +125,10 @@ def kystlinje(L, dem, frac, main_c, other_c, cg):
         area = np.bincount(lab.ravel(), minlength=n + 1) * s * s
         hit = np.bincount(lab[main_c[np.ix_(cz, cx)]], minlength=n + 1) * s * s
         edge = np.zeros(n + 1, bool)
-        edge[np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))] = True
+        for a, fra, til in ((lab.T, G.w - g.w, G.bounds[2] - g.w), (lab, g.n - G.n, g.n - G.bounds[1])):
+            for k in (round(fra / s), round(til / s) - 1):  # kanten av verdenen, og ikke av en rute
+                if 0 <= k < len(a):
+                    edge[np.unique(a[k])] = True
         far = np.bincount(lab[other_c[np.ix_(cz, cx)]], minlength=n + 1) * s * s
         keep = (hit > 0.3 * area) | ((area < 1.5e6) & ~edge & (far < 0.3 * area))
         keep[0] = False
@@ -137,22 +140,18 @@ def kystlinje(L, dem, frac, main_c, other_c, cg):
         log(f"  mangler høyde for {miss.sum() / land.sum():.2%} av landet, fyller fra naboene")
         i = ndi.distance_transform_edt(miss, return_distances=False, return_indices=True)
         h[miss] = h[tuple(k[miss] for k in i)]
-    if not land.any():
-        raise RuntimeError("Det er ikke noe av øya i dette området.")
     log(f"  land {land.sum() * s * s / 1e6:.1f} km², høyeste punkt {h.max():.0f} m")
 
     L.land, L.h = land, h
 
 
 def sjobunn(L, sea_d, vekt):
-    """Havdybder. vekt sier hvor målte dybder gjelder. Utenfor er det flatt ned mot kanten."""
-    g, s, land = L.g, L.g.s, L.land
+    """Havdybder. vekt sier hvor målte dybder gjelder, fra 0 til 1. Ellers er det flatt, som i havet utenfor kartet."""
+    s, land = L.g.s, L.land
     log("Sjøbunn")
     dl = dist_to(land) * s
     d = np.where(np.isfinite(sea_d), sea_d, np.minimum(dl * 0.25, 150)).astype(np.float32)
     d = np.clip(d, np.minimum(1.5 + dl * 0.10, 12), 1.5 + dl * 1.1)
-    ex, ez = (np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / 64, 0, 1).astype(np.float32) for n in (g.W, g.H))
-    t = np.minimum(ex[None], ez[:, None]) if vekt is None else vekt
-    d = np.minimum(d * t + L.valg.kantdyp * (1 - t), (L.omr.hav + 58) * s)
+    d = np.minimum(d * vekt + L.valg.kantdyp * (1 - vekt), (L.omr.hav + 58) * s)
 
     L.d = d

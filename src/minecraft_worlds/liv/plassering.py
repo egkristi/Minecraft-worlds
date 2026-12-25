@@ -426,12 +426,15 @@ def reisemal(P, names, steder, punkter):
 
 
 def fullfor(
-    omr, oppsett, inn: Innhold, G, ov, names, world, tmp, tall, linjer, kilder: dict, bygget_av: dict, anlegg=()
-):
-    hav = omr.hav
-    world = Path(world)
+    sted, inn: Innhold, ov, terreng, fra, tmp, kilder: dict, bygget_av: dict, anlegg=()
+) -> tuple[int, int, int]:
+    """Alt som settes inn etter at terrenget er ferdig, og level.dat. Gir startpunktet, som er land så nær fra som mulig.
+
+    ov er lagene i halv oppløsning, og fra er lengde- og breddegrad."""
+    omr, oppsett, G, names = sted.omr, sted.o, sted.G, sted.navn
+    hav, world, tall = omr.hav, terreng.verden, terreng.antall
     log("Setter ut hvaler, båter og dyr")
-    E, antall, livkart, rut, start, oppdrett = befolk(G, ov, hav, names, linjer, inn, anlegg)
+    E, antall, livkart, rut, start, oppdrett = befolk(G, ov, hav, names, terreng.kart.ruter, inn, anlegg)
     E, bort = sett_ned(E, world)
     for kind, n in bort.items():
         log(f"  {n} {kind} fikk ikke plass på bakken")
@@ -458,17 +461,34 @@ def fullfor(
     datapakke.reisebok(world, dp, omr.navn, steder + ekstra, sider)
     write_entities(world, E, oppsett.versjon.data)
     log("  " + ", ".join(f"{v} {k}" for k, v in sorted(antall.items(), key=lambda q: -q[1])))
-    x, z = P.blokk(*_start(oppsett))
+    x, z = P.blokk(fra[1], fra[0])
     i, j = int(z) // 2, int(x) // 2
-    n = 60
-    g, w = ov["ground"][i - n : i + n, j - n : j + n], ov["water"][i - n : i + n, j - n : j + n]
+    i0, j0, n = max(0, i - 60), max(0, j - 60), 60
+    g, w = ov["ground"][i0 : i + n, j0 : j + n], ov["water"][i0 : i + n, j0 : j + n]
     ok = (w <= g) & (g > hav) & (np.abs(ndi.maximum_filter(g, 3) - ndi.minimum_filter(g, 3)) < 2)
     zz, xx = np.nonzero(ok)
-    nr = np.argmin((zz - n) ** 2 + (xx - n) ** 2)
-    sx, sz = int(xx[nr] + j - n) * 2, int(zz[nr] + i - n) * 2
+    if not len(zz):
+        raise RuntimeError(
+            f"Det er ikke noe flatt land innen {2 * n} blokker fra startpunktet. Flytt start i verden.yaml."
+        )
+    nr = np.argmin((zz + i0 - i) ** 2 + (xx + j0 - j) ** 2)
+    sx, sz = int(xx[nr] + j0) * 2, int(zz[nr] + i0) * 2
     sp = (sx, int(g[zz[nr], xx[nr]]) + 3, sz)
     v = oppsett.versjon
-    level_dat(world, omr.navn, sp, v.bunn_y, v.topp_y, 40, G.W, G.H, False, [dp], hav=hav, versjon=v)
+    level_dat(
+        world,
+        omr.navn,
+        sp,
+        terreng.bunn,
+        terreng.topp,
+        sted.havbunn,
+        G.W,
+        G.H,
+        terreng.utvidet,
+        [dp],
+        hav=hav,
+        versjon=v,
+    )
     alle = {"antall": {**antall, "trær": tall[0], "hus": tall[1], "skilt": tall[2]}}
     manifest(world, omr, G, sp, oppsett, kilder, alle, bygget_av)
     (Path(tmp) / "kart.json").write_text(
@@ -495,9 +515,3 @@ def fullfor(
         encoding="utf8",
     )
     return sp
-
-
-def _start(o):
-    """Breddegrad og lengdegrad der spilleren starter. Uten start er det midt i utsnittet."""
-    q = o.data.get("start") or o["utsnitt.senter"]
-    return q["lat"], q["lon"]

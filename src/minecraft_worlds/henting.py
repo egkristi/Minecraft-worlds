@@ -12,7 +12,8 @@ import argparse
 import sys
 from collections import defaultdict
 
-from .bygging import byggeren, legg_til_sted, les_stedet, som_argumenter, stedet
+from . import bygger
+from .bygging import legg_til_sted, les_stedet, som_argumenter, stedet
 from .kilder import oyeblikksbilde
 from .kilder.cache import Cache, IPlanen
 from .kilder.lager import Del
@@ -108,7 +109,7 @@ def kjor(a: argparse.Namespace, o: Oppsett, plan: bool = False) -> int:
     )
     if isinstance(cache, Planlegger):
         return _plan(a, o, cache)
-    feil = byggeren(o).hent(a, o, cache)
+    feil = bygger.hent(a, o, cache)
     print("\n" + rapport(cache))
     if feil:
         print(f"\nNoe mangler, så {o['navn']} kan ikke bygges ennå. Prøv igjen senere:", file=sys.stderr)
@@ -122,7 +123,7 @@ def kjor(a: argparse.Namespace, o: Oppsett, plan: bool = False) -> int:
         f"Øyeblikksbilde {b.id}: {len(b.deler)} deler, {byte / 1e6:.0f} MB. "
         + ("Dette er nye kartdata." if nytt else "Kartdataene er de samme som sist.")
     )
-    verden = o.mappe("ut") / byggeren(o).verdensnavn(a, o)
+    verden = o.mappe("ut") / bygger.verdensnavn(a, o)
     nye = nye_kartdata(verden, b)
     if nye:
         print(f"{verden.name} er bygget av andre kartdata fra {', '.join(nye)}. Bygg den på nytt for å få dem med.")
@@ -134,7 +135,7 @@ def kjor(a: argparse.Namespace, o: Oppsett, plan: bool = False) -> int:
 def _plan(a: argparse.Namespace, o: Oppsett, cache: Planlegger) -> int:
     hele = True
     try:
-        byggeren(o).hent(a, o, cache)
+        bygger.hent(a, o, cache)
     except IPlanen:
         hele = False
     print("\n" + cache.vis())

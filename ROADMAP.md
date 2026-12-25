@@ -19,8 +19,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-43 Samlede områder i motoren](#ap-43-samlede-områder-i-motoren) | v2.2 | Stor | Klar |
-| [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Stor | Etter AP-43 |
+| [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Stor | Klar |
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Etter AP-44 |
 | [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
 | [AP-04 Jevn sjøbunn mellom byggerutene](#ap-04-jevn-sjøbunn-mellom-byggerutene) | v2.3 | Liten | Klar |
@@ -60,7 +59,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-43](#ap-43-samlede-områder-i-motoren), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
+**Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx).
 
@@ -78,7 +77,6 @@ Tallene og vilkårene planen bygger på, er målt eller lest hos kilden 23. dese
 |---|---|---|
 | Bjørk overalt, trær under 16 m og under 420 moh., snø over 200 m | `motor/overflate.py`, `motor/vegetasjon.py` | Landskapsregler med verdi per område |
 | Hav utenfor kartkanten | `minecraft/niva.py` | Valg per område |
-| Demping av topper over 1000 m på fastlandet | `samlet.py` | `verdener/rognsund/` |
 | Listen over verdener i kartet | `docs/index.html` 34 | Lages av `verdener/` |
 
 ### Tre lag
@@ -130,12 +128,7 @@ Minecraft-worlds/
 
 Formatet, og hvilken verdi som vinner, er beskrevet i [docs/konfigurasjon.md](docs/konfigurasjon.md), med Grimstad og Stjernøya som eksempler. Resten av planen bygger på dette:
 
-**[Rognsund](verdener/rognsund/verden.yaml)** arver geologi, funn og rettelser fra øyene. Dette kommer i tillegg i AP-43, og er fast i koden i dag:
-
-```yaml
-landskap:
-  demp_topper: {over_moh: 1000, faktor: 0.36, gjelder: fastland}
-```
+**[Rognsund](verdener/rognsund/verden.yaml)** arver geologi, funn og rettelser fra øyene, og demper de høyeste toppene på fastlandet.
 
 **Felles valg** ligger i [`configuration.yaml`](configuration.yaml).
 
@@ -176,11 +169,11 @@ landskap:
 
 ```mermaid
 flowchart LR
-    A43[AP-43<br/>Samlede områder] --> A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
+    A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
     A46[AP-46<br/>Nettstedet]
 ```
 
-Hver pakke flettes for seg, og `main` skal alltid kunne bygge en verden. Etter hver av dem fram til og med AP-43 skal fasiten fra AP-36 være uendret.
+Hver pakke flettes for seg, og `main` skal alltid kunne bygge en verden.
 
 ### AP-36 Fasit før flytting
 
@@ -199,27 +192,11 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 - [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
 - [ ] `paakrevd` er `true` i `tests/data/testgrunnlag.json`, så GitHub ikke kan være grønn uten at Pollen er kontrollert.
 
-### AP-43 Samlede områder i motoren
-
-**Mål:** En stor verden bygget i ruter skal være et valg, ikke et eget program.
-
-**Størrelse:** Stor. **Status:** Klar.
-
-**Leveranse**
-
-- Rutebyggingen fra `samlet.py` flyttes til motoren: overlapp, felles terskler, belte langs kysten, demping av topper og gjenopptakelse.
-- Motoren velger ruter selv når området er for stort for minnet. I dag stopper den ved 200 millioner kolonner.
-
-**Ferdig når**
-
-- [ ] `samlet.py` finnes ikke lenger.
-- [ ] Hele Rognsund er bygget på nytt og sammenlignet med 2.1.0, chunk for chunk.
-
 ### AP-44 Landskapsregler som ikke er laget for Finnmark
 
 **Mål:** Regler som er riktige på Stjernøya, skal ikke ødelegge et sted på Østlandet.
 
-**Størrelse:** Stor. **Status:** Etter [AP-43](#ap-43-samlede-områder-i-motoren).
+**Størrelse:** Stor. **Status:** Klar.
 
 **Grunnlag:** [Målt i laserdata](docs/kilder.md#målt-dagens-regler-andre-steder-i-landet) fra sju steder. Koden fjerner tretopper over 16 m. Det er 0 % på Stjernøya og 39,7 % i Nordmarka. Den setter ingen trær over 420 moh. Et prøvebygg i Bøverdalen ga 0 trær, der koden selv regnet 82,7 % av landet som skog.
 

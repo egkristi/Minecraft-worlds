@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import karttjener
-from minecraft_worlds import bygging
+from minecraft_worlds import bygger, bygging, fasit, pakking
 from minecraft_worlds.kilder import oyeblikksbilde
 from minecraft_worlds.kilder.cache import Cache
 from minecraft_worlds.valg import nett
@@ -59,6 +59,16 @@ stopp:
   ost: {navn: Østre, lat: 70.24439, lon: 22.77924}
 ruter: [{navn: Prøvebåten, modell: hurtigbat, fart: 1.9, antall: 1, stopp: [vest, ost]}]
 """
+# Det samme stedet uten ramme, og i ett stykke
+VED_KYSTEN = (
+    VERDEN.replace("navn: Sted", "navn: Ved kysten")
+    .replace(
+        "utsnitt: {type: radius, punkt: {lat: 70.260976, lon: 22.631469}, radius_m: 200}",
+        "utsnitt: {type: radius, punkt: {lat: 70.25158, lon: 22.73952}, radius_m: 2040}\n"
+        "start: {navn: Midt i, lat: 70.25875, lon: 22.73955}\nminecraft: {havniva_y: 44}",
+    )
+    .replace("bygging: {meter_per_blokk: 1}", "bygging: {meter_per_blokk: 4}")
+)
 REISEMAL = "skjema: 1\npunkter: [{navn: Midt i, lat: 70.25875, lon: 22.73955}]\n"
 REGLER = "skjema: 1\nfiler:\n  - regler:\n      - {type: Myr, lag: arealdekke, flate: wetland}\n"
 
@@ -66,13 +76,14 @@ REGLER = "skjema: 1\nfiler:\n  - regler:\n      - {type: Myr, lag: arealdekke, f
 def lag(rot: Path) -> None:
     """Skriver konfigurasjonen og definisjonene av stedene."""
     (rot / "configuration.yaml").write_text((ROT / "configuration.yaml").read_text("utf8"), encoding="utf8")
-    for navn, verden in (("sted", VERDEN), ("i_ruter", I_RUTER), ("i_spillet", I_SPILLET)):
+    for navn, verden in (("sted", VERDEN), ("i_ruter", I_RUTER), ("i_spillet", I_SPILLET), ("ved_kysten", VED_KYSTEN)):
         m = rot / "verdener" / navn
         m.mkdir(parents=True)
         (m / "verden.yaml").write_text(verden, encoding="utf8")
         (m / "grunnkart.yaml").write_text(REGLER, encoding="utf8")
     for fil, tekst in (("liv", LIV), ("ruter", RUTER), ("reisemal", REISEMAL)):
-        (rot / "verdener/i_spillet" / f"{fil}.yaml").write_text(tekst, encoding="utf8")
+        for navn in ("i_spillet", "ved_kysten"):
+            (rot / "verdener" / navn / f"{fil}.yaml").write_text(tekst, encoding="utf8")
 
 
 class Prosjekt:
@@ -98,20 +109,27 @@ class Prosjekt:
         n.forsok = 1
         return n
 
-    def hent(self, *argumenter, dag=0, verden="sted", **valg):
-        """(cachen, øyeblikksbildet, feilene) etter en henting dag dager etter den første."""
+    def hent(self, *argumenter, dag=0, verden="sted", endre=lambda o: None, **valg):
+        """(cachen, øyeblikksbildet, feilene) etter en henting dag dager etter den første. endre retter konfigurasjonen."""
         a, o = self.oppsett(*argumenter, verden=verden)
+        endre(o)
         c = Cache(self.cache, self.nett(o), klokke=lambda: DAG + timedelta(days=dag), **valg)
-        feil = bygging.byggeren(o).hent(a, o, c)
+        feil = bygger.hent(a, o, c)
         b = oyeblikksbilde.ta(c, verden, "utsnitt", [])
         oyeblikksbilde.lagre(self.cache, b)
         return c, b, feil
 
 
+def les_enheter(verden: Path) -> list[dict]:
+    """Dyrene, båtene og alt annet som kan bevege seg i en ferdig verden."""
+    filer = sorted((verden / "entities").glob("*.mca"))
+    return [e for f in filer for c in pakking.chunker(f).values() for e in fasit.les_nbt(c)["Entities"]]
+
+
 def hent_og_bygg(a, o, cache: Path, http):
     """De to stegene etter hverandre. http svarer som kildene, og byggingen har ikke noe nett."""
     c = Cache(cache, http)
-    assert not bygging.byggeren(o).hent(a, o, c)
+    assert not bygger.hent(a, o, c)
     b = oyeblikksbilde.ta(c, o.verden, oyeblikksbilde.utsnitt(o, bygging.stedet(a)), [])
     oyeblikksbilde.lagre(cache, b)
-    return bygging.byggeren(o).bygg(a, o, oyeblikksbilde.apne(o, bygging.stedet(a)))
+    return bygger.bygg(a, o, oyeblikksbilde.apne(o, bygging.stedet(a)))

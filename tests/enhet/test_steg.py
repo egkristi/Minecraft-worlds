@@ -7,9 +7,10 @@ from datetime import timedelta
 
 import pytest
 
-from minecraft_worlds import alt, bygging, enkel, fasit, kommando, kvalitet, samlet
+from minecraft_worlds import alt, bygger, bygging, fasit, kommando, kvalitet
 from minecraft_worlds.kilder import oyeblikksbilde
 from minecraft_worlds.kilder.cache import Cache, IkkeHentet
+from minecraft_worlds.steder import Rammen
 from provested import DAG
 
 
@@ -18,7 +19,7 @@ def bygg(prosjekt, b, ut="ut"):
     a, o = prosjekt.oppsett("--ut", str(prosjekt.rot / ut))
     prosjekt.tjener.nede = {"/"}
     prosjekt.tjener.telling()
-    verden, _ = enkel.bygg(a, o, oyeblikksbilde.Frossen(prosjekt.cache, b))
+    verden, _ = bygger.bygg(a, o, oyeblikksbilde.Frossen(prosjekt.cache, b))
     assert prosjekt.tjener.telling() == {}, "byggingen brukte nettet"
     prosjekt.tjener.nede = set()
     return verden
@@ -53,7 +54,7 @@ def test_et_avbrutt_bygg_endrer_verken_cachen_eller_den_ferdige_verdenen(prosjek
     def stopp(*a, **k):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(enkel, "level_dat", stopp)
+    monkeypatch.setattr(bygger, "level_dat", stopp)
     with pytest.raises(KeyboardInterrupt):
         bygg(prosjekt, b)
     assert (innhold(prosjekt.cache, ["avledet"]), innhold(verden)) == foer
@@ -107,11 +108,11 @@ def test_en_ny_kilde_i_konfigurasjonen_krever_ny_henting(prosjekt):
 def test_siste_bruker_de_samme_kartdataene_etter_en_ny_henting(prosjekt, monkeypatch):
     a, o = prosjekt.oppsett()
     lest = []
-    monkeypatch.setattr(enkel, "bygg", lambda a, o, cache: lest.append(cache.bilde.id) or (prosjekt.rot, None))
+    monkeypatch.setattr(bygger, "bygg", lambda a, o, cache: lest.append(cache.bilde.id) or (prosjekt.rot, None))
 
     def hent(dag):
         c = Cache(prosjekt.cache, prosjekt.nett(o), klokke=lambda: DAG + timedelta(days=dag))
-        enkel.hent(a, o, c)
+        bygger.hent(a, o, c)
         b = oyeblikksbilde.ta(c, "sted", oyeblikksbilde.utsnitt(o, bygging.stedet(a)), [])
         oyeblikksbilde.lagre(prosjekt.cache, b)
         return b.id
@@ -163,7 +164,7 @@ def i_ruter(tmp_path_factory):
 def bygg_ruter(p, b, ut):
     a, o = p.oppsett("--ut", str(p.rot / ut), verden="i_ruter")
     o.data["mapper"]["nettkart"] = str(p.rot / ut / "kart")
-    return samlet.bygg(a, o, oyeblikksbilde.Frossen(p.cache, b))
+    return bygger.bygg(a, o, oyeblikksbilde.Frossen(p.cache, b))[0]
 
 
 @pytest.mark.treg
@@ -199,7 +200,7 @@ def test_et_avbrutt_bygg_fortsetter_og_gir_den_samme_verdenen(i_ruter, monkeypat
     """Akseptansekravet i AP-02: gjenopptatt og uavbrutt bygging gir de samme chunkene."""
     p, b = i_ruter
     hel = fasit.avtrykk(bygg_ruter(p, b, "hel"))
-    ekte, bygd = samlet.build, []
+    ekte, bygd = Rammen.bygg, []
 
     def stopp(*a, **k):
         if len(bygd) == 2:
@@ -208,7 +209,7 @@ def test_et_avbrutt_bygg_fortsetter_og_gir_den_samme_verdenen(i_ruter, monkeypat
         return ekte(*a, **k)
 
     with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):
-        m.setattr(samlet, "build", stopp)
+        m.setattr(Rammen, "bygg", stopp)
         bygg_ruter(p, b, "avbrutt")
     capfd.readouterr()
     assert not fasit.forskjeller(hel, fasit.avtrykk(bygg_ruter(p, b, "avbrutt")))
@@ -224,7 +225,7 @@ def test_et_gjenopptatt_bygg_krediterer_kildene_til_de_ferdige_rutene(i_ruter, m
         raise KeyboardInterrupt
 
     with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):
-        m.setattr(samlet.plassering, "fullfor", stopp)
+        m.setattr(bygger.plassering, "fullfor", stopp)
         bygg_ruter(p, b, "kreditert")
     ny = bygg_ruter(p, b, "kreditert")
     kilder = json.loads((ny / "verden.json").read_text("utf8"))["kilder"]

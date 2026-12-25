@@ -109,7 +109,31 @@ rettelser: [rettelser.geojson]
 
 Uten `kommuner` øverst i filen slås de opp hos Kartverket. Uten `start` begynner spilleren midt i utsnittet. Uten `geologi` er fjellet vanlig grå stein, uten at noen bergart er påstått.
 
-En `ramme` er for store områder med flere øyer, og bygges i ruter. [Rognsund](../verdener/rognsund/verden.yaml) er eksempelet.
+En `ramme` er for store områder med flere øyer. [Rognsund](../verdener/rognsund/verden.yaml) er eksempelet.
+
+### Store verdener
+
+En verden på mer enn 200 millioner kolonner får ikke plass i minnet, og bygges i ruter av seg selv. Det er 57 × 57 km i 1:4. Avbrytes byggingen, fortsetter den der den slapp.
+
+En mindre verden kan også deles, for eksempel når maskinen har lite minne:
+
+```yaml
+bygging:
+  ruter: {regioner: 10, overlapp_blokker: 256}   # 10 × 10 regioner om gangen. 256 blokker er 1 km i 1:4
+```
+
+Terreng, vann, veier og hus blir de samme. Steinsorter, planter og trær uten målt høyde trekkes for hver rute, så de blir andre enn i ett stykke. Får alt plass i én rute, deles det ikke.
+
+### Høye fjell
+
+Minecraft har plass til 276 blokker over havet når havnivået er 44. I 1:4 er det 1100 m. En verden som bygges i ett stykke, får utvidet byggehøyde når den trenger det. Skal den holde seg i den vanlige, kan toppene dempes:
+
+```yaml
+landskap:
+  demp_topper: {over_moh: 1000, faktor: 0.36}    # 1500 m blir 1180 m
+```
+
+Med `gjelder: fastland` beholder øyene i `full_detalj.oyer` høydene sine.
 
 Alle nøklene er beskrevet i [`verden.schema.json`](../src/minecraft_worlds/konfigurasjon/skjema/verden.schema.json). Redigeringsprogrammer som forstår JSON Schema, kan bruke filen til å foreslå nøkler.
 
@@ -128,7 +152,7 @@ Navnene velger du selv, og de må stå i `verden.yaml`.
 | `reisemal` | YAML. Stedene i reiseboka, etter stedsnummer | [`reisemal`](../src/minecraft_worlds/konfigurasjon/skjema/reisemal.schema.json) |
 | `tekster` | YAML. Sidene først i reiseboka, og teksten i `KILDER.txt` | [`tekster`](../src/minecraft_worlds/konfigurasjon/skjema/tekster.schema.json) |
 
-De fire siste, og `kart`, virker bare når `utsnitt.type` er `ramme`. Andre verdener stopper med en feil hvis de er satt. Rekkefølgen i `liv` er en del av resultatet: flyttes en linje, trekkes nye steder for alt som kommer etter.
+Med noen av de fire siste, eller `kart`, får verdenen datapakke, reisebok og data til nettkartet. En `ramme` får det alltid. `--utsnitt` bygger bare landskapet. Rekkefølgen i `liv` er en del av resultatet: flyttes en linje, trekkes nye steder for alt som kommer etter.
 
 GeoJSON skriver lengdegrad før breddegrad. Ligger noe mer enn 500 km fra stedet, stopper byggingen og sier fra om at de kan være byttet om.
 

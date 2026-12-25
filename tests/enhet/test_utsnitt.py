@@ -9,7 +9,7 @@ import pytest
 from shapely.geometry import Point, box, mapping
 
 from minecraft_worlds import bygging, kommando
-from minecraft_worlds.kilder.cache import Cache, IkkeFunnet
+from minecraft_worlds.kilder.cache import Cache, IkkeFunnet, IkkeHentet
 from minecraft_worlds.kilder.protokoller import Kommuneinfo
 from minecraft_worlds.konfigurasjon import Konfigurasjonsfeil, les_oppsett
 from minecraft_worlds.motor.rutenett import til_lokal
@@ -140,13 +140,15 @@ def test_flagg_som_ikke_passer(verden, flagg):
         bygging.main([verden, *flagg, "--konfigurasjon", str(ROT / "configuration.yaml")])
 
 
-def test_nokler_som_ikke_virker_ennaa_stopper(prosjekt):
-    """En nøkkel som blir oversett i stillhet, er verre enn en feil."""
+@pytest.mark.parametrize(("innhold", "kan"), [("", True), ("liv: liv.yaml\n", False)])
+def test_panorama_fra_kommandolinjen(prosjekt, innhold, kan):
+    """En verden med dyr og båter har bildene i verden.yaml. Et flagg som blir oversett i stillhet, er verre enn en feil."""
     m = prosjekt / "verdener/a"
     m.mkdir(parents=True)
     (m / "verden.yaml").write_text(
-        "skjema: 1\nnavn: A\nutsnitt: {type: radius, punkt: {lat: 58, lon: 8}, radius_m: 9}\nliv: liv.yaml\n", "utf8"
+        f"skjema: 1\nnavn: A\nutsnitt: {{type: radius, punkt: {{lat: 58, lon: 8}}, radius_m: 9}}\n{innhold}", "utf8"
     )
     (m / "liv.yaml").write_text("skjema: 1\n", "utf8")
-    with pytest.raises(Konfigurasjonsfeil, match="linje 4: liv virker bare når utsnitt.type er ramme"):
-        bygging.main(["a", "--konfigurasjon", str(prosjekt / "configuration.yaml")])
+    linje = ["a", "--panorama", "0,0,9,1,1,9", "--konfigurasjon", str(prosjekt / "configuration.yaml")]
+    with pytest.raises(IkkeHentet if kan else Konfigurasjonsfeil, match="hent a" if kan else "--panorama kan ikke"):
+        bygging.main(linje)

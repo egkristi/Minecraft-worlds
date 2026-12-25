@@ -63,7 +63,7 @@ def les_utsnitt(o: Oppsett, grense: Callable[[str], object]) -> Utsnitt:
         if flate.is_empty:
             raise Konfigurasjonsfeil(f"{o['navn']}: utsnittet er tomt.")
         return Utsnitt(_midt(flate.bounds), flate.bounds, flate, margin_m=margin)
-    return Utsnitt(punkt(u["senter"]))  # en ramme bygges av samlet.py
+    return Utsnitt(punkt(u["senter"]))  # en ramme leses av steder/ramme.py
 
 
 def _midt(b) -> Punkt:

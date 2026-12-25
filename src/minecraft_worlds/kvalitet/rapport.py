@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Måler en ferdig verden mot uavhengige kartdata og skriver en rapport. Gjelder verdener som bygges i ruter.
+"""Måler en ferdig verden mot uavhengige kartdata og skriver en rapport. Gjelder rammer.
 
     minecraft-worlds kontroller <verden>
 
-Alt om blokkene leses fra de ferdige regionfilene. Høydepunktene, kystlinja og grunnflatene i N50 er ikke brukt til å bygge
-verdenen, så de er en ekte kontroll. Båtene i rute følges steg for steg, slik kommandoene i den ferdige datapakken flytter dem.
+Alt om blokkene leses fra de ferdige regionfilene. Høydepunktene og kystlinja i N50 er ikke brukt til å bygge verdenen, så
+de er en ekte kontroll. Båtene i rute følges steg for steg, slik kommandoene i den ferdige datapakken flytter dem.
 """
 
 import argparse
@@ -17,7 +17,6 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.spatial import cKDTree
 
-from .. import samlet as S
 from ..konfigurasjon import Konfigurasjonsfeil, Oppsett
 from ..liv import modeller
 from ..liv.definisjon import Innhold
@@ -25,6 +24,7 @@ from ..liv.seilas import seilas, skrog
 from ..manifest import kildene
 from ..motor.kontrakt import LAG
 from ..motor.rutenett import Grid, near_grid, til_lokal, upsample
+from ..steder import lokaliteter
 from ..valg import legg_til, oppsett_fra
 from . import bygninger, dekning, dyr, sjoen, terreng, vannlop, veier
 from .ferdig import Ferdig, les
@@ -56,7 +56,7 @@ def andel(v: float, desimaler: int = 1) -> str:
 def _innenfor(f: Ferdig, a: np.ndarray) -> np.ndarray:
     """Hvilke punkter (x, z, …) som er i den delen av verdenen som er bygd som den er."""
     inne = (a[:, 0] > KANT) & (a[:, 1] > KANT) & (a[:, 0] < f.G.W - KANT) & (a[:, 1] < f.G.H - KANT)
-    return inne & (f.i_oversikten(f.grunn.P[4], a[:, 0], a[:, 1]) > 0.98)
+    return inne & (f.i_oversikten(f.sted.vekt, a[:, 0], a[:, 1]) > 0.98)
 
 
 # ---------------------------------------------------------------- terreng og vann
@@ -71,7 +71,7 @@ def _terreng(f: Ferdig) -> list[Rad]:
         hp = f.n50.hoyder
         hp = hp[_innenfor(f, hp) & (hp[:, 2] < 1000)]
         av = terreng.hoydeavvik(f.bakke, hp, f.hav, s)
-        paa = f.i_oversikten(f.grunn.P[6], hp[:, 0], hp[:, 1]) > 0
+        paa = f.i_oversikten(f.sted.hele_oyer, hp[:, 0], hp[:, 1]) > 0
         for navn, m in (("Øyene, 1 m laserdata", paa), ("Fastlandet, grovere data", ~paa)):
             if m.any():
                 ut.append(Rad(f"Høyde. {navn}", f"{tall(int(m.sum()))} høydepunkter", f"median {tall(np.median(av[m]), 1)} m, 95 % innenfor {tall(np.percentile(av[m], 95), 1)} m"))  # fmt: skip
@@ -80,9 +80,12 @@ def _terreng(f: Ferdig) -> list[Rad]:
         if len(ky):
             a = f.til_land(ky[:, 0], ky[:, 1])
             ut.append(Rad("Kystlinje", f"{tall(len(ky))} punkter", f"median {tall(np.median(a))} m, 95 % innenfor {tall(np.percentile(a, 95))} m"))  # fmt: skip
+    deling = f.sted.deling
+    if not deling:
+        return ut
     for hvor, med in (("på land", ~f.sjo), ("i sjøbunnen", f.sjo)):
         for retning, akse in (("nord–sør", 1), ("øst–vest", 0)):
-            q = terreng.skjoter(f.bakke, med, f.grunn.R.rute * 256, akse)
+            q = terreng.skjoter(f.bakke, med, deling.regioner * 256, akse)
             if q.antall:
                 ut.append(Rad(f"Skjøter som går {retning}, {hvor}", f"{q.antall} skjøter", f"høydesprang {tall(q.paa, 2)} blokker, mot {tall(q.ved, 2)} like ved"))  # fmt: skip
     return ut
@@ -202,7 +205,7 @@ def _baater(f: Ferdig) -> list[Rad]:
     ut, s = [], f.G.s
     anlegg = f.data.get("oppdrett", [])
     if anlegg:
-        ut.append(_oppdrett(anlegg, f.grunn.kilder, f.G, f.sjo))
+        ut.append(_oppdrett(anlegg, f.sted.kilder, f.G, f.sjo))
     slag = {q.navn: q.modell for q in Innhold.fra(f.o).ruter}
     merder = [m for a in anlegg for m in a["merder"]]
     kaier = sjoen.kaiene(
@@ -259,7 +262,7 @@ def _seilas(p, modell: str, sjo, g, w, til_land, s: float) -> tuple[str, str, bo
 def _oppdrett(anlegg, kilder, G, sjo) -> Rad:
     """Måler anleggene mot midtpunktene i Akvakulturregisteret. De er ført for seg, og er ikke brukt til å plassere noe."""
     T = til_lokal(G.proj)
-    midt = {p["loknr"]: G.cell(*T.transform(*g["coordinates"][:2])) for p, g in S.lokaliteter(kilder)}
+    midt = {p["loknr"]: G.cell(*T.transform(*g["coordinates"][:2])) for p, g in lokaliteter(kilder)}
     avstand = [math.dist(np.mean(a["merder"], axis=0), midt[a["nr"]]) * G.s for a in anlegg if a["nr"] in midt]
     i_land = [a["navn"] for a in anlegg if not all(sjo[int(z) // 2, int(x) // 2] for x, z in a["merder"])]
     n, ventet = sum(len(a["merder"]) for a in anlegg), sum(a["ventet"] for a in anlegg)
@@ -274,20 +277,20 @@ def _oppdrett(anlegg, kilder, G, sjo) -> Rad:
 # ---------------------------------------------------------------- kildene
 def _kildene(f: Ferdig) -> str:
     """Tabellen over kildene, og hvor reserven ble brukt."""
-    grunn, G = f.grunn, f.G
+    sted, G = f.sted, f.G
     n = 16  # blokker per celle. Bare andelene skal måles
     grovt = Grid(G.w, G.n, G.W // n, G.H // n, n * G.s, G.proj)
-    cg, keep, vekt = grunn.P[0], grunn.P[3], grunn.P[5]
+    cg, med = sted.cg, sted.med
     hav = f.sjo[n // 4 :: n // 2, n // 4 :: n // 2]
-    naer = near_grid(keep, grunn.grovt(), cg, 300)
-    bruk = dekning.alle(grunn.kilder, grunn.kommuner, grunn.finn.crs, cg, keep, grovt, naer, ~hav, hav & (upsample(vekt, cg, grovt) > 0.5))  # fmt: skip
+    naer = near_grid(med, grovt, cg, 300)
+    bruk = dekning.alle(sted.kilder, sted.kommuner or [], sted.finn.crs, cg, med, grovt, naer, ~hav, hav & (upsample(sted.havdyp, cg, grovt) > 0.5))  # fmt: skip
     datoer = kildene(f.rot.bilde) if f.rot.bilde else {}
     t = "| Kartlag | Kilde | Dekker | Dato hos kilden | Hentet |\n|---|---|---|---|---|\n"
     for q in bruk:
         d = datoer.get(q.kilde, {})
         navn = LAG[q.lag].kreditert.capitalize() + (" (reserve)" if q.nr else "")
         t += f"| {navn} | {q.kilde} | {andel(q.andel)} av {q.av} | {d.get('endret', '–')} | {d.get('hentet', '–')} |\n"
-    fint = (grunn.detalj & keep).sum() / max(keep.sum(), 1)
+    fint = (sted.detalj & med).sum() / max(med.sum(), 1)
     reserve = [f"{q.kilde} til {LAG[q.lag].kreditert}" for q in bruk if q.nr and q.andel]
     t += f"\nHøydene er lest i 1 m for {andel(float(fint))} av landet, og i 4 m for resten. "
     t += "Der dybden ikke er målt, brukes det nærmeste målte punktet. "

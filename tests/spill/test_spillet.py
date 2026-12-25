@@ -13,7 +13,7 @@ import pytest
 import karttjener
 import minecraftserver
 import provested
-from minecraft_worlds import fasit, pakking, samlet
+from minecraft_worlds import bygger
 from minecraft_worlds.kilder import oyeblikksbilde
 from minecraft_worlds.minecraft import flate
 from minecraft_worlds.minecraft.blokker import BLOCKS
@@ -36,12 +36,7 @@ def verden(tmp_path_factory) -> Path:
         assert not feil
         a, o = p.oppsett("--ut", str(rot / "ut"), verden="i_spillet")
         o.data["mapper"]["nettkart"] = str(rot / "ut/kart")
-        return samlet.bygg(a, o, oyeblikksbilde.Frossen(p.cache, b))
-
-
-def enhetene(verden: Path) -> list[dict]:
-    filer = sorted((verden / "entities").glob("*.mca"))
-    return [e for f in filer for c in pakking.chunker(f).values() for e in fasit.les_nbt(c)["Entities"]]
+        return bygger.bygg(a, o, oyeblikksbilde.Frossen(p.cache, b))[0]
 
 
 def funksjonene(verden: Path) -> set[str]:
@@ -85,7 +80,7 @@ def test_verdenen_virker_i_spillet(verden, versjon, tmp_path):
         assert t.count("] treff") == len(prover), "blokkene er de vi skrev"
 
         s.kjor("tick unfreeze")
-        hele = sum("rs_rot" in e.get("Tags", []) for e in enhetene(verden))
+        hele = sum("rs_rot" in e.get("Tags", []) for e in provested.les_enheter(verden))
         assert s.antall("@e[tag=rs_rot]") == hele, "alle dyrene og båtene er lastet"
 
         minst = {"rs_hval": 5, "rs_rute0": 40, "rs_rein": 1}  # blokker hver av dem skal flytte seg

@@ -19,7 +19,7 @@ import numpy as np
 import rasterio
 from pyproj import Transformer
 
-from minecraft_worlds import bygging, enkel
+from minecraft_worlds import bygger, bygging
 from minecraft_worlds.kilder.cache import Cache
 from minecraft_worlds.valg import nett
 
@@ -119,7 +119,7 @@ def filer_i_bruk(cache, *utsnitt):
         a = bygging.argumenter().parse_args([OY, *arg, "--cache", str(cache)])
         o = bygging.les_stedet(a)
         rot = Cache(cache, nett(o), bare_mangler=True)
-        assert not enkel.hent(a, o, rot), "noe kunne ikke hentes"
+        assert not bygger.hent(a, o, rot), "noe kunne ikke hentes"
         ut |= {(d.kilde, d.navn, n): p for d in rot.brukt.values() for n, p in rot.lager.stier(d).items()}
     return ut
 

@@ -15,14 +15,15 @@ import shlex
 from collections.abc import Sequence
 from pathlib import Path
 
-from . import enkel, samlet
+from . import bygger
 from .kilder import oyeblikksbilde
 from .kilder.cache import IkkeHentet
 from .kilder.valg import EGEN
 from .konfigurasjon import Konfigurasjonsfeil, Oppsett
 from .valg import legg_til, oppsett_fra
 
-I_ETT = ("skala", "margin", "utsnitt", "dem", "ortofoto", "naboland", "spawn", "saves", "panorama")
+IKKE_I_RAMME = ("skala", "margin", "utsnitt", "naboland")
+I_RUTER = ("bare_terreng", "bare_ruter")
 STED = (
     "skala",
     "margin",
@@ -33,8 +34,6 @@ STED = (
     "bilde",
     "tillat_lisens",
 )  # avgjør hvilke kartdata som trengs
-BARE_RAMME = ("liv", "batruter", "reisemal", "tekster", "kart")  # nøkler som ennå bare brukes for store verdener
-I_RUTER = ("bare_terreng", "bare_ruter")
 
 
 def argumenter(kommando: str = "bygg") -> argparse.ArgumentParser:
@@ -44,17 +43,17 @@ def argumenter(kommando: str = "bygg") -> argparse.ArgumentParser:
         description="Bygger et norsk sted som Minecraft-verden (Java Edition).",
         allow_abbrev=False,
     )
-    en = legg_til_sted(ap, "ut", "prosesser", "overskriv")
+    legg_til_sted(ap, "ut", "prosesser", "overskriv")
     ap.add_argument(
         "--siste", action="store_true", help="bruk de samme kartdataene som forrige gang, også etter en ny hent"
     )
-    en.add_argument("--spawn", help="lat,lon for startpunktet i stedet for det i definisjonen")
-    en.add_argument("--saves", help="kopier ferdig verden hit, eller 'auto' for .minecraft/saves")
-    en.add_argument(
+    ap.add_argument("--spawn", help="lat,lon for startpunktet i stedet for det i definisjonen")
+    ap.add_argument("--saves", help="kopier ferdig verden hit, eller 'auto' for .minecraft/saves")
+    ap.add_argument(
         "--panorama",
         help="ekstra perspektivbilde: øye og mål som x,z,y,x,z,y (x og z som andel 0..1 av kartet, y i blokker)",
     )
-    fl = ap.add_argument_group("store verdener som bygges i ruter")
+    fl = ap.add_argument_group("verdener som bygges i ruter")
     fl.add_argument("--bare-terreng", action="store_true", help="stopp før dyr, båter og kart")
     fl.add_argument(
         "--bare-ruter",
@@ -65,20 +64,19 @@ def argumenter(kommando: str = "bygg") -> argparse.ArgumentParser:
     return ap
 
 
-def legg_til_sted(ap: argparse.ArgumentParser, *andre: str):
-    """Legger til verdenen og argumentene som avgjør hvilke kartdata som trengs. Gir gruppen for verdener i ett stykke."""
+def legg_til_sted(ap: argparse.ArgumentParser, *andre: str) -> None:
+    """Legger til verdenen og argumentene som avgjør hvilke kartdata som trengs."""
     ap.add_argument("verden", help="navnet på en mappe i verdener")
     legg_til(ap, "skala", "margin", "cache", *andre)
     ap.add_argument("--bilde", metavar="KILDE", help="en annen kilde til farger, for eksempel satellitt_2024")
     ap.add_argument(
         "--tillat-lisens", nargs="+", metavar="LISENS", help="godta en lisens til, for eksempel CC-BY-NC-SA-4.0"
     )
-    en = ap.add_argument_group("verdener som bygges i ett stykke")
+    ap.add_argument("--dem", nargs="+", help="egne høyder (GeoTIFF) der de finnes, og de vanlige kildene ellers")
+    ap.add_argument("--ortofoto", nargs="+", help="eget georeferert flyfoto (GeoTIFF) oppå satellittbildet")
+    en = ap.add_argument_group("steder som ikke er en ramme")
     en.add_argument("--utsnitt", help="lat,lon,radius_i_meter for bare en del av stedet")
-    en.add_argument("--dem", nargs="+", help="egne høyder (GeoTIFF) der de finnes, og de vanlige kildene ellers")
-    en.add_argument("--ortofoto", nargs="+", help="eget georeferert flyfoto (GeoTIFF) oppå satellittbildet")
     en.add_argument("--naboland", action="store_true", help="ta med øyer rundt som havner innenfor kartet")
-    return en
 
 
 def som_argumenter(a: argparse.Namespace) -> list[str]:
@@ -100,21 +98,15 @@ def les_stedet(a: argparse.Namespace) -> Oppsett:
             f"--utsnitt er «{a.utsnitt}», men skal være LAT,LON,RADIUS, for eksempel 58.3405,8.5934,1000."
         )
     ramme = o["utsnitt.type"] == "ramme"
-    if not ramme and (uvirksom := [n for n in BARE_RAMME if n in o.data]):
+    if ramme and (galt := [n for n in IKKE_I_RAMME if getattr(a, n, None)]):
+        raise Konfigurasjonsfeil(f"--{galt[0]} kan ikke brukes for {o['navn']}, som er en ramme.")
+    if "ruter" not in o["bygging"] and (galt := [n for n in I_RUTER if getattr(a, n, None)]):
         raise Konfigurasjonsfeil(
-            f"{o.opphav[(uvirksom[0],)]}: {uvirksom[0]} virker bare når utsnitt.type er ramme. "
-            f"{o['navn']} har {o['utsnitt.type']}."
+            f"--{galt[0].replace('_', '-')} kan ikke brukes for {o['navn']}, som ikke har bygging.ruter i verden.yaml."
         )
-    galt = [n for n in (I_ETT if ramme else I_RUTER) if getattr(a, n, None)]
-    if galt:
-        hva = "bygges i ruter" if ramme else "bygges i ett stykke"
-        raise Konfigurasjonsfeil(f"--{galt[0].replace('_', '-')} kan ikke brukes for {o['navn']}, som {hva}.")
+    if getattr(a, "panorama", None) and (ramme or bygger.har_liv(o)) and not a.utsnitt:
+        raise Konfigurasjonsfeil(f"--panorama kan ikke brukes for {o['navn']}. Bildene står i kart.panoramaer.")
     return o
-
-
-def byggeren(o: Oppsett):
-    """Modulen som henter og bygger denne typen verden."""
-    return samlet if o["utsnitt.type"] == "ramme" else enkel
 
 
 def stedet(a: argparse.Namespace) -> tuple:
@@ -126,11 +118,11 @@ def kjor(a: argparse.Namespace, o: Oppsett) -> Path:
     """Bygger verdenen av øyeblikksbildet for stedet, og husker hvilket det var. Gir mappen den ligger i."""
     try:
         cache = oyeblikksbilde.apne(o, stedet(a), a.siste)
-        verden = byggeren(o).bygg(a, o, cache)
+        verden, _ = bygger.bygg(a, o, cache)
     except IkkeHentet as ex:
         raise IkkeHentet(f"{ex}\n{slik_hentes(o, som_argumenter(a))}") from None
     oyeblikksbilde.bygget(cache.mappe, cache.bilde)
-    return verden[0] if isinstance(verden, tuple) else verden
+    return verden
 
 
 def slik_hentes(o: Oppsett, valg: Sequence[str] = ()) -> str:

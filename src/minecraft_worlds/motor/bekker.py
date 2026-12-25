@@ -11,6 +11,7 @@ from .rutenett import dist_to
 
 NAER_ELV = 60  # meter. Her er elva i kartet den samme som den beregnede, og bare én av dem tegnes
 TIL_VANN = 100  # meter fra der en bekk slutter, til vannet den skal ende i
+SOK = 20  # meter fra et punkt i det grove nettet til bunnen av dalen
 OPPOVER = 20  # så mange blokker lengre går en bekk heller enn å stige én blokk
 SKJAER = 6  # meter en bekk kan grave seg ned i en veifylling eller en rygg, men alltid minst to blokker
 NABOER = [(a, b, math.hypot(a, b)) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
@@ -218,7 +219,7 @@ def tegn(L, seg, elv, top, grove: bool = False) -> tuple[np.ndarray, float]:
     nett = _Nett(z, elv, fast, s)
     celle: dict = {}
     for p in {p for q in seg for p in q[:2]}:
-        celle[p] = _bunnen(p, z, g, 5 if grove else 0)
+        celle[p] = _bunnen(p, z, g, round(SOK / s) if grove else 0)
     videre = {p for p, _, _ in seg}
     dypest, lengde = top - max(2, round(SKJAER / s)), 0.0
     for p, q, km2 in sorted(seg, key=lambda t: t[2]):  # ovenfra og ned

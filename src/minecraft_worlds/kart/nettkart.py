@@ -48,7 +48,7 @@ VIS = {
 
 
 def grid_for(omr, u, finn: Hoyder, s: float):
-    """Samme rutenett som enkel.py velger for hele øya."""
+    """Samme rutenett som steder/utsnittet.py velger for hele øya."""
     r = u.ramme(til_lokal(omr.proj))
     c, margin = 50.0, u.margin_m
     cg = Grid(r[0], r[3], int((r[2] - r[0]) / c), int((r[3] - r[1]) / c), c, omr.proj)
@@ -65,7 +65,7 @@ def grid_for(omr, u, finn: Hoyder, s: float):
 
 
 def skriv(verden, omr, g, cg, dem, names, bilde, ut, tillegg=None, ruter=None, bakke=None):
-    """bakke: høydelagene i halv oppløsning fra samlet.py. Da lander teleporteringen rett over den virkelige bakken."""
+    """bakke: høydelagene i halv oppløsning fra bygger.py. Da lander teleporteringen rett over den virkelige bakken."""
     from PIL import Image
 
     Image.MAX_IMAGE_PIXELS = None

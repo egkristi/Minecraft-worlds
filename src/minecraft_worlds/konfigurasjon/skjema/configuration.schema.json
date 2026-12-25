@@ -114,7 +114,7 @@
         },
         "fro": {
           "type": "integer",
-          "description": "Startverdien for det tilfeldige. Samme tall gir samme verden. Verdener som bygges i ruter, har sitt eget til AP-43.",
+          "description": "Startverdien for det tilfeldige. Samme tall gir samme verden.",
           "minimum": 0,
           "default": 960
         },

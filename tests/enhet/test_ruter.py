@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Delingen i byggeruter, og at en verden i ruter er den samme som i ett stykke."""
+
+import numpy as np
+import pytest
+
+from minecraft_worlds import bygger
+from minecraft_worlds.kilder import oyeblikksbilde
+from minecraft_worlds.minecraft import flate
+from minecraft_worlds.motor import ruter, terreng
+from minecraft_worlds.motor.rutenett import Grid
+from provested import les_enheter
+
+
+def verden(regioner_x, regioner_z, s=4):
+    return Grid(-1000, 2000, regioner_x * 512, regioner_z * 512, s, "+proj=tmerc")
+
+
+def test_en_verden_deles_bare_naar_den_maa():
+    q = {"regioner": 2, "overlapp_blokker": 64}
+    assert ruter.Deling.av(verden(27, 27), None) is None, "191 millioner kolonner får plass"
+    d = ruter.Deling.av(verden(28, 28), None)
+    assert d and (d.regioner, d.overlapp) == (10, 256)
+    assert ruter.Deling.av(verden(60, 60, 1), None).overlapp == 1024, "det er meterne som teller"
+    assert ruter.Deling.av(verden(2, 2), q) is None, "alt er i én rute"
+    assert len(list(ruter.Deling.av(verden(3, 2), q).ruter())) == 2
+
+
+def test_rutene_dekker_verdenen_en_gang_og_ligger_riktig():
+    G = verden(5, 3)
+    talt = np.zeros((G.H // 2, G.W // 2), int)
+    for r in ruter.Deling(G, 2, 64).ruter():
+        talt[r.halv] += 1
+        x, z = G.cell(r.g.w, r.g.n)
+        assert (float(x), float(z)) == (r.i * 512 - 64, r.j * 512 - 64) and r.g.shape == (r.h + 128, r.w + 128)
+        assert r.inne(64, 64) and not r.inne(63, 64) and not r.inne(64 + r.w, 64)
+    assert (talt == 1).all()
+
+
+def test_det_grove_rutenettet_faar_plass_i_minnet():
+    assert ruter.Deling(verden(54, 53), 10, 256).grovt().s == 16
+    g = ruter.Deling(verden(150, 150), 10, 256).grovt()
+    assert g.s == 32 and g.W * g.H <= ruter.MAKS_GROVT
+
+
+def test_froet_gjelder_hver_rute():
+    a, b, _ = list(ruter.Deling(verden(3, 1), 1, 0).ruter())
+    trekk = lambda *q: ruter.tilfeldig(*q).integers(0, 10**9)
+    assert len({trekk(0, a), trekk(0, b), trekk(0), trekk(1, a)}) == 4 and trekk(1, a) == trekk(1, a)
+
+
+def test_en_oy_som_krysser_en_rute_er_ikke_klippet_bort():
+    """Naboland som stikker inn fra kanten av verdenen, er ikke med. Kanten av en rute er ikke kanten av verdenen."""
+    from types import SimpleNamespace
+
+    G = verden(2, 1)
+    cg = Grid(G.w, G.n, G.W * 4 // 50 + 1, G.H * 4 // 50 + 1, 50.0, G.proj)
+    ingen = np.zeros(cg.shape, bool)
+    for g, ventet in (
+        (G, True),
+        (Grid(G.w, G.n, 512, 512, 4, G.proj), True),
+        (Grid(G.w, G.n, 600, 512, 4, G.proj), False),
+    ):
+        frac = np.zeros(g.shape, bool)
+        frac[200:210, 500:512] = True  # et skjær som ender ved x=512
+        if not ventet:
+            frac[200:210, :12] = True  # og ett ved kanten av verdenen
+        L = SimpleNamespace(g=g, valg=SimpleNamespace(naboland=False))
+        terreng.kystlinje(L, np.where(frac, 5.0, np.nan), frac, ingen, ingen, cg, G)
+        assert L.land[205, 505], "skjæret er med"
+        assert not L.land[205, 5]
+
+
+# ---------------------------------------------------------------- hele bygg
+RUTER = {"regioner": 1, "overlapp_blokker": 256}
+
+
+def bygg(p, ut, verden, ruter=None):
+    a, o = p.oppsett("--ut", str(p.rot / ut), verden=verden)
+    o.data["mapper"]["nettkart"] = str(p.rot / ut / "kart")
+    if ruter:
+        o.data["bygging"]["ruter"] = ruter
+    _, b, feil = p.hent(verden=verden, endre=lambda q: q.data["bygging"].update(ruter=ruter) if ruter else None)
+    assert not feil
+    return bygger.bygg(a, o, oyeblikksbilde.Frossen(p.cache, b))
+
+
+@pytest.mark.treg
+def test_en_oy_i_ruter_er_lik_en_i_ett_stykke(prosjekt):
+    (en, G), (delt, H) = bygg(prosjekt, "en", "ved_kysten"), bygg(prosjekt, "delt", "ved_kysten", RUTER)
+    assert (G.W, G.H, G.w, G.n) == (H.W, H.H, H.w, H.n) and G.W == 1024
+    ulik = kolonner = 0
+    for f in sorted((en / "region").glob("*.mca")):
+        a, b = flate.les(f), flate.les(delt / "region" / f.name)
+        ulik += int((np.maximum(a.bakke, a.vann) != np.maximum(b.bakke, b.vann)).sum())
+        kolonner += a.bakke.size
+    assert ulik < 0.001 * kolonner, "høydene er de samme. Steinene og plantene trekkes for hver rute"
+    for navn in ("level.dat", "KILDER.txt", "icon.png", "verden.json"):
+        assert (delt / navn).exists()
+    assert not (delt / "datapacks").exists(), "verdenen har ikke dyr eller båter"
+
+
+@pytest.mark.treg
+def test_dyr_og_baater_i_et_sted_som_ikke_er_en_ramme(prosjekt):
+    m = prosjekt.rot / "verdener/ved_kysten"
+    y = (m / "verden.yaml").read_text("utf8")
+    (m / "verden.yaml").write_text(y + "liv: liv.yaml\nbatruter: ruter.yaml\nreisemal: reisemal.yaml\n", "utf8")
+    verden, _ = bygg(prosjekt, "liv", "ved_kysten")
+    slag = {t for e in les_enheter(verden) for t in e.get("Tags", [])}
+    assert {"rs_hval", "rs_rute0", "rs_rein"} <= slag
+    assert (verden / "datapacks/ved_kysten_liv/pack.mcmeta").exists()

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Bildene, kildelisten og kartdataene til den samlede verdenen."""
+"""Bildene, kildelisten og kartdataene til en verden med dyr, båter og reisebok."""
 
 import json
 from pathlib import Path
@@ -40,7 +40,9 @@ def oversikt(omr, oppsett, tekster, kilder, G, cg, dem, ov, names, world, ut, tm
     k = 4
     midt = kart.get("ikon") or {"lat": omr.sentrum[1], "lon": omr.sentrum[0]}
     x, z = (int(v) // (2 * st) for v in G.cell(*til_lokal(omr.proj).transform(midt["lon"], midt["lat"])))
-    im.crop((x - 500, z - 500, x + 500, z + 500)).resize((64, 64)).save(Path(world) / "icon.png")
+    r = min(500, im.width // 2, im.height // 2)
+    x, z = min(max(x, r), im.width - r), min(max(z, r), im.height - r)
+    im.crop((x - r, z - r, x + r, z + r)).resize((64, 64)).save(Path(world) / "icon.png")
     top = np.maximum(g[::st, ::st], w[::st, ::st]).astype(np.float32) / k
     hav = omr.hav / k - 1 + 1 / k
     P = lambda q: (*(float(v) / k for v in G.cell(*til_lokal(omr.proj).transform(q["lon"], q["lat"]))), q["y"] / k)

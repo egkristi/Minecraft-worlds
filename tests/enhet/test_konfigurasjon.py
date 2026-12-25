@@ -110,6 +110,11 @@ def test_no_er_tekst_og_ikke_usann(prosjekt):
         ("skjema: 1\nnavn: A\narver: [finnes_ikke]\n" + RADIUS, "linje 3: verdenen «finnes_ikke» finnes ikke"),
         ("skjema: 1\nnavn: A\nrettelser: [mangler.geojson]\n" + RADIUS, "linje 3: filen mangler.geojson finnes ikke"),
         ("skjema: 1\nnavn: A\nrettelser: [../a.geojson]\n" + RADIUS, "har ikke riktig form"),
+        (
+            f"skjema: 1\nnavn: A\nlandskap: {{demp_topper: {{over_moh: 900, faktor: 2}}}}\n{RADIUS}",
+            "faktor er 2, men skal være",
+        ),
+        (f"skjema: 1\nnavn: A\nlandskap: {{demp_topper: {{faktor: 0.5}}}}\n{RADIUS}", "demp_topper.over_moh» mangler"),
         ("skjema: 1\nnavn: !!python/object:os.system A\n" + RADIUS, "støttes ikke"),
     ],
 )
@@ -365,7 +370,7 @@ def test_feil_vises_uten_sporing(prosjekt, capsys):
     assert kommando.main(["vis", "finnes_ikke", *konf]) == 2
     assert "Du kan bruke a." in capsys.readouterr().err
     assert kommando.main(["bygg", "a", "--bare-terreng", *konf]) == 2
-    assert "--bare-terreng kan ikke brukes for A, som bygges i ett stykke." in capsys.readouterr().err
+    assert "--bare-terreng kan ikke brukes for A, som ikke har bygging.ruter i verden.yaml." in capsys.readouterr().err
 
 
 def test_eksemplene_i_dokumentasjonen_er_gyldige(prosjekt):

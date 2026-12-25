@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .. import samlet as S
+from ..bygger import arbeidsmappe
 from ..kilder import oyeblikksbilde
 from ..kilder.cache import Cache
 from ..kilder.kart import Kart
@@ -16,6 +16,7 @@ from ..konfigurasjon import Konfigurasjonsfeil, Oppsett
 from ..logg import log
 from ..motor.landskap import NOWATER
 from ..motor.rutenett import Grid
+from ..steder import Rammen, Sted
 from . import dyr, maaling, n50, veier
 from .terreng import Kyst
 
@@ -23,7 +24,7 @@ from .terreng import Kyst
 @dataclass
 class Ferdig:
     o: Oppsett
-    grunn: S.Grunnlag
+    sted: Rammen
     kart: Kart
     rot: Cache
     data: dict  # det byggingen la igjen i arbeidsmappen: steder, dyr og båter, anlegg og ruter
@@ -40,11 +41,11 @@ class Ferdig:
 
     @property
     def G(self) -> Grid:
-        return self.grunn.R.rutenett()
+        return self.sted.G
 
     @property
     def hav(self) -> int:
-        return self.grunn.R.omr.hav
+        return self.sted.omr.hav
 
     @property
     def verden(self) -> Path:
@@ -60,11 +61,11 @@ class Ferdig:
 
     def i_oversikten(self, lag: np.ndarray, x: np.ndarray, z: np.ndarray) -> np.ndarray:
         """Verdien av et lag i 50 m-oversikten i hvert punkt. x og z er blokker."""
-        return i_oversikten(self.grunn, lag, x, z)
+        return i_oversikten(self.sted, lag, x, z)
 
 
-def i_oversikten(grunn: S.Grunnlag, lag: np.ndarray, x, z) -> np.ndarray:
-    G, cg = grunn.R.rutenett(), grunn.P[0]
+def i_oversikten(sted: Sted, lag: np.ndarray, x, z) -> np.ndarray:
+    G, cg = sted.G, sted.cg
     return lag[
         np.clip(((cg.n - (G.n - np.asarray(z) * G.s)) / cg.s).astype(int), 0, cg.H - 1),
         np.clip(((G.w + np.asarray(x) * G.s - cg.w) / cg.s).astype(int), 0, cg.W - 1),
@@ -73,23 +74,22 @@ def i_oversikten(grunn: S.Grunnlag, lag: np.ndarray, x, z) -> np.ndarray:
 
 def les(o: Oppsett) -> Ferdig:
     """Leser verdenen i ut, og øyeblikksbildet den er bygget av."""
-    arbeid = o.mappe("ut") / S.arbeidsmappe(o) / "kart.json"
+    arbeid = o.mappe("ut") / arbeidsmappe(o) / "kart.json"
     verden = o.mappe("ut") / o.verdensmappe
     if not arbeid.exists() or not (verden / "region").is_dir():
         raise Konfigurasjonsfeil(f"Fant ikke en ferdig {o['navn']} i {o.mappe('ut')}. Bygg den først.")
     d = json.loads(arbeid.read_text(encoding="utf8"))
     rot = oyeblikksbilde.apne(o, oyeblikksbilde.HELE, siste=None)
-    grunn = S.Grunnlag.fra(o, rot)
-    kart = grunn.kart()
-    G, hav = grunn.R.rutenett(), grunn.R.omr.hav
-    kilde = grunn.kilder.objekter.get("n50")
-    fasit = n50.les(kilde, grunn.kommuner, G) if kilde else None
-    taper = grunn.P[4]
-    med = lambda x, z: i_oversikten(grunn, taper, x + 0.5, z + 0.5) > 0.98
+    sted = Rammen(o, rot)
+    kart = sted.kart()
+    G, hav = sted.G, sted.omr.hav
+    kilde = sted.kilder.objekter.get("n50")
+    fasit = n50.les(kilde, sted.kommuner or [], G) if kilde else None
+    med = lambda x, z: i_oversikten(sted, sted.vekt, x + 0.5, z + 0.5) > 0.98
     dyrene = dyr.les(verden)
     f = Ferdig(
-        o, grunn, kart, rot, d, fasit, dyrene, [veier.punktene(kart.line, G, med, stier) for stier in (False, True)],
-        np.full((G.H // 2, G.W // 2), hav - S.BAKGRUNN_DYP, np.int16), np.full((G.H // 2, G.W // 2), hav, np.int16),
+        o, sted, kart, rot, d, fasit, dyrene, [veier.punktene(kart.line, G, med, stier) for stier in (False, True)],
+        np.full((G.H // 2, G.W // 2), hav - sted.havbunn, np.int16), np.full((G.H // 2, G.W // 2), hav, np.int16),
     )  # fmt: skip
     _skann(f)
     return f

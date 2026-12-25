@@ -8,6 +8,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- En verden som er for stor for minnet, deles i ruter av seg selv. Mindre verdener kan deles med `bygging.ruter`, så de kan bygges på en maskin med lite minne. (AP-43)
+- Alle steder kan ha dyr, båter, reisebok og nettkart, ikke bare en ramme. (AP-43)
+- `--dem`, `--ortofoto`, `--spawn` og `--saves` virker også for Rognsund. (AP-43)
 - Hver endring prøves i de offisielle Minecraft-serverne for 1.21.1 og 26.4.1. GitHub bygger en liten verden, laster alle chunkene, sammenligner 200 blokker, og følger en hval, en rutebåt og en rein. Se `docs/spillprove.md`. (AP-03)
 - Kartlaget `grunnflater`: omrisset av store bygninger, fra N50.
 - `kontroller` leser alle de ferdige blokkene, og måler bekker, vann, bygninger, veier, broer, trær, dyr, kaier, reisemål, skjøter i begge retninger, og hvor mye hver kilde dekket. Dyr eller reisemål inne i en blokk, og ødelagte regionfiler, stopper en publisering. Rognsund tar rundt 11 minutter med to prosesser. (AP-02)
@@ -44,6 +47,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- **Ett program bygger alle verdenene.** En øy, en kommune og flere øyer i en ramme bygges av `bygger.py`. Før var det to programmer, og bare det ene kunne bygge i ruter eller sette ut dyr og båter. Pollen, den oppdiktede øya og de to byggerutene av Rognsund er uendret, kontrollert mot fasitene. (AP-43)
+- Hvor mye fjelltopper dempes, står i `verden.yaml` med `landskap.demp_topper`. Før var det fast i koden og gjaldt bare Rognsund. (AP-43)
+- `bygging.fro` gjelder også verdener som bygges i ruter. (AP-43)
 - Kvalitetskontrollen regner ikke lenger små tjern som bekker som stopper, og et vann på tvers av to regioner er ett vann. I et utsnitt på 38 km² var alle de 15 vannløpene som gjensto, tjern.
 - **Ny utgave av Rognsund på Google Drive og i nettkartet, 25. desember 2026.** Oppdrettsanleggene ligger der de er registrert, dyrene på land står på bakken, og Skyssbåt Rognsund går ikke lenger over land. Terreng og koordinater er som i utgaven fra 23. desember. Prøvd i serverne for 1.21.1 og 26.4.1.
 - `kontroller` måler avstanden til land fra kystlinja. Før ble kartkanten også regnet som land.

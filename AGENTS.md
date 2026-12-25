@@ -181,7 +181,7 @@ uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # bygge
 ## Spør eieren først
 
 - Slette eller overskrive verdener, cache, grener eller filer du ikke har laget selv.
-- Publisere: utgivelser, opplasting til Drive, meldinger til andre, saker hos andre prosjekter.
+- Publisere: utgivelser, meldinger til andre, saker hos andre prosjekter. **Unntak:** en nyere utgave av en verden skal alltid erstatte den gamle i mappen på Drive, uten å spørre. Den må først være kontrollert og åpnet i serverne, og lenken skal være den samme.
 - Endre lisens, innstillinger på GitHub, adressen til nettstedet eller hvem som har tilgang.
 - Ta i bruk en kilde med andre vilkår, en betalt tjeneste eller noe som krever konto.
 - Endre hvordan de publiserte verdenene ser ut, eller flytte koordinatene i dem.

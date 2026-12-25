@@ -461,6 +461,42 @@
       },
       "additionalProperties": false
     },
+    "landskap": {
+      "type": "object",
+      "description": "Regler for landskapet som bare gjelder her.",
+      "properties": {
+        "demp_topper": {
+          "type": "object",
+          "description": "Gjør høye fjell lavere, så de får plass i byggehøyden. En topp på 1500 m blir 1180 m med over_moh 1000 og faktor 0.36.",
+          "properties": {
+            "over_moh": {
+              "type": "number",
+              "description": "Meter over havet der dempingen begynner.",
+              "minimum": 0
+            },
+            "faktor": {
+              "type": "number",
+              "description": "Hvor mye som er igjen av høyden over det, fra 0 til 1.",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "gjelder": {
+              "enum": [
+                "fastland",
+                "alt"
+              ],
+              "description": "fastland er alt utenom øyene i full_detalj.oyer. Uten dette gjelder det alt."
+            }
+          },
+          "required": [
+            "over_moh",
+            "faktor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "rettelser": {
       "type": "array",
       "items": {
@@ -478,7 +514,7 @@
         },
         "fro": {
           "type": "integer",
-          "description": "Startverdien for det tilfeldige. Samme tall gir samme verden. Verdener som bygges i ruter, har sitt eget til AP-43.",
+          "description": "Startverdien for det tilfeldige. Samme tall gir samme verden.",
           "minimum": 0
         },
         "overskriv": {
@@ -487,7 +523,7 @@
         },
         "ruter": {
           "type": "object",
-          "description": "For store verdener som bygges i deler.",
+          "description": "Bygger verdenen i deler, så den trenger mindre minne. Uten dette skjer det bare når den er for stor for å bygges i ett stykke.",
           "properties": {
             "regioner": {
               "type": "integer",

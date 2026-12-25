@@ -74,8 +74,9 @@ def test_uten_flagget_gjelder_konfigurasjonen(tmp_path):
         les_oppsett(fil)
 
 
-def test_begge_byggerne_bruker_valget():
-    """Verdenen i ruter hadde sin egen variant, og den slettet alltid det forrige bygget."""
-    for fil in ("enkel.py", "samlet.py"):
-        kode = (ROT / "src/minecraft_worlds" / fil).read_text(encoding="utf8")
-        assert re.search(r'bytt_inn\(world, ferdig, \w+\["bygging.overskriv"\]\)', kode) and ".rename(" not in kode, fil
+def test_byggeren_bruker_valget():
+    """En stor verden hadde en gang sin egen variant, og den slettet alltid det forrige bygget."""
+    kode = (ROT / "src/minecraft_worlds/bygger.py").read_text(encoding="utf8")
+    assert (
+        len(re.findall(r'bytt_inn\(t.verden, ferdig, o\["bygging.overskriv"\]\)', kode)) == 1 and ".rename(" not in kode
+    )

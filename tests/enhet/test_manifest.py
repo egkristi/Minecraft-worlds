@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from minecraft_worlds import bygging, enkel, henting
+from minecraft_worlds import bygger, bygging, henting
 from minecraft_worlds.kart.gps import Verden
 from minecraft_worlds.kilder import oyeblikksbilde
 from minecraft_worlds.konfigurasjon import les_oppsett
@@ -23,7 +23,7 @@ def test_manifestet_har_parameterne_verdenen_ble_bygget_med(prosjekt, fylt):
     """Akseptansekravet i AP-01."""
     b = fylt[2]
     a, o = prosjekt.oppsett("--ut", str(prosjekt.rot / "ut"), "--spawn", "70.261,22.6315")
-    verden, _ = enkel.bygg(a, o, oyeblikksbilde.Frossen(prosjekt.cache, b))
+    verden, _ = bygger.bygg(a, o, oyeblikksbilde.Frossen(prosjekt.cache, b))
     q = json.loads((verden / "verden.json").read_text("utf8"))["bygget_av"]
     assert q["valg"] == {"spawn": "70.261,22.6315"}
     k = q["konfigurasjon"]

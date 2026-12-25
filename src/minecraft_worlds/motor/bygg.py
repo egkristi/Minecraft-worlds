@@ -19,20 +19,21 @@ def build(
     main_c,
     other_c,
     cg: Grid,
+    G: Grid,
     omr: Omrade,
     valg: Valg,
     rng: np.random.Generator,
     terskler: Terskler | None = None,
 ) -> Landskap:
-    """Bygger landskapet i rutenettet g.
+    """Bygger landskapet i rutenettet g, som er hele eller en del av verdenen G.
 
-    D er rutenettene fra kildene: dem, chm, frac, flat, sea og rgb, og eventuelt vekt. De tas ut av D etter hvert, så minnet
+    D er rutenettene fra kildene: dem, chm, frac, flat, sea og rgb, og vekt, som sier hvor sea gjelder. De tas ut av D etter hvert, så minnet
     kan brukes om igjen. main_c og other_c er øya og naboene i det grove rutenettet cg.
     """
     s = g.s
     L = Landskap(g, kart, omr, valg, terskler or Terskler(), rng, D.pop("chm"))
-    terreng.kystlinje(L, D.pop("dem"), D.pop("frac"), main_c, other_c, cg)
-    terreng.sjobunn(L, D.pop("sea"), D.pop("vekt", None))
+    terreng.kystlinje(L, D.pop("dem"), D.pop("frac"), main_c, other_c, cg, G)
+    terreng.sjobunn(L, D.pop("sea"), D.pop("vekt"))
     L.ground = np.where(
         L.land,
         omr.hav + np.round(L.h * valg.hoydefaktor / s),
