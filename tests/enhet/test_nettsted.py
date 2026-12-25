@@ -42,7 +42,9 @@ def test_forsiden_skiller_sine_egne_ankere_fra_gamle_lenker_til_kartet():
     ankere = set(re.findall(r'<(?:section|header)[^>]* id="([^"]+)"', tekst))
     assert set(json.loads(liste)) == ankere and not ankere & nettkart_verdener()
     assert 'location.replace("kart/"+location.hash)' in tekst
-    assert 'addEventListener("hashchange"' in tekst, "en lenke limt inn mens forsiden er åpen, laster ikke siden på nytt"
+    assert 'addEventListener("hashchange"' in tekst, (
+        "en lenke limt inn mens forsiden er åpen, laster ikke siden på nytt"
+    )
     assert 'location.replace("../kart/"+location.hash)' in (DOCS / "docs/index.html").read_text("utf8")
 
 
