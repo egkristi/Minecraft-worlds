@@ -113,6 +113,7 @@ def test_brudd_i_veien_telles_etter_aarsak(skriv):
                         (200, Y + 1, 50, "birch_log"), *((x, Y + 1, 50, "white_concrete") for x in (300, 301)))  # fmt: skip
     assert len(p.bro) == 1, "stien er ikke med"
     assert r.brudd == {I_VANN: 1, I_HUS: 1, I_TRE: 1, BORTE: 0}
+    assert r.hull.tolist() == [[3, 100, 50, I_VANN], [1, 200, 50, I_TRE], [2, 300, 50, I_HUS]]
     assert r.verst == (3, 100, 50) and r.hel == pytest.approx(1 - 6 / len(p.xz)) and r.km == pytest.approx(1.556)
 
 

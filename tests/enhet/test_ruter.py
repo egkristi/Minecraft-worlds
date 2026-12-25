@@ -129,6 +129,7 @@ def test_kontrollen_maaler_et_sted_som_ikke_er_en_ramme(prosjekt, monkeypatch):
     bygg(prosjekt, "maalt", "ved_kysten")
     _, o = prosjekt.oppsett("--ut", str(prosjekt.rot / "maalt"), verden="ved_kysten")
     o.data["mapper"]["dokumentasjon"] = str(prosjekt.rot / "docs")
+    o.data["mapper"]["nettkart"] = str(prosjekt.rot / "docs/kart")
     _, b, _ = prosjekt.hent(verden="ved_kysten")
     monkeypatch.setattr(oyeblikksbilde, "apne", lambda *a, **k: oyeblikksbilde.Frossen(prosjekt.cache, b))
     assert kvalitet.kontroller(o) == 0

@@ -99,6 +99,15 @@ def test_soeket_finner_alt_som_er_synlig():
     assert sok("") == [("Pollen", "Grend"), ("Rutebåt", "Båtrute: Alta, Loppa")]
 
 
+def test_avvikene_vises_bare_naar_laget_er_paa():
+    avvik = "d.avvik = {maalt: '25.12.2026', slag: {bekk: ['Bekk som stopper', 'blokkene']}, avvik: [['bekk', 40, 70, 50, '96 m bekk']]};"
+    sok = lambda tekst, paa: js(f"{LIV} {avvik} alt.avvik = {paa}; return K.sok(d, '{tekst}', alt)")
+    (treff,) = sok("bekk", 1)
+    assert treff["navn"] == "Bekk som stopper" and treff["under"] == "96 m bekk"
+    assert treff["punkt"]["under"] == "96 m bekk. Målt mot blokkene, 25.12.2026."
+    assert sok("bekk", 0) == [] and sok("", 1)[0]["navn"] == "Bekk som stopper"
+
+
 def test_alle_navnetypene_hoerer_til_en_gruppe():
     typene = [k for k in nettkart.VIS if k]
     assert js(f"return {json.dumps(typene)}.filter(k => !K.gruppe(k))") == []
@@ -117,7 +126,7 @@ def test_bare_steder_ved_land_som_er_bygget_er_med():
     her = nettkart.Steder(G, cg, hoyder, bakke)
     assert her.med(750, 2750) and her.med(1400, 2750), "på øya, og i sjøen utenfor"
     assert not her.med(3250, 2750) and not her.med(2800, 2750) and not her.med(9000, 2750)
-    assert her.utsikt(180, 310, 62) == 74 and her.utsikt(800, 310, 62) == 69
+    assert nettkart.utsikt(bakke, 180, 310, 62) == 74 and nettkart.utsikt(bakke, 800, 310, 62) == 69
 
 
 # ---------------------------------------------------------------- forslag

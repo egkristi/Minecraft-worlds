@@ -1,15 +1,18 @@
 # SPDX-License-Identifier: Apache-2.0
 """Kontrollen av båtene i rute leser den ferdige datapakken, og må finne det en båt gjør mellom punktene i planen."""
 
+import json
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
+from minecraft_worlds.kvalitet import avvik
 from minecraft_worlds.kvalitet.maaling import Punkt
 from minecraft_worlds.kvalitet.rapport import _dyr, _rutene, _seilas
 from minecraft_worlds.liv import datapakke, modeller, ruter
 from minecraft_worlds.liv.seilas import seilas, skrog
+from minecraft_worlds.motor.rutenett import Grid
 
 HAV = 44
 
@@ -68,3 +71,22 @@ def test_en_rute_som_ble_utelatt_i_bygget_blir_funnet():
     assert _rutene(["A", "B"], ["B", "A"]) == []
     (rad,) = _rutene(["A", "B"], ["B"])
     assert rad.feil == ["A mangler"]
+
+
+def test_avvikene_faar_hoyde_og_omraadene_blir_til_blokker(tmp_path):
+    G = Grid(0, 400, 200, 200, 4.0, "+proj=tmerc +lat_0=70 +lon_0=23 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs")
+    ring = [[23.0, 70.0], [23.01, 70.0], [23.01, 70.001], [23.0, 70.0]]
+    (tmp_path / "k.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [{
+        "type": "Feature", "properties": {"dato": "2026-12-25", "merknad": "Husene"},
+        "geometry": {"type": "Polygon", "coordinates": [ring]}}]}))  # fmt: skip
+    o = SimpleNamespace(data={"kontrollert": [str(tmp_path / "k.geojson")]})
+    bakke = {"ground": np.full((100, 100), 30, np.int16), "water": np.full((100, 100), HAV, np.int16)}
+    bakke["ground"][25, 10] = 90
+    alle = [avvik.Avvik("vei", 20.4, 50.9, "3 m uten vei"), avvik.Avvik("kai", 150, 150, "80 m til land")]
+    avvik.skriv(tmp_path / "ut/a.json", alle, o, G, bakke, HAV, "25.12.2026")
+    d = json.loads((tmp_path / "ut/a.json").read_text("utf8"))
+    assert d["avvik"] == [["vei", 20, 97, 50, "3 m uten vei"], ["kai", 150, HAV + 7, 150, "80 m til land"]]
+    assert list(d["slag"]) == ["vei", "kai"], "bare slagene som finnes"
+    (omr,) = d["omrader"]
+    assert omr["merknad"] == "Husene" and omr["flate"][0] == [0, 100] and omr["flate"][2] == [95, 72]
+    assert "| Brudd på bilvei | Vegnett | 1 |" in avvik.tabell(alle) and avvik.tabell([]) == "Ingen avvik.\n"

@@ -31,7 +31,7 @@ Det siste stedet en verdi er satt, gjelder:
 - Standardverdiene står i skjemaene. Adresser, versjoner og mapper har ingen standard og må stå i en fil.
 - `kilder`, `lag` og `lisenser` kan endres i alle filene, også for én verden. Se [lag.md](lag.md#bruke-en-annen-kilde-ett-sted).
 - Lister erstattes. Unntaket er `geologi.soner`, `geologi.funn` og `rettelser`: der settes filene fra verdenene det arves fra, etter de egne.
-- `navn`, `mappe`, `arver`, `utsnitt`, `kommuner`, `kontroll`, `start`, `liv`, `batruter`, `reisemal`, `tekster` og `kart` gjelder ett sted og arves ikke. Ellers ville Rognsund fått arealkontrollen til Sørøya.
+- `navn`, `mappe`, `arver`, `utsnitt`, `kommuner`, `kontroll`, `start`, `liv`, `batruter`, `reisemal`, `tekster`, `kart` og `kontrollert` gjelder ett sted og arves ikke. Ellers ville Rognsund fått arealkontrollen til Sørøya.
 - Får `utsnitt` en ny `type`, byttes hele blokken ut.
 - Mappene er regnet fra `configuration.yaml`. Det du gir på kommandolinjen, er regnet fra mappen du står i.
 
@@ -146,6 +146,7 @@ Navnene velger du selv, og de må stå i `verden.yaml`.
 | `geologi.soner` | GeoJSON. Et punkt med `radius_m`, eller en linje med `halv_bredde_m`, og en `bergart`. De siste tegnes oppå | [`soner`](../src/minecraft_worlds/konfigurasjon/skjema/soner.schema.json) |
 | `geologi.funn` | GeoJSON. Punkter med `navn` og `blokk`. Blokken settes ved nærmeste strand | [`funn`](../src/minecraft_worlds/konfigurasjon/skjema/funn.schema.json) |
 | `rettelser` | GeoJSON. Egne hus, veier, kaier og skilt, se [rettelser.md](rettelser.md) | [`rettelser`](../src/minecraft_worlds/konfigurasjon/skjema/rettelser.schema.json) |
+| `kontrollert` | GeoJSON. Områder noen har gått over for hånd, med `dato` og `merknad`. De vises i nettkartet, i laget *Avvik* | [`kontrollert`](../src/minecraft_worlds/konfigurasjon/skjema/kontrollert.schema.json) |
 | `utsnitt.polygon` | GeoJSON. Én eller flere flater | [`polygon`](../src/minecraft_worlds/konfigurasjon/skjema/polygon.schema.json) |
 | `liv` | YAML. Hvaler, båter og dyr, og områdene de trekkes i | [`liv`](../src/minecraft_worlds/konfigurasjon/skjema/liv.schema.json) |
 | `batruter` | YAML. Kaier, og båtene som går mellom dem | [`ruter`](../src/minecraft_worlds/konfigurasjon/skjema/ruter.schema.json) |

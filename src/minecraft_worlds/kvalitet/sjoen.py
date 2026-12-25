@@ -33,6 +33,8 @@ def kaiene(kai: np.ndarray, til_land: Kyst) -> Kaier:
 @dataclass
 class Stopp:
     navn: str
+    x: float
+    z: float
     rute: str
     til_kai: float  # meter fra skroget. Uendelig når det ikke er noen kaier
     til_land: float
@@ -55,5 +57,7 @@ def stoppene(rute: dict, modell: str, p: np.ndarray, kaier: Kaier, til_land: Kys
         if len(kaier.xz):
             avstand, nr = cKDTree(kaier.xz + 0.5).query(q)
             kai, kai_land = float(avstand.min()) * s, float(kaier.til_land[kaier.nr[nr[avstand.argmin()]]])
-        ut.append(Stopp(navn, rute["navn"], kai, float(til_land(q[:, 0], q[:, 1]).min()), kai_land, float(d[k]) * s))
+        ut.append(
+            Stopp(navn, x, z, rute["navn"], kai, float(til_land(q[:, 0], q[:, 1]).min()), kai_land, float(d[k]) * s)
+        )
     return ut

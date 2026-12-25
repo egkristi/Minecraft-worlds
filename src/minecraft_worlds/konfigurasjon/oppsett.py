@@ -30,9 +30,15 @@ ARVES_IKKE = (  # gjelder ett sted
     "reisemal",
     "tekster",
     "kart",
+    "kontrollert",
 )
 # nøkler som viser til filer i samme mappe, og skjemaet de kontrolleres med
-FILLISTER: dict[Sti, str] = {("geologi", "soner"): "soner", ("geologi", "funn"): "funn", ("rettelser",): "rettelser"}
+FILLISTER: dict[Sti, str] = {
+    ("geologi", "soner"): "soner",
+    ("geologi", "funn"): "funn",
+    ("rettelser",): "rettelser",
+    ("kontrollert",): "kontrollert",
+}
 FILER: dict[Sti, str] = {
     ("utsnitt", "polygon"): "polygon",
     ("liv",): "liv",

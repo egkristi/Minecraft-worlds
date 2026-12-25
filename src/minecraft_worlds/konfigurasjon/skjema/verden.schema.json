@@ -504,6 +504,13 @@
       },
       "description": "Filer med egne hus, veier, kaier og skilt."
     },
+    "kontrollert": {
+      "type": "array",
+      "items": {
+        "$ref": "felles.schema.json#/$defs/geojson"
+      },
+      "description": "Filer med områder noen har gått over for hånd. De vises i kartet sammen med avvikene."
+    },
     "bygging": {
       "type": "object",
       "properties": {

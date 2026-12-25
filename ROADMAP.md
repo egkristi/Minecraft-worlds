@@ -47,7 +47,6 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-50 Favoritter og GPX](#ap-50-favoritter-og-gpx) | v2.7 | Liten | Klar |
 | [AP-51 Fotopunkter med riktig synsretning](#ap-51-fotopunkter-med-riktig-synsretning) | v2.7 | Middels | Venter på bilder |
 | [AP-52 Tegn et nytt sted i kartet](#ap-52-tegn-et-nytt-sted-i-kartet) | v2.7 | Middels | Etter AP-44 |
-| [AP-54 Avvikene i kartet](#ap-54-avvikene-i-kartet) | v2.7 | Middels | Klar |
 | [AP-23 Pollen i 1:1](#ap-23-pollen-i-11) | v3.0 | Middels | Klar |
 | [AP-24 Reise mellom 1:4 og 1:1](#ap-24-reise-mellom-14-og-11) | v3.0 | Middels | Etter AP-23 |
 | [AP-25 Resten av bygdene](#ap-25-resten-av-bygdene) | v3.0 | Stor | Etter AP-24 |
@@ -60,9 +59,9 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-54](#ap-54-avvikene-i-kartet), [AP-08](#ap-08-passasjer-på-rutebåtene) og [AP-49](#ap-49-reiseplanlegger) for dem, og [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
+**Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-08](#ap-08-passasjer-på-rutebåtene) og [AP-49](#ap-49-reiseplanlegger) for dem, og [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
 
-De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger), [AP-50](#ap-50-favoritter-og-gpx) og [AP-54](#ap-54-avvikene-i-kartet). [AP-08](#ap-08-passasjer-på-rutebåtene) endrer bare båtene, og kan også tas nå.
+De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx). [AP-08](#ap-08-passasjer-på-rutebåtene) endrer bare båtene, og kan også tas nå.
 
 ## v2.2: Kode og definisjoner hver for seg
 
@@ -700,25 +699,6 @@ Kartet som egen attraksjon.
 **Ferdig når**
 
 - [ ] Filene fra kartet bygges uten endringer, prøvd i en test for hver form.
-
-### AP-54 Avvikene i kartet
-
-**Mål:** Se hvor verdenen ikke stemmer med kartet, og hva noen har gått over for hånd.
-
-**Størrelse:** Middels. **Status:** Klar.
-
-**Grunnlag:** `kontroller` måler allerede bekker, hus, veier, broer, kaier og stopp i de ferdige blokkene. Rapporten viser bare summene, så ingen ser hvor feilene er.
-
-**Leveranse**
-
-- `kontroller` skriver en fil med hvert avvik: slag, sted, størrelse og kilden det er målt mot.
-- Et eget lag i nettkartet: hus i vann, bekker som stopper, brudd på veier, bygninger med feil størrelse, kaier uten land og stopp uten kai. Med kommando dit, og «Meld feil her».
-- Områder noen har kontrollert for hånd, med dato, fra en fil i mappen til verdenen.
-
-**Ferdig når**
-
-- [ ] Hvert slag har like mange avvik i kartet som i rapporten i `docs/kvalitet/`.
-- [ ] En test viser at et avvik er borte fra laget når det er rettet i verdenen.
 
 ## v3.0: Bygdene i 1:1
 

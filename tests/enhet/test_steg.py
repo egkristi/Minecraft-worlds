@@ -184,7 +184,7 @@ def test_kontrollen_maaler_en_verden_i_ruter(i_ruter, monkeypatch):
     monkeypatch.setattr(stedsnavn, "navn", fjell)
     verden = bygg_ruter(p, b, "a")
     _, o = p.oppsett("--ut", str(p.rot / "a"), verden="i_ruter")
-    o.data["mapper"]["dokumentasjon"] = str(p.rot / "a")
+    o.data["mapper"]["dokumentasjon"], o.data["mapper"]["nettkart"] = str(p.rot / "a"), str(p.rot / "a/kart")
     monkeypatch.setattr(oyeblikksbilde, "apne", lambda o, sted, siste=False: oyeblikksbilde.Frossen(p.cache, b))
     spurt = p.tjener.telling()
     assert kvalitet.kontroller(o) == 0 and p.tjener.telling() == spurt
@@ -193,6 +193,10 @@ def test_kontrollen_maaler_en_verden_i_ruter(i_ruter, monkeypatch):
                 "| Skjøter som går øst–vest, i sjøbunnen | 1 skjøter |", "| Terreng, kyst | nhm_dtm | 100,0 % av landet |",
                 "| Dybder | emodnet |", "Ingen reserver ble brukt.", "Ingenting i kontrollen hindrer en publisering."):  # fmt: skip
         assert rad in tekst, tekst
+    avvik = json.loads((p.rot / "a/kart/avvik/i_ruter.json").read_text("utf8"))
+    for slag, (navn, mot) in avvik["slag"].items():
+        n = sum(q[0] == slag for q in avvik["avvik"])
+        assert f"| {navn} | {mot} | {n} |" in tekst, "kartet og rapporten har like mange"
     fra_bygget = json.loads((p.rot / "a" / "kart" / "i_ruter.json").read_text("utf8"))
     o.data["mapper"]["nettkart"] = str(p.rot / "a" / "kart2")
     assert nettkart.lag(o) == 1 and fra_bygget["steder"][0][0] == "Midtfjell"

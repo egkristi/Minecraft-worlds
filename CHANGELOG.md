@@ -8,6 +8,8 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Nettkartet har et lag med avvikene: hver bekk som stopper, hvert vann som ikke er i kartet, hus som mangler eller har feil størrelse, brudd på veier og stier, og kaier og stopp uten land eller kai. Du får kommandoen dit, og kan melde feil fra samme sted. `kontroller` skriver filen, og antallet er det samme som i rapporten. (AP-54)
+- Områder noen har gått over for hånd, kan legges i en fil i mappen til verdenen, `kontrollert`. De vises i det samme laget. (AP-54)
 - `kontroller` måler alle verdener, ikke bare en ramme. Hver har sin rapport i `docs/kvalitet/`. `alt` kontrollerer også øyer og kommuner før de pakkes.
 - `kontroller` finner regionfiler som mangler, er endret eller ikke skulle vært der. `verden.json` har en liste over filene, med et avtrykk av innholdet i hver. Båtruter som står i oppsettet, men ikke ble bygget, stopper også en publisering.
 - Søket i nettkartet finner båtruter, oppdrettsanlegg, dyr og båter. Anlegg finnes også på lokalitetsnummeret. Oppdrettsanleggene har et eget lag.

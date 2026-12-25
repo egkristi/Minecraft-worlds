@@ -55,6 +55,8 @@ class Veisvar:
     hel: float  # andelen av punktene der det er vei
     brudd: dict[int, int]  # antall sammenhengende hull, etter hva som er der i stedet
     verst: tuple[int, int, int]  # det lengste hullet: punkter, x og z
+    hull: np.ndarray  # (punkter, x, z, hva som er der) for hvert hull
+    brohull: np.ndarray  # (x, z) for det første punktet uten dekke på hver bro som ikke er hel
     trinn: int  # steder der veien går mer enn én blokk opp eller ned på én blokk
     bratt: float  # andelen som stiger mer enn BRATT over STIGNING_M
     broer: int
@@ -74,22 +76,23 @@ def svar(p: Veipunkter, y: np.ndarray, hva: np.ndarray) -> Veisvar:
     nr = np.cumsum(start)[hull] - 1
     lengde = np.bincount(nr) if hull.any() else np.zeros(0, int)
     grunn = hva[start]
-    v = int(lengde.argmax()) if len(lengde) else 0
-    verst = (0, 0, 0)
-    if len(lengde):
-        x, z = p.xz[np.flatnonzero(start)[v]]
-        verst = int(lengde[v]), int(x), int(z)
+    alle = np.column_stack([lengde, p.xz[start], grunn]).astype(int)
+    l, x, z = alle[lengde.argmax(), :3].tolist() if len(alle) else (0, 0, 0)
     samme = (linje[1:] == linje[:-1]) & ok[1:] & ok[:-1]
     trinn = int((samme & (np.abs(np.diff(y)) > 1)).sum())
     bratte, malte = _bratt(p, y, ok & vei)
     # en bro er hel når ingen av punktene er vann
     hele = np.ones(n, bool)
-    hele[linje[paa_bro & (hva == I_VANN)]] = False
+    vaatt = np.flatnonzero(paa_bro & (hva == I_VANN))
+    hele[linje[vaatt]] = False
+    _, forste = np.unique(linje[vaatt], return_index=True)
     return Veisvar(
         km=sum(float(p.meter[p.fra[i + 1] - 1]) for i in range(n)) / 1000,
         hel=float(ok[vei].mean()) if vei.any() else 1.0,
         brudd={k: int((grunn == k).sum()) for k in (I_VANN, I_HUS, I_TRE, BORTE)},
-        verst=verst,
+        verst=(l, x, z),
+        hull=alle,
+        brohull=p.xz[vaatt[forste]],
         trinn=trinn,
         bratt=bratte / malte if malte else 0.0,
         broer=int(p.bro.sum()),

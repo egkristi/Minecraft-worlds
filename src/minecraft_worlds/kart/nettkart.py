@@ -45,6 +45,19 @@ VIS = {
 NAER_M = 100  # så langt fra den nærmeste cellen med land i høydemodellen skal det være land i verdenen
 
 
+def _utsnitt(bakke: dict[str, np.ndarray], x: float, z: float, r: int) -> tuple[np.ndarray, np.ndarray]:
+    """Bakken og vannet innenfor r halve blokker."""
+    i, j = int(z) // 2, int(x) // 2
+    q = np.s_[max(0, i - r) : max(0, i + r + 1), max(0, j - r) : max(0, j + r + 1)]
+    return bakke["ground"][q], bakke["water"][q]
+
+
+def utsikt(bakke: dict[str, np.ndarray], x: int, z: int, hav: int) -> int:
+    """En høyde over bakken og vannet rundt en blokk."""
+    g, w = _utsnitt(bakke, x, z, 3)
+    return min(318, max(int(g.max(initial=hav)), int(w.max(initial=hav))) + 7)
+
+
 class Steder:
     """Svarer på om et sted i stedsnavnregisteret er med i den ferdige verdenen.
 
@@ -54,12 +67,6 @@ class Steder:
         self.G, self.cg, self.bakke = G, cg, bakke
         self.til_land = naermeste_land(hoyder > LAND_M)
 
-    def _utsnitt(self, x: float, z: float, r: int) -> tuple[np.ndarray, np.ndarray]:
-        """Bakken og vannet innenfor r halve blokker."""
-        i, j = int(z) // 2, int(x) // 2
-        q = np.s_[max(0, i - r) : max(0, i + r + 1), max(0, j - r) : max(0, j + r + 1)]
-        return self.bakke["ground"][q], self.bakke["water"][q]
-
     def med(self, x: float, y: float) -> bool:
         """x og y er meter."""
         cx, cz = (int(v) for v in self.cg.cell(x, y))
@@ -68,13 +75,8 @@ class Steder:
         lz, lx = (int(v) for v in self.til_land[:, cz, cx])
         cg, G = self.cg, self.G
         bx, bz = G.cell(cg.w + (lx + 0.5) * cg.s, cg.n - (lz + 0.5) * cg.s)
-        g, w = self._utsnitt(bx, bz, math.ceil(NAER_M / (2 * G.s)))
+        g, w = _utsnitt(self.bakke, bx, bz, math.ceil(NAER_M / (2 * G.s)))
         return bool((g >= w).any())
-
-    def utsikt(self, x: int, z: int, hav: int) -> int:
-        """En høyde over bakken og vannet rundt en blokk."""
-        g, w = self._utsnitt(x, z, 3)
-        return min(318, max(int(g.max()), int(w.max()), hav) + 7)
 
 
 def skriv(verden, omr, g, cg, hoyder, names, bilde, ut, bakke, tillegg=None, ruter=None) -> int:
@@ -95,7 +97,7 @@ def skriv(verden, omr, g, cg, hoyder, names, bilde, ut, bakke, tillegg=None, rut
         if not her.med(x, y):
             borte += 1
             continue
-        ty = her.utsikt(cx, cz, omr.hav)
+        ty = utsikt(bakke, cx, cz, omr.hav)
         navn.append([t["name"], t["sami"] if t["sami"] != t["name"] else "", t["kind"], cx, ty, cz, v, t.get("id", 0)])
     navn.sort(key=lambda q: (q[6], q[0]))
     d = dict(

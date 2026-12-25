@@ -137,7 +137,7 @@ Rognsund 1:4
 | Favoritter, egne merker og GPX-spor inn og ut | [AP-50](ROADMAP.md#ap-50-favoritter-og-gpx) |
 | Stå der et historisk bilde ble tatt, og se samme vei | [AP-51](ROADMAP.md#ap-51-fotopunkter-med-riktig-synsretning) |
 | Tegne et område og få en ferdig definisjon | [AP-52](ROADMAP.md#ap-52-tegn-et-nytt-sted-i-kartet) |
-| Se hvor verdenen ikke stemmer med kartet, og hva som er kontrollert for hånd | [AP-54](ROADMAP.md#ap-54-avvikene-i-kartet) |
+| Se hvor verdenen ikke stemmer med kartet, og hva som er kontrollert for hånd | [AP-54](CHANGELOG.md) |
 | Skyve mellom Minecraft og satellittbildet | [AP-22](ROADMAP.md#ap-22-vanlig-kart-og-bilder-i-samme-visning) |
 | Laste ned en liten verden av et utsnitt i kartet | – |
 | Se en egen rettelse slik den blir i verdenen, før den sendes | – |

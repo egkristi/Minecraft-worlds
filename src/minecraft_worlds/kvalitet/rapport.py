@@ -25,7 +25,8 @@ from ..motor.kontrakt import LAG
 from ..motor.rutenett import Grid, near_grid, til_lokal, upsample
 from ..steder import lokaliteter
 from ..valg import legg_til, oppsett_fra
-from . import bygninger, dekning, dyr, sjoen, terreng, vannlop, veier
+from . import avvik, bygninger, dekning, dyr, sjoen, terreng, vannlop, veier
+from .avvik import Avvik, tabell
 from .ferdig import Ferdig, les
 from .maaling import BORTE, I_HUS, I_TRE, I_VANN
 
@@ -41,6 +42,7 @@ class Rad:
     omfang: str
     resultat: str
     feil: list[str] = field(default_factory=list)
+    avvik: list[Avvik] = field(default_factory=list)
 
 
 def tall(v: float, desimaler: int = 0) -> str:
@@ -123,7 +125,7 @@ def _vann(f: Ferdig) -> list[Rad]:
             )
         )
         lengst = f". Det lengste slutter ved x={v.ender[0][1]} z={v.ender[0][2]}" if v.ender else ""
-        ut.append(Rad("Bekker som stopper", f"{tall(len(v.ender))} vannløp", f"{andel(v.stopper / v.celler)} av lengden når ikke havet. {i_vann} av dem ender i et vann uten utløp{lengst}"))  # fmt: skip
+        ut.append(Rad("Bekker som stopper", f"{tall(len(v.ender))} vannløp", f"{andel(v.stopper / v.celler)} av lengden når ikke havet. {i_vann} av dem ender i et vann uten utløp{lengst}", avvik=[Avvik("bekk", x, z, f"{tall(n * G.s)} m bekk når ikke havet") for n, x, z, _ in v.ender]))  # fmt: skip
     flater = [p for k in ("innsjo", "elv", "water") for p in f.kart.poly.get(k, [])]
     kart = np.zeros(f.vann.shape, np.uint8)
     if flater:
@@ -132,7 +134,10 @@ def _vann(f: Ferdig) -> list[Rad]:
         svar = "alle finnes i kartet"
         if u:
             svar = f"{tall(sum(q[0] for q in u) / 1e6, 2)} km² til sammen. Det største er {tall(u[0][0] / 1e4, 1)} hektar, ved x={u[0][1]} z={u[0][2]}"  # fmt: skip
-        ut.append(Rad(f"Vann over {tall(terreng.VANN_M2)} m² som ikke er i kartet", f"{len(u)} vann", svar))
+        borte = [Avvik("vann", x, z, f"{tall(m2 / 1e4, 1)} hektar") for m2, x, z in u]
+        ut.append(
+            Rad(f"Vann over {tall(terreng.VANN_M2)} m² som ikke er i kartet", f"{len(u)} vann", svar, avvik=borte)
+        )
     return ut
 
 
@@ -145,15 +150,25 @@ def _hus(f: Ferdig) -> list[Rad]:
         p = np.array([f.G.cell(h[0], h[1]) for h in f.kart.hus], float)
         p = p[_innenfor(f, p)]
         a = bygninger.avstander(p, hus, s)
-        ut.append(Rad("Registrerte bygninger", f"{tall(len(p))} punkter", f"{andel((a <= bygninger.TREFF_M).mean())} har et hus innen {bygninger.TREFF_M} m, og {andel((a == 0).mean())} ligger inne i huset. {(a > bygninger.TREFF_M).sum()} mangler hus"))  # fmt: skip
+        ut.append(Rad("Registrerte bygninger", f"{tall(len(p))} punkter", f"{andel((a <= bygninger.TREFF_M).mean())} har et hus innen {bygninger.TREFF_M} m, og {andel((a == 0).mean())} ligger inne i huset. {(a > bygninger.TREFF_M).sum()} mangler hus", avvik=[Avvik("hus_mangler", x, z, f"Det nærmeste huset er {tall(m)} m unna" if m < 1e4 else "Ingen hus i nærheten") for (x, z), m in zip(p, a) if m > bygninger.TREFF_M]))  # fmt: skip
     if hus.antall:
-        n = int(bygninger.i_vann(hus, kolonner[:, 2]).sum())
-        ut.append(Rad("Hus som står i vann", f"{tall(hus.antall)} hus", f"{tall(n)} har ferskvann på alle kanter"))
+        i_vann = np.flatnonzero(bygninger.i_vann(hus, kolonner[:, 2]))
+        n = len(i_vann)
+        midt = [hus.xz[hus.nr == k].mean(0) for k in i_vann]
+        ut.append(
+            Rad(
+                "Hus som står i vann",
+                f"{tall(hus.antall)} hus",
+                f"{tall(n)} har ferskvann på alle kanter",
+                avvik=[Avvik("hus_i_vann", x, z, "Ferskvann på alle kanter") for x, z in midt],
+            )
+        )
     if f.n50 and (flater := [p for p in f.n50.bygninger if _innenfor(f, np.array([[p.centroid.x, p.centroid.y]]))[0]]):
         r = bygninger.mot_flater(flater, hus, s)
         m2 = [p.area * s * s for p in flater]
         godt = np.nan_to_num(r.forhold, nan=0)
-        ut.append(Rad("Størrelsen på store bygninger", f"{len(flater)} grunnflater fra {tall(min(m2))} m²", f"{andel((r.dekket > 0).mean())} har et hus på flaten. Huset dekker {andel(float(np.median(r.dekket)), 0)} av den, regnet som median. {andel(((godt > 0.5) & (godt < 2)).mean(), 0)} har et hus mellom halvparten og det dobbelte av riktig størrelse"))  # fmt: skip
+        galt = [Avvik("hus_storrelse", p.centroid.x, p.centroid.y, f"Huset er {andel(q, 0)} av grunnflaten på {tall(m)} m²" if q else f"Ingen hus på en grunnflate på {tall(m)} m²") for p, q, m in zip(flater, godt, m2) if not 0.5 < q < 2]  # fmt: skip
+        ut.append(Rad("Størrelsen på store bygninger", f"{len(flater)} grunnflater fra {tall(min(m2))} m²", f"{andel((r.dekket > 0).mean())} har et hus på flaten. Huset dekker {andel(float(np.median(r.dekket)), 0)} av den, regnet som median. {andel(((godt > 0.5) & (godt < 2)).mean(), 0)} har et hus mellom halvparten og det dobbelte av riktig størrelse", avvik=galt))  # fmt: skip
         v = r.vinkel[np.isfinite(r.vinkel)]
         if len(v):
             ut.append(Rad("Retningen på store bygninger", f"{len(v)} avlange", f"median {tall(np.median(v))}° feil, og {andel((v < 15).mean(), 0)} er innenfor 15°"))  # fmt: skip
@@ -165,17 +180,24 @@ AARSAK = {I_VANN: "vann", I_HUS: "hus", I_TRE: "trær", BORTE: "annet"}
 
 def _veier(f: Ferdig) -> list[Rad]:
     ut = []
-    for navn, p, y in zip(("Bilveier", "Stier"), f.veipunkter, f.veisvar):
+    for navn, slag, p, y in zip(("Bilveier", "Stier"), ("vei", "sti"), f.veipunkter, f.veisvar):
         if not len(p.xz):
             continue
         v = veier.svar(p, y[:, 0], y[:, 1])
         hull = ", ".join(f"{tall(n)} av {AARSAK[k]}" for k, n in v.brudd.items() if n)
         lengst = f". Det lengste er {tall(v.verst[0] * f.G.s)} m, ved x={v.verst[1]} z={v.verst[2]}"
-        ut.append(Rad(navn, f"{tall(v.km)} km", f"{andel(v.hel)} av lengden er vei. {tall(sum(v.brudd.values()))} brudd{': ' + hull + lengst if hull else ''}"))  # fmt: skip
+        ut.append(Rad(navn, f"{tall(v.km)} km", f"{andel(v.hel)} av lengden er vei. {tall(sum(v.brudd.values()))} brudd{': ' + hull + lengst if hull else ''}", avvik=[Avvik(slag, x, z, f"{tall(n * f.G.s)} m uten vei" + (f". Der er det {AARSAK[h]}" if h != BORTE else "")) for n, x, z, h in v.hull.tolist()]))  # fmt: skip
         ut.append(Rad(f"{navn}, stigning", f"over {veier.STIGNING_M} m", f"{andel(v.bratt)} er brattere enn {andel(veier.BRATT, 0)}. {v.trinn} steder går veien mer enn én blokk opp eller ned på én blokk"))  # fmt: skip
         if v.broer:
             ende = f". Der de møter veien, er {andel((v.ende <= 1).mean(), 0)} av endene innenfor én blokk, og det verste spranget er {v.ende.max()}" if len(v.ende) else ""  # fmt: skip
-            ut.append(Rad(f"{navn}, broer", f"{v.broer} broer", f"{v.hele_broer} har dekke over alt vannet{ende}"))
+            ut.append(
+                Rad(
+                    f"{navn}, broer",
+                    f"{v.broer} broer",
+                    f"{v.hele_broer} har dekke over alt vannet{ende}",
+                    avvik=[Avvik("bro", x, z, "Mangler dekke over vannet") for x, z in v.brohull.tolist()],
+                )
+            )
     return ut
 
 
@@ -203,9 +225,10 @@ def _dyr(f: Ferdig) -> list[Rad]:
         feil = Counter(q for q in alle if q[1])
         svar = ", ".join(f"{n} {s} {g}" for (s, g), n in feil.most_common()) or "alle står riktig"
         n = sum(feil.values())
-        ut.append(Rad(navn, f"{tall(len(alle))} dyr", f"{n} står feil: {svar}" if n else svar, [f"{n} {navn.lower()} står feil"] * bool(n)))  # fmt: skip
+        ut.append(Rad(navn, f"{tall(len(alle))} dyr", f"{n} står feil: {svar}" if n else svar, [f"{n} {navn.lower()} står feil"] * bool(n), [Avvik("dyr", x, z, f"{slagene[s].capitalize()} {g}") for (s, g), (_, (x, _, z)) in zip(galt, f.dyrene) if g and s in slagene]))  # fmt: skip
     for navn, nokkel, rader in (("Reisemål i reiseboka", "steder", f.data["steder"]), ("Utsiktspunkter for dyr og båter", "liv", f.data["liv"])):  # fmt: skip
         p = [(q[0], r) for q, r in zip(rader, f.punkter[nokkel])]
+        k = 1 if nokkel == "steder" else 3  # der x til punktet står
         if not p:
             continue
         trangt = [n for n, r in p if r and not r.fri]
@@ -220,7 +243,7 @@ def _dyr(f: Ferdig) -> list[Rad]:
         )
         if ukjent:
             svar += f". Ikke målt, for regionfilen finnes ikke: {_kort(ukjent)}"
-        ut.append(Rad(navn, f"{len(p)} steder", f"{svar}. Lengste vei ned er {fall} blokker", [f"{n} har ikke plass til en spiller" for n in trangt] + [f"{n} kunne ikke måles" for n in ukjent]))  # fmt: skip
+        ut.append(Rad(navn, f"{len(p)} steder", f"{svar}. Lengste vei ned er {fall} blokker", [f"{n} har ikke plass til en spiller" for n in trangt] + [f"{n} kunne ikke måles" for n in ukjent], [Avvik("sted", q[k], q[k + 2], q[0]) for q, r in zip(rader, f.punkter[nokkel]) if not r or not r.fri]))  # fmt: skip
     return ut
 
 
@@ -255,8 +278,12 @@ def _baater(f: Ferdig) -> list[Rad]:
         stopp += sjoen.stoppene(q, slag[q["navn"]], p, kaier, f.til_land, s)
     if len(kaier.fast):
         los = ~kaier.fast
+        lose = []
+        for k in np.flatnonzero(los):
+            x, z = kaier.xz[kaier.nr == k].mean(0).tolist()
+            lose.append(Avvik("kai", x, z, f"{tall(kaier.til_land[k])} m til land"))
         borte = f", det lengste stykket er {tall(kaier.til_land[los].max())} m" if los.any() else ""
-        ut.append(Rad("Kaier", f"{len(kaier.fast)} kaier", f"{kaier.fast.sum()} henger sammen med land. {los.sum()} gjør ikke det{borte}"))  # fmt: skip
+        ut.append(Rad("Kaier", f"{len(kaier.fast)} kaier", f"{kaier.fast.sum()} henger sammen med land. {los.sum()} gjør ikke det{borte}", avvik=lose))  # fmt: skip
     if stopp:
         uten = sorted({q.navn for q in stopp if q.til_kai > NAER_KAI})
         langt = max(stopp, key=lambda q: q.til_land)
@@ -265,7 +292,7 @@ def _baater(f: Ferdig) -> list[Rad]:
             f"{len(ved)} har en kai innen {NAER_KAI} m, median {tall(np.median(ved)) if ved else '–'} m fra skroget. "
         )
         svar += f"Det er {tall(np.median([q.til_land for q in stopp]))} m til land som median, og {tall(langt.til_land)} m på det meste, ved {langt.navn}"  # fmt: skip
-        ut.append(Rad("Stopp på båtrutene", f"{len(stopp)} stopp", svar + (f". Uten kai: {', '.join(uten)}" if uten else "")))  # fmt: skip
+        ut.append(Rad("Stopp på båtrutene", f"{len(stopp)} stopp", svar + (f". Uten kai: {', '.join(uten)}" if uten else ""), avvik=[Avvik("stopp", q.x, q.z, f"{q.navn}, {q.rute}. {tall(q.til_land)} m til land") for q in stopp if q.til_kai > NAER_KAI]))  # fmt: skip
     return ut
 
 
@@ -356,7 +383,10 @@ def kontroller(o: Oppsett) -> int:
         "Terreng": _terreng(f), "Vann": _vann(f), "Bygninger": _hus(f), "Veier": _veier(f), "Trær": _traer(f),
         "Dyr og reisemål": _dyr(f), "Båter og kaier": _baater(f),
     }  # fmt: skip
-    t, feil = _tekst(f, deler, _kildene(f)), [q for r in deler.values() for rad in r for q in rad.feil]
+    rader = [rad for r in deler.values() for rad in r]
+    galt, feil = [q for rad in rader for q in rad.avvik], [q for rad in rader for q in rad.feil]
+    t = _tekst(f, deler, _kildene(f), galt)
+    avvik.skriv(o.mappe("nettkart") / "avvik" / f"{o.verden}.json", galt, o, f.G, {"ground": f.bakke, "water": f.vann}, f.hav, time.strftime("%d.%m.%Y"))  # fmt: skip
     fil = o.mappe("dokumentasjon") / "kvalitet" / f"{o.verden}.md"
     fil.parent.mkdir(parents=True, exist_ok=True)
     fil.write_text(t, encoding="utf8")
@@ -364,7 +394,7 @@ def kontroller(o: Oppsett) -> int:
     return int(bool(feil))
 
 
-def _tekst(f: Ferdig, deler: dict[str, list[Rad]], kilder: str) -> str:
+def _tekst(f: Ferdig, deler: dict[str, list[Rad]], kilder: str, galt: list[Avvik]) -> str:
     v, G = f.manifest, f.G
     an = v.get("antall")  # mangler i øyene som er bygget før desember 2026
     t = f"# Kvalitetsrapport for {f.o['navn']}\n\nMålt {time.strftime('%d.%m.%Y')} på byggeversjon `{v['generator']}`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.\n\n"
@@ -378,6 +408,7 @@ def _tekst(f: Ferdig, deler: dict[str, list[Rad]], kilder: str) -> str:
         t += f"\n## {navn}\n\n| Kontroll | Omfang | Resultat |\n|---|---|---|\n"
         t += "".join(f"| {r.kontroll} | {r.omfang} | {r.resultat} |\n" for r in rader)
         t += f"\n{FORKLARING[navn]}\n" if FORKLARING[navn] else ""
+    t += f"\n## Avvik i kartet\n\n{tabell(galt)}\nHvert av dem vises på stedet sitt i kartet på nettsiden, i laget *Avvik*.\n"
     t += f"\n## Kilder\n\n{kilder}"
     if mangler := f.o.innhold("tekster").get("kjente_mangler"):
         t += "\n## Kjente mangler\n\n" + "".join(f"- {m}\n" for m in mangler)

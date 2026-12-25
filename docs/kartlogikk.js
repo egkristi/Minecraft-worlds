@@ -17,6 +17,7 @@
     oppdrett: ["Oppdrettsanlegg"],
     liv: ["Dyr og båter"],
     rute: ["Båtruter"],
+    avvik: ["Avvik"],
   };
   const gruppe = slag => Object.keys(GRUPPER).find(g => GRUPPER[g].includes(slag, 1));
 
@@ -24,6 +25,9 @@
   const fraSted = q => ({navn: q[0] + (q[1] ? " / " + q[1] : ""), x: q[3], y: q[4], z: q[5], id: q[7]});
   const fraLiv = ([navn, x, z, ...r]) =>
     ({navn, x, y: r[1] || 60, z, til: r.length >= 3 ? r.slice(0, 3) : null, id: r[3] || 0, liv: true});
+  // Et avvik fra kart/avvik/*.json: [slag, x, y, z, tekst]. a.slag[slag] er navnet, og det verdenen er målt mot.
+  const fraAvvik = (a, [slag, x, y, z, tekst]) =>
+    ({navn: a.slag[slag][0], x, y, z, under: `${tekst}. Målt mot ${a.slag[slag][1]}, ${a.maalt}.`});
   const livgruppe = q => String(q[6] || "").startsWith("anlegg-") ? "oppdrett" : "liv";
 
   // Et sted har nummeret i stedsnavnregisteret, et anlegg nummeret i Akvakulturregisteret og en båt navnet på ruta. De er de
@@ -72,7 +76,11 @@
   // Alt som er synlig og passer med teksten, som {navn, under, punkt, rute}. Uten tekst kommer de største stedene og rutene.
   function sok(d, tekst, vis, maks = 120) {
     const k = tekst.trim().toLowerCase(), passer = (...t) => t.join(" ").toLowerCase().includes(k), ut = [];
-    const ruter = d.ruter || [], baat = r => d.liv.find(q => q[0] == r.navn);
+    const ruter = d.ruter || [], baat = r => d.liv.find(q => q[0] == r.navn), a = d.avvik;
+    if (vis.avvik && a) for (const q of a.avvik) {
+      const p = fraAvvik(a, q);
+      if (passer(p.navn, p.under)) ut.push({navn: p.navn, under: q[4], punkt: p, slag: q[0]});
+    }
     for (const q of d.steder)
       if (vis[gruppe(q[2])] && (k ? passer(q[0], q[1]) : q[6] <= 2))
         ut.push({navn: q[0], under: [q[1], q[2]].filter(Boolean).join(", "), punkt: fraSted(q)});
@@ -139,7 +147,7 @@
     return adresse.length <= MAKS_ADRESSE || !tegnet ? {adresse, vedlegg: false} : {adresse: lag(true), vedlegg: true};
   }
 
-  const ut = {LINJER, UKJENT, GRUPPER, gruppe, livgruppe, fraSted, fraLiv, nokkel, finnPunkt, sok, lagForslag, geojson, sak};
+  const ut = {LINJER, UKJENT, GRUPPER, gruppe, livgruppe, fraSted, fraLiv, fraAvvik, nokkel, finnPunkt, sok, lagForslag, geojson, sak};
   if (typeof module == "object") module.exports = ut;
   else rot.Kartlogikk = ut;
 })(this);
