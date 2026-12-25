@@ -10,7 +10,6 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 - Kartlaget `grunnflater`: omrisset av store bygninger, fra N50.
 - `kontroller` leser alle de ferdige blokkene, og måler bekker, vann, bygninger, veier, broer, trær, dyr, kaier, reisemål, skjøter i begge retninger, og hvor mye hver kilde dekket. Dyr eller reisemål inne i en blokk, og ødelagte regionfiler, stopper en publisering. Rognsund tar rundt 11 minutter med to prosesser. (AP-02)
-- Pakken AP-53 i `ROADMAP.md`: det kontrollen fant i Rognsund, med årsak og tall. Store bygninger i byene er blitt vann, og en fjerdedel av bekkene stopper før havet.
 - `verden.json` viser nøyaktig hva verdenen er bygget av: konfigurasjonen, filene, koden og kartdataene fra hver kilde med dato. `hent` sier fra når en ferdig verden er bygget av eldre kartdata. Eldre verdener virker som før. (AP-01)
 - En test av en verden i fire ruter, der byggingen avbrytes og fortsetter. Resultatet er likt et uavbrutt bygg. (AP-02)
 - `bygg --siste` bruker de samme kartdataene som forrige bygg, også etter en ny `hent`. (AP-42)
@@ -44,7 +43,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
-- Kvalitetskontrollen regner ikke lenger små tjern som bekker som stopper, og et vann på tvers av to regioner er ett vann. I et utsnitt på 25 km² var alle de 15 vannløpene som gjensto, tjern.
+- Kvalitetskontrollen regner ikke lenger små tjern som bekker som stopper, og et vann på tvers av to regioner er ett vann. I et utsnitt på 38 km² var alle de 15 vannløpene som gjensto, tjern.
 - **Ny utgave av Rognsund på Google Drive og i nettkartet, 25. desember 2026.** Oppdrettsanleggene ligger der de er registrert, dyrene på land står på bakken, og Skyssbåt Rognsund går ikke lenger over land. Terreng og koordinater er som i utgaven fra 23. desember. Prøvd i serverne for 1.21.1 og 26.4.1.
 - `kontroller` måler avstanden til land fra kystlinja. Før ble kartkanten også regnet som land.
 - **Kjør `hent` før `bygg`.** `bygg` leser bare kartdataene `hent` har lagret, og bruker aldri nettet. Mangler noe, stopper den og viser kommandoen som trengs. Samme kartdata og samme kode gir da samme verden. (AP-42)
@@ -70,6 +69,20 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 - Veikartet begynner med å skille kode, landprofil og områder. Versjonene etter er flyttet ett hakk, og AP-33 og AP-35 er delt i nye pakker.
 
 ### Rettet
+
+**Det kvalitetskontrollen fant i Rognsund, er rettet i koden (AP-53).** Den publiserte utgaven har feilene til den bygges på nytt. Målt i 126 km² ved Hammerfest, Alta og Store Kvalfjord på Stjernøya, med de samme kartdataene og den samme kontrollen:
+
+| | Før | Etter |
+|---|---|---|
+| Bekker som ikke når havet | 40,6 % av 53 km | 0,0 % av 49 km |
+| Bekker som må oppover | 19,6 % | 0,0 % |
+| Bilveier brutt av bekker | 795 steder på 267 km | 6 |
+| Bilveier brutt av hus | 238 steder | 0 |
+| Stier brutt av trær | 634 steder på 102 km | 0 |
+| Hus med vann på alle kanter | 106 | 0 |
+| Vann over 5000 m² som ikke er i N50 | 51, på 83 hektar | 7, på 8 hektar. Ingen dekker hus eller vei |
+| Store bygninger med riktig størrelse | 11 % av 233 | 92 % |
+| Løv i stedet for bakke | 1,3 % av landet | 0 |
 
 - Trær står ikke lenger på stier, og løv erstatter ikke bakken ved siden av treet. Over stier og veier henger løvet så høyt at det er plass til å gå under.
 - Hus står ikke lenger på veier eller i bekker. De flyttes så lite som mulig, og ikke mer enn 8 m. Er det ikke plass, går veien foran, og huset mister de rutene.

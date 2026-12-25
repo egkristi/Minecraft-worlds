@@ -112,5 +112,5 @@ Høydene er lest i 1 m for 44,7 % av landet, og i 4 m for resten. Der dybden ikk
 - Overflaten følger satellittbilder fra 2016 med 10 meters oppløsning.
 - Troms er ikke med. Landet slutter ved fylkesgrensen.
 - Utenfor kanten i øst, der innlandet er kuttet bort, har sjøbunnen trappetrinn mellom byggerutene.
-- Noen store bygninger og flate tomter er blitt vann, og en fjerdedel av bekkene stopper før havet. Se AP-53 i ROADMAP.md.
+- Noen store bygninger og flate tomter er blitt vann, og en fjerdedel av bekkene stopper før havet. Det er rettet i koden, og blir borte når verdenen bygges på nytt.
 - Dyr og småbåter er plassert på måfå.

@@ -158,8 +158,7 @@ flowchart LR
 - **I enkeltverdenene er naboøyene utelatt**, så sjøbunnen der de skulle ligget, er anslått.
 - **I Rognsund-verdenen** slutter fastlandet noen kilometer inn fra fjorden, og ved fylkesgrensen mot Troms. Fastlandstopper over 1000 meter er dempet for å få plass.
 - **De tre enkeltverdenene er bygget før** veiene, bygningstypene og forbedringene av berg og naust. Rognsund-verdenen har alt.
-
-- **Noen flate tomter er blitt vann.** Det gjelder industrianlegget på Melkøya, Leirvika ved Hammerfest og store bygninger i Alta sentrum. En fjerdedel av bekkene stopper før de når havet. Rettingen er planlagt i [AP-53](ROADMAP.md#ap-53-byer-bekker-og-stier-som-er-blitt-feil).
+- **Noen flate tomter er blitt vann.** Det gjelder industrianlegget på Melkøya, Leirvika ved Hammerfest og store bygninger i Alta sentrum. En fjerdedel av bekkene stopper før de når havet. Dette er [rettet i koden](CHANGELOG.md), og blir borte når verdenen bygges på nytt.
 
 [Kvalitetsrapporten](docs/kvalitet.md) viser hvor godt Rognsund stemmer med uavhengige kartdata, målt i de ferdige blokkene.
 
