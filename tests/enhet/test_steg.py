@@ -154,7 +154,7 @@ def i_ruter(tmp_path_factory):
     rot = tmp_path_factory.mktemp("i_ruter")
     provested.lag(rot)
     with pytest.MonkeyPatch.context() as m, karttjener.kjor(DAG - timedelta(days=40)) as t:
-        m.setenv("no_proxy", "127.0.0.1")
+        m.setenv("no_proxy", "*")
         p = provested.Prosjekt(rot, t)
         _, b, feil = p.hent(verden="i_ruter")
         assert not feil and not b.feilet

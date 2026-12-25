@@ -36,7 +36,7 @@ def verden(tmp_path_factory) -> Path:
     rot = tmp_path_factory.mktemp("spill")
     provested.lag(rot)
     with pytest.MonkeyPatch.context() as m, karttjener.kjor(provested.DAG - timedelta(days=40)) as t:
-        m.setenv("no_proxy", "127.0.0.1")
+        m.setenv("no_proxy", "*")
         p = provested.Prosjekt(rot, t)
         _, b, feil = p.hent(verden="i_spillet")
         assert not feil

@@ -87,6 +87,14 @@ def test_nettet_er_sperret_i_testene():
         urllib.request.urlopen("http://192.0.2.1/", timeout=2)
 
 
+def test_en_mellomtjener_paa_maskinen_slipper_ingen_ut(monkeypatch):
+    """Testen av Pollen hentet kartdata fra Kartverket uten at noen merket det, for trafikken gikk om 127.0.0.1."""
+    monkeypatch.setenv("https_proxy", "http://127.0.0.1:9")
+    monkeypatch.setattr(urllib.request, "_opener", None)
+    with pytest.raises((uten_nett.Sperret, OSError), match="Testen prøvde"):
+        urllib.request.urlopen("https://kartverket.invalid/", timeout=2)
+
+
 def test_hoyst_saa_mange_samtidige_per_tjener(monkeypatch):
     naa, mest, laas = Counter(), Counter(), threading.Lock()
 

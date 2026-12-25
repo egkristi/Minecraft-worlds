@@ -55,7 +55,7 @@ def fylt(tmp_path_factory):
     rot = tmp_path_factory.mktemp("fylt")
     provested.lag(rot)
     with pytest.MonkeyPatch.context() as m, karttjener.kjor(provested.DAG - timedelta(days=40)) as t:
-        m.setenv("no_proxy", "127.0.0.1")
+        m.setenv("no_proxy", "*")
         c, b, _ = provested.Prosjekt(rot, t).hent()
         return rot, t.telling(), b, c
 
@@ -63,7 +63,7 @@ def fylt(tmp_path_factory):
 @pytest.fixture
 def prosjekt(fylt, tmp_path, monkeypatch):
     """En kopi av prosjektet, og en ny prøvetjener."""
-    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    monkeypatch.setenv("no_proxy", "*")
     shutil.copytree(fylt[0], tmp_path / "p")
     with karttjener.kjor(provested.DAG - timedelta(days=40)) as t:
         yield provested.Prosjekt(tmp_path / "p", t)
