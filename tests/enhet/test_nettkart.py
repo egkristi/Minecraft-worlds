@@ -103,9 +103,16 @@ def test_bare_steder_ved_land_som_er_bygget_er_med():
     bakke = {"ground": np.full((500, 500), 40, np.int16), "water": np.full((500, 500), 62, np.int16)}
     bakke["ground"][125:187, 62:125] = 67  # 500 x 500 meter der den vestre øya er
     bakke["water"][125:187, 62:125] = -32768
-    her = nettkart.Steder(G, cg, hoyder, bakke)
+    her = nettkart.Steder(G, cg, hoyder, bakke, 62)
     assert her.med(750, 2750) and her.med(1400, 2750), "på øya, og i sjøen utenfor"
     assert not her.med(3250, 2750) and not her.med(2800, 2750) and not her.med(9000, 2750)
+    vann = {"ground": bakke["ground"].copy(), "water": bakke["water"].copy()}
+    vann["water"][bakke["ground"] >= bakke["water"]] = 90
+    vann["ground"][bakke["ground"] >= bakke["water"]] = 85
+    midt_i = nettkart.Steder(G, cg, hoyder, vann, 62)
+    assert midt_i.med(750, 2750) and not midt_i.med(3250, 2750), (
+        "et stort vann er bygget, også der det er langt til land"
+    )
     assert nettkart.utsikt(bakke, 180, 310, 62) == 74 and nettkart.utsikt(bakke, 800, 310, 62) == 69
 
 

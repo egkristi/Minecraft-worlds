@@ -103,8 +103,8 @@ class Steder:
 
     Stedet hører til landet det ligger nærmest. Er det landet ikke bygget, er heller ikke fjorden, vika eller kirken der."""
 
-    def __init__(self, G: Grid, cg: Grid, hoyder: np.ndarray, bakke: dict[str, np.ndarray]):
-        self.G, self.cg, self.bakke = G, cg, bakke
+    def __init__(self, G: Grid, cg: Grid, hoyder: np.ndarray, bakke: dict[str, np.ndarray], hav: int):
+        self.G, self.cg, self.bakke, self.hav = G, cg, bakke, hav
         self.til_land = naermeste_land(hoyder > LAND_M)
 
     def med(self, x: float, y: float) -> bool:
@@ -116,7 +116,7 @@ class Steder:
         cg, G = self.cg, self.G
         bx, bz = G.cell(cg.w + (lx + 0.5) * cg.s, cg.n - (lz + 0.5) * cg.s)
         g, w = _utsnitt(self.bakke, bx, bz, math.ceil(NAER_M / (2 * G.s)))
-        return bool((g >= w).any())
+        return bool(((g >= w) | (w > self.hav)).any())  # midt i et stort vann er det ikke land, men vannet er bygget
 
 
 def skriv(verden, omr, g, cg, hoyder, names, bilde, ut, bakke, tillegg=None, ruter=None) -> int:
@@ -128,7 +128,7 @@ def skriv(verden, omr, g, cg, hoyder, names, bilde, ut, bakke, tillegg=None, rut
     im.thumbnail((3600, 3600))
     im.save(ut / f"{verden}.jpg", quality=84)
     navn, borte = [], 0
-    her = Steder(g, cg, hoyder, bakke)
+    her = Steder(g, cg, hoyder, bakke, omr.hav)
     for x, y, t in names:
         v = VIS.get(t["kind"])
         cx, cz = (int(q) for q in g.cell(x, y))

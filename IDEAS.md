@@ -56,6 +56,7 @@ Prinsipper for alt som lages:
 | Rognsund kirke, Kvalfjord skole, Nordlyskatedralen og andre kjente bygg | [AP-26](ROADMAP.md#ap-26-håndlagde-bygninger) |
 | Fjærasjå på påler, gårdsbruk og industri som egne typer | [AP-26](ROADMAP.md#ap-26-håndlagde-bygninger) |
 | Færre falske tak. `plane_rms` trekker fra for mye der bakken skråner, så ujevn mark og trær kan bli tatt for tak. **Målt:** 10 treff i to ruter ved Pollen, og ingen med riktig formel. De fleste siles bort fordi tak uten registrert bygning innen 45 m fjernes. Grensen på 0,12 m må velges på nytt, og husene i verdenene endres | – |
+| Skilt ved store vann. Skiltet settes på nærmeste land innen 200 m fra der navnet står på kartet, så et navn midt i et stort vann får ikke noe. **Målt:** Storvannet på Seiland mangler skilt i 1:4. For fjorder er grensen 900 m. Verdenene får flere skilt når den økes | – |
 | Kraftledninger og master | [AP-48](ROADMAP.md#ap-48-kraftledninger-fyrlys-og-sjømerker) |
 | Fyrlys, staker og bøyer med riktig farge | [AP-48](ROADMAP.md#ap-48-kraftledninger-fyrlys-og-sjømerker) |
 | Takfarge fra flyfoto | – |
