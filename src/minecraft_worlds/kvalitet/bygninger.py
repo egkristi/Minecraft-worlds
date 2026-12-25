@@ -8,6 +8,7 @@ import numpy as np
 
 from .maaling import INNTIL_VANN
 
+BY_M, BY = 100, 0.3  # målt: 0,65 til 0,77 i tre bysentre, og 0,22 i et villastrøk
 TREFF_M = 10  # et bygningspunkt har et hus når det er så nær
 
 
@@ -33,6 +34,16 @@ def finn(xz: np.ndarray) -> Hus:
         coo_matrix((np.ones(len(par), bool), (par[:, 0], par[:, 1])), (len(xz), len(xz))), directed=False
     )
     return Hus(xz, nr, int(n))
+
+
+def i_by(punkter: np.ndarray, xz: np.ndarray, s: float) -> np.ndarray:
+    """Om hvert punkt (x, z) er i tett by: Bygninger dekker mer enn BY av området rundt. xz er alle kolonnene med hus."""
+    from scipy.spatial import cKDTree
+
+    if not len(xz):
+        return np.zeros(len(punkter), bool)
+    r = BY_M / s
+    return cKDTree(xz).query_ball_point(punkter, r, return_length=True) > BY * np.pi * r * r
 
 
 def i_vann(hus: Hus, inntil: np.ndarray) -> np.ndarray:

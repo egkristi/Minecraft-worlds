@@ -216,6 +216,7 @@ Målt 25. desember 2026 i 2 × 2 km av Oslo sentrum og 2 × 2 km av Nordmarka, i
 |---|---|
 | Kan ruheten skille tak fra trekroner? | Nei. Avviket fra et plan i 3 × 3 m er 0,40 m i Slottsparken og 0,20 m på takene, regnet som median, og spredningen er mye større enn forskjellen |
 | Kan fargen i satellittbildet? | Ja. Med grensen 0,03 for hvor grønt det er, er 91 % av det høye i parkene grønt, og 5 % av det høye i N50s bymessige bebyggelse |
+| Hvor tett står bygningene i en by? | I de ferdige blokkene dekker de 77 % av området innen 100 m på Karl Johan, 68 % på Frogner og 65 % i Grimstad sentrum. På Vinderen, som er et villastrøk, er det 22 % |
 | Er mørk granskog grønn nok? | Ikke alltid. 15 % av den i Nordmarka er like grå som et tak. Derfor brukes også skogen i N50 |
 | Oslo sentrum, før og etter | 8337 trær mellom og på gårdene, og 90,5 % av landet som skog. Nå 2369 trær, ingen av dem i et hus, og 26,2 % skog. 99,9 % av 2572 registrerte bygninger har et hus innen 10 m |
 | Blir master og kraftledninger til trær? | Nei. Overflatemodellen er uten dem. Innen 5 m fra ledningene i N50 er 2 % høyere enn 8 m, mot 31 % i skogen lenger unna, og det er der linja i kartet ligger ved siden av |

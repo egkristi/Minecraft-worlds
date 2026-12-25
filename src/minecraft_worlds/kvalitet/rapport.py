@@ -113,6 +113,12 @@ def _vann(f: Ferdig) -> list[Rad]:
 
     G, ut = f.G, []
     v = vannlop.folg({(d.rx, d.rz): d.bekker for d in f.deler}, G.W // 512, G.H // 512)
+    i_roer: list = []
+    if f.sted.omr.regler.bygarder and v.ender:
+        by = bygninger.i_by(np.array([e[1:3] for e in v.ender]), np.concatenate([d.hus for d in f.deler])[:, :2], G.s)
+        i_roer = [e for e, m in zip(v.ender, by) if m]
+        v.ender = [e for e, m in zip(v.ender, by) if not m]
+        v.stopper -= sum(e[0] for e in i_roer)
     if v.celler:
         km = lambda n: f"{tall(n * G.s / 1000)} km"
         i_vann = sum(e[3] for e in v.ender)
@@ -126,6 +132,8 @@ def _vann(f: Ferdig) -> list[Rad]:
         )
         lengst = f". Det lengste slutter ved x={v.ender[0][1]} z={v.ender[0][2]}" if v.ender else ""
         ut.append(Rad("Bekker som stopper", f"{tall(len(v.ender))} vannløp", f"{andel(v.stopper / v.celler)} av lengden når ikke havet. {i_vann} av dem ender i et vann uten utløp{lengst}", avvik=[Avvik("bekk", x, z, f"{tall(n * G.s)} m bekk når ikke havet") for n, x, z, _ in v.ender]))  # fmt: skip
+        if i_roer:
+            ut.append(Rad("Bekker som går i rør", f"{tall(len(i_roer))} vannløp", f"{andel(sum(e[0] for e in i_roer) / v.celler)} av lengden når byen. Der er bekker som bare er beregnet, lagt i rør"))  # fmt: skip
     flater = [p for k in ("innsjo", "elv", "water") for p in f.kart.poly.get(k, [])]
     kart = np.zeros(f.vann.shape, np.uint8)
     if flater:

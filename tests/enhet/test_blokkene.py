@@ -295,3 +295,11 @@ def test_reserven_faar_bare_det_som_mangler():
         )
         == 1
     )
+
+
+def test_en_bekk_som_stopper_ved_byen_gaar_i_roer():
+    kvartal = np.argwhere(np.ones((60, 60), bool)) + 100
+    enebolig = np.array([[400, 400], [401, 400], [400, 401], [401, 401]])
+    svar = bygninger.i_by(np.array([[98, 130], [405, 400], [700, 700]]), np.concatenate([kvartal, enebolig]), 4)
+    assert svar.tolist() == [True, False, False]
+    assert not bygninger.i_by(np.array([[1, 1]]), np.zeros((0, 2), int), 4).any()

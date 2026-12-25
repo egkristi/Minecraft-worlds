@@ -12,15 +12,13 @@ from .landskap import NOWATER
 from .overflate import gronnhet
 
 HOYT_M = 2.5  # lavere enn dette er biler, gjerder og busker
-# Hvor grønt noe er i satellittbildet når det er et tre. Målt i Oslo sentrum: 91 % av trekronene i parkene er grønnere, og 95 % av
-# takene i N50s bymessige bebyggelse er mindre grønne. Ruheten i laserdataene skiller dem ikke.
+# Hvor grønt et tre er i satellittbildet. Målt i en storby: 91 % av trekronene i parkene er grønnere, og 95 % av takene er mindre
+# grønne. Ruheten i laserdataene skiller dem ikke. Se docs/kilder.md.
 GRONT = 0.03
-TETT_M, TETT = (
-    100,
-    0.25,
-)  # så mye av området rundt må være høyt og ikke grønt. Der husene står hver for seg, er det mindre
+# så mye av området rundt må være høyt og ikke grønt. Der husene står hver for seg, er det mindre
+TETT_M, TETT = 100, 0.25
 MINST_M2 = 200
-LYST, RODT = 95, 0.01  # takene i Oslo sentrum: 20 % er lysere, og 12 % er rødere
+LYST, RODT = 95, 0.01  # takene i den samme byen: 20 % er lysere, og 12 % er rødere
 FASADE_M = 20  # så bred er en gård før veggen skifter farge
 VEGGER = ("white_concrete", "yellow_terracotta", "light_gray_concrete", "red_terracotta", "yellow_terracotta")
 
@@ -35,8 +33,8 @@ def taket(r, g, b) -> np.ndarray:
 def _tett(chm, green, skog, kjent, punkt, g) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """(byen, bygårdene, det som er høyt i byen uten å være trær). punkt er (x, y, ...) for registrerte bygninger.
 
-    skog er skogen i kartet. Mørk granskog er ikke alltid grønn i bildet: 15 % av den i Nordmarka er like grå som et tak.
-    kjent er grunnflatene kartet har. Oslo rådhus er grønt i bildet, men er et hus."""
+    skog er skogen i kartet. Mørk granskog er ikke alltid grønn i bildet: 15 % av den er like grå som et tak.
+    kjent er grunnflatene kartet har, for også et hus kan være grønt i bildet."""
     s, ingen = g.s, np.zeros(g.shape, bool)
     x, z = (np.asarray(v).astype(int) for v in g.cell(*np.array([q[:2] for q in punkt], float).T))
     inne = (x >= 0) & (z >= 0) & (x < g.W) & (z < g.H)
