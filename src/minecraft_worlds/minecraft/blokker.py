@@ -60,6 +60,9 @@ MED_EGENSKAPER = [
     ("kelp_plant", "kelp_plant", (87, 130, 43), {}),
     ("kelp", "kelp", (87, 130, 43), dict(age="25")),
     ("sign", "oak_sign", (162, 131, 79), dict(rotation="8", waterlogged="false")),
+    # dekket der en vei går over en bekk: den øvre halvdelen er stein, og vannet renner i resten
+    ("grusklopp", "cobblestone_slab", (128, 127, 128), dict(type="top", waterlogged="true")),
+    ("asfaltklopp", "deepslate_tile_slab", (54, 54, 55), dict(type="top", waterlogged="true")),
 ]
 ALLE: list[tuple[str, str, tuple[int, int, int], dict[str, str]]] = [
     (k, k, farge, {}) for k, farge in VANLIGE.items()

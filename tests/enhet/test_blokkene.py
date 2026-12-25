@@ -100,6 +100,17 @@ def test_brudd_i_veien_telles_etter_aarsak(skriv):
     assert r.verst == (3, 100, 50) and r.hel == pytest.approx(1 - 6 / len(p.xz)) and r.km == pytest.approx(1.556)
 
 
+def test_en_vei_over_en_bekk_er_hel_og_bekken_renner_videre(skriv):
+    g = lagene()
+    g["surf"][50] = B["gravel"]
+    g["ground"][:, 100:102], g["water"][:, 100:102], g["surf"][:, 100:102] = Y - 1, Y, B["gravel"]
+    linje = LineString([(2, -50.5 * 4), (511.5 * 4, -50.5 * 4)])
+    dekke = [(x, Y, 50, "grusklopp") for x in (100, 101)]
+    r, _, d = paa_veien(skriv, [(linje, {"highway": "service"})], g, *dekke)
+    assert (r.hel, r.trinn, sum(r.brudd.values())) == (1, 0, 0)
+    assert d.bekker.niva.tolist() == [Y] and d.bekker.celler.tolist() == [2 * 512], "vannet går under dekket"
+
+
 def test_trinn_og_stigning(skriv):
     g = lagene()
     g["surf"][50] = B["gray_concrete"]

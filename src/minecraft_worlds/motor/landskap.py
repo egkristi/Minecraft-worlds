@@ -32,6 +32,9 @@ class Landskap:
     water: np.ndarray = field(init=False)  # y for vannflaten, eller NOWATER
     lake: np.ndarray = field(init=False)
     riv: np.ndarray = field(init=False)  # elver og bekker
+    over_bekk: np.ndarray = field(
+        init=False
+    )  # y for bakken før en bekk grov seg ned, eller NOWATER der det ikke er bekk
     fall: np.ndarray = field(init=False)  # høyden på fossen oppå vannet
     see: np.ndarray = field(init=False)  # hav
 
@@ -54,7 +57,9 @@ class Landskap:
     skin: np.ndarray = field(init=False)  # hvor mange det er av dem
     plant: np.ndarray = field(init=False)
     biome: np.ndarray = field(init=False)
-    occupied: np.ndarray = field(init=False)  # vann, veier og hus
+    occupied: np.ndarray = field(init=False)  # vann, bilveier og hus
+    vei: np.ndarray = field(init=False)  # bilveier og rullebaner, også over vann
+    sti: np.ndarray = field(init=False)
 
     objekter: list = field(default_factory=list)
     skilt: list = field(default_factory=list)

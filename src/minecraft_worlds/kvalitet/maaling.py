@@ -12,7 +12,7 @@ import numpy as np
 
 from ..logg import log
 from ..minecraft.blokker import B
-from ..minecraft.flate import FRI, HUS, KAI, KODER, LOFT, LOV, STAMME, VEI, Flate, les, tom
+from ..minecraft.flate import FRI, HUS, KAI, KLOPP, KODER, LOFT, LOV, STAMME, VEI, Flate, les, tom
 from ..motor.landskap import NOWATER
 from .vannlop import Vannflater, flatene
 
@@ -75,13 +75,15 @@ def _steder(m: np.ndarray, o: Oppgave, *ekstra: np.ndarray) -> np.ndarray:
 
 def _veien(f: Flate, x: np.ndarray, z: np.ndarray) -> np.ndarray:
     """(y for veidekket, hva som er der) for hvert punkt."""
-    bro, vaatt = f.bro[z, x], f.vann[z, x] != NOWATER
-    paa_bakken = VEI[f.dekke[z, x]] & ~vaatt
     har = lambda bit: (f.over[z, x] & bit) > 0
+    bro, klopp = f.bro[z, x], har(KLOPP)
+    vaatt = (f.vann[z, x] != NOWATER) & ~klopp
+    paa_bakken = (VEI[f.dekke[z, x]] | klopp) & ~vaatt
+    bakke = np.where(klopp, f.vann[z, x], f.bakke[z, x])
     hva = np.select(
         [bro != NOWATER, har(HUS), har(STAMME), paa_bakken, vaatt], [BRO, I_HUS, I_TRE, VEIEN, I_VANN], BORTE
     )
-    return np.stack([np.where(bro != NOWATER, bro, f.bakke[z, x]), hva], 1).astype(np.int32)
+    return np.stack([np.where(bro != NOWATER, bro, bakke), hva], 1).astype(np.int32)
 
 
 def _punkt(f: Flate, x: int, y: int, z: int) -> Punkt | None:

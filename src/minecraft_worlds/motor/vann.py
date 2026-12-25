@@ -131,13 +131,16 @@ def elver(L, antall_innsjoer):
     riv |= osm.mask(["elv"], g) & land & ~lake  # store elver har kartlagt bredde
     riv &= land & ~lake
     top = np.where(water > ground, water, ground)
+    bakken = top.copy()
+    smale = riv & ~osm.mask(["elv"], g)
     if land.any():
         seg = L.terskler.hent("bekker", lambda: bekker.beregn(h, land, g))
         ny, km = bekker.tegn(L, seg, riv, top, grove="bekker" in L.terskler.faste)
         riv |= ny
+        smale |= ny
         log(f"  {antall_innsjoer} innsjøer og tjern, {km:.0f} km bekker beregnet fra terrenget")
     up = ndi.maximum_filter(np.where(riv | lake, top, NOWATER), 3)
     fall = np.where(riv, np.clip(up - top - 1, 0, 40), 0).astype(np.uint8)
     water[riv] = top[riv]
     ground[riv] = top[riv] - 1
-    L.riv, L.fall = riv, fall
+    L.riv, L.fall, L.over_bekk = riv, fall, np.where(smale, bakken, NOWATER)

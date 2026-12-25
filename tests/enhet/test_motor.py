@@ -1,12 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 """Reglene i motoren, prøvd på små landskap der svaret er kjent."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from shapely.geometry import LineString, box
 
-from minecraft_worlds.motor import terreng, vann
+from minecraft_worlds.minecraft.blokker import B
+from minecraft_worlds.motor import terreng, vann, veier
 from minecraft_worlds.motor.kartlag import Kartlag
+from minecraft_worlds.motor.landskap import NOWATER, Landskap
 from minecraft_worlds.motor.rutenett import Grid
 
 G = Grid(0, 0, 200, 200, 4, "+proj=tmerc")
@@ -22,6 +26,45 @@ def felt(*firkanter):
     for x0, z0, x1, z1 in firkanter:
         m[z0:z1, x0:x1] = True
     return m
+
+
+def flatt(*veiene, hoyde=60):
+    """Et flatt landskap med en bekk i kolonne 100, som har gravd seg to blokker ned i rad 100 og nedover."""
+    kart = Kartlag()
+    kart.line = [(LineString([(x * 4 + 2, -z * 4 - 2) for x, z in p]), t) for p, t in veiene]
+    omr, valg = SimpleNamespace(hav=44), SimpleNamespace(hoydefaktor=1)
+    L = Landskap(G, kart, omr, valg, None, np.random.default_rng(1))
+    L.land, L.lake, L.see = np.ones(G.shape, bool), np.zeros(G.shape, bool), np.zeros(G.shape, bool)
+    L.riv = felt((100, 0, 101, 200))
+    L.h, L.d = np.full(G.shape, 64.0, np.float32), np.zeros(G.shape, np.float32)
+    L.ground, L.water = np.full(G.shape, hoyde, np.int16), np.full(G.shape, NOWATER, np.int16)
+    L.over_bekk = np.where(L.riv, L.ground, NOWATER)
+    L.water[:100, 100], L.water[100:, 100] = hoyde, hoyde - 2
+    L.ground[L.riv] = L.water[L.riv] - 1
+    L.surf = np.full(G.shape, B["grass_block"], np.uint8)
+    L.fall = np.where(L.riv, 1, 0).astype(np.uint8)
+    return L
+
+
+def blokkene(L):
+    navn = {int(v): k for k, v in B.items()}
+    return {(int(x), int(y), int(z)): navn[int(b)] for o in L.objekter for x, y, z, b in o}
+
+
+def test_veien_gaar_over_en_bekk():
+    vei = lambda z, slag, **t: ([(50, z), (150, z)], {"highway": slag, **t})
+    L = flatt(vei(20, "path"), vei(40, "service"), vei(60, "primary"), vei(120, "service"))
+    veier.veier(L)
+    ut = blokkene(L)
+    assert {k: v for k, v in ut.items() if k[2] in (20, 40, 60, 120)} == {
+        (100, 60, 20): "grusklopp",
+        (100, 60, 40): "grusklopp",
+        (100, 60, 60): "asfaltklopp",
+        (100, 60, 120): "gravel",  # bekken har gravd seg ned, og veien fortsetter i samme høyde over den
+    }
+    assert L.fall[40, 100] == 0 and L.fall[45, 100] == 1, "fossen renner ikke over veien"
+    assert (L.water[:, 100] > L.ground[:, 100]).all(), "bekken er hel"
+    assert L.vei[40, 50:150].all() and L.sti[20, 50:150].all() and not L.sti[40].any()
 
 
 def test_en_flat_tomt_under_et_hoyt_bygg_er_ikke_vann():

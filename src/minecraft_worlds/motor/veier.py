@@ -19,9 +19,12 @@ def veier(L):
     land, lake, riv, see, ground, water, surf, d = L.land, L.lake, L.riv, L.see, L.ground, L.water, L.surf, L.d
     hav = L.omr.hav
     occupied = lake | riv | see
+    bekk = L.over_bekk != NOWATER
+    klopp = np.zeros(shape, np.uint8)  # veidekket over bekkene
     bane = osm.mask(["rullebane"], g) & land
     surf[bane] = B["gray_concrete"]
     occupied |= bane
+    L.vei, L.sti = bane.copy(), np.zeros(shape, bool)
     broer = []
     for kinds, wd, b in (
         (STIER, 1.5, "coarse_dirt"),
@@ -31,10 +34,17 @@ def veier(L):
         ls = [l.buffer(wd / 2) if wd > s else l for l, t in osm.line if t.get("highway") in kinds and "bro" not in t]
         broer += [(l, t["bro"], wd, b) for l, t in osm.line if t.get("highway") in kinds and "bro" in t]
         if ls:
-            m = rasterize(ls, shape, transform=g.tr, all_touched=wd <= s, dtype="uint8").astype(bool) & ~occupied
+            alt = rasterize(ls, shape, transform=g.tr, all_touched=wd <= s, dtype="uint8").astype(bool)
+            m = alt & ~occupied
             surf[m] = B[b]
+            over = alt & bekk & ~L.vei
+            klopp[over] = B[b]
             if wd > 2:
                 occupied |= m
+                L.vei |= m | over
+            else:
+                L.sti |= m | over
+    _klopper(L, klopp)
     for l, z_, wd, b in broer:  # bro: dekke i kartlagt høyde der den går over sjø, elv eller dal
         p_ = np.array(l.coords)[:, :2]
         u = np.r_[0, np.cumsum(np.hypot(*np.diff(p_, axis=0).T))]
@@ -48,6 +58,7 @@ def veier(L):
         )
         m = (X >= 0) & (Z >= 0) & (X < g.W) & (Z < g.H)
         X, Z, Y = X[m], Z[m], Y[m]
+        (L.vei if wd > 2 else L.sti)[Z, X] = True
         t_ = np.where(water[Z, X] > ground[Z, X], water[Z, X], ground[Z, X])
         m = Y <= t_
         surf[Z[m & ~occupied[Z, X]], X[m & ~occupied[Z, X]]] = B[b]
@@ -65,4 +76,18 @@ def veier(L):
     if piers:
         z, x = np.nonzero(rasterize(piers, shape, transform=g.tr, dtype="uint8").astype(bool) & see)
         add(x, hav + 1, z, B["oak_planks"])
+    L.sti &= ~L.vei
     L.occupied = occupied
+
+
+def _klopper(L, dekke):
+    """Veien der den går over en bekk. Vannet renner videre under dekket, som i en stikkrenne."""
+    z, x = np.nonzero(dekke)
+    y, vann, b = L.over_bekk[z, x], L.water[z, x], dekke[z, x]
+    L.fall[z, x] = 0
+    i_vannet = y <= vann  # veien ligger i samme høyde som vannflaten
+    for v, k in (("gray_concrete", "asfaltklopp"), ("gravel", "grusklopp"), ("coarse_dirt", "grusklopp")):
+        m = i_vannet & (b == B[v])
+        L.legg(x[m], vann[m], z[m], B[k])
+        m = ~i_vannet & (b == B[v])
+        L.legg(x[m], y[m], z[m], B[v])

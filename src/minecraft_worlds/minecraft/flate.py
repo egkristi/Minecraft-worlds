@@ -17,9 +17,9 @@ UKJENT = 255  # en blokk generatoren ikke bruker
 NUMMER = {fasit.blokknavn({"Name": n, "Properties": p}): i for i, (n, p) in enumerate(BLOCKS)}
 
 # det en kolonne har over bakken, som ett bit for hver
-LOFT, VANN, HUS, STAMME, LOV, KAI = 1, 2, 4, 8, 16, 32
+LOFT, VANN, HUS, STAMME, LOV, KAI, KLOPP = 1, 2, 4, 8, 16, 32, 64
 SLAG = {
-    VANN: ("water", "seagrass", "kelp", "kelp_plant"),
+    VANN: ("water", "seagrass", "kelp", "kelp_plant", "grusklopp", "asfaltklopp"),
     HUS: (
         "white_concrete", "red_terracotta", "yellow_terracotta", "light_gray_concrete", "spruce_planks", "glass",
         "deepslate_tiles",
@@ -27,6 +27,7 @@ SLAG = {
     STAMME: ("birch_log",),
     LOV: ("birch_leaves",),
     KAI: ("oak_planks",),
+    KLOPP: ("grusklopp", "asfaltklopp"),
 }  # fmt: skip
 LUFTIG = ("air", "water_fall", "short_grass", "fern", "sign")  # står oppå bakken, og er ikke noe av det over
 VEIDEKKE = ("coarse_dirt", "gravel", "gray_concrete")
@@ -37,7 +38,7 @@ def _koder() -> np.ndarray:
     ut = np.zeros(256, np.uint8)
     for bit, navn in SLAG.items():
         for n in navn:
-            ut[B[n]] = LOFT | bit
+            ut[B[n]] |= LOFT | bit
     for n in LUFTIG:
         ut[B[n]] = LOFT
     ut[UKJENT] = LOFT | HUS
