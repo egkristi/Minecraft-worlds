@@ -198,10 +198,14 @@ def kommuner_som_mangler(sted: Sted) -> list[str]:
     from shapely.ops import transform
 
     valgt = sted.o.data.get("kommuner")
-    if not valgt or not sted.med.any():
+    # oversikten er større enn verdenen
+    (w, s, e, n), cg = sted.G.bounds, sted.cg
+    x, y = cg.w + (np.arange(cg.W) + 0.5) * cg.s, cg.n - (np.arange(cg.H) + 0.5) * cg.s
+    med = sted.med & (w < x) & (x < e) & ((s < y) & (y < n))[:, None]
+    if not valgt or not med.any():
         return []
     til_grader = lambda x, y: til_lokal(sted.omr.proj).transform(x, y, direction="INVERSE")
-    land = unary_union([shape(g) for g, v in shapes(sted.med.astype(np.uint8), sted.med, transform=sted.cg.tr) if v])
+    land = unary_union([shape(g) for g, v in shapes(med.astype(np.uint8), med, transform=cg.tr) if v])
     flate = make_valid(transform(til_grader, land.simplify(sted.cg.s)))
     return sorted({*sted.kilder.krev("grenser", lambda k: k.kommuner_i(flate))} - {*valgt})
 

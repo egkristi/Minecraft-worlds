@@ -129,6 +129,7 @@ def test_en_kommune_som_mangler_blir_oppdaget():
     s = Sted()
     s.omr = SimpleNamespace(proj="+proj=tmerc +lat_0=70.3 +lon_0=22.6 +ellps=GRS80 +units=m")
     s.cg, s.med = Grid(-1000, 1000, 40, 40, 50.0, s.omr.proj), np.zeros((40, 40), bool)
+    s.G = Grid(-1000, 1000, 500, 500, 4.0, s.omr.proj)
     s.med[10:30, 5:35] = True
     ost = lambda f, lon: f.bounds[0] < lon if lon == 22.6 else True
     grenser = SimpleNamespace(kommuner_i=lambda f: ["5601", *(["5614"] if ost(f, 22.6) else [])])
@@ -136,7 +137,9 @@ def test_en_kommune_som_mangler_blir_oppdaget():
     mangler = lambda **data: sted.kommuner_som_mangler(setattr(s, "o", SimpleNamespace(data=data)) or s)
     assert mangler(kommuner=["5601"]) == ["5614"] and mangler(kommuner=["5614", "5601", "5616"]) == []
     assert mangler() == [], "uten en liste slås de opp"
-    s.med[:, :21] = False  # bare det som er øst for grensen, er med
+    s.G = Grid(50, 1000, 200, 500, 4.0, s.omr.proj)  # oversikten når lenger vest enn verdenen
+    assert mangler(kommuner=["5601"]) == []
+    s.G, s.med[:, :21] = s.cg, False  # bare det som er øst for grensen, er med
     assert mangler(kommuner=["5601"]) == []
 
 

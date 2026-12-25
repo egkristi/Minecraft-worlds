@@ -4,7 +4,7 @@ skjema: 1
 navn: Rognsund
 mappe: Rognsund
 arver: [stjernoya, seiland, soroya] # bergarter, funn og rettelser
-kommuner: ["5601", "5603", "5614", "5616"]   # Alta, Hammerfest, Loppa og Hasvik
+kommuner: ["5601", "5603", "5614", "5616", "5546"]   # Alta, Hammerfest, Loppa, Hasvik, og Kvænangen i kanten mot Troms
 utsnitt:
   type: ramme
   senter: {lat: 70.36, lon: 22.95}
