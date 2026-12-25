@@ -317,7 +317,10 @@ def _med_liv(a: argparse.Namespace, sted: Sted, t: Terreng, av: dict, i_ruter: b
     anlegg = []
     if inn.liv.get("oppdrett"):
         log("Oppdrettsanlegg")
-        anlegg = oppdrett.anlegg(sted.kilder, omr.proj)
+        alle = oppdrett.anlegg(sted.kilder, omr.proj)
+        anlegg = [q for q in alle if sted.ved_landet([np.mean(q.merder, axis=0)])]
+        if borte := [q.navn for q in alle if q not in anlegg]:
+            log(f"  utelatt, for landet ved siden av er ikke med: {', '.join(borte)}")
         log(f"  {len(anlegg)} anlegg i bruk, med {sum(len(q.merder) for q in anlegg)} merder")
     fra = tuple(map(float, reversed(a.spawn.split(",")))) if a.spawn else sted.start
     start = plassering.fullfor(sted, inn, halve, t, fra, arbeid, brukte(sted.kilder), av, anlegg)

@@ -122,6 +122,7 @@ Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske va
 - En lenke til et dyr, en båt eller et anlegg som ikke finnes i den nye utgaven, ga et punkt i høyde 318. Nå går den dit det er flyttet, eller sier at det er borte.
 - Stoppet i Sør-Tverrfjord lå 1,9 km ute i fjorden, og det i Øksfjord 0,8 km fra ferjekaia. Begge har nå koordinatene til kaia i stedsnavnregisteret.
 - Båtene hadde dobbelt så stort skrog i ruteplanen og kontrollen som i spillet. En hurtigbåt er 36 × 16 meter, men ble regnet som 72 × 33.
+- Oppdrettsanlegg er bare med når landet ved siden av er det. Sju anlegg i Kvænangen lå i åpen sjø i Rognsund, for Troms er ikke bygget. Nå er det 45 anlegg.
 - Kartlagte vann er hele. Der laserdataene heller svakt i vannet, lå det flekker av berg midt uti: 4,0 av 254 hektar vann i Grimstad og 2,3 av 59 i Bøverdalen. Nå er det 0,3 og 0,7. Skjær stikker fortsatt opp. (AP-45)
 - I Rognsund manglet kartdata for Kvænangen i kanten mot Troms, der landet tones ut over 1,2 km. Nå er 138 vann, 2,6 km² bre, mest Langfjordjøkelen, 10 km² skog og 19 km vei og sti med. Funnet av den nye advarselen i `hent`, som nå bare ser på land innenfor verdenen.
 - Flate jorder, myrer og skogsletter er ikke lenger vann. I Rognsund var 124 «vann» på til sammen 1,7 km² ukjente for N50, og nesten alle lå der N50 har dyrket mark, myr eller skog. Nå er det 14, på til sammen 0,15 km². Et vann som er større enn 5000 m² og ikke er i N50, godtas nå bare når bildet er mørkt som et vann, og kartet ikke sier noe annet.

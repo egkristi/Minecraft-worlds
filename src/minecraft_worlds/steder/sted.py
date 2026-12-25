@@ -157,16 +157,16 @@ class Sted:
         lag.hustype = ["ukjent"] * len(kjent) + [slag[i] for i in nye]
         lag.pts += [q for q in self.navn if w < q[0] < e and s < q[1] < n]
         self.klipp(lag)
-        lag.line = [(l, t) for l, t in lag.line if not ("man_made" in t or "bro" in t) or self._ved_landet(l)]
+        lag.line = [(l, t) for l, t in lag.line if not ("man_made" in t or "bro" in t) or self.ved_landet(l.coords)]
         return lag
 
     @cached_property
     def _naermest(self) -> np.ndarray:
         return naermeste_land(self.hoyder > LAND_M)
 
-    def _ved_landet(self, linje) -> bool:
-        """Hører en kai, molo eller bro til land som er med? Ellers ville den stått alene ute i havet."""
-        x, z = self.cg.cell(*np.array(linje.coords)[:, :2].T)
+    def ved_landet(self, punkter) -> bool:
+        """Hører en kai, en bro eller et oppdrettsanlegg til land som er med? Ellers ville det stått alene ute i havet."""
+        x, z = self.cg.cell(*np.array(punkter)[:, :2].T)
         x, z = (np.clip(v.astype(int), 0, n - 1) for v, n in ((x, self.cg.W), (z, self.cg.H)))
         return bool(self.med[tuple(self._naermest[:, z, x])].any())
 
