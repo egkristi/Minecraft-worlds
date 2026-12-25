@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """NBT, formatet Minecraft lagrer alt i."""
 
+import json
 import struct
 
 import numpy as np
@@ -66,6 +67,23 @@ def named(k, v):
 
 def nbt(root):
     return b"\x0a\0\0" + tag(root)[1]
+
+
+def snbt(v) -> str:
+    """Verdien slik den skrives i en kommando."""
+    if isinstance(v, dict):
+        return "{" + ",".join(f"{k}:{snbt(q)}" for k, q in v.items()) + "}"
+    if isinstance(v, list):
+        return "[" + ",".join(map(snbt, v)) + "]"
+    if isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, (bool, I8)):
+        return f"{int(v)}b"
+    if isinstance(v, F32):
+        return f"{round(float(v), 5)}f"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    raise TypeError(f"Kan ikke skrive {type(v).__name__} i en kommando")
 
 
 def pack_longs(idx, bits):

@@ -8,6 +8,8 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Rutebåtene følger en felles klokke. Båten er der ruteplanen sier når du kommer, også når ingen har vært der på lenge. Før sto den stille der den sist var lastet inn, så en båt kunne være borte fra ruta i timevis. Prøvd i begge serverne. (AP-08)
+- Reiseboka har en side for rutebåtene. Stå ved et stopp og trykk på *Neste båt herfra*, så ser du hvor mange minutter det er til neste avgang i hver retning. (AP-08)
 - Nettkartet har et lag med avvikene: hver bekk som stopper, hvert vann som ikke er i kartet, hus som mangler eller har feil størrelse, brudd på veier og stier, og kaier og stopp uten land eller kai. Du får kommandoen dit, og kan melde feil fra samme sted. `kontroller` skriver filen, og antallet er det samme som i rapporten. (AP-54)
 - Områder noen har gått over for hånd, kan legges i en fil i mappen til verdenen, `kontrollert`. De vises i det samme laget. (AP-54)
 - `kontroller` måler alle verdener, ikke bare en ramme. Hver har sin rapport i `docs/kvalitet/`. `alt` kontrollerer også øyer og kommuner før de pakkes.

@@ -338,19 +338,17 @@ Mer naturlig bevegelse, og båter du kan reise med.
 
 **Størrelse:** Middels. **Status:** Klar. **Trenger:** En spiller til siste prøve.
 
-**Grunnlag:** Bare 7 av de 22 stoppene har en kai innen 50 meter. Ved Sør-Tverrfjord ligger båten 720 meter fra land. En rundtur tar fra 1 time og 28 minutter til 4 timer og 51 minutter. Målt i [docs/kvalitet/rognsund.md](docs/kvalitet/rognsund.md#båter-og-kaier). Båtene beveger seg bare når en spiller er i nærheten, så ingen vet når den neste kommer.
+**Grunnlag:** Bare 7 av de 22 stoppene har en kai innen 50 meter. Ved Sør-Tverrfjord ligger båten 720 meter fra land. En rundtur tar fra 1 time og 28 minutter til 4 timer og 51 minutter. Målt i [docs/kvalitet/rognsund.md](docs/kvalitet/rognsund.md#båter-og-kaier). Båtene følger allerede en felles klokke, og reiseboka viser når de neste går.
 
 **Leveranse**
 
 - Stoppene flyttes til en kartlagt kai når det er en der. Finnes det ingen, får stoppet et sted å gå i land, med robåt.
-- En felles klokke: båten er der ruteplanen sier etter tiden i verdenen, også når ingen har vært i nærheten.
 - Et forsøk: kan en spiller sitte på en modell som flyttes av datapakken, i begge serverversjonene?
-- Hvis ja: på- og avstigning, og ruteoversikt i reiseboka. For den som ikke vil vente, en kommando til neste stopp.
+- Hvis ja: på- og avstigning. For den som ikke vil vente, en kommando til neste stopp.
 
 **Ferdig når**
 
 - [ ] `kontroller` finner et sted å gå i land innen 50 meter fra alle stoppene, og `docs/kvalitet/rognsund.md` viser det.
-- [ ] En båt ingen har vært i nærheten av, er samme sted som en som er fulgt hele tiden. Prøvd i begge serverne.
 - [ ] En spiller har reist med AltafjordXpressen mellom to kaier uten å falle av.
 - [ ] Hvis forsøket feiler, er årsaken dokumentert og ideen flyttet til mod.
 
@@ -646,7 +644,7 @@ Kartet som egen attraksjon.
 - Kartdataene får tidsplanen for hver rute, og kaia som eget punkt med navn og høyde.
 - Søk fra sted til sted i kartet, med gange til kaia, overganger, reisetid i spillet og kommando til riktig kai.
 - Går det ingen båt, sier kartet det, og viser hvor langt det er å ro eller gå.
-- Neste avgang, når båtene har felles klokke fra [AP-08](#ap-08-passasjer-på-rutebåtene).
+- Neste avgang, etter klokka båtene følger. Kartet kjenner ikke tiden i spillet, så spilleren leser den av i reiseboka.
 
 **Ferdig når**
 

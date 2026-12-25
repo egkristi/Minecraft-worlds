@@ -10,10 +10,13 @@ En liten, oppdiktet verden med dyr og båter åpnes i de offisielle Minecraft-se
 | Blokkene finnes | Versjonen ikke kjenner en av blokkene generatoren bruker |
 | Alle 4096 chunkene lastes | Serveren melder en feil, eller en av 200 tilfeldige blokker er en annen enn den vi skrev |
 | Dyrene og båtene er der | Antallet ikke er det samme som i filene |
+| Rutebåten når ingen har vært i nærheten på over tre minutter | Den ikke er der planen sier når noen kommer, gamle deler av den blir liggende, eller den ikke forsvinner når alle har dratt |
 | En hval, en rutebåt og en rein følges i 80 sekunder i spillet | En av dem står stille, eller båten ikke er på vann |
 | En verden med en ødelagt chunk og en ugyldig funksjon | Feilene ikke blir oppdaget |
 
 Datapakken har noen få funksjoner i to utgaver, for kommandoene er endret mellom versjonene. De som slutter på `_ny`, virker ikke i 1.21.1, og de som slutter på `_gammel`, virker ikke alltid i nyere. Det er ventet.
+
+Serveren har ingen spillere, så i prøven gjelder et rustningsstativ som en spiller for rutebåtene.
 
 Prøven ser ikke hvordan verdenen ser ut for en spiller, og måler ikke bildefrekvens. Det er [AP-06](../ROADMAP.md#ap-06-prøve-i-vanlig-klient).
 

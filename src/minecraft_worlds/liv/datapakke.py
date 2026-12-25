@@ -5,11 +5,13 @@ import json
 import math
 from pathlib import Path
 
+from . import rutebat
+
 HVAL = 80  # steg i en pustesyklus, à et halvt sekund
 
 
-def datapack(world, dp, navn, turns, pack_format, ruter=(), start=()):
-    """dp er navnet på datapakken, og navn er navnet på verdenen. turns: hvor mange steg frie båter går før de snur. ruter: tidsplanene fra ruter.py. start: startsteg for båtene i rute."""
+def datapack(world, dp, navn, turns, pack_format, ruter: list[rutebat.Rutebat], y: float):
+    """dp er navnet på datapakken, og navn er navnet på verdenen. turns: hvor mange steg frie båter går før de snur. y: høyden båtene i rute står i."""
     p = Path(world) / "datapacks" / dp
     fn = p / "data" / dp / "function"
     fn.mkdir(parents=True, exist_ok=True)
@@ -33,8 +35,9 @@ def datapack(world, dp, navn, turns, pack_format, ruter=(), start=()):
     )
     (tg / "load.json").write_text(json.dumps({"values": [f"{dp}:start"]}))
     sel = lambda tag, sc="": f"@e[type=minecraft:block_display,tag={tag}{',scores={rs_t=' + sc + '}' if sc else ''}]"
+    start, i_rute = rutebat.skriv(fn, dp, ruter, y)
     (fn / "start.mcfunction").write_text(
-        f"scoreboard objectives add rs_t dummy\nschedule function {dp}:steg 10t replace\n"
+        "\n".join(["scoreboard objectives add rs_t dummy", *start, f"schedule function {dp}:steg 10t replace"]) + "\n"
     )
     (fn / "stopp.mcfunction").write_text(f"schedule clear {dp}:steg\n")
     a = [
@@ -45,18 +48,10 @@ def datapack(world, dp, navn, turns, pack_format, ruter=(), start=()):
         "",
         "# Ulik fase, så ikke alle puster samtidig",
     ]
-    klar = (
-        [
-            f"scoreboard players set @e[type=minecraft:block_display,tag=rs_f{f},tag=!rs_klar] rs_t {f}"
-            for f in (20, 40, 60)
-        ]
-        + [
-            f"scoreboard players set @e[type=minecraft:block_display,tag=rs_s{t},tag=!rs_klar] rs_t {t}"
-            for t in sorted(set(start))
-            if t
-        ]
-        + ["tag @e[type=minecraft:block_display,tag=rs_liv,tag=!rs_klar] add rs_klar"]
-    )
+    klar = [
+        f"scoreboard players set @e[type=minecraft:block_display,tag=rs_f{f},tag=!rs_klar] rs_t {f}"
+        for f in (20, 40, 60)
+    ] + ["tag @e[type=minecraft:block_display,tag=rs_liv,tag=!rs_klar] add rs_klar"]
     (fn / "klar.mcfunction").write_text("\n".join(klar) + "\n")
     a += [
         f"execute if entity @e[type=minecraft:block_display,tag=rs_liv,tag=!rs_klar,limit=1] run function {dp}:klar",
@@ -95,8 +90,7 @@ def datapack(world, dp, navn, turns, pack_format, ruter=(), start=()):
         "# Rein: går litt, beiter litt, og følger bakken",
         f"execute as {sel('rs_rein', '0..30')} at @s run function {dp}:rein",
         f"scoreboard players set {sel('rs_rein', '80..')} rs_t 0",
-        "",
-        "# Båter i rute, se ruter.py",
+        *i_rute,
     ]
     (fn / "rein.mcfunction").write_text(
         "\n".join(
@@ -110,23 +104,6 @@ def datapack(world, dp, navn, turns, pack_format, ruter=(), start=()):
         )
         + "\n"
     )
-    for i, (plan, runde) in enumerate(ruter):
-        a.append(f"execute as {sel(f'rs_rute{i}')} at @s run function {dp}:rute/{i}")
-        d = fn / "rute"
-        d.mkdir(exist_ok=True)
-        ro = [f"execute if score @s rs_t matches {runde}.. run scoreboard players set @s rs_t 0"]
-        for k in range(0, len(plan), 24):
-            b = plan[k : k + 24]
-            e = plan[k + 24][0] if k + 24 < len(plan) else runde
-            ro.append(f"execute if score @s rs_t matches {b[0][0]}..{e - 1} run function {dp}:rute/{i}_{k // 24}")
-            de = []
-            for q, (t, x, z, yaw, v) in enumerate(b):
-                n = b[q + 1][0] if q + 1 < len(b) else e
-                de.append(f"execute if score @s rs_t matches {t} run return run tp @s {x:.2f} ~ {z:.2f} {yaw:.1f} 0")
-                if n - t > 1 and v > 0.01:
-                    de.append(f"execute if score @s rs_t matches {t + 1}..{n - 1} run return run tp @s ^ ^ ^{v:.3f}")
-            (d / f"{i}_{k // 24}.mcfunction").write_text("\n".join(de) + "\n")
-        (d / f"{i}.mcfunction").write_text("\n".join(ro) + "\n")
     a += ["", "# Andre båter fram og tilbake, med en jevn sving i hver ende"]
     for v, q in ((1, 0.6), (2, 1.1), (3, 1.9)):
         a.append(f"execute as {sel(f'rs_fart{v}')} at @s rotated ~ 0 run tp @s ^ ^ ^{q}")
@@ -198,47 +175,26 @@ MENY = [
 ]
 
 
-def reisebok(world, dp, navn, steder, sider):
+def reisebok(world, dp, navn, steder, sider, avganger=False):
     """Bok i spillet med klikkbar teleportering. Bokformatet ble endret i 1.21.5, så begge variantene ligger klare og spillet laster den som passer."""
     fn = Path(world) / "datapacks" / dp / "data" / dp / "function"
     per = 11
     bolker = [steder[i : i + per] for i in range(0, len(steder), per)]
 
     def side(ny):
+        def trykk(tekst, kommando):
+            hva = {"action": "run_command", "command" if ny else "value": kommando}
+            return {"text": tekst + "\n", "color": "blue", "bold": False, "click_event" if ny else "clickEvent": hva}
+
+        tittel = lambda t: {"text": t, "bold": True, "color": "dark_aqua"}
         ut = [[{"text": t, "bold": b, "color": c} for t, b, c in s] for s in sider]
         for b in bolker:
-            s = [{"text": "Reis til\n", "bold": True, "color": "dark_aqua"}]
-            for sted, x, y, z in b:
-                kom = f"/tp @s {x} {y} {z}"
-                s.append(
-                    {
-                        "text": sted + "\n",
-                        "color": "blue",
-                        "bold": False,
-                        **(
-                            {"click_event": {"action": "run_command", "command": kom}}
-                            if ny
-                            else {"clickEvent": {"action": "run_command", "value": kom}}
-                        ),
-                    }
-                )
-            ut.append(s)
-        s = [{"text": "Lys og vær\n\n", "bold": True, "color": "dark_aqua"}]
-        for valg, f in MENY:
-            kom = f"/function {dp}:{f}"
-            s.append(
-                {
-                    "text": valg + "\n",
-                    "color": "blue",
-                    "bold": False,
-                    **(
-                        {"click_event": {"action": "run_command", "command": kom}}
-                        if ny
-                        else {"clickEvent": {"action": "run_command", "value": kom}}
-                    ),
-                }
-            )
-        return ut + [s]
+            ut.append([tittel("Reis til\n"), *(trykk(sted, f"/tp @s {x} {y} {z}") for sted, x, y, z in b)])
+        if avganger:
+            tekst = {"text": "Stå ved et stopp og trykk her, så ser du når de neste båtene går.\n\n", "color": "black", "bold": False}  # fmt: skip
+            ut.append([tittel("Rutebåter\n\n"), tekst, trykk("Neste båt herfra", f"/function {dp}:avganger")])
+        ut.append([tittel("Lys og vær\n\n"), *(trykk(valg, f"/function {dp}:{f}") for valg, f in MENY)])
+        return ut
 
     js = lambda v: json.dumps(v, ensure_ascii=False)
     esc = lambda s: "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'"

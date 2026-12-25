@@ -10,9 +10,11 @@ from pathlib import Path
 
 import numpy as np
 
-DEL = re.compile(r"matches (\d+)\.\.(\d+) run function \S+:rute/(\d+_\d+)$")
-STED = re.compile(r"matches (\d+) run return run tp @s (-?[\d.]+) ~ (-?[\d.]+) (-?[\d.]+) 0$")
-FRAM = re.compile(r"matches (\d+)\.\.(\d+) run return run tp @s \^ \^ \^(-?[\d.]+)$")
+BIT = re.compile(
+    r"matches (\d+)\.\.(\d+) positioned (-?[\d.]+) -?[\d.]+ (-?[\d.]+) rotated (-?[\d.]+) 0 "
+    r"run return run function \S+:rute/plass \{t0:(\d+),v:(-?[\d.]+)\}$"
+)
+DEL = re.compile(r"matches (\d+)\.\.(\d+) run return run function \S+:rute/(\d+_\d+)$")
 
 
 def seilas(verden: Path, pakke: str, nr: int) -> np.ndarray:
@@ -20,29 +22,27 @@ def seilas(verden: Path, pakke: str, nr: int) -> np.ndarray:
     mapper = [m for m in (verden / "datapacks" / pakke / "data" / pakke).glob("function*") if (m / "rute").is_dir()]
     if not mapper:
         raise FileNotFoundError(f"Fant ingen båtruter i {verden.name}.")
-    rute = mapper[0] / "rute"
+    linjer = lambda navn: (mapper[0] / f"rute/{navn}.mcfunction").read_text(encoding="utf8").splitlines()
     steg: list[tuple[float, float, float]] = []
-    for linje in (rute / f"{nr}.mcfunction").read_text(encoding="utf8").splitlines():
-        if not (d := DEL.search(linje)):
-            continue
-        for kommando in (rute / f"{d[3]}.mcfunction").read_text(encoding="utf8").splitlines():
-            if m := STED.search(kommando):
-                nytt = [(int(m[1]), float(m[2]), float(m[3]), float(m[4]))]
-            elif m := FRAM.search(kommando):
-                x, z, retning = steg[-1]
-                r, v = math.radians(retning), float(m[3])
-                nytt = [
-                    (t, x - math.sin(r) * v * k, z + math.cos(r) * v * k, retning)
-                    for k, t in enumerate(range(int(m[1]), int(m[2]) + 1), 1)
-                ]
-            else:
-                raise ValueError(f"{d[3]}.mcfunction har en kommando kontrollen ikke kjenner: {kommando[:80]}")
-            for t, *stilling in nytt:
-                while len(steg) < t:  # steg uten kommando: båten ligger stille
-                    steg.append(steg[-1])
-                steg.append((stilling[0], stilling[1], stilling[2]))
-        while len(steg) <= int(d[2]):
-            steg.append(steg[-1])
+
+    def krev(ok: bool, navn: str, linje: str) -> None:
+        if not ok:
+            raise ValueError(f"{navn}.mcfunction har en kommando kontrollen ikke kjenner: {linje[:80]}")
+
+    for linje in linjer(str(nr)):
+        d = DEL.search(linje)
+        krev(d is not None and int(d[1]) == len(steg), str(nr), linje)
+        assert d
+        for kommando in linjer(d[3]):
+            m = BIT.search(kommando)
+            krev(m is not None and int(m[1]) == int(m[6]) == len(steg), d[3], kommando)
+            assert m
+            x, z, retning, v = (float(m[k]) for k in (3, 4, 5, 7))
+            r = math.radians(retning)
+            steg += [
+                (x - math.sin(r) * v * k, z + math.cos(r) * v * k, retning) for k in range(int(m[2]) - int(m[1]) + 1)
+            ]
+        krev(len(steg) == int(d[2]) + 1, str(nr), linje)
     return np.array(steg)
 
 

@@ -28,7 +28,7 @@ def test_ruter_gaar_utenom_land():
     w[200:400, 280:320] = NOWATER
     s = ruter.Sjokart(g, w, 44)
     e = s.seil([(300, 600), (900, 600)])
-    plan, T = ruter.tidsplan([e], 1.9, s)
+    plan, T, _ = ruter.tidsplan([e], 1.9, s)
     q = np.array([ruter.stilling(plan, t)[:2] for t in range(T)] * 2)
     assert s.ok(*q.T).all() and np.hypot(*np.diff(q, axis=0).T).max() < 3
 

@@ -17,6 +17,8 @@ import minecraftserver
 import provested
 from minecraft_worlds import bygger
 from minecraft_worlds.kilder import oyeblikksbilde
+from minecraft_worlds.liv.modeller import MODELS
+from minecraft_worlds.liv.seilas import seilas
 from minecraft_worlds.minecraft import flate
 from minecraft_worlds.minecraft.blokker import BLOCKS
 
@@ -53,6 +55,18 @@ def tekst(blokk: tuple[str, dict]) -> str:
     return navn + (f"[{','.join(f'{k}={v}' for k, v in egenskaper.items())}]" if egenskaper else "")
 
 
+def med_proveperson(verden: Path, til: Path) -> Path:
+    """En kopi der et rustningsstativ gjelder som en spiller for rutebåtene. Serveren har ingen spillere."""
+    shutil.copytree(verden, til)
+    (her,) = (til / "datapacks").glob("*/data/*/function/rute/her.mcfunction")
+    t = her.read_text("utf8")
+    assert t.count("@a[distance=..") == 2
+    her.write_text(
+        re.sub(r"@a\[distance=\.\.\d+\]", "@e[type=minecraft:armor_stand,tag=prove,distance=..2000]", t), "utf8"
+    )
+    return til
+
+
 def stikkprover(verden: Path, n: int) -> list[tuple[int, int, int, str]]:
     """(x, y, z, blokk) for den øverste blokken i tilfeldige kolonner, lest fra regionfilene."""
     rng, ut = np.random.default_rng(1), []
@@ -66,7 +80,9 @@ def stikkprover(verden: Path, n: int) -> list[tuple[int, int, int, str]]:
 
 @pytest.mark.parametrize("versjon", minecraftserver.SERVERE)
 def test_verdenen_virker_i_spillet(verden, versjon, tmp_path):
-    with minecraftserver.Server(versjon, verden, tmp_path / "server") as s:
+    (pakke,) = (q.name for q in (verden / "datapacks").iterdir())
+    plan = seilas(verden, pakke, 0)  # stillingen for hvert steg i runden
+    with minecraftserver.Server(versjon, med_proveperson(verden, tmp_path / "prove"), tmp_path / "server") as s:
         feilet = s.feilede_funksjoner()
         kan_ikke = minecraftserver.SERVERE[versjon]["kan_ikke"]
         assert feilet <= {f for f in funksjonene(verden) if f.endswith(kan_ikke)}, "disse skal virke i denne versjonen"
@@ -85,6 +101,24 @@ def test_verdenen_virker_i_spillet(verden, versjon, tmp_path):
         hele = sum("rs_rot" in e.get("Tags", []) for e in provested.les_enheter(verden))
         assert s.antall("@e[tag=rs_rot]") == hele, "alle dyrene og båtene er lastet"
 
+        poeng = lambda navn: int(re.search(rf"{navn} has (-?\d+)", s.kjor(f"scoreboard players get {navn} rs_t"))[1])  # type: ignore[index]
+        s.spol(4000)  # over tre minutter uten noen i nærheten
+        assert s.antall("@e[tag=rs_rute0]") == 0 and poeng("#b0_0") >= 390, "klokka går, uten at noen båter er lastet"
+        vest = plan[0]
+        s.kjor(f'summon minecraft:armor_stand {vest[0]:.1f} 60 {vest[1]:.1f} {{Tags:["prove"],NoGravity:1b,Marker:1b}}')
+        s.spol(20)
+        t, (x, _, z) = poeng("#b0_0"), s.sted("@e[tag=rs_b0_0,limit=1]")
+        assert math.dist((x, z), plan[t][:2]) < 0.1, "båten er der planen sier, selv om ingen har fulgt den"
+        deler = s.antall("@e[tag=rs_b0_0]")
+        assert deler == s.antall("@e[tag=rs_b0_0,distance=0..]") == len(MODELS["hurtigbat"])
+        t = s.kjor("execute as @e[tag=rs_b0_0] run data get entity @s block_state")
+        assert t.count("minecraft:") == deler and "air" not in t, "modellen har blokkene sine i begge versjonene"
+        s.kjor('summon minecraft:block_display 10 60 10 {Tags:["rs_b0_0"]}')  # en del som lå igjen fra sist
+        s.spol(20)
+        assert s.antall("@e[tag=rs_b0_0]") == deler, "gamle deler blir ryddet bort"
+        s.kjor(f"execute as @e[tag=prove] at @s run function {pakke}:avganger")
+        assert poeng("#n") == 1 and 0 <= poeng("#min") <= len(plan) // 120, "avgangene vises ved stoppet"
+
         minst = {"rs_hval": 5, "rs_rute0": 40, "rs_rein": 1}  # blokker hver av dem skal flytte seg
         steder: dict[str, list] = {m: [] for m in minst}
         for m in minst:
@@ -97,6 +131,9 @@ def test_verdenen_virker_i_spillet(verden, versjon, tmp_path):
             s.spol(200)
         for m, q in steder.items():
             assert max(math.dist(a, b) for a in q for b in q) > minst[m], f"{m} står stille: {q}"
+        s.kjor("kill @e[tag=prove]")
+        s.spol(20)
+        assert s.antall("@e[tag=rs_rute0]") == 0, "båten tas bort når alle har dratt"
         assert not s.advarsler()
 
 

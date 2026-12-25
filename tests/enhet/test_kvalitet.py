@@ -2,6 +2,7 @@
 """Kontrollen av båtene i rute leser den ferdige datapakken, og må finne det en båt gjør mellom punktene i planen."""
 
 import json
+import re
 from types import SimpleNamespace
 
 import numpy as np
@@ -10,7 +11,7 @@ import pytest
 from minecraft_worlds.kvalitet import avvik
 from minecraft_worlds.kvalitet.maaling import Punkt
 from minecraft_worlds.kvalitet.rapport import _dyr, _rutene, _seilas
-from minecraft_worlds.liv import datapakke, modeller, ruter
+from minecraft_worlds.liv import datapakke, modeller, rutebat, ruter
 from minecraft_worlds.liv.seilas import seilas, skrog
 from minecraft_worlds.motor.rutenett import Grid
 
@@ -22,8 +23,10 @@ def tur(tmp_path):
     """En båt som går fram og tilbake i åpent hav, og planen den følger."""
     g, w = np.full((600, 600), 30, np.int16), np.full((600, 600), HAV, np.int16)
     s = ruter.Sjokart(g, w, HAV)
-    plan, T = ruter.tidsplan([s.seil([(200, 300), (700, 340)]), s.seil([(700, 340), (900, 900)])], 1.9, s)
-    datapakke.datapack(tmp_path, "prove_liv", "Prøve", [], 71, [(plan, T)], [0])
+    plan, T, avganger = ruter.tidsplan([s.seil([(200, 300), (700, 340)]), s.seil([(700, 340), (900, 900)])], 1.9, s)
+    stopp = [("Vest", 200, 300), ("Midt", 700, 340), ("Øst", 900, 900)]
+    rute = rutebat.Rutebat("Prøvebåten", "hurtigbat", 2, plan, T, stopp, avganger)
+    datapakke.datapack(tmp_path, "prove_liv", "Prøve", [], 71, [rute], HAV + 0.8)
     return tmp_path, plan, T
 
 
@@ -33,6 +36,24 @@ def test_seilasen_leses_fra_datapakken(tur):
     ventet = np.array([ruter.stilling(plan, t)[:2] for t in range(T)])
     assert len(p) == T
     assert np.hypot(*(p[:, :2] - ventet).T).max() < 0.2, "kommandoene er avrundet, men skal følge planen"
+
+
+def test_avgangene_er_der_baaten_ligger_ved_stoppet(tur):
+    verden, _, T = tur
+    p = seilas(verden, "prove_liv", 0)
+    mappe = verden / "datapacks/prove_liv/data/prove_liv/function"
+    stopp = (mappe / "rute/stopp_1.mcfunction").read_text("utf8")  # det midterste, med avgang i begge retninger
+    steg = [int(v) for v in re.findall(r"set #v rs_t (\d+)$", stopp, re.M)]
+    assert len(steg) == 4 and len(set(steg)) == 2, "to avganger, og to båter som kan være den neste"
+    for t in steg:
+        assert np.hypot(*(p[t, :2] - p[t - 1, :2])) < 0.5 < np.hypot(*(p[t + 60, :2] - p[t, :2])), (
+            "den ligger stille til da"
+        )
+    assert "Prøvebåten mot Øst" in stopp and "Prøvebåten mot Vest" in stopp
+    start = (mappe / "start.mcfunction").read_text("utf8")
+    assert f"#b0_1 rs_t {T // 2}" in start and "unless score #b0_1" in start, (
+        "klokka begynner ikke på nytt når verdenen åpnes"
+    )
 
 
 def test_skroget_har_baatens_maal():

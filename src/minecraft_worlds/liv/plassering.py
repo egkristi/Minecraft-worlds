@@ -176,7 +176,8 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
     antall: dict = {}
     kart: list = []
     H = hav + 0.8
-    start, kaier, maaker = [], {}, []
+    kaier: dict = {}
+    maaker = []
 
     merker: dict = {}
 
@@ -245,23 +246,16 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
     sjo = R.Sjokart(ov["ground"], ov["water"], hav, 8, sperret)
     log("Båtruter")
     rut = R.lag(inn.ruter, linjer, G, P.T, sjo, log)
-    for i, (nv, modell, n, plan, runde, stopp) in enumerate(rut):
-        for k in range(n):
-            t = int(runde * k / n)
-            x, z, yaw = R.stilling(plan, t)
-            sett(
-                modell,
-                x,
-                H,
-                z,
-                yaw,
-                ["rs_liv", f"rs_rute{i}", f"rs_s{t}"],
-                ["rs_kjolvann"],
-                nv if k == 0 else None,
-                f"rute-{_nokkel(nv)}",
-            )
-            start.append(t)
-        kaier.update({s[0]: s[1:] for s in stopp})
+    for baat in rut:  # modellene settes inn av datapakken når noen kommer nær, se rutebat.py
+        for k in range(baat.antall):
+            x, z, _ = R.stilling(baat.plan, baat.forste(k))
+            modeller.entities(
+                baat.modell, (x, H, z), 0, (), r
+            )  # så dyrene etter dem trekkes på de samme stedene som før
+            if k == 0:
+                kart.append(utsikt(P, baat.navn, x, H, z, f"rute-{_nokkel(baat.navn)}"))
+        antall[baat.modell] = antall.get(baat.modell, 0) + baat.antall
+        kaier.update({s[0]: s[1:] for s in baat.stopp})
     for b, omr in inn.i_omrader("bater"):  # frie båter
         kind, fart = b["modell"], b["fart"]
         for _ in range(b["antall"]):
@@ -379,7 +373,7 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
         if 10 < x < G.W - 10 and 10 < z < G.H - 10 and ov["vekt"][int(z) // 2, int(x) // 2]:
             g, w, _s = P.bakke(x, z)
             sett("fyr", x, max(g + 1.0, H if w > g else -99), z, 0, [])
-    return E, antall, kart, rut, start, oppdrett
+    return E, antall, kart, rut, H, oppdrett
 
 
 def _nokkel(navn: str) -> str:
@@ -457,7 +451,7 @@ def fullfor(
     omr, oppsett, G, names = sted.omr, sted.o, sted.G, sted.navn
     hav, world, tall = omr.hav, terreng.verden, terreng.antall
     log("Setter ut hvaler, båter og dyr")
-    E, antall, livkart, rut, start, oppdrett = befolk(G, ov, hav, names, terreng.kart.ruter, inn, anlegg)
+    E, antall, livkart, rut, H, oppdrett = befolk(G, ov, hav, names, terreng.kart.ruter, inn, anlegg)
     E, bort = sett_ned(E, world)
     for kind, n in bort.items():
         log(f"  {n} {kind} fikk ikke plass på bakken")
@@ -476,12 +470,12 @@ def fullfor(
     antall["robåt"] = len(flyt)
     turns = sorted({int(t[6:]) for e in E for t in e.get("Tags", []) if t.startswith("rs_snu")})
     dp = f"{oppsett.verden}_liv"
-    datapakke.datapack(world, dp, omr.navn, turns, oppsett.versjon.datapakke, [(q[3], q[4]) for q in rut], start)
+    datapakke.datapack(world, dp, omr.navn, turns, oppsett.versjon.datapakke, rut, H)
     sider = [
         [(q["overskrift"] + "\n\n", True, "dark_blue"), (q["tekst"], False, "black")]
         for q in inn.tekster.get("reisebok", [])
     ]
-    datapakke.reisebok(world, dp, omr.navn, steder + ekstra, sider)
+    datapakke.reisebok(world, dp, omr.navn, steder + ekstra, sider, bool(rut))
     write_entities(world, E, oppsett.versjon.data)
     log("  " + ", ".join(f"{v} {k}" for k, v in sorted(antall.items(), key=lambda q: -q[1])))
     x, z = P.blokk(fra[1], fra[0])
@@ -526,9 +520,9 @@ def fullfor(
                 ],
                 ruter=[
                     dict(
-                        navn=q[0],
-                        linje=[(round(b[1]), round(b[2])) for b in q[3][::4]],
-                        stopp=[(s[0], round(s[1]), round(s[2])) for s in q[5]],
+                        navn=q.navn,
+                        linje=[(round(b[1]), round(b[2])) for b in q.plan[::4]],
+                        stopp=[(s[0], round(s[1]), round(s[2])) for s in q.stopp],
                     )
                     for q in rut
                 ],

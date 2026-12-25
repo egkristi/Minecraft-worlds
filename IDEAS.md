@@ -97,7 +97,7 @@ Rognsund 1:4
 | Idé | Pakke |
 |---|---|
 | Være passasjer fra Alta til Kvalfjord | [AP-08](ROADMAP.md#ap-08-passasjer-på-rutebåtene) |
-| Felles klokke, så rutebåtene er på riktig sted når du kommer | [AP-08](ROADMAP.md#ap-08-passasjer-på-rutebåtene) |
+| Felles klokke, så rutebåtene er på riktig sted når du kommer | Ferdig, ikke utgitt |
 | Tankskip og flere fiskefartøy med riktige proporsjoner | [AP-11](ROADMAP.md#ap-11-flere-fartøy) |
 | Fiskebåter på de registrerte fiskeplassene | [AP-47](ROADMAP.md#ap-47-fiskebåter-og-fisk-på-de-registrerte-plassene) |
 | Oppdrettsanlegg der de ligger | Ferdig, ikke utgitt |

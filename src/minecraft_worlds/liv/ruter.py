@@ -11,6 +11,8 @@ from collections import defaultdict
 
 import numpy as np
 
+from .rutebat import Rutebat
+
 STOPP, SVING = 40, 12  # steg ved kai, og steg på å snu
 
 
@@ -177,12 +179,15 @@ def langs(p, d):
 
 
 def tidsplan(etapper, vmax, sjo, hoyre=5.0):
-    """Biter (t, x, z, yaw, fart) for turen gjennom alle etappene og tilbake, og hvor lang runden er i steg."""
+    """Biter (t, x, z, yaw, fart) for turen gjennom alle etappene og tilbake, hvor lang runden er i steg, og avgangene.
+
+    En avgang er (steg, nummeret til stoppet båten går fra, nummeret til endestoppet)."""
     from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
     P = []  # (x, z, yaw) for hvert steg
-    for tur in (etapper, [e[::-1] for e in etapper[::-1]]):
-        for e in tur:
+    avganger, siste = [], len(etapper)
+    for tur, til in ((etapper, siste), ([e[::-1] for e in etapper[::-1]], 0)):
+        for nr, e in enumerate(tur):
             L = langs(e, 0)[2]
             d, ds = 0.0, []
             while d < L:
@@ -201,6 +206,7 @@ def tidsplan(etapper, vmax, sjo, hoyre=5.0):
                 P += [(P[-1][0], P[-1][1], a)] * STOPP + [
                     (P[-1][0], P[-1][1], a + dy * k / SVING) for k in range(1, SVING + 1)
                 ]
+            avganger.append((len(P), nr if til else siste - nr, til))
             P += list(zip(x, z, yaw))
     a = P[-1][2]
     dy = (P[0][2] - a + 180) % 360 - 180
@@ -223,7 +229,7 @@ def tidsplan(etapper, vmax, sjo, hoyre=5.0):
             j += 1
         ut.append((i, float(P[i, 0]), float(P[i, 1]), float((best[2] + 180) % 360 - 180), best[1]))
         i = best[0]
-    return ut, T
+    return ut, T, avganger
 
 
 def stilling(plan, t):
@@ -234,31 +240,23 @@ def stilling(plan, t):
     return x - math.sin(r) * v * (t - t0), z + math.cos(r) * v * (t - t0), yaw
 
 
-def lag(ruter, linjer, G, T, sjo, logg=print):
-    """Alle rutene: (navn, modell, antall båter, plan, runde, stopp i blokker)."""
+def lag(ruter, linjer, G, T, sjo, logg=print) -> list[Rutebat]:
+    """Alle rutene, planlagt i blokker."""
     N, ut = nett(linjer), []  # linjer: punktene i hver rutelinje, fra kart.py
     for q in ruter:
         navn, modell, v, n, stopp = q.navn, q.modell, q.fart, q.antall, q.stopp
         try:
             xy = [T.transform(lo, la) for _, la, lo in stopp]
-            et = []
+            et: list = []
             for a, b in zip(xy, xy[1:]):
                 p = korteste(N, a, b)
                 e = sjo.seil([tuple(float(q) for q in G.cell(*r)) for r in p])
                 if et:
                     e = np.concatenate([et[-1][-1:], e])
                 et.append(e)
-            plan, runde = tidsplan(et, v, sjo)
-            ut.append(
-                (
-                    navn,
-                    modell,
-                    n,
-                    plan,
-                    runde,
-                    [(s[0], *(float(q) for q in e)) for s, e in zip(stopp, [et[0][0]] + [e[-1] for e in et])],
-                )
-            )
+            plan, runde, avganger = tidsplan(et, v, sjo)
+            steder = [(s[0], *(float(q) for q in e)) for s, e in zip(stopp, [et[0][0]] + [e[-1] for e in et])]
+            ut.append(Rutebat(navn, modell, n, plan, runde, steder, avganger))
             logg(
                 f"  {navn}: {sum(langs(e, 0)[2] for e in et) * G.s / 1000:.0f} km, {len(plan)} biter, runde {runde / 120:.0f} min"
             )
