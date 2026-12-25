@@ -126,6 +126,19 @@ Terreng, vann, veier og hus blir de samme. Steinsorter, planter og trær uten m�
 
 Stjernøya, med 37 millioner kolonner i ett stykke, brukte 2,8 GB minne. Seiland og Sørøya i ruter på 10 × 10 regioner brukte 3,3 GB, selv om Sørøya er fem ganger så stor.
 
+### Skog, fjell og snø
+
+Uten noe i `verden.yaml` leses grensene av landskapet: Fjellet begynner der mindre enn halvparten av landet er grønt i satellittbildet. I fjellet er en topp i laserdataene et tre bare når den står innen 100 m fra skogen, for ellers er den oftest en stein. Hvite flater er snø bare i fjellet. Trær kan være 50 m, men topper over 16 m må stå i skog, for ellers er de master, spir og kraner. De høyeste trærne som er målt i Norge, er [to graner på 47 m i Sogn](https://www.nationen.no/karet-norgeshoyeste/s/23-148-786175803277986504).
+
+Hver grense kan bestemmes. Slik er de fire verdenene i Finnmark:
+
+```yaml
+landskap:
+  traer: {hoyeste_m: 16, tregrense_moh: 420}   # slag: gran gir granskog i stedet for bjørk
+  fjell_fra_moh: 250
+  sno_fra_moh: 200
+```
+
 ### Høye fjell
 
 Minecraft har plass til 276 blokker over havet når havnivået er 44. I 1:4 er det 1100 m. En verden som bygges i ett stykke, får utvidet byggehøyde når den trenger det. Skal den holde seg i den vanlige, kan toppene dempes:

@@ -11,6 +11,21 @@ from ..minecraft.blokker import B
 from .rangering import otsu, pick, ranked
 from .rutenett import dist_to, stoy
 
+BAND_M = 50  # høydene fjellgrensen leses i
+LAVEST_FJELL_M = 200  # under dette er det ikke fjell, uansett hvor bart det er
+SKOG_NAER_M = 100  # i fjellet er en topp i laserdataene et tre bare så nær skogen. Ellers er den en stein
+
+
+def fjellgrensen(gront, h):
+    """Høyden der mindre enn halvparten av landet er grønt, der og i alle høyder over. gront og h er land uten vann."""
+    if not h.size:
+        return float(LAVEST_FJELL_M)
+    band = (h // BAND_M).astype(int)
+    alle, gronne = np.bincount(band), np.bincount(band, gront)
+    nok = alle > 0.002 * h.size  # noen få celler på toppen avgjør ikke
+    skog = np.flatnonzero(nok & (gronne >= 0.5 * alle))
+    return float(max(LAVEST_FJELL_M, (skog[-1] + 1) * BAND_M if len(skog) else 0))
+
 
 def dekke(L, rgb):
     """Skiller vegetasjon, skog, myr og snø fra bart berg i bildet og kartet. Gir andelen skog."""
@@ -37,13 +52,18 @@ def dekke(L, rgb):
         return otsu(v), v.std() + 1e-6
 
     th, sd = L.terskler.hent("skille", split)
-    veg = green + 0.12 * sd * blob > th + sd * np.clip((h - 350) / 400, 0, 1.5)
+    R = L.omr.regler
+    fjell = R.fjell_fra_moh
+    if fjell is None:
+        fjell = L.terskler.hent("fjell", lambda: fjellgrensen(green[dry] > th, h[dry]))
+        log(f"  fjellet begynner {fjell:.0f} moh.")
+    veg = green + 0.12 * sd * blob > th + sd * np.clip((h - fjell - 100) / 400, 0, 1.5)
     veg &= slope < 42 + 3 * blob
     snow = (
         land
         & (lum0 > L.terskler.hent("sno", lambda: min(215, max(195, np.percentile(lum0[dry], 97) * 1.15))))
         & (sat < 28)
-        & (h > 200)
+        & (h > (fjell if R.sno_fra_moh is None else R.sno_fra_moh))
         & (slope < 50)
     )
     del sat, dry
@@ -61,6 +81,8 @@ def dekke(L, rgb):
         q = np.quantile(green[dry & veg], 0.85) if (dry & veg).any() else 9
         wood = land & veg & (green > q) & (h < 130) & (slope < 32)
 
+    L.over_tregrensen = h > R.tregrense_moh if R.tregrense_moh is not None else (h > fjell) & ~ndi.maximum_filter(wood, 2 * round(SKOG_NAER_M / s) + 1)  # fmt: skip
+    L.fjell = fjell
     L.slope, L.lum, L.green, L.blob, L.grense = slope, lum, green, blob, (th, sd)
     L.veg, L.wood, L.wet, L.snow = veg, wood, wet, snow
     return share
@@ -160,7 +182,7 @@ def undergrunn(L):
         skin[bre] = np.maximum(skin, bd.astype(np.uint8))[bre]
 
     biome = np.full(shape, 2, np.uint8)
-    biome[(h > 250) | rock] = 3
+    biome[(h > L.fjell) | rock] = 3
     biome[beach] = 5
     biome[snow] = 4
     biome[see] = 0

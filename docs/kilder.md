@@ -200,6 +200,14 @@ Dagens motor ble så prøvd på to nye utsnitt på 2 × 2 km, uten endringer i k
 | Grimstad, byen | Bygde. 9077 trær, 2118 hus, 38 vann. N50 har ett av dem. 35 ligger på det N50 kaller åpent område og tettbebyggelse, og ett på 13 000 m² er en idrettsplass |
 | Lom, Bøverdalen | Bygde. **0 trær**, selv om koden selv regnet 82,7 % av landet som skog. Utenfor kartet blir det hav |
 
+Etter at grensene leses av landskapet, målt 25. desember 2026:
+
+| Sted | Fjellet begynner | Trær | Vann |
+|---|---|---|---|
+| Lom, Bøverdalen, 3 × 3 km | 1000 moh. | 74 150. Før: 0 | 21 |
+| Oslo, Nordmarka, 2 × 2 km | ikke noe fjell | 25 203 | 13 |
+| Grimstad, byen, 2 × 2 km | ikke noe fjell | 8722 | 2. Før: 38 |
+
 Objekttyper i N50 Arealdekke som lastes ned, men ikke brukes:
 
 | Objekttype | Alta | Grimstad | Lom |

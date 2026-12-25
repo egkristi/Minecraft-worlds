@@ -40,6 +40,7 @@ from .motor import ruter as R
 from .motor.bygg import samle_objekter
 from .motor.rangering import Terskler
 from .motor.rutenett import Grid, til_lokal, upsample
+from .motor.vegetasjon import SLAG
 from .steder import Sted, finn, lokaliteter
 from .utmappe import bytt_inn
 
@@ -272,7 +273,7 @@ def _byggehoyde(o: Oppsett, lav: int, hoy: int) -> tuple[int, int, bool]:
 
 def _stammer(objekter: np.ndarray) -> int:
     """Antall trær. Hvert tre har én stamme."""
-    m = objekter[:, 3] == B["birch_log"]
+    m = np.isin(objekter[:, 3], [B[stamme] for stamme, _ in SLAG.values()])
     return len(np.unique(objekter[m, 0].astype(np.int64) << 20 | objekter[m, 2]))
 
 

@@ -63,6 +63,8 @@ MED_EGENSKAPER = [
     # dekket der en vei går over en bekk: den øvre halvdelen er stein, og vannet renner i resten
     ("grusklopp", "cobblestone_slab", (128, 127, 128), dict(type="top", waterlogged="true")),
     ("asfaltklopp", "deepslate_tile_slab", (54, 54, 55), dict(type="top", waterlogged="true")),
+    ("spruce_log", "spruce_log", (58, 37, 16), dict(axis="y")),
+    ("spruce_leaves", "spruce_leaves", (62, 92, 60), dict(distance="7", persistent="true", waterlogged="false")),
 ]
 ALLE: list[tuple[str, str, tuple[int, int, int], dict[str, str]]] = [
     (k, k, farge, {}) for k, farge in VANLIGE.items()

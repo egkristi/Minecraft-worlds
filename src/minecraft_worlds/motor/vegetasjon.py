@@ -6,7 +6,35 @@ from scipy import ndimage as ndi
 
 from ..minecraft.blokker import B
 
+SIKKER_HOYDE_M = 16  # høyere topper kan være master, spir og kraner, og må stå i skog
+STOR_M = 13  # høyere trær har krone nedover stammen, og ikke bare i toppen
 FRI_HOYDE = 2  # blokker under løvet over en sti eller vei, så det er plass til en spiller
+
+
+SLAG = {"bjork": ("birch_log", "birch_leaves"), "gran": ("spruce_log", "spruce_leaves")}
+
+
+def krone(q: int, s: float, slag: str) -> list[tuple[int, int, int, float]]:
+    """(dx, dy, dz, andelen av trærne som har løv der) for et tre med q blokker stamme. dy regnes fra toppen av stammen."""
+    stor = s < 1.5
+    ut = []
+    if q * s <= STOR_M:  # fjellbjørk: lav og buskete
+        for dy in (-1, 0, 1) if stor else (0, 1):
+            for dx in (-2, -1, 0, 1, 2) if stor else (-1, 0, 1):
+                for dz in (-2, -1, 0, 1, 2) if stor else (-1, 0, 1):
+                    r2 = dx * dx + dz * dz + dy * dy
+                    if r2 <= (5 if stor else 1):
+                        ut.append((dx, dy, dz, 0.95 if r2 < 2 else 0.7))
+        return ut
+    bredest = max(1, round((3 if slag == "gran" else 2.5) / s))
+    ned = -(q * 4 // 5) if slag == "gran" else -(q // 2)  # grana har greiner nesten ned til bakken
+    for dy in range(ned, 2):
+        r = min(bredest, max(0, 1 - dy) / 3 * bredest) if slag == "gran" else bredest * (dy < 1)
+        for dx in range(-bredest, bredest + 1):
+            for dz in range(-bredest, bredest + 1):
+                if (r2 := dx * dx + dz * dz) <= r * r + (0.5 if r else 0):
+                    ut.append((dx, dy, dz, 0.95 if r2 < 2 else 0.8))
+    return ut
 
 
 def vegetasjon(L):
@@ -29,13 +57,15 @@ def vegetasjon(L):
             np.where(veg[tz, tx] & (h[tz, tx] < 110) & (slope[tz, tx] < 30) & (green[tz, tx] > th + sd), 0.02, 0),
         )
     )
+    R = L.omr.regler
+    stamme, lov = (B[k] for k in SLAG[R.treslag])
     if chm is not None:  # ekte trær: topper i overflatemodellen
-        c = np.where(ndi.binary_dilation(occupied, iterations=1) | (slope > 48) | (h > 420), 0, chm).astype(np.float32)
-        c[c > 16] = 0
+        c = np.where(ndi.binary_dilation(occupied, iterations=1) | (slope > 48) | L.over_tregrensen, 0, chm).astype(np.float32)  # fmt: skip
+        c[(c > R.hoyeste_tre_m) | ((c > SIKKER_HOYDE_M) & ~wood)] = 0
         tz, tx = np.nonzero((c > 1.9) & (c >= ndi.maximum_filter(c, 3)))
         busk = (c > 1.0) & (c <= 1.9) & (veg | wood) & (rng.random(shape, np.float32) < 0.35)
         bz, bx = np.nonzero(busk & ~L.sti)
-        add(bx, ground[bz, bx].astype(int) + 1, bz, B["birch_leaves"])
+        add(bx, ground[bz, bx].astype(int) + 1, bz, lov)
     ok = (
         (rng.random(tz.size) < prob)
         & ~occupied[tz, tx]
@@ -47,32 +77,27 @@ def vegetasjon(L):
         & (tx < g.W - 3)
     )
     ok &= ~aker[tz, tx]
-    ok &= h[tz, tx] < 420
+    ok &= ~L.over_tregrensen[tz, tx]
     tz, tx = tz[ok], tx[ok]
     ty = ground[tz, tx].astype(int)
     surf[tz, tx] = B["grass_block"]
     hi = {1: 5, 2: 3}.get(round(s), 2)
     th_ = np.maximum(1, hi - 1 + rng.integers(0, 2, tz.size))
     if chm is not None:
-        th_ = np.clip(np.round(chm[tz, tx] / s * 0.8), 1, 9).astype(int)
+        hoyest = 9 + round(max(0, R.hoyeste_tre_m - SIKKER_HOYDE_M) * 0.8 / s)
+        th_ = np.clip(np.round(chm[tz, tx] / s * 0.8), 1, hoyest).astype(int)
     # løv settes bare over bakken og vannet, og aldri der det er hus
     fritt = np.where(L.hus, np.iinfo(np.int16).max, np.maximum(ground, water) + (L.vei | L.sti) * np.int16(FRI_HOYDE))
     for q in np.unique(th_):  # fjellbjørk: lav og buskete
         m = th_ == q
         X, Y, Z = tx[m], ty[m], tz[m]
-        big = s < 1.5
-        for dy in (-1, 0, 1) if big else (0, 1):
-            for dx in (-2, -1, 0, 1, 2) if big else (-1, 0, 1):
-                for dz in (-2, -1, 0, 1, 2) if big else (-1, 0, 1):
-                    r2 = dx * dx + dz * dz + dy * dy
-                    if r2 > (5 if big else 1):
-                        continue
-                    u = rng.random(X.size) < (0.95 if r2 < 2 else 0.7)
-                    lx, ly, lz = X[u] + dx, (Y + q + dy)[u], Z[u] + dz
-                    over = ly > fritt[lz, lx]
-                    add(lx[over], ly[over], lz[over], B["birch_leaves"])
+        for dx, dy, dz, tett in krone(int(q), s, R.treslag):
+            u = rng.random(X.size) < tett
+            lx, ly, lz = X[u] + dx, (Y + q + dy)[u], Z[u] + dz
+            over = ly > fritt[lz, lx]
+            add(lx[over], ly[over], lz[over], lov)
         for i in range(1, q + 1):
-            add(X, Y + i, Z, B["birch_log"])
+            add(X, Y + i, Z, stamme)
     plant = np.zeros(shape, np.uint8)
     r = rng.random(shape, np.float32)
     gr = land & (surf == B["grass_block"]) & (water <= ground)

@@ -45,6 +45,8 @@ class Landskap:
     grense: tuple[float, float] = field(init=False)  # hvor grønt som er vegetasjon, og spredningen
     veg: np.ndarray = field(init=False)
     wood: np.ndarray = field(init=False)
+    fjell: float = field(init=False)  # meter over havet der fjellet begynner
+    over_tregrensen: np.ndarray = field(init=False)
     wet: np.ndarray = field(init=False)
     snow: np.ndarray = field(init=False)
     bre: np.ndarray = field(init=False)

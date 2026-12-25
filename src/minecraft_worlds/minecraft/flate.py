@@ -24,8 +24,8 @@ SLAG = {
         "white_concrete", "red_terracotta", "yellow_terracotta", "light_gray_concrete", "spruce_planks", "glass",
         "deepslate_tiles",
     ),
-    STAMME: ("birch_log",),
-    LOV: ("birch_leaves",),
+    STAMME: ("birch_log", "spruce_log"),
+    LOV: ("birch_leaves", "spruce_leaves"),
     KAI: ("oak_planks",),
     KLOPP: ("grusklopp", "asfaltklopp"),
 }  # fmt: skip

@@ -493,6 +493,44 @@
             "faktor"
           ],
           "additionalProperties": false
+        },
+        "traer": {
+          "type": "object",
+          "description": "Hvilke topper i laserdataene som er trær, og hva slags.",
+          "properties": {
+            "hoyeste_m": {
+              "type": "number",
+              "description": "Høyere topper er master, kraner og målefeil. Topper over 16 m må uansett stå i skog. Uten denne er grensen 50 m.",
+              "minimum": 2,
+              "maximum": 60
+            },
+            "tregrense_moh": {
+              "type": "number",
+              "description": "Ingen trær over denne høyden. Uten den må trær i fjellet stå ved skog, i kartet eller i laserdataene.",
+              "minimum": 0,
+              "maximum": 2500
+            },
+            "slag": {
+              "enum": [
+                "bjork",
+                "gran"
+              ],
+              "description": "Treslaget. Uten denne er det bjørk."
+            }
+          },
+          "additionalProperties": false
+        },
+        "fjell_fra_moh": {
+          "type": "number",
+          "description": "Der fjellet begynner. Uten den er det der mindre enn halvparten av landet er grønt i satellittbildet.",
+          "minimum": 0,
+          "maximum": 2500
+        },
+        "sno_fra_moh": {
+          "type": "number",
+          "description": "Hvite flater i satellittbildet er snø over denne høyden. Uten den er det der fjellet begynner.",
+          "minimum": 0,
+          "maximum": 2500
         }
       },
       "additionalProperties": false

@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 from ..minecraft.blokker import B
-from ..motor.omrade import Funn, Omrade, Punkt, Sone
+from ..motor.omrade import Funn, Omrade, Punkt, Regler, Sone
 from .oppsett import Oppsett
 from .yamlfil import Konfigurasjonsfeil
 
@@ -26,7 +26,23 @@ def omrade(o: Oppsett, sentrum: Punkt) -> Omrade:
         if p["blokk"] not in B:
             raise Konfigurasjonsfeil(f"{fil}: blokken {p['blokk']} er ikke i bruk. Den må inn i minecraft/blokker.py.")
         funn.append(Funn(p["navn"], (g["coordinates"][0], g["coordinates"][1]), p["blokk"]))
-    return Omrade(o["navn"], sentrum, o["minecraft.havniva_y"], geologi["standard"], tuple(soner), tuple(funn))
+    return Omrade(
+        o["navn"], sentrum, o["minecraft.havniva_y"], geologi["standard"], tuple(soner), tuple(funn), regler(o)
+    )
+
+
+def regler(o: Oppsett) -> Regler:
+    """Det som er bestemt for stedet. Resten leser motoren av landskapet."""
+    q = o.data.get("landskap", {})
+    traer = q.get("traer", {})
+    bestemt = {
+        "hoyeste_tre_m": traer.get("hoyeste_m"),
+        "tregrense_moh": traer.get("tregrense_moh"),
+        "treslag": traer.get("slag"),
+        "fjell_fra_moh": q.get("fjell_fra_moh"),
+        "sno_fra_moh": q.get("sno_fra_moh"),
+    }
+    return Regler(**{k: v for k, v in bestemt.items() if v is not None})
 
 
 def _objekter(filer: list[str], sentrum: Punkt):

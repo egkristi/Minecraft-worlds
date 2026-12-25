@@ -112,7 +112,7 @@ def _trær(f: Flate) -> dict[str, int]:
         y0, v = f.chunker[int(z) >> 4, int(x) >> 4]
         kol = v[max(int(f.bakke[z, x]) + 1 - y0, 0) :, z & 15, x & 15]
         tak = np.flatnonzero((KODER[kol] & HUS > 0) | (kol == B["moss_block"]))[-1]  # det kan være torv på taket
-        inne += bool(np.flatnonzero(kol == B["birch_leaves"])[0] < tak)
+        inne += bool(np.flatnonzero(KODER[kol] & LOV)[0] < tak)
     return dict(
         stammer=int(stamme.sum()),
         stamme_i_hus=int((stamme & hus).sum()),

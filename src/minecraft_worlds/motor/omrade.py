@@ -25,6 +25,17 @@ class Funn:
 
 
 @dataclass(frozen=True)
+class Regler:
+    """Det som skiller landsdelene. None betyr at grensen leses av landskapet."""
+
+    hoyeste_tre_m: float = 50.0  # høyere topper i laserdataene er master, kraner og målefeil
+    tregrense_moh: float | None = None
+    treslag: str = "bjork"
+    fjell_fra_moh: float | None = None
+    sno_fra_moh: float | None = None  # uten den er det der fjellet begynner
+
+
+@dataclass(frozen=True)
 class Omrade:
     """Et sted som kan bygges."""
 
@@ -34,6 +45,7 @@ class Omrade:
     berg: str
     soner: tuple[Sone, ...] = ()  # tegnes i rekkefølge, så de siste ligger øverst
     funn: tuple[Funn, ...] = ()
+    regler: Regler = Regler()
 
     @property
     def proj(self) -> str:

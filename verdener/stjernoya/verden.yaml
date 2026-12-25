@@ -13,6 +13,10 @@ kontroll:
 start: {navn: Pollen, lat: 70.3414893, lon: 22.8356359}
 minecraft:
   havniva_y: 62
+landskap:
+  traer: {hoyeste_m: 16, tregrense_moh: 420}     # målt i laserdata, se docs/kilder.md
+  fjell_fra_moh: 250
+  sno_fra_moh: 200
 geologi:
   standard: gabbro
   soner: [geologi.geojson]

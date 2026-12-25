@@ -8,6 +8,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Skogen, fjellet og snøen begynner og slutter der de gjør det på stedet, og ikke der de gjør det i Finnmark. Fjellgrensen leses av satellittbildet, høye trær godtas i skog, og trær kan være gran. Et utsnitt av Bøverdalen i Lom går fra 0 til 74 150 trær. De fire verdenene har sine egne verdier i `verden.yaml` og er uendret. Se `docs/konfigurasjon.md`. (AP-44)
 - Reiseplanlegger i nettkartet. Velg et sted, trykk på *Reis herfra* og så dit du skal. Kartet finner den raskeste turen med rutebåtene: gangen til kaia, båtene, byttene, tiden det tar og kommandoen til hver kai. Går det ingen båt, sier det hvor langt det er å gå eller ro. Reiseboka viser båtklokka, og skriver du den i kartet, får du vite når båten går. Tidene er lest av den samme planen som båtene følger, og prøvd mot en følging av alle båtene steg for steg. (AP-49)
 - Rutebåtene følger en felles klokke. Båten er der ruteplanen sier når du kommer, også når ingen har vært der på lenge. Før sto den stille der den sist var lastet inn, så en båt kunne være borte fra ruta i timevis. Prøvd i begge serverne. (AP-08)
 - Rutebåtene legger til ved kaia. De går rett inn det siste stykket, ligger stille, og rygger ut igjen. Finnes det ingen kai i N50 innen 600 m, går de inn til stranda. Før hadde 7 av 22 stopp i Rognsund en kai innen 50 m, og båten lå opptil 720 m fra land. To ruter ligger aldri på samme sted. (AP-08)
