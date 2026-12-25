@@ -43,7 +43,6 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-20 Tåke, snøstorm og tidevann](#ap-20-tåke-snøstorm-og-tidevann) | v2.6 | Stor | Ikke avklart |
 | [AP-21 Høydeprofil mellom to punkter](#ap-21-høydeprofil-mellom-to-punkter) | v2.7 | Liten | Klar |
 | [AP-22 Vanlig kart og bilder i samme visning](#ap-22-vanlig-kart-og-bilder-i-samme-visning) | v2.7 | Middels | Klar |
-| [AP-50 Favoritter og GPX](#ap-50-favoritter-og-gpx) | v2.7 | Liten | Klar |
 | [AP-51 Fotopunkter med riktig synsretning](#ap-51-fotopunkter-med-riktig-synsretning) | v2.7 | Middels | Venter på bilder |
 | [AP-52 Tegn et nytt sted i kartet](#ap-52-tegn-et-nytt-sted-i-kartet) | v2.7 | Middels | Etter AP-44 |
 | [AP-23 Pollen i 1:1](#ap-23-pollen-i-11) | v3.0 | Middels | Klar |
@@ -60,7 +59,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 
 **Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
 
-De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter) og [AP-50](#ap-50-favoritter-og-gpx).
+De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum) og [AP-21](#ap-21-høydeprofil-mellom-to-punkter).
 
 ## v2.2: Kode og definisjoner hver for seg
 
@@ -623,22 +622,6 @@ Kartet som egen attraksjon.
 **Ferdig når**
 
 - [ ] Bildene er brukt med tillatelse eller fri lisens.
-
-### AP-50 Favoritter og GPX
-
-**Mål:** Ta med egne steder og turer inn i Minecraft.
-
-**Størrelse:** Liten. **Status:** Klar.
-
-**Leveranse**
-
-- Egne merker i kartet, lagret i nettleseren, med eksport og import.
-- GPX-spor vises i kartet, og et merke kan lastes ned som GPX.
-
-**Ferdig når**
-
-- [ ] Et spor fra en virkelig tur ligger riktig på kartet i alle fire verdenene.
-- [ ] Ingen spor eller merker sendes noe sted.
 
 ### AP-51 Fotopunkter med riktig synsretning
 

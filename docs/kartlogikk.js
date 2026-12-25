@@ -247,6 +247,76 @@
     return a <= b ? halv.slice(a, b + 1) : halv.slice(b, a + 1).reverse();
   }
 
+  // ------------------------------------------------------------ egne steder og GPX
+  // Egne steder er {navn, lat, lon}, og et spor er {navn, punkter: [[lat, lon], ...]}. De har GPS og ikke blokker, så de
+  // gjelder i alle verdenene.
+  const TEGN = {amp: "&", lt: "<", gt: ">", quot: '"', apos: "'"};
+  const uten_xml = t => t.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, q) => q.replace(/&/g, "&amp;").replace(/</g, "&lt;"))
+    .replace(/<[^>]*>/g, "").replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (hel, d, h, n) =>
+      d || h ? String.fromCodePoint(Math.min(0x10ffff, d ? +d : parseInt(h, 16))) : TEGN[n] ?? hel).trim();
+  const til_xml = t => String(t).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+  // Stedene og sporene i en GPX-fil. Punktene i et spor eller en rute med færre enn to gyldige punkter tas ikke med.
+  function lesGpx(tekst) {
+    if (!/<(\w+:)?gpx[\s>]/i.test(tekst)) throw new Error("Dette er ikke en GPX-fil.");
+    const navn = t => { const m = /<(?:\w+:)?name>([\s\S]*?)<\/(?:\w+:)?name>/i.exec(t); return m ? uten_xml(m[1]) : ""; };
+    const deler = (t, slag) => [...t.matchAll(new RegExp(`<(?:\\w+:)?${slag}(\\s[^>]*?)?(?:/>|>([\\s\\S]*?)</(?:\\w+:)?${slag}>)`, "gi"))].map(m => [m[1] || "", m[2] || ""]);
+    const sted = a => {
+      const tall = n => { const m = new RegExp(`\\s${n}\\s*=\\s*["']\\s*(-?[\\d.]+)`, "i").exec(a); return m ? +m[1] : NaN; };
+      const [lat, lon] = [tall("lat"), tall("lon")];
+      return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
+    };
+    const steder = deler(tekst, "wpt").map(([a, i]) => [sted(a), navn(i)]).filter(q => q[0])
+      .map(([p, n], i) => ({navn: n || "Punkt " + (i + 1), lat: p[0], lon: p[1]}));
+    const spor = [];
+    for (const [hel, bit, punkt] of [["trk", "trkseg", "trkpt"], ["rte", null, "rtept"]])
+      for (const [, i] of deler(tekst, hel)) {
+        const n = navn(i.replace(/<(?:\w+:)?(trkseg|rtept)[\s\S]*/i, "")) || "Spor " + (spor.length + 1);
+        for (const [, b] of bit ? deler(i, bit) : [["", i]]) {
+          const punkter = deler(b, punkt).map(([a]) => sted(a)).filter(Boolean);
+          if (punkter.length > 1) spor.push({navn: n, punkter});
+        }
+      }
+    if (!steder.length && !spor.length) throw new Error("Det er ingen steder eller spor i filen.");
+    return {steder, spor};
+  }
+
+  const lagGpx = ({steder = [], spor = []}) => `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Minecraft-worlds" xmlns="http://www.topografix.com/GPX/1/1">
+${[...steder.map(q => `<wpt lat="${q.lat}" lon="${q.lon}"><name>${til_xml(q.navn)}</name></wpt>`),
+    ...spor.map(q => `<trk><name>${til_xml(q.navn)}</name><trkseg>${q.punkter.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}"/>`).join("")}</trkseg></trk>`)].join("\n")}
+</gpx>
+`;
+
+  // Færre punkter der sporet er nesten rett, så det får plass i nettleseren. Avviket er høyst m meter.
+  function forenkle(punkter, m = 5) {
+    const kx = 111320 * Math.cos(punkter[0][0] * Math.PI / 180), ky = 111320, med = new Set([0, punkter.length - 1]);
+    const koe = [[0, punkter.length - 1]];
+    while (koe.length) {
+      const [a, b] = koe.pop(), [y0, x0] = punkter[a], dx = (punkter[b][1] - x0) * kx, dy = (punkter[b][0] - y0) * ky, l2 = dx * dx + dy * dy;
+      let best = m, nr = -1;
+      for (let i = a + 1; i < b; i++) {
+        const px = (punkter[i][1] - x0) * kx, py = (punkter[i][0] - y0) * ky, t = l2 ? Math.max(0, Math.min(1, (px * dx + py * dy) / l2)) : 0;
+        const v = Math.hypot(px - t * dx, py - t * dy);
+        if (v > best) [best, nr] = [v, i];
+      }
+      if (nr > 0) { med.add(nr); koe.push([a, nr], [nr, b]); }
+    }
+    return punkter.filter((_, i) => med.has(i)).map(p => p.map(v => +v.toFixed(6)));
+  }
+
+  // Det som er lagret i nettleseren, eller tomt når det er ødelagt.
+  function lesMine(tekst) {
+    const tall = p => Array.isArray(p) && p.length == 2 && p.every(Number.isFinite);
+    try {
+      const {steder = [], spor = []} = JSON.parse(tekst) || {};
+      return {
+        steder: steder.filter(q => q && typeof q.navn == "string" && tall([q.lat, q.lon])),
+        spor: spor.filter(q => q && typeof q.navn == "string" && Array.isArray(q.punkter) && q.punkter.length > 1 && q.punkter.every(tall)),
+      };
+    } catch { return {steder: [], spor: []}; }
+  }
+
   // ------------------------------------------------------------ forslag
   // En rettelse kan bygges rett inn i verdenen, og er gyldig etter rettelser.schema.json. En observasjon er bare tekst.
   // gps(x, z) gir [breddegrad, lengdegrad]. punkter er [x, z] i blokker.
@@ -297,7 +367,7 @@
   }
 
   const ut = {LINJER, UKJENT, GRUPPER, gruppe, livgruppe, fraSted, fraLiv, fraAvvik, nokkel, finnPunkt, sok, lagForslag, geojson, sak,
-    GANGE, ROING, MINUTT, landet, avstander, finnBaater, reise, lesKlokke, minutter, varighet, strekning};
+    GANGE, ROING, MINUTT, landet, avstander, finnBaater, reise, lesKlokke, minutter, varighet, strekning, lesGpx, lagGpx, forenkle, lesMine};
   if (typeof module == "object") module.exports = ut;
   else rot.Kartlogikk = ut;
 })(this);

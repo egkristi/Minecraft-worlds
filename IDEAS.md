@@ -134,7 +134,7 @@ Rognsund 1:4
 | Veksling mellom Minecraft-kart og vanlig kart | [AP-22](ROADMAP.md#ap-22-vanlig-kart-og-bilder-i-samme-visning) |
 | Historiske bilder knyttet til steder | [AP-22](ROADMAP.md#ap-22-vanlig-kart-og-bilder-i-samme-visning) |
 | Reiseplanlegger med overganger mellom båtrutene | [AP-49](CHANGELOG.md) |
-| Favoritter, egne merker og GPX-spor inn og ut | [AP-50](ROADMAP.md#ap-50-favoritter-og-gpx) |
+| Favoritter, egne merker og GPX-spor inn og ut | [AP-50](CHANGELOG.md) |
 | Stå der et historisk bilde ble tatt, og se samme vei | [AP-51](ROADMAP.md#ap-51-fotopunkter-med-riktig-synsretning) |
 | Tegne et område og få en ferdig definisjon | [AP-52](ROADMAP.md#ap-52-tegn-et-nytt-sted-i-kartet) |
 | Se hvor verdenen ikke stemmer med kartet, og hva som er kontrollert for hånd | [AP-54](CHANGELOG.md) |
