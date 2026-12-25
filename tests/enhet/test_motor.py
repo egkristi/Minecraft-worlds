@@ -238,6 +238,19 @@ def test_flate_tomter_i_byer_er_ikke_vann():
     assert ut[160, 120], "ingen hus eller veier i nærheten"
 
 
+def test_et_kartlagt_vann_er_helt_selv_om_flaten_heller_litt():
+    """I innsjøen Rore ved Grimstad lå fire hektar berg midt i vannet, der laserdataene er regnet ut mellom få målepunkter."""
+    nr = felt((20, 20, 100, 100)).astype(int)
+    h = np.where(nr, 39.0, 60.0).astype(np.float32)
+    h[40:60, 40:60] += np.linspace(0, 1, 20)[:, None]  # 1 m på 80 m
+    h[80:84, 80:84] = 39.8  # et skjær
+    h[30:34, 80:84] = 45
+    malt = (nr > 0) & (h == 39.0)
+    ut = vann.hele_vann(malt, nr, 1, h, 4) | malt
+    assert ut[41:59, 41:59].all() and not ut[80:84, 80:84].any() and not ut[30:34, 80:84].any()
+    assert not ut[nr == 0].any() and not vann.hele_vann(malt & False, nr, 1, h, 4).any()
+
+
 def test_flate_jorder_er_ikke_vann():
     """Ved Alta ble 18 hektar jorde til et vann, med en sti under. N50 har alle vann over 5000 m²."""
     steder = {

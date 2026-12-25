@@ -76,6 +76,26 @@ def uten_jorder(vann, kartlagt, dyrket, annet, lys, s):
     return vann & ~(feil & (tell(vann & kartlagt) == 0))[nr]
 
 
+NAER_FLATEN_M, SLAKT = 1.5, 0.05  # et sted i et kartlagt vann er vann når det er så nær flaten, og så slakt
+
+
+def hele_vann(vann, nr, antall, h, s):
+    """Vann inne i et kartlagt vann, der laserdataene ikke er helt flate. nr er nummeret til vannet i kartet, og 0 på land.
+
+    Vann gir få målepunkter, og terrenget mellom dem er regnet ut. Da heller flaten svakt. Et skjær stikker opp og er brattere."""
+    inne = vann & (nr > 0)
+    if not inne.any():
+        return inne
+    flaten = np.zeros(antall + 1, np.float32)
+    med = np.unique(nr[inne])
+    flaten[med] = ndi.median(h, np.where(inne, nr, 0), med)
+    har = np.zeros(antall + 1, bool)
+    har[med] = True
+    jevnt = ndi.maximum_filter(h, 3) - ndi.minimum_filter(h, 3) < SLAKT * 2 * s
+    # toppen av et skjær kan også være flat, men den henger ikke sammen med vannet
+    return ndi.binary_propagation(inne, mask=inne | har[nr] & jevnt & (np.abs(h - flaten[nr]) < NAER_FLATEN_M))
+
+
 def innsjoer(L, flat, rod):
     """Vannflater fra laserdata og kart. flat er flate områder, og rod er det røde i bildet eller den kanalen som skiller vann fra snø. Gir antallet."""
     g, s, shape, osm, h, land, ground, water = L.g, L.g.s, L.g.shape, L.kart, L.h, L.land, L.ground, L.water
@@ -97,7 +117,7 @@ def innsjoer(L, flat, rod):
         a_ = np.bincount(lb.ravel(), minlength=k + 1)
         ny = np.bincount(lb.ravel(), wm.ravel(), k + 1) < 0.1 * a_
         ny[0] = False
-        wm = wm | ndi.binary_erosion(ny[lb])
+        wm = wm | ndi.binary_erosion(ny[lb]) | hele_vann(wm, lb, k, h, s)
         del lb
     del n50
     lab, npond = ndi.label(wm & land)
