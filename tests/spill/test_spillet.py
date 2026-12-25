@@ -99,7 +99,7 @@ def test_verdenen_virker_i_spillet(verden, versjon, tmp_path):
         t = s.kjor(*(f"execute if block {x} {y} {z} {b} run say treff" for x, y, z, b in prover))
         assert t.count("] treff") == len(prover), "blokkene er de vi skrev"
 
-        s.kjor("tick unfreeze")
+        # Tiden går bare i spol, så ingenting flytter seg mellom to tall som skal sammenlignes
         hele = sum("rs_rot" in e.get("Tags", []) for e in provested.les_enheter(verden))
         assert s.antall("@e[tag=rs_rot]") == hele, "alle dyrene og båtene er lastet"
 
