@@ -26,7 +26,7 @@ SLAG = {
     "sti": ("Brudd på sti", "N50"),
     "bro": ("Bro med hull", "Vegnett"),
     "kai": ("Kai uten land", "blokkene rundt kaia"),
-    "stopp": ("Stopp uten kai", "kaiene i N50"),
+    "stopp": ("Stopp uten et sted å gå i land", "kaiene og stranda"),
     "dyr": ("Dyr som står feil", "blokkene rundt dyret"),
     "sted": ("Sted uten plass til en spiller", "blokkene på stedet"),
 }

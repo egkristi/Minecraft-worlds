@@ -285,14 +285,17 @@ def _baater(f: Ferdig) -> list[Rad]:
         borte = f", det lengste stykket er {tall(kaier.til_land[los].max())} m" if los.any() else ""
         ut.append(Rad("Kaier", f"{len(kaier.fast)} kaier", f"{kaier.fast.sum()} henger sammen med land. {los.sum()} gjør ikke det{borte}", avvik=lose))  # fmt: skip
     if stopp:
-        uten = sorted({q.navn for q in stopp if q.til_kai > NAER_KAI})
-        langt = max(stopp, key=lambda q: q.til_land)
-        ved = [q.til_kai for q in stopp if q.til_kai <= NAER_KAI]
-        svar = (
-            f"{len(ved)} har en kai innen {NAER_KAI} m, median {tall(np.median(ved)) if ved else '–'} m fra skroget. "
+        ved_kai = [q.til_kai for q in stopp if q.til_kai <= NAER_KAI]
+        uten = [q for q in stopp if min(q.til_kai, q.til_land) > NAER_KAI]
+        svar = f"{len(ved_kai)} har en kai innen {NAER_KAI} m, median {tall(np.median(ved_kai)) if ved_kai else '–'} m fra skroget. "
+        svar += f"{len(stopp) - len(ved_kai) - len(uten)} har bare en strand så nær. "
+        svar += (
+            f"Uten et sted å gå i land: {', '.join(sorted({q.navn for q in uten}))}"
+            if uten
+            else "Du kommer i land fra alle"
         )
-        svar += f"Det er {tall(np.median([q.til_land for q in stopp]))} m til land som median, og {tall(langt.til_land)} m på det meste, ved {langt.navn}"  # fmt: skip
-        ut.append(Rad("Stopp på båtrutene", f"{len(stopp)} stopp", svar + (f". Uten kai: {', '.join(uten)}" if uten else ""), avvik=[Avvik("stopp", q.x, q.z, f"{q.navn}, {q.rute}. {tall(q.til_land)} m til land") for q in stopp if q.til_kai > NAER_KAI]))  # fmt: skip
+        ute = [Avvik("stopp", q.x, q.z, f"{q.navn}, {q.rute}. {tall(q.til_land)} m til land") for q in uten]
+        ut.append(Rad("Stopp på båtrutene", f"{len(stopp)} stopp", svar, avvik=ute))
     return ut
 
 

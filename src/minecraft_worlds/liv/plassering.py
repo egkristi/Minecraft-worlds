@@ -17,7 +17,7 @@ from ..minecraft.nbt import F32, IA
 from ..minecraft.niva import level_dat
 from ..minecraft.region import write_entities
 from ..motor.rutenett import til_lokal
-from . import datapakke, modeller, ruter as R
+from . import anlop, datapakke, modeller, ruter as R
 from .bakken import sett_ned
 from .definisjon import Innhold
 
@@ -166,7 +166,19 @@ def sperret_av(anlegg, G, q=8, rom=16):
     return ut
 
 
-def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
+def _kaiene(linjer, G) -> np.ndarray:
+    """Cellene med kai, i halv oppløsning. Bredden er den samme som i motor/veier.py."""
+    from rasterio.features import rasterize
+    from rasterio.transform import from_origin
+
+    form = G.H // 2, G.W // 2
+    kai = [l.buffer(max(1.5, G.s / 2)) for l, t in linjer if t.get("man_made") == "pier"]
+    if not kai:
+        return np.zeros(form, bool)
+    return rasterize(kai, form, transform=from_origin(G.w, G.n, 2 * G.s, 2 * G.s), all_touched=True, dtype="uint8").astype(bool)  # fmt: skip
+
+
+def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=(), kaier_i_kartet=()):
     """Alle enhetene, antallet av hvert slag, merkene til kartet, rutene og startstegene. Rekkefølgen avgjør hva som trekkes."""
     oppdrett = anleggene(G, ov, hav, anlegg)
     sperret = sperret_av(oppdrett, G)
@@ -243,9 +255,13 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
                     (),
                     "Niser" if k == 0 else None,
                 )
-    sjo = R.Sjokart(ov["ground"], ov["water"], hav, 8, sperret)
+    kai = _kaiene(kaier_i_kartet, G)
+    h, b = sperret.shape
+    stengt = sperret | kai[: h * 4, : b * 4].reshape(h, 4, b, 4).any((1, 3))
+    sjo = R.Sjokart(ov["ground"], ov["water"], hav, 8, stengt)
     log("Båtruter")
-    rut = R.lag(inn.ruter, linjer, G, P.T, sjo, log)
+    havn = anlop.Havn(ov["ground"], ov["water"], hav, kai, sperret)
+    rut = R.lag(inn.ruter, linjer, G, P.T, sjo, havn, log)
     for baat in rut:  # modellene settes inn av datapakken når noen kommer nær, se rutebat.py
         for k in range(baat.antall):
             x, z, _ = R.stilling(baat.plan, baat.forste(k))
@@ -451,7 +467,7 @@ def fullfor(
     omr, oppsett, G, names = sted.omr, sted.o, sted.G, sted.navn
     hav, world, tall = omr.hav, terreng.verden, terreng.antall
     log("Setter ut hvaler, båter og dyr")
-    E, antall, livkart, rut, H, oppdrett = befolk(G, ov, hav, names, terreng.kart.ruter, inn, anlegg)
+    E, antall, livkart, rut, H, oppdrett = befolk(G, ov, hav, names, terreng.kart.ruter, inn, anlegg, terreng.kart.line)
     E, bort = sett_ned(E, world)
     for kind, n in bort.items():
         log(f"  {n} {kind} fikk ikke plass på bakken")

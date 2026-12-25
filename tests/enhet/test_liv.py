@@ -8,8 +8,9 @@ import pytest
 
 from minecraft_worlds.konfigurasjon import Konfigurasjonsfeil, les_oppsett
 from minecraft_worlds.konfigurasjon.skjema import validator
-from minecraft_worlds.liv import modeller, plassering, ruter
+from minecraft_worlds.liv import anlop, modeller, plassering, ruter
 from minecraft_worlds.liv.definisjon import Innhold
+from minecraft_worlds.liv.seilas import skrog
 from minecraft_worlds.minecraft.blokker import B
 from minecraft_worlds.motor.landskap import NOWATER
 from minecraft_worlds.motor.rutenett import Grid, til_lokal
@@ -43,6 +44,52 @@ def test_hjoerner_kuttes_ikke_over_et_nes():
     linje = np.concatenate([a + (b - a) * n for a, b in zip(p, p[1:])])
     assert s.ok(*linje.T).all(), "linja går over neset"
     assert len(p) > 3, "hjørnet skal fortsatt rundes av"
+
+
+def havn(med_kai: bool):
+    """En rett strand i øst med langgrunt vann, og kanskje en kai som stikker ut. Gir lagene, kaia og sjøkartet."""
+    g, w = np.full((600, 600), 30, np.int16), np.full((600, 600), 44, np.int16)
+    g[:, 480:500] = 43  # for grunt for ruteplanleggeren, men ikke for båten
+    g[:, 500:], w[:, 500:] = 45, NOWATER
+    kai = np.zeros((600, 600), bool)
+    kai[300:302, 490 if med_kai else 600 : 500] = True
+    kai[320, 300:310] = True  # en flytebrygge ute i havet, som ingen kommer i land fra
+    stengt = kai.reshape(150, 4, 150, 4).any((1, 3))
+    return anlop.Havn(g, w, 44, kai), ruter.Sjokart(g, w, 44, 8, stengt)
+
+
+@pytest.mark.parametrize("med_kai", [True, False])
+def test_baaten_legger_til_der_du_kommer_i_land(med_kai):
+    h, s = havn(med_kai)
+    mal = modeller.storrelse("hurtigbat")
+    k = h.finn(990, 610, 150, *mal, lambda x, z: s.ok(x, z, 1.8))
+    assert k is not None and k.kai is med_kai
+    ende = (200.0, 300.0)
+    e = s.seil([ende, k.fra])
+    e[-1] = k.fra
+    plan, T, avganger = ruter.tidsplan([e], 1.9, s, anlop=[None, k])
+    q = np.array([ruter.stilling(plan, t) for t in range(T)])
+    skroget = skrog(q, *mal)
+    i, j = (skroget[..., 1] // 2).astype(int), (skroget[..., 0] // 2).astype(int)
+    assert (h.water[i, j] == 44).all() and not h.kai[i, j].any(), "skroget er over sjø hele veien"
+    ved = np.flatnonzero(np.hypot(q[:, 0] - k.x, q[:, 1] - k.z) < 0.1)
+    assert ruter.STOPP <= len(ved) == ved[-1] - ved[0] + 1, "den ligger stille ved kaia"
+    t = ved[len(ved) // 2]
+    land = np.argwhere(h.kai[:, 480:] if med_kai else h.water[:, 480:] == NOWATER) * 2 + (1, 961)
+    assert min(np.hypot(*(land - p[::-1]).T).min() for p in skroget[t]) < 4, "du kan gå om bord"
+    ut = [b for b in plan if b[4] < 0]
+    assert ut and avganger[1][0] <= ut[0][0] <= avganger[1][0] + 1, "den rygger ut igjen"
+    assert np.hypot(*np.diff(q[:, :2], axis=0).T).max() < 3
+
+
+def test_to_ruter_ligger_ikke_oppaa_hverandre():
+    h, s = havn(True)
+    finn = lambda opptatt: h.finn(
+        990, 610, 150, *modeller.storrelse("hurtigbat"), lambda x, z: s.ok(x, z, 1.8), opptatt
+    )
+    a = finn([])
+    b = finn([(a.x, a.z)])
+    assert np.hypot(a.x - b.x, a.z - b.z) > modeller.storrelse("hurtigbat")[0]
 
 
 def test_reisemaal_finnes_paa_stedsnummeret():

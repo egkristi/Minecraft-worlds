@@ -11,6 +11,7 @@ from collections import defaultdict
 
 import numpy as np
 
+from . import modeller
 from .rutebat import Rutebat
 
 STOPP, SVING = 40, 12  # steg ved kai, og steg på å snu
@@ -178,16 +179,32 @@ def langs(p, d):
     return f(d), np.degrees(np.arctan2(-(b[0] - a[0]), b[1] - a[1])), u[-1]
 
 
-def tidsplan(etapper, vmax, sjo, hoyre=5.0):
+INN = 0.6  # blokker per steg det siste stykket inn til kaia, og ut igjen
+
+
+def tidsplan(etapper, vmax, sjo, hoyre=5.0, anlop=()):
     """Biter (t, x, z, yaw, fart) for turen gjennom alle etappene og tilbake, hvor lang runden er i steg, og avgangene.
 
-    En avgang er (steg, nummeret til stoppet båten går fra, nummeret til endestoppet)."""
+    anlop er stedet båten ligger ved hvert stopp, eller None der den blir liggende ute. Ut igjen rygger den, og da er farten
+    negativ. En avgang er (steg, nummeret til stoppet båten går fra, nummeret til endestoppet)."""
     from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
-    P = []  # (x, z, yaw) for hvert steg
+    P: list[tuple[float, float, float]] = []  # (x, z, yaw) for hvert steg
     avganger, siste = [], len(etapper)
+    ved = list(anlop) or [None] * (siste + 1)
+
+    def snu(yaw):
+        x, z, a = P[-1]
+        dy = (yaw - a + 180) % 360 - 180
+        P.extend((x, z, a + dy * k / SVING) for k in range(1, SVING + 1))
+
+    def rett(fra, til, yaw):
+        n = max(1, math.ceil(math.dist(fra, til) / INN))
+        P.extend((*(np.array(fra) + (np.array(til) - fra) * k / n), yaw) for k in range(1, n + 1))
+
     for tur, til in ((etapper, siste), ([e[::-1] for e in etapper[::-1]], 0)):
         for nr, e in enumerate(tur):
+            a, b = (nr, nr + 1) if til else (siste - nr, siste - nr - 1)
             L = langs(e, 0)[2]
             d, ds = 0.0, []
             while d < L:
@@ -200,19 +217,26 @@ def tidsplan(etapper, vmax, sjo, hoyre=5.0):
             hx, hz = x - np.cos(r) * off, z - np.sin(r) * off
             ok = uniform_filter1d(minimum_filter1d(sjo.ok(hx, hz, 1).astype(float), 41), 41)
             x, z = x + (hx - x) * ok, z + (hz - z) * ok  # inn mot midten der det er trangt, uten sprang
-            if P:
-                a = P[-1][2]
-                dy = (yaw[0] - a + 180) % 360 - 180
-                P += [(P[-1][0], P[-1][1], a)] * STOPP + [
-                    (P[-1][0], P[-1][1], a + dy * k / SVING) for k in range(1, SVING + 1)
-                ]
-            avganger.append((len(P), nr if til else siste - nr, til))
+            if k := ved[a]:
+                if not P:
+                    P.append((k.x, k.z, k.retning))
+                avganger.append((len(P) - 1, a, til))
+                rett((k.x, k.z), k.fra, k.retning)
+                snu(yaw[0])
+            else:
+                if P:
+                    snu(yaw[0])
+                avganger.append((len(P), a, til))
             P += list(zip(x, z, yaw))
-    a = P[-1][2]
-    dy = (P[0][2] - a + 180) % 360 - 180
-    P += [(P[-1][0], P[-1][1], a)] * STOPP + [(P[-1][0], P[-1][1], a + dy * k / SVING) for k in range(1, SVING + 1)]
+            if k := ved[b]:
+                snu(k.retning)
+                rett(k.fra, (k.x, k.z), k.retning)
+            P += [P[-1]] * STOPP
+    if not ved[0]:
+        snu(P[0][2])
     P = np.array(P)
     T = len(P)
+    stille = np.append((np.diff(P, axis=0)[:, :2] == 0).all(1), True)  # en båt ved kai skal ligge helt i ro
     ut, i = [], 0
     while i < T:  # slå sammen steg som ligger på en rett linje med jevn fart
         j = i + 1
@@ -222,10 +246,12 @@ def tidsplan(etapper, vmax, sjo, hoyre=5.0):
             n = np.arange(j - i + 1)[:, None]
             feil = np.hypot(*(P[i, :2] + v * n - P[i : j + 1, :2]).T).max()
             vri = np.abs((P[i : j + 1, 2] - P[i, 2] + 180) % 360 - 180).max()
-            if feil > 0.6 or vri > 6:
+            if feil > 0.6 or vri > 6 or stille[j - 1] != stille[i]:
                 break
-            f = float(np.hypot(*v))
-            best = (j, f, math.degrees(math.atan2(-v[0], v[1])) if f > 0.05 else P[i, 2])
+            f, retning = float(np.hypot(*v)), math.degrees(math.atan2(-v[0], v[1]))
+            if math.cos(math.radians(retning - P[i, 2])) < 0:  # båten rygger
+                f, retning = -f, retning + 180
+            best = (j, f, retning if abs(f) > 0.05 else P[i, 2])
             j += 1
         ut.append((i, float(P[i, 0]), float(P[i, 1]), float((best[2] + 180) % 360 - 180), best[1]))
         i = best[0]
@@ -240,22 +266,30 @@ def stilling(plan, t):
     return x - math.sin(r) * v * (t - t0), z + math.cos(r) * v * (t - t0), yaw
 
 
-def lag(ruter, linjer, G, T, sjo, logg=print) -> list[Rutebat]:
-    """Alle rutene, planlagt i blokker."""
+def lag(ruter, linjer, G, T, sjo, havn=None, logg=print) -> list[Rutebat]:
+    """Alle rutene, planlagt i blokker. Med havn legger båtene til ved en kai eller en strand."""
     N, ut = nett(linjer), []  # linjer: punktene i hver rutelinje, fra kart.py
+    opptatt: dict[tuple, str] = {}  # stedet en båt ligger, og ruten den går i
     for q in ruter:
         navn, modell, v, n, stopp = q.navn, q.modell, q.fart, q.antall, q.stopp
         try:
             xy = [T.transform(lo, la) for _, la, lo in stopp]
             et: list = []
-            for a, b in zip(xy, xy[1:]):
-                p = korteste(N, a, b)
-                e = sjo.seil([tuple(float(q) for q in G.cell(*r)) for r in p])
-                if et:
+            anlop = [_anlop(havn, sjo, G, p, modell, opptatt, navn) for p in xy]
+            for (a, ka), (b, kb) in zip(zip(xy, anlop), zip(xy[1:], anlop[1:])):
+                p = [tuple(float(q) for q in G.cell(*r)) for r in korteste(N, a, b)]
+                p[0], p[-1] = ka.fra if ka else p[0], kb.fra if kb else p[-1]
+                e = sjo.seil(p)
+                if ka:
+                    e[0] = ka.fra
+                if kb:
+                    e[-1] = kb.fra
+                if et and not ka:
                     e = np.concatenate([et[-1][-1:], e])
                 et.append(e)
-            plan, runde, avganger = tidsplan(et, v, sjo)
-            steder = [(s[0], *(float(q) for q in e)) for s, e in zip(stopp, [et[0][0]] + [e[-1] for e in et])]
+            plan, runde, avganger = tidsplan(et, v, sjo, anlop=anlop)
+            ved = [(k.x, k.z) if k else tuple(map(float, e)) for k, e in zip(anlop, [et[0][0]] + [e[-1] for e in et])]
+            steder = [(q[0], *p) for q, p in zip(stopp, ved)]
             ut.append(Rutebat(navn, modell, n, plan, runde, steder, avganger))
             logg(
                 f"  {navn}: {sum(langs(e, 0)[2] for e in et) * G.s / 1000:.0f} km, {len(plan)} biter, runde {runde / 120:.0f} min"
@@ -263,3 +297,20 @@ def lag(ruter, linjer, G, T, sjo, logg=print) -> list[Rutebat]:
         except RuntimeError as ex:
             logg(f"  {navn} utelatt: {ex}")
     return ut
+
+
+NAER_M = 600  # så langt fra stoppet i definisjonen kan kaia være
+
+
+def _anlop(havn, sjo, G, p, modell, opptatt, navn):
+    """Der båten legger til, eller None. To ruter ligger ikke på samme sted, for båtene kan være der samtidig."""
+    if havn is None:
+        return None
+    x, z = (float(v) for v in G.cell(*p))
+    andre = [sted for sted, rute in opptatt.items() if rute != navn]
+    lengde, bredde = modeller.storrelse(modell)
+    rom = max(1.5, math.hypot(lengde, bredde) / 2 / sjo.q + 0.7)  # båten snur der det siste stykket begynner
+    k = havn.finn(x, z, round(NAER_M / G.s), lengde, bredde, lambda a, b: sjo.ok(a, b, rom), andre)
+    if k:
+        opptatt[k.x, k.z] = navn
+    return k

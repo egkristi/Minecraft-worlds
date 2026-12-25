@@ -338,17 +338,15 @@ Mer naturlig bevegelse, og båter du kan reise med.
 
 **Størrelse:** Middels. **Status:** Klar. **Trenger:** En spiller til siste prøve.
 
-**Grunnlag:** Bare 7 av de 22 stoppene har en kai innen 50 meter. Ved Sør-Tverrfjord ligger båten 720 meter fra land. En rundtur tar fra 1 time og 28 minutter til 4 timer og 51 minutter. Målt i [docs/kvalitet/rognsund.md](docs/kvalitet/rognsund.md#båter-og-kaier). Båtene følger allerede en felles klokke, og reiseboka viser når de neste går.
+**Grunnlag:** Båtene legger til ved kaia, eller ved stranda der det ikke er noen. En rundtur tar fra 1 time og 9 minutter til 4 timer og 55 minutter. Målt i [docs/kvalitet/rognsund.md](docs/kvalitet/rognsund.md#båter-og-kaier). Båtene følger allerede en felles klokke, og reiseboka viser når de neste går.
 
 **Leveranse**
 
-- Stoppene flyttes til en kartlagt kai når det er en der. Finnes det ingen, får stoppet et sted å gå i land, med robåt.
 - Et forsøk: kan en spiller sitte på en modell som flyttes av datapakken, i begge serverversjonene?
 - Hvis ja: på- og avstigning. For den som ikke vil vente, en kommando til neste stopp.
 
 **Ferdig når**
 
-- [ ] `kontroller` finner et sted å gå i land innen 50 meter fra alle stoppene, og `docs/kvalitet/rognsund.md` viser det.
 - [ ] En spiller har reist med AltafjordXpressen mellom to kaier uten å falle av.
 - [ ] Hvis forsøket feiler, er årsaken dokumentert og ideen flyttet til mod.
 
@@ -637,7 +635,7 @@ Kartet som egen attraksjon.
 
 **Størrelse:** Middels. **Status:** Klar.
 
-**Grunnlag:** Sju ruter har til sammen 14 stopp, og seks av dem deles av flere ruter. Båtene stopper ikke der stedsnavnet står: avstanden er 464 meter i Pollen, 643 på Altneset, 761 i Store Kvalfjord, 1866 i Sør-Tverrfjord og 2449 i Alta. Rutene er to nett: Sør-Tverrfjord, Sandland og Loppa for seg, og de 11 andre for seg. Av 182 reiser fra ett stopp til et annet kan 116 gjøres med båt.
+**Grunnlag:** Sju ruter har til sammen 14 stopp, og seks av dem deles av flere ruter. Rutene er to nett: Sør-Tverrfjord, Sandland og Loppa for seg, og de 11 andre for seg. Av 182 reiser fra ett stopp til et annet kan 116 gjøres med båt.
 
 **Leveranse**
 

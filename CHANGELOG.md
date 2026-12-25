@@ -9,6 +9,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 ### Lagt til
 
 - Rutebåtene følger en felles klokke. Båten er der ruteplanen sier når du kommer, også når ingen har vært der på lenge. Før sto den stille der den sist var lastet inn, så en båt kunne være borte fra ruta i timevis. Prøvd i begge serverne. (AP-08)
+- Rutebåtene legger til ved kaia. De går rett inn det siste stykket, ligger stille, og rygger ut igjen. Finnes det ingen kai i N50 innen 600 m, går de inn til stranda. Før hadde 7 av 22 stopp i Rognsund en kai innen 50 m, og båten lå opptil 720 m fra land. To ruter ligger aldri på samme sted. (AP-08)
 - Reiseboka har en side for rutebåtene. Stå ved et stopp og trykk på *Neste båt herfra*, så ser du hvor mange minutter det er til neste avgang i hver retning. (AP-08)
 - Nettkartet har et lag med avvikene: hver bekk som stopper, hvert vann som ikke er i kartet, hus som mangler eller har feil størrelse, brudd på veier og stier, og kaier og stopp uten land eller kai. Du får kommandoen dit, og kan melde feil fra samme sted. `kontroller` skriver filen, og antallet er det samme som i rapporten. (AP-54)
 - Områder noen har gått over for hånd, kan legges i en fil i mappen til verdenen, `kontrollert`. De vises i det samme laget. (AP-54)
@@ -107,6 +108,7 @@ Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske va
 - Antall hus i `verden.json` og kvalitetsrapporten er de som er bygget. Før ble også hus på land utenfor verdenen talt med: 701 for Stjernøya, som har 148.
 - Nettkartet viste steder som ikke er i verdenen, for eksempel Øksfjord kirke midt i sjøen ved Stjernøya. Nå er et sted med bare når landet det hører til, er bygget. 83 av 359 steder er borte fra kartet over Stjernøya, 465 av 912 fra Seiland, 227 av 1131 fra Sørøya og 1000 av 4567 fra Rognsund. Finnes stedet i en av de andre verdenene, viser kartet veien dit.
 - En lenke til et dyr, en båt eller et anlegg som ikke finnes i den nye utgaven, ga et punkt i høyde 318. Nå går den dit det er flyttet, eller sier at det er borte.
+- Stoppet i Sør-Tverrfjord lå 1,9 km ute i fjorden, og det i Øksfjord 0,8 km fra ferjekaia. Begge har nå koordinatene til kaia i stedsnavnregisteret.
 - Et reisemål i en region som manglet, sto som «fri plass» i kvalitetsrapporten. Nå står det at det ikke kunne måles, og publiseringen stoppes.
 - En båtrute på et sted uten rutelinjer i kartet stoppet byggingen. Nå går den rett mellom stoppene, utenom land.
 - Trær står ikke lenger på stier, og løv erstatter ikke bakken ved siden av treet. Over stier og veier henger løvet så høyt at det er plass til å gå under.
