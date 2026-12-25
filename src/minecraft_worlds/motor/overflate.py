@@ -27,6 +27,11 @@ def fjellgrensen(gront, h):
     return float(max(LAVEST_FJELL_M, (skog[-1] + 1) * BAND_M if len(skog) else 0))
 
 
+def gronnhet(r, g, b):
+    """Hvor mye grønnere enn rødt og blått en farge er, uansett hvor lys den er."""
+    return (g - (r + b) / 2) / (r + g + b + 1)
+
+
 def dekke(L, rgb):
     """Skiller vegetasjon, skog, myr og snø fra bart berg i bildet og kartet. Gir andelen skog."""
     g, s, osm, rng, chm, h, land, lake = L.g, L.g.s, L.kart, L.rng, L.chm, L.h, L.land, L.lake
@@ -40,7 +45,7 @@ def dekke(L, rgb):
     R_, G_, B_ = (rgb[i].astype(np.float32) for i in range(3))
     lum0 = 0.3 * R_ + 0.59 * G_ + 0.11 * B_
     lum = lum0 / np.clip(ill / math.sin(se), 0.25, 1.6) ** 0.6  # fjellskygge regnes ut av bildet
-    green = (G_ - (R_ + B_) / 2) / (R_ + G_ + B_ + 1)
+    green = gronnhet(R_, G_, B_)
     sat = np.maximum(np.maximum(R_, G_), B_) - np.minimum(np.minimum(R_, G_), B_)
     del R_, G_, B_, ill
     blob = stoy(g, 6, 1)

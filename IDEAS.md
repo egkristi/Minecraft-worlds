@@ -180,7 +180,8 @@ Rognsund 1:4
 | Finne feilplasserte objekter ved å sammenligne kilder, og lage forslag til rettelser | – |
 | Hus, veier og bekker uten vann, trær og hull der de ikke skal være | [AP-53](CHANGELOG.md) |
 | Sju oppdrettsanlegg i Kvænangen ligger i åpen sjø i Rognsund, for landet rundt dem er ikke bygget. De kan utelates, eller landet kan tas med | – |
-| Høyden på store bygninger fra overflatemodellen. I dag er alle like høye. Medianen er 7,3 m i Hammerfest og 7,1 m i Alta, og én av tjue er over 13 m | – |
+| Høyden på bygninger utenfor byene fra overflatemodellen, og bygårder i Hammerfest og Alta. I tett by er det på plass, men slått av for de fire verdenene. Medianen er 7,3 m i Hammerfest og 7,1 m i Alta, og én av tjue er over 13 m | [AP-44](CHANGELOG.md) |
+| Land under havnivået som ikke blir til sjø. Målt til 0,4 hektar i Oslo sentrum, så det haster ikke | – |
 | Automatisk innlasting i støttede Minecraft-versjoner | [AP-03](CHANGELOG.md) |
 | Måling av bildefrekvens i en vanlig klient | [AP-06](ROADMAP.md#ap-06-prøve-i-vanlig-klient) |
 | Ferdige verdener som utgivelser med sjekksum | [AP-07](ROADMAP.md#ap-07-utgivelser-med-sjekksum) |
@@ -189,7 +190,7 @@ Rognsund 1:4
 | Kode, landprofil og områder hver for seg, så et nytt område er én mappe uten kode | [AP-37 til AP-40](CHANGELOG.md), og resten av [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver-for-seg) |
 | Hente kartdata bare når de er endret, og bygge mange ganger på samme data | [AP-41 og AP-42](CHANGELOG.md) |
 | Bygge bare det som er endret | [AP-34](ROADMAP.md#ap-34-bygge-bare-det-som-er-endret) |
-| Tilsvarende verdener for hele Norge | [AP-44](ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark), [AP-45](ROADMAP.md#ap-45-tre-steder-som-ikke-ligner-finnmark) |
+| Tilsvarende verdener for hele Norge | [AP-44](CHANGELOG.md), [AP-45](ROADMAP.md#ap-45-tre-steder-som-ikke-ligner-finnmark) |
 | Tilsvarende verdener i andre land | – |
 
 ## Datakilder

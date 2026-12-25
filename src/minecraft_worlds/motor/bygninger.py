@@ -7,10 +7,12 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from ..minecraft.blokker import B
+from . import bygarder
 from .landskap import NOWATER
 
 DEKKET = 0.6  # målte tak må dekke så mye av grunnflaten i kartet. Ellers brukes flaten fra kartet
 FLYTT_M = 8  # så langt kan et hus flyttes for ikke å stå på en vei eller i en bekk
+I_BYGARD = 0.3  # er så mye av huset en del av en bygård, er det bygget
 FLATT_TAK_M2 = 700  # så store bygninger har som regel flatt tak
 
 
@@ -166,6 +168,7 @@ def hus(L):
         B[k] for k in ("white_concrete", "red_terracotta", "white_concrete", "yellow_terracotta", "light_gray_concrete")
     ]
     L.hus = np.zeros(g.shape, bool)
+    bygarder.reis(L)
     stengt = L.vei | L.sti | L.lake | L.riv
     hustype = osm.hustype
     for k, p in enumerate(osm.poly.get("building", [])):
@@ -182,6 +185,9 @@ def hus(L):
         ).astype(bool)
         if fp.sum() < 4:
             fp[:] = True
+        if L.bygard[z0:z1, x0:x1][fp].mean() > I_BYGARD:
+            L.bygde_hus.append(k)
+            continue
         # et stort bygg har flaten fra kartet, og flyttes ikke mer enn det rutenettet kan ha forskjøvet det
         z0, x0, fp = ledig_plass(
             fp, z0, x0, stengt, L.hus, see, 1 if p.area > FLATT_TAK_M2 else max(2, round(FLYTT_M / s))

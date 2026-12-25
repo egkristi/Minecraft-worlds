@@ -19,8 +19,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Middels | Klar |
-| [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Etter AP-44 |
+| [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Klar |
 | [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
 | [AP-04 Jevn sjøbunn mellom byggerutene](#ap-04-jevn-sjøbunn-mellom-byggerutene) | v2.3 | Liten | Klar |
 | [AP-06 Prøve i vanlig klient](#ap-06-prøve-i-vanlig-klient) | v2.3 | Liten | Venter på noen som spiller |
@@ -42,7 +41,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-20 Tåke, snøstorm og tidevann](#ap-20-tåke-snøstorm-og-tidevann) | v2.6 | Stor | Ikke avklart |
 | [AP-22 Vanlig kart og bilder i samme visning](#ap-22-vanlig-kart-og-bilder-i-samme-visning) | v2.7 | Middels | Klar |
 | [AP-51 Fotopunkter med riktig synsretning](#ap-51-fotopunkter-med-riktig-synsretning) | v2.7 | Middels | Venter på bilder |
-| [AP-52 Tegn et nytt sted i kartet](#ap-52-tegn-et-nytt-sted-i-kartet) | v2.7 | Middels | Etter AP-44 |
+| [AP-52 Tegn et nytt sted i kartet](#ap-52-tegn-et-nytt-sted-i-kartet) | v2.7 | Middels | Klar |
 | [AP-23 Pollen i 1:1](#ap-23-pollen-i-11) | v3.0 | Middels | Klar |
 | [AP-24 Reise mellom 1:4 og 1:1](#ap-24-reise-mellom-14-og-11) | v3.0 | Middels | Etter AP-23 |
 | [AP-25 Resten av bygdene](#ap-25-resten-av-bygdene) | v3.0 | Stor | Etter AP-24 |
@@ -55,7 +54,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
+**Foreslått start:** [AP-45](#ap-45-tre-steder-som-ikke-ligner-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient) og [AP-07](#ap-07-utgivelser-med-sjekksum).
 
@@ -164,7 +163,7 @@ Formatet, og hvilken verdi som vinner, er beskrevet i [docs/konfigurasjon.md](do
 
 ```mermaid
 flowchart LR
-    A44[AP-44<br/>Landskapsregler] --> A45[AP-45<br/>Nye steder]
+    A45[AP-45<br/>Nye steder]
     A46[AP-46<br/>Nettstedet]
 ```
 
@@ -187,36 +186,11 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 - [ ] Pollen kontrolleres på GitHub uten å spørre noen kartkilde.
 - [ ] `paakrevd` er `true` i `tests/data/testgrunnlag.json`, så GitHub ikke kan være grønn uten at Pollen er kontrollert.
 
-### AP-44 Landskapsregler som ikke er laget for Finnmark
-
-**Mål:** Regler som er riktige på Stjernøya, skal ikke ødelegge et sted på Østlandet.
-
-**Størrelse:** Middels. **Status:** Klar.
-
-**Grunnlag:** Grensene for skog, fjell, snø og havnivå leses nå av landskapet, se [docs/konfigurasjon.md](docs/konfigurasjon.md#skog-fjell-og-snø). Bøverdalen i Lom, Nordmarka og Grimstad er bygget med dem og kontrollert, og [tallene](docs/kilder.md#målt-dagens-regler-andre-steder-i-landet) stemmer med kartet. Et prøvebygg av Oslo sentrum viste at bygårder leses som skog: 90,5 % av landet ble skog, og 8337 trær sto mellom og på gårdene.
-
-**Leveranse**
-
-| Regel i dag | Blir |
-|---|---|
-| Alt som er høyt og ikke et registrert hus, er skog | I byer er flate tak hus og ikke trær. N50 har `BymessigBebyggelse` og `Tettbebyggelse` |
-| Høye topper i skogen er trær | Kontrolleres mot kraftledninger |
-| Alle trær er av samme slag, bjørk eller gran | Treslag fra [AP-15](#ap-15-skog-myr-og-elver) der det finnes |
-| Land er alt over 0,05 m | Terreng under 0 m, målt til −3,5 m i Oslo sentrum, skilles fra sjø med kartlagt kystlinje |
-
-- De fire verdenene endres ikke.
-
-**Ferdig når**
-
-- [ ] Hver regel har en test med et sted der dagens verdi er feil.
-- [ ] Oslo sentrum har trær i parkene og ikke på takene.
-- [ ] Fasiten er uendret for de fire verdenene.
-
 ### AP-45 Tre steder som ikke ligner Finnmark
 
 **Mål:** Bevise at det virker, med områder som bare er definert i `verdener/`.
 
-**Størrelse:** Middels. **Status:** Etter [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark).
+**Størrelse:** Middels. **Status:** Klar.
 
 **Leveranse**
 
@@ -455,7 +429,7 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 **Leveranse**
 
 - Bekker fra N50. Beregnede bekker bare der kartet mangler dem.
-- Treslag fra SR16, så skogen ikke er bjørk overalt.
+- Treslag fra SR16, så skogen ikke er bjørk overalt. I dag har hele verdenen ett treslag, bjørk eller gran.
 - AR50 fra NIBIO for skog, myr og jordbruk. AR5 er mer detaljert, men er ikke åpne data.
 - ELVIS og breatlaset fra NVE, brukt der N50 mangler noe.
 - Lynghei, vierkratt og fjellbjørk i flere høyder.
@@ -606,7 +580,7 @@ Kartet som egen attraksjon.
 
 **Mål:** Få en ferdig definisjon uten å skrive YAML.
 
-**Størrelse:** Middels. **Status:** Etter [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark).
+**Størrelse:** Middels. **Status:** Klar.
 
 **Leveranse**
 

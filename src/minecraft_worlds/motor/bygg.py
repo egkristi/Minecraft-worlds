@@ -4,7 +4,7 @@
 import numpy as np
 
 from ..logg import log
-from . import bygninger, geologi, overflate, skilt, terreng, vann, vegetasjon, veier
+from . import bygarder, bygninger, geologi, overflate, skilt, terreng, vann, vegetasjon, veier
 from .kartlag import Kartlag
 from .landskap import NOWATER, Landskap
 from .omrade import Omrade, Valg
@@ -41,6 +41,7 @@ def build(
     ).astype(np.int16)
     L.water = np.where(L.land, NOWATER, omr.hav).astype(np.int16)
 
+    bygarder.finn(L, D["rgb"])
     antall_innsjoer = vann.innsjoer(L, D.pop("flat"), D["rgb"][1])
     vann.elver(L, antall_innsjoer)
     skog = overflate.dekke(L, D.pop("rgb"))

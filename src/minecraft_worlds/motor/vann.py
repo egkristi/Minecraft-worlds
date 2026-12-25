@@ -5,7 +5,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from ..logg import log
-from . import bekker
+from . import bekker, bygarder
 from .landskap import NOWATER
 from .rutenett import dist_to
 from .veier import ASFALTERTE, GRUSVEIER
@@ -159,7 +159,7 @@ def elver(L, antall_innsjoer):
     bakken = top.copy()
     smale = riv & ~osm.mask(["elv"], g)
     if land.any():
-        seg = L.terskler.hent("bekker", lambda: bekker.beregn(h, land, g))
+        seg = bygarder.uten_bekker(L, L.terskler.hent("bekker", lambda: bekker.beregn(h, land, g)))
         ny, km = bekker.tegn(L, seg, riv, top, grove="bekker" in L.terskler.faste)
         riv |= ny
         smale |= ny

@@ -207,7 +207,6 @@ uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # bygge
 | Stedsnavn-API-et teller feil med få treff per side | Be om minst 10, helst 500 |
 | Et datasett mangler for en kommune | Det kan være riktig. Sjøkartet har bare kommuner med kyst |
 | Grensene for trær, fjell og snø i `verdener/` er de gamle verdiene for Finnmark | Et nytt sted skal ikke kopiere dem. Uten dem leses de av landskapet, se [docs/konfigurasjon.md](docs/konfigurasjon.md#skog-fjell-og-snø) |
-| Bygårder leses som skog | Se [AP-44](ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) |
 | Den samme koden gir en annen steinsort på en annen maskin | Ulik prosessor eller operativsystem. Se [docs/fasit.md](docs/fasit.md#hvor-lik-er-lik) |
 | Terskler for Rognsund ligger i `cache/avledet/felles_*.pkl` | De gjenbrukes når koden, kildene og regnemåten er like. Lager du en fasit, se i loggen at «Felles terskler» ble regnet ut |
 | Stegene i `motor/bygg.py` trekker tilfeldige tall fra samme rekke | Bytter du rekkefølge, eller trekker ett tall mer, endres alt etterpå |

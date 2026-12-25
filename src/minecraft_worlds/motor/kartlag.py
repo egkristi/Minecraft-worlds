@@ -18,6 +18,7 @@ class Kartlag:
         self.poly: dict = {}  # slag -> flater
         self.line: list = []  # (linje, egenskaper)
         self.pts: list = []  # (x, y, egenskaper)
+        self.bygningspunkt: list = []  # (x, y, slags hus, ...) for hver registrerte bygning
         self.hustype: list = []  # slags hus for hver flate i poly["building"], se kontrakt.HUS
 
     def mask(self, kinds, g, touched=False):

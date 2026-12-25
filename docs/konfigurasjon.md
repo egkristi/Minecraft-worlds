@@ -60,7 +60,7 @@ uv run minecraft-worlds ny grimstad --punkt 58.3405,8.5934 --radius 1000
 uv run minecraft-worlds alt grimstad
 ```
 
-`ny` lager mappen `verdener/grimstad/` med en gyldig `verden.yaml`, og endrer aldri en mappe som finnes. Grimstad er prøvd og tok ett minutt, med nedlasting. Landskapsreglene er laget for Finnmark til [AP-44](../ROADMAP.md#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) er ferdig, så lenger sør mangler det blant annet høye trær, og noen flate plasser blir til vann.
+`ny` lager mappen `verdener/grimstad/` med en gyldig `verden.yaml`, og endrer aldri en mappe som finnes. Grimstad er prøvd og tok ett minutt, med nedlasting.
 
 Det minste som trengs, er et navn og et utsnitt:
 
@@ -138,7 +138,14 @@ landskap:
   fjell_fra_moh: 250
   sno_fra_moh: 200
   utenfor: hav
+  bygarder: false
 ```
+
+### Byer
+
+Der bygningene står tett, får de form og høyde fra laserdataene: flate tak i riktig høyde, vinduer i veggene, bakgårder, og farge på taket fra satellittbildet. Det som er høyt og ikke grønt i bildet, er en bygning når det står en registrert bygning der, og ellers ingenting. Trærne i parkene er grønne, og blir stående. Bekker som bare er beregnet, går i rør under byen. Elver og vann i kartet beholdes.
+
+Hus som står hver for seg, får vanlig størrelse for typen, som ellers. `landskap.bygarder: false` slår det av for hele stedet.
 
 ### Havnivået, og det som er utenfor kartet
 

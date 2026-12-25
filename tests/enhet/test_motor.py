@@ -8,7 +8,7 @@ import pytest
 from shapely.geometry import LineString, box
 
 from minecraft_worlds.minecraft.blokker import B
-from minecraft_worlds.motor import bygninger, overflate, terreng, vann, vegetasjon, veier
+from minecraft_worlds.motor import bygarder, bygninger, overflate, terreng, vann, vegetasjon, veier
 from minecraft_worlds.motor.kartlag import Kartlag
 from minecraft_worlds.motor.landskap import NOWATER, Landskap
 from minecraft_worlds.motor.omrade import Regler
@@ -46,6 +46,7 @@ def flatt(*veiene, hoyde=60, regler=FINNMARK):
     L.over_bekk = np.where(L.riv, L.ground, NOWATER)
     L.water[:100, 100], L.water[100:, 100] = hoyde, hoyde - 2
     L.ground[L.riv] = L.water[L.riv] - 1
+    L.vei, L.sti, L.by, L.bygard = (np.zeros(G.shape, bool) for _ in range(4))
     L.surf = np.full(G.shape, B["grass_block"], np.uint8)
     L.fall = np.where(L.riv, 1, 0).astype(np.uint8)
     return L
@@ -256,3 +257,94 @@ def test_et_tjern_ved_en_hytte_beholdes(lengde, igjen):
     tjern = felt((50, 50, 80, 80))
     ut = vann.uten_tomter(tjern, felt(), felt((40, 50, 50, 50 + lengde)))
     assert ut.any() == igjen
+
+
+GRAA, GRONN = (90, 90, 90), (50, 80, 45)
+
+
+def by(endre=lambda L, rgb: None, **regler):
+    """Et kvartal med bakgård, en park inntil, en kran i bakgården, og et villastrøk lenger sør. Bygården er 18 m høy."""
+    L = flatt(regler=Regler(**regler))
+    kvartal, gaard, park, kran = (
+        felt((20, 20, 60, 60)),
+        felt((35, 35, 45, 45)),
+        felt((62, 20, 90, 60)),
+        felt((39, 39, 41, 41)),
+    )
+    villaer = [(x, z) for x in range(20, 180, 12) for z in range(130, 190, 12)]
+    L.chm = np.where(kvartal & ~gaard, 18, 0).astype(np.float32) + np.where(park | kran, 12, 0)
+    for x, z in villaer:
+        L.chm[z : z + 3, x : x + 3] = 6
+    rgb = np.where(park, np.array(GRONN)[:, None, None], np.array(GRAA)[:, None, None]).astype(np.uint8)
+    hus = [(x, z) for x in (25, 40, 55) for z in (25, 55)] + [(x + 1, z + 1) for x, z in villaer]
+    L.kart.bygningspunkt = [(x * 4 + 2, -z * 4 - 2, "bolig", 10, 10) for x, z in hus]
+    L.riv[:] = False
+    L.water[:], L.fall[:], L.hus = NOWATER, 0, np.zeros(G.shape, bool)
+    L.occupied = np.zeros(G.shape, bool)
+    endre(L, rgb)
+    bygarder.finn(L, rgb)
+    return L, kvartal & ~gaard, gaard, park, kran
+
+
+def test_bygaardene_er_hus_og_trærne_i_parken_er_trær():
+    """I Oslo sentrum ble 90 % av landet skog, og 8337 trær sto mellom og på gårdene."""
+    L, kvartal, gaard, park, kran = by()
+    assert L.bygard[kvartal].all() and not L.bygard[~kvartal].any(), "villaene og krana er ikke bygårder"
+    assert not L.chm[kvartal | kran].any(), "og ingen av dem er trær"
+    assert (L.chm[park] == 12).all() and (L.chm[131, 21], L.chm[131, 33]) == (6, 6)
+
+
+def test_et_groent_tak_er_et_tak_naar_kartet_har_bygningen():
+    """Oslo rådhus er grønt i satellittbildet."""
+
+    def raadhus(L, rgb):
+        L.chm[25:35, 62:67] = 30
+        L.kart.poly["grunnflate"] = [firkant(62, 25, 67, 35)]
+        L.kart.bygningspunkt.append((64 * 4 + 2, -30 * 4 - 2, "storbygg", 40, 40))
+
+    L = by(raadhus)[0]
+    assert L.bygard[25:35, 62:67].all() and not L.bygard[36:, 62:90].any()
+
+
+def test_moerk_granskog_ved_en_by_er_fortsatt_skog():
+    """Den er like grå som takene i satellittbildet, men står som skog i kartet."""
+
+    def granskog(L, rgb):
+        L.chm[20:60, 62:90] = 15
+        rgb[:] = np.array(GRAA, np.uint8)[:, None, None]
+
+    med_kart = lambda L, rgb: granskog(L, rgb) or L.kart.poly.update(wood=[firkant(62, 20, 90, 60)])
+    assert (by(med_kart)[0].chm[20:60, 62:90] == 15).all()
+    assert not by(granskog)[0].chm[20:60, 62:75].any(), "uten kartet er den ikke til å skille fra bygninger"
+
+
+def test_en_bygaard_har_vegger_vinduer_og_tak_i_riktig_hoyde():
+    L, kvartal, gaard, *_ = by()
+    bygarder.reis(L)
+    b = blokkene(L)
+    topp = 44 + round((64 + 18) / 4)  # havet, og meter over havet
+    assert {y for (x, y, z), n in b.items() if (x, z) == (30, 30)} == {topp}, "bare tak over rommene"
+    assert {y for (x, y, z) in b if (x, z) == (20, 40)} == set(range(61, topp + 1)), "hele veggen ut mot gata"
+    assert {y for (x, y, z) in b if (x, z) == (34, 40)} == set(range(61, topp + 1)), "og inn mot bakgården"
+    assert not any(gaard[z, x] for x, _, z in b)
+    assert "glass" in {n for (x, y, z), n in b.items() if x == 20 and y < topp}
+    assert L.occupied[kvartal].all() and L.hus[kvartal].all() and not L.hus[gaard].any()
+
+
+def test_en_vei_gjennom_kvartalet_blir_ikke_bygget_igjen():
+    L, kvartal, *_ = by()
+    L.vei[30, :] = True
+    bygarder.reis(L)
+    assert not any(z == 30 for _, _, z in blokkene(L)) and not L.bygard[30].any()
+
+
+def test_beregnede_bekker_gaar_i_roer_under_byen():
+    L, *_ = by()
+    bekk = lambda x, z: ((x * 4.0, -z * 4.0), (x * 4.0 + 16, -z * 4.0 - 16), 1.0)
+    gjennom, utenfor, utenfor_kartet = bekk(48, 40), bekk(150, 150), bekk(500, 500)
+    assert bygarder.uten_bekker(L, [gjennom, utenfor, utenfor_kartet]) == [utenfor, utenfor_kartet]
+
+
+def test_verdenene_i_finnmark_har_ikke_bygaarder():
+    L, kvartal, *_ = by(bygarder=False)
+    assert not L.bygard.any() and L.chm[kvartal].all() and bygarder.uten_bekker(L, [1, 2]) == [1, 2]

@@ -147,7 +147,7 @@ class Sted:
         """Alt av kartdata, hus, navn og egne rettelser i ett rutenett."""
         w, s, e, n = g.bounds
         lag = Kartlag()
-        punkt = kart.felt(lag, g)
+        punkt = lag.bygningspunkt = kart.felt(lag, g)
         tak, slag = koble(tak, punkt, lag.poly.get("grunnflate", []))
         fjern = [p for fil in self.o.data.get("rettelser", []) for p in rettelser(lag, fil, self.omr.proj)]
         kjent = lag.poly.get("building", [])  # egne hus og hus fra OpenStreetMap går foran laserdata

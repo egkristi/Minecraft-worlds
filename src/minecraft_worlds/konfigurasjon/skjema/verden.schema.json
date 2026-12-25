@@ -531,6 +531,10 @@
           "minimum": 0,
           "maximum": 2500
         },
+        "bygarder": {
+          "type": "boolean",
+          "description": "Om bygårder og andre høye bygninger i tett by får form og høyde fra laserdataene. Uten denne får de det. false gir hver registrerte bygning et vanlig hus."
+        },
         "utenfor": {
           "enum": [
             "hav",

@@ -20,6 +20,7 @@ landskap:
   fjell_fra_moh: 250
   sno_fra_moh: 200
   utenfor: hav
+  bygarder: false
 geologi:
   standard: kvartsitt
   soner: [geologi.geojson]
