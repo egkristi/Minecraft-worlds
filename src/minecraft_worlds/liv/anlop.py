@@ -24,6 +24,7 @@ class Anlop:
     retning: float  # den samme på vei inn, ved kaia og på vei ut
     fra: tuple[float, float]  # der det siste stykket begynner, på dypt vann
     kai: bool  # ellers er det en strand
+    i_land: tuple[float, float]  # det nærmeste stedet på kaia eller stranda. Der går folk i land
 
 
 class Havn:
@@ -55,9 +56,8 @@ class Havn:
 
         if not mal.any():
             return None
-        til_mal = (
-            ndi.distance_transform_edt(~mal) * 2
-        )  # blokker fra midten av en celle til midten av den nærmeste med mål
+        til_mal, naermest = ndi.distance_transform_edt(~mal, return_indices=True)
+        til_mal *= 2  # blokker fra midten av en celle til midten av den nærmeste med mål
         ii, jj = np.nonzero(flyt & (til_mal <= math.hypot(lengde, bredde) / 2 + INNTIL + 2))
         px, pz = 2 * jj + 1.0, 2 * ii + 1.0
         d = np.hypot(px - x, pz - z)
@@ -79,7 +79,11 @@ class Havn:
             if n := self._innseiling(flyt, a, b, yaw, lengde, bredde, dypt, hjorne):
                 f = math.radians(yaw)
                 fra = (a + hjorne[0] + math.sin(f) * n, b + hjorne[1] - math.cos(f) * n)
-                return Anlop(a + hjorne[0], b + hjorne[1], yaw, fra, er_kai)
+                p = skrog(np.array([[a, b, yaw]]), lengde, bredde)
+                i, j, _ = _celler(flyt.shape, p[0, _verdi(til_mal, p)[0].argmin()])
+                li, lj = naermest[:, i, j]
+                i_land = (float(2 * lj + 1 + hjorne[0]), float(2 * li + 1 + hjorne[1]))
+                return Anlop(a + hjorne[0], b + hjorne[1], yaw, fra, er_kai, i_land)
         return None
 
     def _innseiling(self, flyt, x, z, yaw, lengde, bredde, dypt, hjorne) -> int:

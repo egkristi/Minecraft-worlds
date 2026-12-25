@@ -5,6 +5,7 @@ minecraft-worlds kart <verden>
 """
 
 import argparse
+import base64
 import json
 import math
 from pathlib import Path
@@ -58,6 +59,26 @@ def utsikt(bakke: dict[str, np.ndarray], x: int, z: int, hav: int) -> int:
     return min(318, max(int(g.max(initial=hav)), int(w.max(initial=hav))) + 7)
 
 
+LANDCELLE = 64  # blokker i hver celle i landkartet reiseplanleggeren går etter
+
+
+def landkart(bakke: dict[str, np.ndarray]) -> dict:
+    """Hvor det er land, i grove celler med én bit for hver, rad for rad fra nord. Halve cellen må være over vann."""
+    k = LANDCELLE // 2
+    land = bakke["ground"] >= bakke["water"]
+    h, b = (math.ceil(v / k) for v in land.shape)
+    hel = np.zeros((h * k, b * k), bool)
+    hel[: land.shape[0], : land.shape[1]] = land
+    biter = np.packbits(hel.reshape(h, k, b, k).mean((1, 3)) >= 0.5)
+    return {"celle": LANDCELLE, "bredde": b, "hoyde": h, "biter": base64.b64encode(biter.tobytes()).decode()}
+
+
+def rutene(ruter: list[dict], bakke: dict[str, np.ndarray], hav: int) -> list[dict]:
+    """Båtrutene slik nettkartet vil ha dem, der hver kai har fått en høyde du kan settes ned fra."""
+    med_hoyde = lambda p: p and [p[0], utsikt(bakke, p[0], p[1], hav), p[1]]
+    return [q | ({"kai": [med_hoyde(p) for p in q["kai"]]} if "kai" in q else {}) for q in ruter]
+
+
 class Steder:
     """Svarer på om et sted i stedsnavnregisteret er med i den ferdige verdenen.
 
@@ -109,8 +130,10 @@ def skriv(verden, omr, g, cg, hoyder, names, bilde, ut, bakke, tillegg=None, rut
         proj=g.proj,
         steder=navn,
         liv=tillegg or [],
-        ruter=ruter or [],
+        ruter=rutene(ruter or [], bakke, omr.hav),
     )
+    if any("avganger" in q for q in d["ruter"]):
+        d["land"] = landkart(bakke)
     (ut / f"{verden}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     log(f"Kartet på nett: {len(navn)} steder. {borte} er utelatt, for landet de hører til, er ikke med i verdenen")
     return len(navn)

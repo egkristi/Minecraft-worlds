@@ -539,6 +539,10 @@ def fullfor(
                         navn=q.navn,
                         linje=[(round(b[1]), round(b[2])) for b in q.plan[::4]],
                         stopp=[(s[0], round(s[1]), round(s[2])) for s in q.stopp],
+                        kai=[p and [int(v) for v in p] for p in q.i_land],
+                        runde=q.runde,
+                        antall=q.antall,
+                        avganger=q.avganger,
                     )
                     for q in rut
                 ],

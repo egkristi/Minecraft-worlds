@@ -130,6 +130,8 @@ def test_verdenen_virker_i_spillet(verden, versjon, tmp_path):
         )
         s.kjor("ride @e[tag=passasjer,limit=1] dismount", "kill @e[tag=passasjer]")
         s.kjor(f"execute as @e[tag=prove] at @s run function {pakke}:avganger")
+        assert poeng("#b0_0") == poeng("#klokke") % len(plan), "nettkartet regner ut avgangene av båtklokka"
+        assert poeng("#timer") * 60 + poeng("#klmin") == poeng("#klokke") // 120
         assert poeng("#funnet") == 1 and 0 <= poeng("#min") <= len(plan) // 120, "avgangene vises ved stoppet"
 
         minst = {"rs_hval": 5, "rs_rute0": 40, "rs_rein": 1}  # blokker hver av dem skal flytte seg

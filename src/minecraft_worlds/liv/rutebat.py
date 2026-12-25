@@ -31,7 +31,10 @@ class Rutebat:
     plan: list  # (steg, x, z, retning, fart)
     runde: int  # steg
     stopp: list  # (navn, x, z)
-    avganger: list  # (steg, nummeret til stoppet det går fra, nummeret til endestoppet)
+    avganger: (
+        list  # (steg, nummeret til stoppet den går fra, nummeret til endestoppet, steget den er framme ved neste stopp)
+    )
+    i_land: list  # (x, z) på kaia ved hvert stopp, eller None der båten ikke legger til
 
     def forste(self, k: int) -> int:
         """Steget båt nummer k begynner på. De er jevnt fordelt."""
@@ -44,7 +47,13 @@ def skriv(fn: Path, dp: str, ruter: list[Rutebat], y: float) -> tuple[list[str],
         return [], []
     mappe = fn / "rute"
     mappe.mkdir(exist_ok=True)
-    start, steg = [f"scoreboard players set #minutt rs_t {MINUTT}"], ["", "# Båter i rute, se rutebat.py"]
+    start = [
+        f"scoreboard players set #minutt rs_t {MINUTT}",
+        "scoreboard players set #seksti rs_t 60",
+        "# Klokka båtene følger. Den og båtene starter samtidig, og stopper samtidig",
+        "execute unless score #klokke rs_t matches 0.. run scoreboard players set #klokke rs_t 0",
+    ]
+    steg = ["", "# Båter i rute, se rutebat.py", "scoreboard players add #klokke rs_t 1"]
     deler = {q.modell: _modell(mappe, q.modell) for q in ruter}
     lager = f"storage {dp}:rute b"
     for i, q in enumerate(ruter):
@@ -153,7 +162,7 @@ def _avganger(fn: Path, dp: str, ruter: list[Rutebat], y: float) -> None:
             f'tellraw @s {{"text":"Båter fra {navn}","color":"aqua","bold":true}}',
         ]
         for i, q in enumerate(ruter):
-            for steg, fra, til in q.avganger:
+            for steg, fra, til, _ in q.avganger:
                 if q.stopp[fra][0] != navn:
                     continue
                 ut.append(f"scoreboard players set #min rs_t {q.runde}")
@@ -167,5 +176,13 @@ def _avganger(fn: Path, dp: str, ruter: list[Rutebat], y: float) -> None:
                 ut.append("scoreboard players operation #min rs_t /= #minutt rs_t")
                 ut.append(f'tellraw @s [{{"text":"{q.navn} mot {q.stopp[til][0]}: "}},{{"score":{{"name":"#min","objective":"rs_t"}},"color":"yellow"}},{{"text":" min"}}]')  # fmt: skip
         _fil(fn / "rute" / f"stopp_{nr}.mcfunction", ut)
+    hoved += [
+        "scoreboard players operation #klmin rs_t = #klokke rs_t",
+        "scoreboard players operation #klmin rs_t /= #minutt rs_t",
+        "scoreboard players operation #timer rs_t = #klmin rs_t",
+        "scoreboard players operation #timer rs_t /= #seksti rs_t",
+        "scoreboard players operation #klmin rs_t %= #seksti rs_t",
+        'tellraw @s ["",{"text":"Båtklokka er ","color":"gray"},{"score":{"name":"#timer","objective":"rs_t"},"color":"yellow"},{"text":" t ","color":"gray"},{"score":{"name":"#klmin","objective":"rs_t"},"color":"yellow"},{"text":" min. Skriv den i reiseplanleggeren på nettkartet, så ser du når båtene går.","color":"gray"}]',
+    ]
     hoved.append('execute if score #funnet rs_t matches 0 run tellraw @s {"text":"Det er ingen rutebåter her. Reis til et stopp og prøv igjen."}')  # fmt: skip
     _fil(fn / "avganger.mcfunction", hoved)

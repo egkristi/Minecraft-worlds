@@ -186,7 +186,8 @@ def tidsplan(etapper, vmax, sjo, hoyre=5.0, anlop=()):
     """Biter (t, x, z, yaw, fart) for turen gjennom alle etappene og tilbake, hvor lang runden er i steg, og avgangene.
 
     anlop er stedet båten ligger ved hvert stopp, eller None der den blir liggende ute. Ut igjen rygger den, og da er farten
-    negativ. En avgang er (steg, nummeret til stoppet båten går fra, nummeret til endestoppet)."""
+    negativ. En avgang er (steg, nummeret til stoppet båten går fra, nummeret til endestoppet, steget den er framme ved det
+    neste stoppet)."""
     from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
     P: list[tuple[float, float, float]] = []  # (x, z, yaw) for hvert steg
@@ -220,17 +221,18 @@ def tidsplan(etapper, vmax, sjo, hoyre=5.0, anlop=()):
             if k := ved[a]:
                 if not P:
                     P.append((k.x, k.z, k.retning))
-                avganger.append((len(P) - 1, a, til))
+                fra = len(P) - 1
                 rett((k.x, k.z), k.fra, k.retning)
                 snu(yaw[0])
             else:
                 if P:
                     snu(yaw[0])
-                avganger.append((len(P), a, til))
+                fra = len(P)
             P += list(zip(x, z, yaw))
             if k := ved[b]:
                 snu(k.retning)
                 rett(k.fra, (k.x, k.z), k.retning)
+            avganger.append((fra, a, til, len(P) - 1))
             P += [P[-1]] * STOPP
     if not ved[0]:
         snu(P[0][2])
@@ -290,7 +292,8 @@ def lag(ruter, linjer, G, T, sjo, havn=None, logg=print) -> list[Rutebat]:
             plan, runde, avganger = tidsplan(et, v, sjo, anlop=anlop)
             ved = [(k.x, k.z) if k else tuple(map(float, e)) for k, e in zip(anlop, [et[0][0]] + [e[-1] for e in et])]
             steder = [(q[0], *p) for q, p in zip(stopp, ved)]
-            ut.append(Rutebat(navn, modell, n, plan, runde, steder, avganger))
+            i_land = [k.i_land if k else None for k in anlop]
+            ut.append(Rutebat(navn, modell, n, plan, runde, steder, avganger, i_land))
             logg(
                 f"  {navn}: {sum(langs(e, 0)[2] for e in et) * G.s / 1000:.0f} km, {len(plan)} biter, runde {runde / 120:.0f} min"
             )

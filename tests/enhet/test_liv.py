@@ -77,6 +77,12 @@ def test_baaten_legger_til_der_du_kommer_i_land(med_kai):
     t = ved[len(ved) // 2]
     land = np.argwhere(h.kai[:, 480:] if med_kai else h.water[:, 480:] == NOWATER) * 2 + (1, 961)
     assert min(np.hypot(*(land - p[::-1]).T).min() for p in skroget[t]) < 4, "du kan gå om bord"
+    i_land = (int(k.i_land[1] // 2), int(k.i_land[0] // 2))
+    assert (h.kai if med_kai else h.water == NOWATER)[i_land], "der du går i land, er det kai eller strand"
+    assert np.hypot(*(skroget[t] - k.i_land).T).min() < 4
+    assert [q[1:3] for q in avganger] == [(0, 1), (1, 0)] and avganger[0][3] == ved[0], (
+        "den er framme når den ligger stille"
+    )
     ut = [b for b in plan if b[4] < 0]
     assert ut and avganger[1][0] <= ut[0][0] <= avganger[1][0] + 1, "den rygger ut igjen"
     assert np.hypot(*np.diff(q[:, :2], axis=0).T).max() < 3

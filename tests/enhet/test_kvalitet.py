@@ -25,7 +25,7 @@ def tur(tmp_path):
     s = ruter.Sjokart(g, w, HAV)
     plan, T, avganger = ruter.tidsplan([s.seil([(200, 300), (700, 340)]), s.seil([(700, 340), (900, 900)])], 1.9, s)
     stopp = [("Vest", 200, 300), ("Midt", 700, 340), ("Øst", 900, 900)]
-    rute = rutebat.Rutebat("Prøvebåten", "hurtigbat", 2, plan, T, stopp, avganger)
+    rute = rutebat.Rutebat("Prøvebåten", "hurtigbat", 2, plan, T, stopp, avganger, [(200, 310), None, (900, 890)])
     datapakke.datapack(tmp_path, "prove_liv", "Prøve", [], 71, [rute], HAV + 0.8)
     return tmp_path, plan, T
 
@@ -49,6 +49,8 @@ def test_avgangene_er_der_baaten_ligger_ved_stoppet(tur):
         assert np.hypot(*(p[t, :2] - p[t - 1, :2])) < 0.5 < np.hypot(*(p[t + 60, :2] - p[t, :2])), (
             "den ligger stille til da"
         )
+    assert "#klokke rs_t 1" in (mappe / "steg.mcfunction").read_text("utf8"), "klokka går sammen med båtene"
+    assert "Båtklokka er" in (mappe / "avganger.mcfunction").read_text("utf8")
     assert "Prøvebåten mot Øst" in stopp and "Prøvebåten mot Vest" in stopp
     start = (mappe / "start.mcfunction").read_text("utf8")
     assert f"#b0_1 rs_t {T // 2}" in start and "unless score #b0_1" in start, (
