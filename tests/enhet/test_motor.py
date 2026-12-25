@@ -237,6 +237,20 @@ def test_flate_tomter_i_byer_er_ikke_vann():
     assert ut[160, 120], "ingen hus eller veier i nærheten"
 
 
+def test_flate_jorder_er_ikke_vann():
+    """Ved Alta ble 18 hektar jorde til et vann, med en sti under. N50 har alle vann over 5000 m²."""
+    steder = {
+        "jorde": (10, 10, 60, 40), "lite jorde": (70, 10, 80, 20), "myr": (10, 60, 40, 80), "tjern i myra": (60, 60, 70, 70),
+        "kjent": (100, 10, 130, 30), "mørkt og ukjent": (100, 60, 120, 80), "grus": (150, 60, 170, 80),
+    }  # fmt: skip
+    f = {navn: felt(q) for navn, q in steder.items()}
+    lys = np.where(f["mørkt og ukjent"] | f["kjent"], 37, 90).astype(np.float32)
+    dyrket, myr = felt((5, 5, 90, 45)), felt((5, 55, 90, 90))
+    ut = vann.uten_jorder(np.any(list(f.values()), 0), felt((110, 15, 120, 20)), dyrket, myr, lys, 4)
+    assert {navn for navn, m in f.items() if ut[m].all()} == {"tjern i myra", "kjent", "mørkt og ukjent"}
+    assert not any(ut[f[navn]].any() for navn in ("jorde", "lite jorde", "myr", "grus"))
+
+
 @pytest.mark.parametrize("lengde, igjen", [(4, True), (30, False)])
 def test_et_tjern_ved_en_hytte_beholdes(lengde, igjen):
     tjern = felt((50, 50, 80, 80))

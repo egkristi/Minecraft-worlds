@@ -56,6 +56,26 @@ def uten_tomter(vann, kartlagt, tort):
     return vann & ~tomt[nr]
 
 
+I_KARTET_M2 = 5000  # N50 har alle vann som er større enn dette
+MORKT = 60  # grønt i satellittbildet, fra 0 til 255. 95 % av de kjente vannene i Finnmark er mørkere
+
+
+def uten_jorder(vann, kartlagt, dyrket, annet, lys, s):
+    """Vannet uten de flate jordene og myrene. lys er det grønne i bildet, og annet er skog og myr i kartet.
+
+    Et jorde kan være like flatt som et vann. Et stort vann som kartet ikke har, er ekte bare når kartet ikke sier at det er
+    noe annet der, og bildet er mørkt. Små tjern i skog og myr er ikke i kartet, og beholdes."""
+    nr, n = ndi.label(vann)
+    if not n:
+        return vann
+    tell = lambda m: np.bincount(nr[m], minlength=n + 1)
+    alle = np.maximum(1, np.bincount(nr.ravel(), minlength=n + 1))
+    lyst = np.bincount(nr.ravel(), lys.ravel(), n + 1) / alle > MORKT
+    stort = alle * s * s > I_KARTET_M2
+    feil = (tell(vann & dyrket) > alle / 2) | (stort & (lyst | (tell(vann & (dyrket | annet)) > alle / 2)))
+    return vann & ~(feil & (tell(vann & kartlagt) == 0))[nr]
+
+
 def innsjoer(L, flat, rod):
     """Vannflater fra laserdata og kart. flat er flate områder, og rod er det røde i bildet eller den kanalen som skiller vann fra snø. Gir antallet."""
     g, s, shape, osm, h, land, ground, water = L.g, L.g.s, L.g.shape, L.kart, L.h, L.land, L.ground, L.water
@@ -65,7 +85,12 @@ def innsjoer(L, flat, rod):
     if flat is not None:
         tort = bygd(osm, g)
         malt = grow_water(flat > 0.5, h, land & (rod < 170) & ~tort, s)
-        wm |= uten_tomter(malt, osm.mask(["water", "innsjo", "elv"], g, touched=True), tort)
+        kartlagt = osm.mask(["water", "innsjo", "elv"], g, touched=True)
+        malt = uten_tomter(malt, kartlagt, tort)
+        # bare et kart som har alle vannene, kan si at noe ikke er vann
+        if osm.poly.get("innsjo") or osm.poly.get("dyrket"):
+            malt = uten_jorder(malt, kartlagt, osm.mask(["dyrket"], g), osm.mask(["wood", "wetland"], g), rod, s)
+        wm |= malt
     n50 = osm.mask(["innsjo"], g) & land
     if n50.any():  # kartlagte vann som laserdataene ikke fant. Ellers er laserdataene mest nøyaktige
         lb, k = ndi.label(n50)
