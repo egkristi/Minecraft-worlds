@@ -34,10 +34,10 @@ def grow_water(seed, h, ok, s):
 
 
 def bygd(kart, g):
-    """Der kartet har hus, bilvei eller rullebane. Det er tørt der, uansett hvor flatt det er. Broer er ikke med."""
+    """Der kartet har hus, bilvei, rullebane eller idrettsplass. Det er tørt der, uansett hvor flatt det er. Broer er ikke med."""
     from rasterio.features import rasterize
 
-    m = kart.mask(["building", "rullebane"], g, touched=True)
+    m = kart.mask(["building", "rullebane", "idrettsplass"], g, touched=True)
     vei = [l.buffer(3) for l, t in kart.line if t.get("highway") in GRUSVEIER + ASFALTERTE and "bro" not in t]
     if vei:
         m |= rasterize(vei, g.shape, transform=g.tr, all_touched=True, dtype="uint8").astype(bool)

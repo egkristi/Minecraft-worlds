@@ -216,7 +216,6 @@ Objekttyper i N50 Arealdekke som lastes ned, men ikke brukes:
 | `Tregruppe` | 744 | 5 | 215 |
 | `FerskvannTørrfall` | 124 | – | 62 |
 | `Tettbebyggelse` | 25 | 42 | 6 |
-| `SportIdrettPlass` | 26 | 16 | 5 |
 
 Bygningstyper med egne mål i koden dekker 79 % av bygningene i Alta, 84 % i Grimstad og 54 % i Lom, der seterhus og andre landbruksbygg er vanligere.
 

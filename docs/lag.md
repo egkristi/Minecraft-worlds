@@ -20,7 +20,7 @@ Motoren spør aldri etter N50 eller Matrikkelen. Den ber om et **lag**, og får 
 
 Rasterne ligger i rutenettet til verdenen. Verdier utenfor grensene stopper byggingen, se [`kontrakt.py`](../src/minecraft_worlds/motor/kontrakt.py).
 
-Arealdekket kan være `innsjo`, `elv`, `water`, `wetland`, `wood`, `bre`, `dyrket`, `bare_rock`, `scree`, `rullebane` og `grunnflate`. Hus kan være `bolig`, `hytte`, `gamme`, `naust`, `fjos`, `storbygg`, `kirke`, `kapell` og `ukjent`.
+Arealdekket kan være `innsjo`, `elv`, `water`, `wetland`, `wood`, `bre`, `dyrket`, `bare_rock`, `scree`, `rullebane`, `grunnflate` og `idrettsplass`. Hus kan være `bolig`, `hytte`, `gamme`, `naust`, `fjos`, `storbygg`, `kirke`, `kapell` og `ukjent`.
 
 ## Hvilken kilde som brukes
 

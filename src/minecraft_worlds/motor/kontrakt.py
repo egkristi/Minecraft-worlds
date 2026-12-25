@@ -36,7 +36,20 @@ LAG = {
     "oppdrett": Kontrakt("punkter", "oppdrettsanlegg", ingen_data="tom liste"),
     "grenser": Kontrakt("grenser", "grenser", "grader (ETRS89)", ingen_data="IkkeFunnet"),
 }
-FLATER = ("innsjo", "elv", "water", "wetland", "wood", "bre", "dyrket", "bare_rock", "scree", "rullebane", "grunnflate")
+FLATER = (
+    "innsjo",
+    "elv",
+    "water",
+    "wetland",
+    "wood",
+    "bre",
+    "dyrket",
+    "bare_rock",
+    "scree",
+    "rullebane",
+    "grunnflate",
+    "idrettsplass",
+)
 HUS = ("ukjent", "bolig", "hytte", "gamme", "naust", "fjos", "storbygg", "kirke", "kapell")
 
 

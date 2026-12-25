@@ -224,7 +224,9 @@ def test_flate_tomter_i_byer_er_ikke_vann():
         (LineString([(0, -150 * 4), (800, -150 * 4)]), {"highway": "primary", "bro": [5, 5]}),
         (LineString([(0, -180 * 4), (800, -180 * 4)]), {"highway": "path"}),
     ]
+    kart.poly["idrettsplass"] = [firkant(170, 20, 190, 45)]
     tort = vann.bygd(kart, G)
+    assert tort[30, 180], "en fotballbane er like flat som et vann"
     assert tort[40, 35] and tort[80, 100], "hus og bilvei"
     assert not tort[150, 100] and not tort[180, 100], "under en bro og på en sti kan det være vann"
     tomt, kjent, tjern = (40, 28, 60, 52), (50, 82, 90, 100), (100, 140, 150, 190)

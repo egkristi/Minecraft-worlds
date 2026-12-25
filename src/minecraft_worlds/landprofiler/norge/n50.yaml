@@ -12,6 +12,7 @@ filer:
       - {type: DyrketMark, lag: arealdekke, flate: dyrket}
       - {type: Steinbrudd, lag: arealdekke, flate: bare_rock}
       - {type: Rullebane, lag: arealdekke, flate: rullebane}
+      - {type: SportIdrettPlass, lag: arealdekke, flate: idrettsplass}
   - fil: BygningerOgAnlegg
     regler:
       - {type: KaiBrygge, lag: kaier, linje: {man_made: pier}}
