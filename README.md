@@ -48,13 +48,14 @@ Reiseboka har også en side for lys og vær: midnattssol, mørketid, nordlys og 
 | | **Stjernøya** | **Seiland** | **Sørøya** |
 |---|:---:|:---:|:---:|
 | | <img src="bilder/Stjernoya_kart_liten.jpg" alt="Kart over Stjernøya" width="260"> | <img src="bilder/Seiland_kart_liten.jpg" alt="Kart over Seiland" width="200"> | <img src="bilder/Soroya_kart_liten.jpg" alt="Kart over Sørøya" width="280"> |
-| Landareal i modellen | 245 km² | 584 km² | 815 km² |
+| Landareal i modellen | 245 km² | 585 km² | 817 km² |
 | Høyeste punkt i modellen | 959 moh. | 1077 moh. | 662 moh. |
 | Verden i blokker | 7168 × 5120 | 8704 × 10 752 | 15 360 × 12 288 |
-| Trær | 431 661 | 705 115 | 520 346 |
-| Hus og naust | 357 | 799 | 849 |
-| Innsjøer og tjern | 354 | 1599 | 2543 |
-| Stedsskilt | 276 | 448 | 951 |
+| Trær | 432 002 | 705 322 | 517 747 |
+| Hus og naust | 148 | 535 | 1801 |
+| Bekker og elver | 171 km | 429 km | 480 km |
+| Stedsskilt | 284 | 468 | 952 |
+| Målt mot kartet | [Rapport](docs/kvalitet/stjernoya.md) | [Rapport](docs/kvalitet/seiland.md) | [Rapport](docs/kvalitet/soroya.md) |
 | Startpunkt | Pollen | Hakkstabben | Hasvik |
 
 Én blokk er 4 meter i alle retninger. Da får fjellene plass i vanlig byggehøyde.
@@ -99,18 +100,17 @@ Med [uv](https://docs.astral.sh/uv/) trengs ingen installasjon av biblioteker:
 uv run minecraft-worlds hent stjernoya                   # henter kartdataene, én gang
 uv run minecraft-worlds bygg stjernoya --saves auto      # hele Stjernøya, rett inn i Minecraft
 
-uv run minecraft-worlds alt seiland                      # henter, bygger og pakker Seiland (trenger rundt 10 GB minne)
-uv run minecraft-worlds alt soroya                       # det samme for Sørøya (trenger rundt 12 GB minne)
+uv run minecraft-worlds alt seiland                      # henter, bygger, kontrollerer og pakker Seiland
 uv run minecraft-worlds alt rognsund                     # Rognsund, i ruter. Kan avbrytes og gjenopptas
 
-# 1:1 rundt et punkt: lat,lon,radius i meter (bygges for 1.21.1 med økt byggehøyde)
+# 1:1 rundt et punkt: lat,lon,radius i meter (med økt byggehøyde)
 uv run minecraft-worlds alt stjernoya --skala 1 --utsnitt 70.3415,22.8356,1000
 
 # eget georeferert flyfoto oppå satellittbildet
 uv run minecraft-worlds alt seiland --ortofoto flyfoto.tif
 ```
 
-`hent` legger kartdataene i `cache/`, rundt 30 GB for Rognsund. Med `--plan` ser du hvor mye det blir først. Kildene blir bare spurt om det som mangler eller kan være endret, se [docs/kartdata.md](docs/kartdata.md). `bygg` bruker ikke nettet. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`. Et eldre bygg av samme verden blir liggende ved siden av, som `Rognsund_1-4_gammel_<tid>`, hvis du ikke bruker `--overskriv`. Se alle valg med `--help`, og hva som gjelder for én verden, med `uv run minecraft-worlds vis stjernoya`. Mapper, Minecraft-versjon og annet som er felles, står i [`configuration.yaml`](configuration.yaml).
+`hent` legger kartdataene i `cache/`, rundt 30 GB for Rognsund. Med `--plan` ser du hvor mye det blir først. Kildene blir bare spurt om det som mangler eller kan være endret, se [docs/kartdata.md](docs/kartdata.md). `bygg` bruker ikke nettet, og trenger 3–4 GB minne. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`. Et eldre bygg av samme verden blir liggende ved siden av, som `Rognsund_1-4_gammel_<tid>`, hvis du ikke bruker `--overskriv`. Se alle valg med `--help`, og hva som gjelder for én verden, med `uv run minecraft-worlds vis stjernoya`. Mapper, Minecraft-versjon og annet som er felles, står i [`configuration.yaml`](configuration.yaml).
 
 **Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [docs/rettelser.md](docs/rettelser.md). De gjelder både øya de hører til og Rognsund-verdenen, som arver fra øyene.
 
@@ -157,8 +157,7 @@ flowchart LR
 - **Hus og bekker er tolket automatisk.** Hus uten målt tak får vanlig størrelse for typen, og kan stå med feil retning.
 - **I enkeltverdenene er naboøyene utelatt**, så sjøbunnen der de skulle ligget, er anslått.
 - **I Rognsund-verdenen** slutter fastlandet noen kilometer inn fra fjorden, og ved fylkesgrensen mot Troms. Fastlandstopper over 1000 meter er dempet for å få plass.
-- **De tre enkeltverdenene er bygget før** veiene, bygningstypene og forbedringene av berg og naust. Rognsund-verdenen har alt.
-- **Noen flate tomter er blitt vann.** Det gjelder industrianlegget på Melkøya, Leirvika ved Hammerfest og store bygninger i Alta sentrum. En fjerdedel av bekkene stopper før de når havet. Dette er [rettet i koden](CHANGELOG.md), og blir borte når verdenen bygges på nytt.
+- **Noen flate tomter i Rognsund-verdenen er blitt vann.** Det gjelder industrianlegget på Melkøya, Leirvika ved Hammerfest og store bygninger i Alta sentrum. En fjerdedel av bekkene stopper før de når havet. Dette er [rettet i koden](CHANGELOG.md), og blir borte når verdenen bygges på nytt.
 
 [Kvalitetsrapporten](docs/kvalitet/rognsund.md) viser hvor godt Rognsund stemmer med uavhengige kartdata, målt i de ferdige blokkene.
 

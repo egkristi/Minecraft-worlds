@@ -23,7 +23,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Etter AP-44 |
 | [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
 | [AP-04 Jevn sjøbunn mellom byggerutene](#ap-04-jevn-sjøbunn-mellom-byggerutene) | v2.3 | Liten | Klar |
-| [AP-05 De tre øyene på nytt](#ap-05-de-tre-øyene-på-nytt) | v2.3 | Middels | Klar |
+| [AP-05 De tre øyene på nytt](#ap-05-de-tre-øyene-på-nytt) | v2.3 | Liten | Klar |
 | [AP-06 Prøve i vanlig klient](#ap-06-prøve-i-vanlig-klient) | v2.3 | Liten | Venter på noen som spiller |
 | [AP-07 Utgivelser med sjekksum](#ap-07-utgivelser-med-sjekksum) | v2.3 | Liten | Venter på eier |
 | [AP-08 Passasjer på rutebåtene](#ap-08-passasjer-på-rutebåtene) | v2.4 | Liten | Venter på noen som spiller |
@@ -284,13 +284,14 @@ Retter det som er halvferdig, og gjør det tryggere å bygge videre.
 
 **Mål:** Stjernøya, Seiland og Sørøya skal ha det samme som Rognsund, og alle fire skal ha de siste rettelsene.
 
-**Størrelse:** Middels. **Status:** Klar. **Trenger:** Rundt 25 GB ledig disk til høydedata for Sørøya.
+**Størrelse:** Liten. **Status:** Klar.
+
+Øyene er bygget på nytt og lagt ut 25. desember 2026. Rognsund gjenstår.
 
 **Leveranse**
 
-- Ny bygging med veier, kaier, breer og bygningstyper.
-- Rognsund bygges også på nytt. Rettelsene i AP-53 er i koden, men ikke i den publiserte utgaven.
-- Nye kart, bilder og zip-filer.
+- Rognsund bygget på nytt. Rettelsene i AP-53 er i koden, men ikke i den publiserte utgaven.
+- Nytt kart, nye bilder og nye zip-filer.
 
 **Ferdig når**
 

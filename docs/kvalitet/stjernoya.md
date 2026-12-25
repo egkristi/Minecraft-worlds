@@ -1,8 +1,8 @@
 # Kvalitetsrapport for Stjernøya
 
-Målt 25.12.2026 på byggeversjon `1e868ebbae38`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
+Målt 25.12.2026 på byggeversjon `99a7edbe2905`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
 
-7 168 × 5 120 blokker, 432 002 trær, 701 hus og 284 skilt. Én blokk er 4 meter.
+7 168 × 5 120 blokker, 432 002 trær, 148 hus og 284 skilt. Én blokk er 4 meter.
 
 Ingenting i kontrollen hindrer en publisering.
 

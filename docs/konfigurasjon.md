@@ -124,6 +124,8 @@ bygging:
 
 Terreng, vann, veier og hus blir de samme. Steinsorter, planter og trær uten målt høyde trekkes for hver rute, så de blir andre enn i ett stykke. Får alt plass i én rute, deles det ikke.
 
+Stjernøya, med 37 millioner kolonner i ett stykke, brukte 2,8 GB minne. Seiland og Sørøya i ruter på 10 × 10 regioner brukte 3,3 GB, selv om Sørøya er fem ganger så stor.
+
 ### Høye fjell
 
 Minecraft har plass til 276 blokker over havet når havnivået er 44. I 1:4 er det 1100 m. En verden som bygges i ett stykke, får utvidet byggehøyde når den trenger det. Skal den holde seg i den vanlige, kan toppene dempes:

@@ -55,7 +55,7 @@ uv run minecraft-worlds hent stjernoya --utsnitt 70.3415,22.8356,1000    # kartd
 uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # bygger det uten nett, under et halvt minutt
 ```
 
-- **Bruk et lite utsnitt når du prøver noe.** Hele Rognsund tar rundt halvannen time, og cachen er på mange gigabyte. Seiland og Sørøya trenger 10–12 GB minne.
+- **Bruk et lite utsnitt når du prøver noe.** Hele Rognsund tar rundt halvannen time, og cachen er på mange gigabyte. Et bygg bruker rundt 3,3 GB minne, og en serverprøve 3 GB. Kjør ett tungt program om gangen.
 - Bygg til en egen mappe med `--ut`, så du ikke blander prøver med ferdige verdener.
 - Testene bruker ikke nettet. Sier fasiten «ulik» når du ikke ventet det, har du endret verdenen. Les [docs/fasit.md](docs/fasit.md) før du lager en ny.
 - Endrer du datapakken, enhetene eller hvilke blokker som brukes, kjør `tests/spill`. **Sett ikke `MINECRAFT_EULA` på vegne av noen.** Det er den som kjører testene, som godtar vilkårene.
