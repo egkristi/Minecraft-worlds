@@ -81,7 +81,7 @@ def hoydefil(bakke: dict[str, np.ndarray], hav: int) -> tuple[dict, bytes]:
     """Høydene til høydeprofilen i kartet: den høyeste blokken over havet i hver celle, rad for rad fra nord.
 
     Lagret som forskjellen fra cellene til venstre og over, 0, -1, 1, -2 … som 0, 1, 2, 3 …, med alle de lave bytene først.
-    Da pakker zlib Rognsund til 1,5 MB i stedet for 2,2."""
+    Da blir filen en tredel mindre enn med bare forskjellene bortover."""
     k = HOYDECELLE // 2
     topp = np.maximum(bakke["ground"], bakke["water"]).astype(np.int16) - hav
     h, b = (v // k for v in topp.shape)
