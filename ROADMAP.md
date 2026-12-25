@@ -19,7 +19,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Stor | Klar |
+| [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Middels | Klar |
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Etter AP-44 |
 | [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
 | [AP-04 Jevn sjøbunn mellom byggerutene](#ap-04-jevn-sjøbunn-mellom-byggerutene) | v2.3 | Liten | Klar |
@@ -74,8 +74,7 @@ Tallene og vilkårene planen bygger på, er målt eller lest hos kilden 23. dese
 
 | Hva | Hvor | Skal til |
 |---|---|---|
-| Bjørk overalt, trær under 16 m og under 420 moh., snø over 200 m | `motor/overflate.py`, `motor/vegetasjon.py` | Landskapsregler med verdi per område |
-| Hav utenfor kartkanten | `minecraft/niva.py` | Valg per område |
+| Bygårder som skog, og alt land over 0,05 m | `motor/overflate.py`, `motor/terreng.py` | Regler som virker i byer |
 | Listen over verdener i kartet | `docs/index.html` 34 | Lages av `verdener/` |
 
 ### Tre lag
@@ -195,29 +194,25 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 **Mål:** Regler som er riktige på Stjernøya, skal ikke ødelegge et sted på Østlandet.
 
-**Størrelse:** Stor. **Status:** Klar.
+**Størrelse:** Middels. **Status:** Klar.
 
-**Grunnlag:** [Målt i laserdata](docs/kilder.md#målt-dagens-regler-andre-steder-i-landet) fra sju steder. Koden fjerner tretopper over 16 m. Det er 0 % på Stjernøya og 39,7 % i Nordmarka. Den setter ingen trær over 420 moh. Et prøvebygg i Bøverdalen ga 0 trær, der koden selv regnet 82,7 % av landet som skog.
+**Grunnlag:** Grensene for skog, fjell, snø og havnivå leses nå av landskapet, se [docs/konfigurasjon.md](docs/konfigurasjon.md#skog-fjell-og-snø). Bøverdalen i Lom, Nordmarka og Grimstad er bygget med dem og kontrollert, og [tallene](docs/kilder.md#målt-dagens-regler-andre-steder-i-landet) stemmer med kartet. Et prøvebygg av Oslo sentrum viste at bygårder leses som skog: 90,5 % av landet ble skog, og 8337 trær sto mellom og på gårdene.
 
 **Leveranse**
 
 | Regel i dag | Blir |
 |---|---|
-| Tretopper over 16 m er målefeil | Verdi per landsdel eller område. Høye topper kontrolleres mot kartlagt skog og kraftledninger |
-| Ingen trær over 420 moh. | Tregrensen leses av trehøyden i laserdataene |
-| Alle trær er bjørk | Treslag fra [AP-15](#ap-15-skog-myr-og-elver) der det finnes. Ellers en standard i landprofilen |
-| Snø bare over 200 m, fjellbiom over 250 m | Verdi per område |
-| Alt som er helt flatt, er vann | Kontrolleres mot kartlagt vann. I Grimstad ga regelen 38 vann der N50 har ett |
-| Hav utenfor kartkanten | `hav`, `tomt` eller `fortsett terrenget` |
-| Havnivået er y 62 eller 44 | Regnes ut fra høyeste punkt og målestokk når det ikke er satt |
+| Alt som er høyt og ikke et registrert hus, er skog | I byer er flate tak hus og ikke trær. N50 har `BymessigBebyggelse` og `Tettbebyggelse` |
+| Høye topper i skogen er trær | Kontrolleres mot kraftledninger |
+| Alle trær er av samme slag, bjørk eller gran | Treslag fra [AP-15](#ap-15-skog-myr-og-elver) der det finnes |
 | Land er alt over 0,05 m | Terreng under 0 m, målt til −3,5 m i Oslo sentrum, skilles fra sjø med kartlagt kystlinje |
 
-- De fire verdenene får dagens verdier skrevet inn i sine egne filer, og endres ikke.
-- Høydene får plass i hele landet: Minecraft tillater [4064 blokker, opp til y 2031](https://minecraft.wiki/w/Dimension_type). Galdhøpiggen er 2469 m og går i 1:1 hvis havnivået senkes.
+- De fire verdenene endres ikke.
 
 **Ferdig når**
 
 - [ ] Hver regel har en test med et sted der dagens verdi er feil.
+- [ ] Oslo sentrum har trær i parkene og ikke på takene.
 - [ ] Fasiten er uendret for de fire verdenene.
 
 ### AP-45 Tre steder som ikke ligner Finnmark

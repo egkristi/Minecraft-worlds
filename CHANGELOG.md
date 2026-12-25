@@ -9,6 +9,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 ### Lagt til
 
 - Skogen, fjellet og snøen begynner og slutter der de gjør det på stedet, og ikke der de gjør det i Finnmark. Fjellgrensen leses av satellittbildet, høye trær godtas i skog, og trær kan være gran. Et utsnitt av Bøverdalen i Lom går fra 0 til 74 150 trær. De fire verdenene har sine egne verdier i `verden.yaml` og er uendret. Se `docs/konfigurasjon.md`. (AP-44)
+- Idrettsplasser i N50 er ikke lenger vann. (AP-44)
 - Havnivået senkes av seg selv når fjellene trenger det, og innlandet har flatt land utenfor kartet i stedet for hav. Bøverdalen i 1:4 får plass i vanlig byggehøyde, og Galdhøpiggen i 1:1 får plass i utvidet. Kan bestemmes med `minecraft.havniva_y` og `landskap.utenfor`. (AP-44)
 - Reiseplanlegger i nettkartet. Velg et sted, trykk på *Reis herfra* og så dit du skal. Kartet finner den raskeste turen med rutebåtene: gangen til kaia, båtene, byttene, tiden det tar og kommandoen til hver kai. Går det ingen båt, sier det hvor langt det er å gå eller ro. Reiseboka viser båtklokka, og skriver du den i kartet, får du vite når båten går. Tidene er lest av den samme planen som båtene følger, og prøvd mot en følging av alle båtene steg for steg. (AP-49)
 - Rutebåtene følger en felles klokke. Båten er der ruteplanen sier når du kommer, også når ingen har vært der på lenge. Før sto den stille der den sist var lastet inn, så en båt kunne være borte fra ruta i timevis. Prøvd i begge serverne. (AP-08)
