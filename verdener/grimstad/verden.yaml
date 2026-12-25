@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Grimstad med Vikkilen, Rore og skjærgården. Prøver tettbygd kyst og høy skog.
+skjema: 1
+navn: Grimstad
+mappe: Grimstad
+utsnitt:
+  type: boks
+  boks: {vest: 8.55, sor: 58.32, ost: 8.66, nord: 58.37}
+start: {navn: Grimstad kirke, lat: 58.34321, lon: 8.59516}

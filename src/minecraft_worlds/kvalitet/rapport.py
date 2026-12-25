@@ -419,7 +419,9 @@ def _tekst(f: Ferdig, deler: dict[str, list[Rad]], kilder: str, galt: list[Avvik
         t += f"\n## {navn}\n\n| Kontroll | Omfang | Resultat |\n|---|---|---|\n"
         t += "".join(f"| {r.kontroll} | {r.omfang} | {r.resultat} |\n" for r in rader)
         t += f"\n{FORKLARING[navn]}\n" if FORKLARING[navn] else ""
-    t += f"\n## Avvik i kartet\n\n{tabell(galt)}\nHvert av dem vises på stedet sitt i kartet på nettsiden, i laget *Avvik*.\n"
+    t += f"\n## Avvik i kartet\n\n{tabell(galt)}"
+    if (f.o.mappe("nettkart") / f"{f.o.verden}.json").exists():
+        t += "\nHvert av dem vises på stedet sitt i kartet på nettsiden, i laget *Avvik*.\n"
     t += f"\n## Kilder\n\n{kilder}"
     if mangler := f.o.innhold("tekster").get("kjente_mangler"):
         t += "\n## Kjente mangler\n\n" + "".join(f"- {m}\n" for m in mangler)

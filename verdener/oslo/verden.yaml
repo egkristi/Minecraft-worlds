@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Oslo fra Bygdøy og Gamlebyen til Sognsvann og Maridalsvannet. Prøver bygårder, store bygninger og barskog.
+skjema: 1
+navn: Oslo
+mappe: Oslo
+utsnitt:
+  type: boks
+  boks: {vest: 10.67, sor: 59.895, ost: 10.78, nord: 59.985}
+start: {navn: Slottsplassen, lat: 59.91537, lon: 10.72657}

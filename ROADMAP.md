@@ -19,7 +19,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | Pakke | Versjon | Størrelse | Status |
 |---|---|---|---|
 | [AP-36 Fasit før flytting](#ap-36-fasit-før-flytting) | v2.2 | Liten | Venter på eier |
-| [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Klar |
+| [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Liten | Venter på noen som vil prøve |
 | [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
 | [AP-04 Jevn sjøbunn mellom byggerutene](#ap-04-jevn-sjøbunn-mellom-byggerutene) | v2.3 | Liten | Klar |
 | [AP-06 Prøve i vanlig klient](#ap-06-prøve-i-vanlig-klient) | v2.3 | Liten | Venter på noen som spiller |
@@ -54,7 +54,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-45](#ap-45-tre-steder-som-ikke-ligner-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
+**Foreslått start:** [AP-46](#ap-46-nettstedet-samlet-i-docs), som er det siste i [v2.2](#v22-kode-og-definisjoner-hver-for-seg) som kan gjøres nå. Deretter [AP-15](#ap-15-skog-myr-og-elver), som gir flere treslag og riktige bekker.
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient) og [AP-07](#ap-07-utgivelser-med-sjekksum).
 
@@ -190,22 +190,16 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 
 **Mål:** Bevise at det virker, med områder som bare er definert i `verdener/`.
 
-**Størrelse:** Middels. **Status:** Klar.
+**Størrelse:** Liten. **Status:** Venter på noen som vil prøve.
+
+**Grunnlag:** Oslo, Grimstad og Bøverdalen i Lom er definert, bygget og kontrollert med samme kode som Rognsund, og kontrollen fant ikke noe som må rettes. [Veiledningen](docs/nytt-sted.md) er skrevet mens det ble gjort.
 
 **Leveranse**
 
-| Sted | Hva det prøver |
-|---|---|
-| Grimstad, by og skjærgård | Tettbygd kyst, høy skog, liten tidevannsforskjell, detaljert berggrunnskart |
-| Bøverdalen i Lom | Innland uten hav, rundt 2000 meters høydeforskjell til Galdhøpiggen, bre, seterhus |
-| Oslo, sentrum og Nordmarka | Kommunenummer med null foran, store bygninger, terreng under 0 m, barskog |
-
-- En veiledning i `docs/` for å lage et nytt område, skrevet mens det gjøres.
+- Rettelser i veiledningen, og i feilmeldingene, der noen står fast.
 
 **Ferdig når**
 
-- [ ] De tre bygges uten endringer i `src/`.
-- [ ] Kvalitetsrapporten har de samme målene for dem som for Rognsund.
 - [ ] En som ikke har skrevet koden, lager et fjerde område etter veiledningen.
 
 ### AP-46 Nettstedet samlet i docs
@@ -428,7 +422,7 @@ Virkelige grenser i stedet for tilnærminger. Alt her krever ny bygging, så pak
 
 **Leveranse**
 
-- Bekker fra N50. Beregnede bekker bare der kartet mangler dem.
+- Bekker fra N50. Beregnede bekker bare der kartet mangler dem. I dag slutter de beregnede der en by begynner, også når bekken er åpen: 53 vannløp i Oslo.
 - Treslag fra SR16, så skogen ikke er bjørk overalt. I dag har hele verdenen ett treslag, bjørk eller gran.
 - AR50 fra NIBIO for skog, myr og jordbruk. AR5 er mer detaljert, men er ikke åpne data.
 - ELVIS og breatlaset fra NVE, brukt der N50 mangler noe.

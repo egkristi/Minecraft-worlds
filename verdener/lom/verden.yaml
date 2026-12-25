@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Bøverdalen i Lom, fra dalbunnen til Galdhøpiggen. Prøver innland uten hav, bre og nesten 2000 meters høydeforskjell.
+skjema: 1
+navn: Bøverdalen
+mappe: Boverdalen
+utsnitt:
+  type: boks
+  boks: {vest: 8.28, sor: 61.63, ost: 8.37, nord: 61.73}
+start: {navn: Bøverdal kyrkje, lat: 61.71985, lon: 8.34453}

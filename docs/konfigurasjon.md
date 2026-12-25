@@ -56,18 +56,18 @@ Valget gjelder bare `ut/`. En verden som ligger i Minecraft, blir aldri overskre
 ## Et nytt sted
 
 ```bash
-uv run minecraft-worlds ny grimstad --punkt 58.3405,8.5934 --radius 1000
-uv run minecraft-worlds alt grimstad
+uv run minecraft-worlds ny mitt_sted --punkt 58.3405,8.5934 --radius 1000
+uv run minecraft-worlds alt mitt_sted
 ```
 
-`ny` lager mappen `verdener/grimstad/` med en gyldig `verden.yaml`, og endrer aldri en mappe som finnes. Grimstad er prøvd og tok ett minutt, med nedlasting.
+`ny` lager mappen `verdener/<navn>/` med en gyldig `verden.yaml`, og endrer aldri en mappe som finnes. [Veiledningen](nytt-sted.md) tar deg gjennom resten.
 
 Det minste som trengs, er et navn og et utsnitt:
 
 ```yaml
-# verdener/grimstad/verden.yaml
+# verdener/mitt_sted/verden.yaml
 skjema: 1
-navn: Grimstad
+navn: Mitt sted
 utsnitt:
   type: radius
   punkt: {lat: 58.3405, lon: 8.5934}
@@ -81,7 +81,7 @@ Stjernøya har også eget startpunkt, en kontroll av arealet, og bergartssoner:
 skjema: 1
 navn: Stjernøya
 mappe: Stjernoya
-kommuner: ["5601"]
+kommuner: ["5601", "5614", "5616"]  # uten listen slås de opp hos Kartverket
 utsnitt:
   type: oy                          # landet som henger sammen med punktet
   punkt: {lat: 70.30, lon: 22.66}

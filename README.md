@@ -112,6 +112,8 @@ uv run minecraft-worlds alt seiland --ortofoto flyfoto.tif
 
 `hent` legger kartdataene i `cache/`, rundt 30 GB for Rognsund. Med `--plan` ser du hvor mye det blir først. Kildene blir bare spurt om det som mangler eller kan være endret, se [docs/kartdata.md](docs/kartdata.md). `bygg` bruker ikke nettet, og trenger 3–4 GB minne for en øy. Rognsund brukte 5,1 GB på det meste, og 84 minutter med to prosesser. Avbrytes byggingen av Rognsund, fortsetter den der den slapp. Resultatet havner i `ut/`. Et eldre bygg av samme verden blir liggende ved siden av, som `Rognsund_1-4_gammel_<tid>`, hvis du ikke bruker `--overskriv`. Se alle valg med `--help`, og hva som gjelder for én verden, med `uv run minecraft-worlds vis stjernoya`. Mapper, Minecraft-versjon og annet som er felles, står i [`configuration.yaml`](configuration.yaml).
 
+**Andre steder i Norge:** Oslo, Grimstad og Bøverdalen i Lom kan bygges på samme måte, for eksempel med `uv run minecraft-worlds alt oslo`. Et nytt sted er én liten fil, se [docs/nytt-sted.md](docs/nytt-sted.md).
+
 **Egne rettelser** av hus, veier, kaier og skilt tegnes som GeoJSON, se [docs/rettelser.md](docs/rettelser.md). De gjelder både øya de hører til og Rognsund-verdenen, som arver fra øyene.
 
 **Et nytt sted i Norge** er en mappe i [`verdener/`](verdener/), uten kode:

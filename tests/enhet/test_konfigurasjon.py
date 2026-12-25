@@ -295,8 +295,10 @@ def test_skjemaene_er_gyldige_og_strenge(navn):
 @pytest.mark.parametrize("navn", VERDENER)
 def test_verdenene_i_repoet_er_gyldige(navn):
     o = les_oppsett(ROT / "configuration.yaml", navn)
-    p = o["utsnitt"].get("punkt") or o["utsnitt"]["senter"]
-    assert omrade(o, (p["lon"], p["lat"])).navn == o["navn"]
+    u = o["utsnitt"]
+    p = u.get("punkt") or u.get("senter")
+    punkt = (p["lon"], p["lat"]) if p else ((u["boks"]["vest"] + u["boks"]["ost"]) / 2, u["boks"]["sor"])
+    assert omrade(o, punkt).navn == o["navn"]
 
 
 def test_en_samlet_verden_faar_geologi_og_rettelser_fra_dem_den_arver():
@@ -316,7 +318,7 @@ def test_ingen_steder_i_koden():
     ord_ = set()
     for navn in VERDENER:
         o = les_oppsett(ROT / "configuration.yaml", navn)
-        ord_ |= {navn, o["navn"], o["mappe"], *o["kommuner"], o["start.navn"]}
+        ord_ |= {navn, o["navn"], o.data.get("mappe", navn), *o.data.get("kommuner", []), o["start.navn"]}
     monster = re.compile(r"\b(" + "|".join(sorted(map(re.escape, ord_))) + r")\b", re.IGNORECASE)
     treff = [
         f"{p.relative_to(ROT)}, linje {i}: {linje.strip()[:90]}"

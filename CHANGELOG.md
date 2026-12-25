@@ -9,6 +9,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 ### Lagt til
 
 - Skogen, fjellet og snøen begynner og slutter der de gjør det på stedet, og ikke der de gjør det i Finnmark. Fjellgrensen leses av satellittbildet, høye trær godtas i skog, og trær kan være gran. Et utsnitt av Bøverdalen i Lom går fra 0 til 74 150 trær. De fire verdenene har sine egne verdier i `verden.yaml` og er uendret. Se `docs/konfigurasjon.md`. (AP-44)
+- Tre steder som ikke ligner Finnmark, i `verdener/`: Oslo fra fjorden til Nordmarka, Grimstad med skjærgården, og Bøverdalen i Lom med Galdhøpiggen. De er bygget og kontrollert med samme kode som Rognsund. `docs/nytt-sted.md` viser hvordan du lager et nytt. (AP-45)
 - Bygårder i tett by får form og høyde fra laserdataene, med vinduer, bakgårder og takfarge fra satellittbildet. Før ble de til skog: Oslo sentrum hadde 8337 trær mellom og på gårdene. Nå har det 2369, i parkene og alleene, og 99,9 % av de registrerte bygningene har et hus. Beregnede bekker går i rør under byen. Er slått av for de fire verdenene. (AP-44)
 - Idrettsplasser i N50 er ikke lenger vann. (AP-44)
 - Havnivået senkes av seg selv når fjellene trenger det, og innlandet har flatt land utenfor kartet i stedet for hav. Bøverdalen i 1:4 får plass i vanlig byggehøyde, og Galdhøpiggen i 1:1 får plass i utvidet. Kan bestemmes med `minecraft.havniva_y` og `landskap.utenfor`. (AP-44)
