@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>{// Kartet lå her før. Gamle lenker til det, som docs/#rognsund/fra-1234, skal fortsatt virke
-const h=location.hash.slice(1);if(h?!["forside","last-ned","dyrelivet","bygget"].includes(h):/\/docs\/(index\.html)?$/.test(location.pathname))location.replace("kart/"+location.hash)}</script>
+const h=()=>location.hash.slice(1),til=()=>location.replace("kart/"+location.hash),gammel=()=>h()&&!["forside","last-ned","dyrelivet","bygget"].includes(h());
+if(gammel()||!h()&&/\/docs\/(index\.html)?$/.test(location.pathname))til();
+addEventListener("hashchange",()=>gammel()&&til())}</script>
 <title>Rognsund i Minecraft</title>
 <meta name="description" content="Stjernøya, Seiland, Sørøya og Loppa i Finnmark som Minecraft-verden, bygget av ekte kartdata. Gratis å laste ned.">
 <meta property="og:title" content="Rognsund i Minecraft"><meta property="og:description" content="Ekte fjorder og fjell i Finnmark, bygget blokk for blokk av kartdata."><meta property="og:image" content="https://raw.githubusercontent.com/egkristi/Minecraft-worlds/main/docs/bilder/Rognsund_panorama.jpg"><meta property="og:type" content="website">

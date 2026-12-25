@@ -38,10 +38,11 @@ def nettkart_verdener() -> set[str]:
 def test_forsiden_skiller_sine_egne_ankere_fra_gamle_lenker_til_kartet():
     """Kartet lå i docs/. En lenke som docs/#rognsund/fra-1234 er delt av folk, og skal fortsatt åpne kartet."""
     tekst = (DOCS / "index.html").read_text("utf8")
-    (liste,) = re.findall(r"if\(h\?!(\[[^]]+\])\.includes\(h\)", tekst)
+    (liste,) = re.findall(r"!(\[[^]]+\])\.includes\(h\(\)\)", tekst)
     ankere = set(re.findall(r'<(?:section|header)[^>]* id="([^"]+)"', tekst))
     assert set(json.loads(liste)) == ankere and not ankere & nettkart_verdener()
     assert 'location.replace("kart/"+location.hash)' in tekst
+    assert 'addEventListener("hashchange"' in tekst, "en lenke limt inn mens forsiden er åpen, laster ikke siden på nytt"
     assert 'location.replace("../kart/"+location.hash)' in (DOCS / "docs/index.html").read_text("utf8")
 
 
