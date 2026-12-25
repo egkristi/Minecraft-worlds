@@ -11,6 +11,8 @@ utsnitt:
 kontroll:
   areal_km2: {min: 500, maks: 640}
 start: {navn: Hakkstabben, lat: 70.27852, lon: 23.1225}
+bygging:
+  ruter: {regioner: 10, overlapp_blokker: 256}  # i ett stykke trengs det mer minne enn mange maskiner har
 minecraft:
   havniva_y: 44                     # lavere enn vanlig, så Seilandstuva får plass
 geologi:

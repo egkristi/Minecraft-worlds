@@ -11,6 +11,8 @@ utsnitt:
 kontroll:
   areal_km2: {min: 740, maks: 880}
 start: {navn: Hasvik, lat: 70.4864, lon: 22.1611}
+bygging:
+  ruter: {regioner: 10, overlapp_blokker: 256}  # i ett stykke trengs det mer minne enn mange maskiner har
 minecraft:
   havniva_y: 62
 geologi:
