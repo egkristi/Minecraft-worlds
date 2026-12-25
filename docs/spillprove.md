@@ -12,6 +12,7 @@ En liten, oppdiktet verden med dyr og båter åpnes i de offisielle Minecraft-se
 | Dyrene og båtene er der | Antallet ikke er det samme som i filene |
 | Rutebåten når ingen har vært i nærheten på over tre minutter | Den ikke er der planen sier når noen kommer, gamle deler av den blir liggende, eller den ikke forsvinner når alle har dratt |
 | En hval, en rutebåt og en rein følges i 80 sekunder i spillet | En av dem står stille, eller båten ikke er på vann |
+| En verden med økt byggehøyde, som i 1:1 | Den ikke åpnes, eller det ikke går an å bygge 1000 blokker opp |
 | En verden med en ødelagt chunk og en ugyldig funksjon | Feilene ikke blir oppdaget |
 
 Datapakken har noen få funksjoner i to utgaver, for kommandoene er endret mellom versjonene. De som slutter på `_ny`, virker ikke i 1.21.1, og de som slutter på `_gammel`, virker ikke alltid i nyere. Det er ventet.
@@ -38,7 +39,7 @@ Uten den hentes ingenting, og testene blir hoppet over. På GitHub er den satt f
 FERDIG_VERDEN=ut/Stjernoya_1-4 uv run pytest tests/spill -k ferdig
 ```
 
-Da åpnes rundt 30 regioner fra hele kartet, og den spilleren starter i, i begge serverne. Åtte tilfeldige blokker i hver sammenlignes med filene. Resten av regionene leses av `minecraft-worlds kontroller`.
+Da åpnes rundt 30 regioner fra hele kartet, og den spilleren starter i, i begge serverne. Tre tilfeldige blokker i hver sammenlignes med filene. Resten av regionene leses av `minecraft-worlds kontroller`.
 
 ## En ny versjon av Minecraft
 

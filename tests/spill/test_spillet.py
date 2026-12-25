@@ -17,10 +17,12 @@ import minecraftserver
 import provested
 from minecraft_worlds import bygger
 from minecraft_worlds.kilder import oyeblikksbilde
+from minecraft_worlds.konfigurasjon import les_oppsett
 from minecraft_worlds.liv.modeller import MODELS
 from minecraft_worlds.liv.seilas import seilas
 from minecraft_worlds.minecraft import flate
 from minecraft_worlds.minecraft.blokker import BLOCKS
+from minecraft_worlds.minecraft.niva import hoydepakke
 
 HAV, BREDDE = 44, 1024
 pytestmark = [
@@ -161,14 +163,27 @@ def test_en_ferdig_verden_aapnes(versjon, tmp_path):
     valgt = {f"r.{x >> 9}.{z >> 9}.mca", *alle[:: max(1, len(alle) // 30)]}
     utenom = lambda mappe, navn: [n for n in navn if n.endswith(".mca") and n not in valgt]
     shutil.copytree(fra, til, ignore=utenom)
-    prover = stikkprover(til, 8)
-    with minecraftserver.Server(versjon, til, tmp_path / "server") as s:
+    prover = stikkprover(til, 3)  # hver chunk trekker med seg naboene, så flere gir for lite minne når serveren lagrer
+    # Den nyeste serveren skriver om hver chunk når den lagrer. Det kan ta flere minutter
+    with minecraftserver.Server(versjon, til, tmp_path / "server", frist=600) as s:
         kan_ikke = minecraftserver.SERVERE[versjon]["kan_ikke"]
         assert all(f.endswith(kan_ikke) for f in s.feilede_funksjoner()), "disse skal virke i denne versjonen"
         s.kjor(*(f"forceload add {x} {z}" for x, _, z, _ in prover))
         s.spol(100)
         t = s.kjor(*(f"execute if block {x} {y} {z} {b} run say treff" for x, y, z, b in prover))
-        assert t.count("] treff") == len(prover) >= 8 * min(len(alle), 30), "blokkene er de vi skrev"
+        assert t.count("] treff") == len(prover) >= 3 * min(len(alle), 30), "blokkene er de vi skrev"
+        assert not s.advarsler()
+
+
+@pytest.mark.parametrize("versjon", minecraftserver.SERVERE)
+def test_utvidet_byggehoyde_virker(verden, versjon, tmp_path):
+    """Verdener i 1:1 trenger mer enn de vanlige 384 blokkene. Dimensjonen beskrives ulikt i de to versjonene."""
+    shutil.copytree(verden, tmp_path / "hoy")
+    hoydepakke(tmp_path / "hoy", -80, 1024, les_oppsett().versjon)
+    with minecraftserver.Server(versjon, tmp_path / "hoy", tmp_path / "server") as s:
+        s.kjor("forceload add 0 0")
+        s.spol(100)
+        assert "Changed the block at 5, 1000, 5" in s.kjor("setblock 5 1000 5 minecraft:stone")
         assert not s.advarsler()
 
 

@@ -67,8 +67,9 @@ def java() -> str:
 class Server:
     """Serveren mens blokken varer. Tiden står stille til noen starter den."""
 
-    def __init__(self, versjon: str, verden: Path, mappe: Path, frist: float = 240):
+    def __init__(self, versjon: str, verden: Path, mappe: Path, frist: float = 240, minne: str = "2500M"):
         self.jar, self.verden, self.mappe, self.frist = hent(versjon, frosset=True), verden, mappe, frist
+        self.minne = minne
         self.nr = 0
 
     def __enter__(self) -> "Server":
@@ -83,7 +84,7 @@ class Server:
         self.ut = self.mappe / "ut.log"
         with open(self.ut, "wb") as ut:
             self.p = subprocess.Popen(
-                [java(), "-Xmx2500M", "-jar", str(self.jar), "nogui"],
+                [java(), f"-Xmx{self.minne}", "-jar", str(self.jar), "nogui"],
                 cwd=self.mappe, stdin=subprocess.PIPE, stdout=ut, stderr=subprocess.STDOUT,
             )  # fmt: skip
         try:
@@ -98,7 +99,7 @@ class Server:
         if self.p.poll() is None:
             self._skriv("stop")
         try:
-            kode = self.p.wait(120)
+            kode = self.p.wait(self.frist)
         except subprocess.TimeoutExpired:
             self.p.kill()
             raise

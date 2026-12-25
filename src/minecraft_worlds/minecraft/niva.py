@@ -4,6 +4,7 @@
 import gzip
 import json
 import time
+from pathlib import Path
 
 from .nbt import F32, I8, I64, nbt
 from .versjon import Versjon
@@ -87,36 +88,58 @@ def level_dat(world, name, spawn, miny, maxy, edge, W, H, pack, packs=(), *, hav
     }
     (world / "level.dat").write_bytes(gzip.compress(nbt({"Data": data})))
     if pack:
-        p = world / "datapacks/oy_hoyde"
-        (p / "data/minecraft/dimension_type").mkdir(parents=True)
-        (p / "pack.mcmeta").write_text(
-            json.dumps(
-                {"pack": {"pack_format": versjon.datapakke, "description": "Utvidet byggehøyde"}}, ensure_ascii=False
-            ),
-            encoding="utf8",
-        )
-        (p / "data/minecraft/dimension_type/overworld.json").write_text(
-            json.dumps(
-                dict(
-                    ultrawarm=False,
-                    natural=True,
-                    piglin_safe=False,
-                    respawn_anchor_works=False,
-                    bed_works=True,
-                    has_raids=True,
-                    has_skylight=True,
-                    has_ceiling=False,
-                    coordinate_scale=1.0,
-                    ambient_light=0.0,
-                    logical_height=maxy - miny,
-                    effects="minecraft:overworld",
-                    infiniburn="#minecraft:infiniburn_overworld",
-                    min_y=miny,
-                    height=maxy - miny,
-                    monster_spawn_light_level={"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7},
-                    monster_spawn_block_light_limit=0,
-                ),
-                indent=1,
-            ),
-            encoding="utf8",
-        )
+        hoydepakke(world, miny, maxy, versjon)
+
+
+def hoydepakke(world: Path, miny: int, maxy: int, versjon: Versjon) -> None:
+    """Datapakken som gir verdenen utvidet byggehøyde.
+
+    Feltene har byttet navn og plass mellom versjonene. Begge utgavene står i den samme filen, for hver versjon leser bare
+    dem den kjenner. Uten feltene i NYE åpnes ikke verdenen i 26.4, eller himmelen blir svart."""
+    p = world / "datapacks/oy_hoyde"
+    (p / "data/minecraft/dimension_type").mkdir(parents=True)
+    fra = versjon.datapakke
+    pakke = {
+        "description": "Utvidet byggehøyde",
+        "pack_format": fra,
+        "supported_formats": {"min_inclusive": fra, "max_inclusive": 9999},
+        "min_format": fra,
+        "max_format": 9999,
+    }
+    (p / "pack.mcmeta").write_text(json.dumps({"pack": pakke}, ensure_ascii=False), encoding="utf8")
+    hoyde = {"min_y": miny, "height": maxy - miny, "logical_height": maxy - miny}
+    (p / "data/minecraft/dimension_type/overworld.json").write_text(
+        json.dumps(FELLES | GAMLE | NYE | hoyde, indent=1), encoding="utf8"
+    )
+
+
+# Verdiene er de samme som i den vanlige oververdenen
+FELLES = {
+    "has_skylight": True,
+    "has_ceiling": False,
+    "coordinate_scale": 1.0,
+    "ambient_light": 0.0,
+    "infiniburn": "#minecraft:infiniburn_overworld",
+    "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7},
+    "monster_spawn_block_light_limit": 0,
+}
+GAMLE = {
+    "ultrawarm": False,
+    "natural": True,
+    "piglin_safe": False,
+    "respawn_anchor_works": False,
+    "bed_works": True,
+    "has_raids": True,
+    "effects": "minecraft:overworld",
+}
+NYE = {
+    "has_ender_dragon_fight": False,
+    "default_clock": "minecraft:overworld",
+    "timelines": "#minecraft:in_overworld",
+    "attributes": {
+        "minecraft:visual/sky_color": "#78a7ff",
+        "minecraft:visual/fog_color": "#c0d8ff",
+        "minecraft:visual/cloud_color": "#ccffffff",
+        "minecraft:visual/cloud_height": 192.33,
+    },
+}
