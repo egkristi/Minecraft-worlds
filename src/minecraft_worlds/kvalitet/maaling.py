@@ -14,6 +14,7 @@ from ..logg import log
 from ..minecraft.blokker import B
 from ..minecraft.flate import FRI, HUS, KAI, KLOPP, KODER, LOFT, LOV, STAMME, VEI, Flate, les, tom
 from ..motor.landskap import NOWATER
+from ..motor.rutenett import Grid
 from .vannlop import Vannflater, flatene
 
 CHUNKER = 1024  # i en hel region
@@ -160,6 +161,26 @@ def alle(oppgaver: Iterable[Oppgave], prosesser: int) -> Iterator[Del]:
             if i % 200 == 0 or i == len(oppgaver):
                 log(f"  {i}/{len(oppgaver)} regioner")
             yield d
+
+
+def hoydene(region: Path, G: Grid, hav: int, havbunn: int, prosesser: int) -> dict[str, np.ndarray]:
+    """Bakken og vannet i en ferdig verden, i halv oppløsning. Der det ikke er skrevet noe, er det hav."""
+    ut = {"ground": np.full((G.H // 2, G.W // 2), hav - havbunn, np.int16), "water": np.full((G.H // 2, G.W // 2), hav, np.int16)}  # fmt: skip
+    for d in alle(regionene(region, G, hav), prosesser):
+        her = np.s_[d.rz * 256 : d.rz * 256 + 256, d.rx * 256 : d.rx * 256 + 256]
+        for k, v in (("ground", d.bakke), ("water", d.vann)):
+            ut[k][her] = np.where(d.bakke != NOWATER, v, ut[k][her])
+    return ut
+
+
+def regionene(region: Path, G: Grid, hav: int) -> list[Oppgave]:
+    """Regionfilene som er innenfor rutenettet."""
+    ut = []
+    for fil in sorted(region.glob("r.*.mca")):
+        rx, rz = (int(q) for q in fil.name.split(".")[1:3])
+        if 0 <= rx < G.W // 512 and 0 <= rz < G.H // 512:
+            ut.append(Oppgave(fil, rx, rz, hav))
+    return ut
 
 
 def del_opp(punkter: np.ndarray, kolonne_z: int) -> dict[tuple[int, int], np.ndarray]:

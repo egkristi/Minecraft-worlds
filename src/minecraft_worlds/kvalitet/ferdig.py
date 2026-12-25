@@ -8,7 +8,6 @@ from pathlib import Path
 
 import numpy as np
 
-from ..bygger import arbeidsmappe
 from ..kilder import oyeblikksbilde
 from ..kilder.cache import Cache
 from ..kilder.kart import Kart
@@ -79,7 +78,7 @@ def i_oversikten(sted: Sted, lag: np.ndarray, x, z) -> np.ndarray:
 
 def les(o: Oppsett) -> Ferdig:
     """Leser verdenen i ut, og øyeblikksbildet den er bygget av."""
-    arbeid = o.mappe("ut") / arbeidsmappe(o) / "kart.json"
+    arbeid = o.mappe("ut") / o.arbeidsmappe / "kart.json"
     verden = o.mappe("ut") / o.verdensmappe
     if not arbeid.exists() or not (verden / "region").is_dir():
         raise Konfigurasjonsfeil(f"Fant ikke en ferdig {o['navn']} i {o.mappe('ut')}. Bygg den først.")
@@ -111,11 +110,10 @@ def _skann(f: Ferdig) -> None:
     punkter = np.concatenate(list(sporsmaal.values()))
     veiene, punktene = maaling.del_opp(vei, 1), maaling.del_opp(punkter, 2)
     ingen = np.zeros(0, int)
-    oppgaver = []
-    for fil in sorted((f.verden / "region").glob("r.*.mca")):
-        k = rx, rz = int(fil.name.split(".")[1]), int(fil.name.split(".")[2])
-        if 0 <= rx < f.G.W // 512 and 0 <= rz < f.G.H // 512:
-            oppgaver.append(maaling.Oppgave(fil, rx, rz, f.hav, vei[veiene.get(k, ingen)], punkter[punktene.get(k, ingen)]))  # fmt: skip
+    oppgaver = maaling.regionene(f.verden / "region", f.G, f.hav)
+    for oppg in oppgaver:
+        k = oppg.rx, oppg.rz
+        oppg.vei, oppg.punkter = vei[veiene.get(k, ingen)], punkter[punktene.get(k, ingen)]
     log(f"Leser {len(oppgaver)} regioner")
     veisvar = np.full((len(vei), 2), [0, maaling.BORTE], np.int32)
     svar: list = [None] * len(punkter)

@@ -4,6 +4,7 @@
 import json
 import math
 import random
+import re
 from pathlib import Path
 
 import numpy as np
@@ -177,11 +178,15 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
     H = hav + 0.8
     start, kaier, maaker = [], {}, []
 
-    def sett(kind, x, y, z, yaw, tags, rot=(), navn=None):
+    merker: dict = {}
+
+    def sett(kind, x, y, z, yaw, tags, rot=(), navn=None, nokkel=""):
         E.extend(modeller.entities(kind, (x, y, z), yaw, tags, r, rot))
         antall[kind] = antall.get(kind, 0) + 1
         if navn:
-            kart.append(utsikt(P, navn, x, y, z))
+            k = _nokkel(navn)
+            merker[k] = merker.get(k, 0) + 1
+            kart.append(utsikt(P, navn, x, y, z, nokkel or f"{k}-{merker[k]}"))
 
     # hvaler
     for q, omr in inn.i_omrader("hvaler"):
@@ -244,7 +249,17 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
         for k in range(n):
             t = int(runde * k / n)
             x, z, yaw = R.stilling(plan, t)
-            sett(modell, x, H, z, yaw, ["rs_liv", f"rs_rute{i}", f"rs_s{t}"], ["rs_kjolvann"], nv if k == 0 else None)
+            sett(
+                modell,
+                x,
+                H,
+                z,
+                yaw,
+                ["rs_liv", f"rs_rute{i}", f"rs_s{t}"],
+                ["rs_kjolvann"],
+                nv if k == 0 else None,
+                f"rute-{_nokkel(nv)}",
+            )
             start.append(t)
         kaier.update({s[0]: s[1:] for s in stopp})
     for b, omr in inn.i_omrader("bater"):  # frie båter
@@ -264,7 +279,7 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
                 )
     for a in oppdrett:  # der Fiskeridirektoratet sier at de ligger
         merd = "merd_liten" if a["liten"] else "merd"
-        kart.append(utsikt(P, f"Oppdrettsanlegg {a['navn']}", a["midt"][0], hav, a["midt"][1]))
+        kart.append(utsikt(P, f"Oppdrettsanlegg {a['navn']}", a["midt"][0], hav, a["midt"][1], f"anlegg-{a['nr']}"))
         maaker.append(a["midt"])
         for x, z in a["merder"]:
             sett(merd, x, H - 0.1, z, 0, [])
@@ -367,12 +382,20 @@ def befolk(G, ov, hav, names, linjer, inn: Innhold, anlegg=()):
     return E, antall, kart, rut, start, oppdrett
 
 
-def utsikt(P, navn, x, y, z):
-    """Kartmerke med et sted å stå: (navn, x, z, tx, ty, tz). Punktet ligger litt unna, over bakken og over trærne."""
+def _nokkel(navn: str) -> str:
+    """Navnet med bare a-z, tall og bindestrek."""
+    t = navn.lower().translate(str.maketrans({"æ": "ae", "ø": "o", "å": "a"}))
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+def utsikt(P, navn, x, y, z, nokkel):
+    """Kartmerke med et sted å stå: (navn, x, z, tx, ty, tz, nøkkel). Punktet ligger litt unna, over bakken og over trærne.
+
+    Nøkkelen er den samme i neste utgave av verdenen, så en lenke fortsatt går til det samme anlegget eller den samme ruten."""
     tx, tz = min(max(x - 14, 1), P.G.W - 2), z
     i, j = int(tz) // 2, int(tx) // 2
     g = max(int(P.ov["ground"][max(0, i - 3) : i + 4, max(0, j - 3) : j + 4].max()), P.hav)
-    return navn, x, z, tx, max(g + 6, int(y) + 5), tz
+    return navn, x, z, tx, max(g + 6, int(y) + 5), tz, nokkel
 
 
 def baater_ved_land(P_, steder, r):
@@ -444,7 +467,7 @@ def fullfor(
     steder = reisemal(P, names, registrert, punkter)
     f = {q[0]: q for q in reversed(livkart)}
     merker = inn.reisemal.get("liv", [])
-    ekstra = [(n, *(int(v) for v in f[n][3:])) for n in merker if n in f]
+    ekstra = [(n, *(int(v) for v in f[n][3:6])) for n in merker if n in f]
     if mangler := [n for n in merker if n not in f]:
         log(f"  ikke i reiseboka, for de fikk ikke plass: {', '.join(mangler)}")
     ved_sjoen = [(n, x, z) for q, (n, x, _, z) in zip(registrert, steder) if q.get("robat")]
@@ -495,7 +518,7 @@ def fullfor(
         json.dumps(
             dict(
                 steder=steder,
-                liv=[(q[0], *(round(v) for v in q[1:])) for q in livkart],
+                liv=[(q[0], *(round(v) for v in q[1:6]), q[6]) for q in livkart],
                 oppdrett=[
                     dict(navn=q["navn"], nr=q["nr"], ventet=q["antall"])
                     | {k: [[round(v, 1) for v in p] for p in q[k]] for k in ("merder", "flaater")}

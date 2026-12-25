@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Lager data til det interaktive kartet i docs/ for en ferdig verden.
 
-minecraft-worlds kart <verden> ut/Verden_1-4_kart.png
+minecraft-worlds kart <verden>
 """
 
 import argparse
@@ -10,18 +10,15 @@ import math
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage as ndi
 
-from ..kilder import stedsnavn
-from ..kilder.hoyde import Hoyder
-from ..kilder.oyeblikksbilde import HELE, apne
-from ..kilder.valg import Kildevalg
-from ..konfigurasjon import Konfigurasjonsfeil
-from ..konfigurasjon.definisjon import omrade
-from ..motor.rutenett import Grid, main_island, til_lokal
-from ..motor.terreng import overview
-from ..utsnitt import les_utsnitt
+from ..kilder import oyeblikksbilde
+from ..konfigurasjon import Konfigurasjonsfeil, Oppsett
+from ..logg import log
+from ..motor.rutenett import Grid
 from ..valg import legg_til, oppsett_fra
 
+LAND_M = 0.3  # høyere enn dette er land i oversikten
 VIS = {
     "By": 1,
     "Tettsted": 1,
@@ -47,43 +44,60 @@ VIS = {
 }
 
 
-def grid_for(omr, u, finn: Hoyder, s: float):
-    """Samme rutenett som steder/utsnittet.py velger for hele øya."""
-    r = u.ramme(til_lokal(omr.proj))
-    c, margin = 50.0, u.margin_m
-    cg = Grid(r[0], r[3], int((r[2] - r[0]) / c), int((r[3] - r[1]) / c), c, omr.proj)
-    dem = overview(cg, finn, finn.crs)
-    z, x = np.nonzero(main_island(dem > 0.3, cg, u.sentrum))
-    b = (
-        cg.w + x.min() * c - margin,
-        cg.n - (z.max() + 1) * c - margin,
-        cg.w + (x.max() + 1) * c + margin,
-        cg.n - z.min() * c + margin,
-    )
-    W, H = (math.ceil((b[2] - b[0]) / s / 512) * 512, math.ceil((b[3] - b[1]) / s / 512) * 512)
-    return Grid((b[0] + b[2]) / 2 - W * s / 2, (b[1] + b[3]) / 2 + H * s / 2, W, H, s, omr.proj), cg, dem
+NAER_M = 100  # så langt fra den nærmeste cellen med land i høydemodellen skal det være land i verdenen
 
 
-def skriv(verden, omr, g, cg, dem, names, bilde, ut, tillegg=None, ruter=None, bakke=None):
-    """bakke: høydelagene i halv oppløsning fra bygger.py. Da lander teleporteringen rett over den virkelige bakken."""
+class Steder:
+    """Svarer på om et sted i stedsnavnregisteret er med i den ferdige verdenen.
+
+    Stedet hører til landet det ligger nærmest. Er det landet ikke bygget, er heller ikke fjorden, vika eller kirken der."""
+
+    def __init__(self, G: Grid, cg: Grid, hoyder: np.ndarray, bakke: dict[str, np.ndarray]):
+        self.G, self.cg, self.bakke = G, cg, bakke
+        self.til_land = ndi.distance_transform_edt(hoyder <= LAND_M, return_distances=False, return_indices=True)
+
+    def _utsnitt(self, x: float, z: float, r: int) -> tuple[np.ndarray, np.ndarray]:
+        """Bakken og vannet innenfor r halve blokker."""
+        i, j = int(z) // 2, int(x) // 2
+        q = np.s_[max(0, i - r) : max(0, i + r + 1), max(0, j - r) : max(0, j + r + 1)]
+        return self.bakke["ground"][q], self.bakke["water"][q]
+
+    def med(self, x: float, y: float) -> bool:
+        """x og y er meter."""
+        cx, cz = (int(v) for v in self.cg.cell(x, y))
+        if not (0 <= cx < self.cg.W and 0 <= cz < self.cg.H):
+            return False
+        lz, lx = (int(v) for v in self.til_land[:, cz, cx])
+        cg, G = self.cg, self.G
+        bx, bz = G.cell(cg.w + (lx + 0.5) * cg.s, cg.n - (lz + 0.5) * cg.s)
+        g, w = self._utsnitt(bx, bz, math.ceil(NAER_M / (2 * G.s)))
+        return bool((g >= w).any())
+
+    def utsikt(self, x: int, z: int, hav: int) -> int:
+        """En høyde over bakken og vannet rundt en blokk."""
+        g, w = self._utsnitt(x, z, 3)
+        return min(318, max(int(g.max()), int(w.max()), hav) + 7)
+
+
+def skriv(verden, omr, g, cg, hoyder, names, bilde, ut, bakke, tillegg=None, ruter=None) -> int:
+    """Skriver bildet og dataene, og gir antall steder. bakke er høydelagene til den ferdige verdenen i halv oppløsning."""
     from PIL import Image
 
     Image.MAX_IMAGE_PIXELS = None
     im = Image.open(bilde).convert("RGB")
     im.thumbnail((3600, 3600))
     im.save(ut / f"{verden}.jpg", quality=84)
-    navn = []
+    navn, borte = [], 0
+    her = Steder(g, cg, hoyder, bakke)
     for x, y, t in names:
         v = VIS.get(t["kind"])
         cx, cz = (int(q) for q in g.cell(x, y))
         if v is None or not (0 <= cx < g.W and 0 <= cz < g.H):
             continue
-        i, j = (int(q) for q in cg.cell(x, y))
-        h = float(dem[max(0, j - 2) : j + 3, max(0, i - 2) : i + 3].max())
-        ty = min(318, round(omr.hav + h / g.s) + 10)
-        if bakke is not None:
-            a, b = cz // 2, cx // 2
-            ty = min(318, max(int(bakke["ground"][max(0, a - 3) : a + 4, max(0, b - 3) : b + 4].max()), omr.hav) + 7)
+        if not her.med(x, y):
+            borte += 1
+            continue
+        ty = her.utsikt(cx, cz, omr.hav)
         navn.append([t["name"], t["sami"] if t["sami"] != t["name"] else "", t["kind"], cx, ty, cz, v, t.get("id", 0)])
     navn.sort(key=lambda q: (q[6], q[0]))
     d = dict(
@@ -98,24 +112,38 @@ def skriv(verden, omr, g, cg, dem, names, bilde, ut, tillegg=None, ruter=None, b
         ruter=ruter or [],
     )
     (ut / f"{verden}.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
-    print(verden, g.W, g.H, len(navn), "steder")
+    log(f"Kartet på nett: {len(navn)} steder. {borte} er utelatt, for landet de hører til, er ikke med i verdenen")
+    return len(navn)
+
+
+def lag(o: Oppsett, bilde: Path | None = None) -> int:
+    """Dataene til en ferdig verden i ut, lest fra regionfilene. Gir antall steder."""
+    from ..kvalitet import maaling  # leser regionfilene, og trenger bygger.py, som trenger denne filen
+    from ..steder import finn
+
+    ut = o.mappe("ut")
+    region, bilde = ut / o.verdensmappe / "region", bilde or ut / f"{o.verdensmappe}_kart.png"
+    for fil in (region, bilde):
+        if not fil.exists():
+            raise Konfigurasjonsfeil(f"Fant ikke {fil}. Bygg {o['navn']} først.")
+    sted = finn(o, oyeblikksbilde.apne(o, oyeblikksbilde.HELE, siste=None))
+    kart = ut / o.arbeidsmappe / "kart.json"
+    d = json.loads(kart.read_text(encoding="utf8")) if kart.exists() else {}
+    mappe = o.mappe("nettkart")
+    mappe.mkdir(parents=True, exist_ok=True)
+    bakke = maaling.hoydene(region, sted.G, sted.omr.hav, sted.havbunn, o.prosesser)
+    return skriv(o.verden, sted.omr, sted.G, sted.cg, sted.hoyder, sted.navn, bilde, mappe, bakke, d.get("liv"), d.get("ruter"))  # fmt: skip
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="minecraft-worlds kart", description="Lager data til kartet på nett.")
-    ap.add_argument("verden", help="navnet på en øy i verdener")
-    ap.add_argument("bilde", type=Path, help="kartbildet som ble laget sammen med verdenen")
-    legg_til(ap, "cache")
+    ap = argparse.ArgumentParser(
+        prog="minecraft-worlds kart", description="Lager dataene til kartet på nett av en ferdig verden."
+    )
+    ap.add_argument("verden", help="navnet på en mappe i verdener")
+    ap.add_argument("--bilde", type=Path, help="kartbildet, når det ikke ligger ved siden av verdenen i ut")
+    legg_til(ap, "ut", "cache", "skala", "prosesser")
     a = ap.parse_args(argv)
-    o = oppsett_fra(a, a.verden)
-    if o["utsnitt.type"] != "oy":
-        raise Konfigurasjonsfeil(f"{o['navn']} er ikke en øy. Kartdata for andre utsnitt lages ikke ennå.")
-    u = les_utsnitt(o, lambda nr: None)
-    omr = omrade(o, u.sentrum)
-    kilder = Kildevalg(o, apne(o, HELE, siste=None), u.boks)
-    g, cg, dem = grid_for(omr, u, Hoyder(kilder), float(o["bygging.meter_per_blokk"]))
-    names = stedsnavn.navn(g, kilder)
-    skriv(a.verden, omr, g, cg, dem, names, a.bilde, o.mappe("nettkart"))
+    lag(oppsett_fra(a, a.verden), a.bilde)
 
 
 if __name__ == "__main__":

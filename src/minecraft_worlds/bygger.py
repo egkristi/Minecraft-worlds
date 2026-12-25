@@ -107,11 +107,6 @@ def verdensnavn(a: argparse.Namespace, o: Oppsett) -> str:
     return o.verdensmappe + ("_utsnitt" if a.utsnitt else "") + ("_prove" if getattr(a, "bare_ruter", None) else "")
 
 
-def arbeidsmappe(o: Oppsett) -> str:
-    """Mappen i ut med det som er halvferdig, og kartlagene kontrollen leser etterpå."""
-    return f"_{o.verden}"
-
-
 def byggeversjon(o: Oppsett, kartdata: str = "", linjen: tuple = ()) -> str:
     """Alt som avgjør terrenget. Ferdige ruter og felles terskler brukes bare om igjen når dette er likt.
 
@@ -141,7 +136,7 @@ def bygg(a: argparse.Namespace, o: Oppsett, rot: Cache) -> tuple[Path, Grid]:
     if deling:
         endelse = navn.removeprefix(o.verdensmappe)
         versjon = byggeversjon(o, rot.bilde.id if rot.bilde else "", (a.utsnitt, bool(a.naboland)))
-        halv = Halvferdig(ut / f"{navn}.bygges", ut / (arbeidsmappe(o) + endelse), versjon)
+        halv = Halvferdig(ut / f"{navn}.bygges", ut / (o.arbeidsmappe + endelse), versjon)
         t = _i_ruter(sted, deling, halv, a.bare_ruter, rot.avledet / f"felles_{versjon}.pkl")
         if a.bare_terreng:
             return t.verden, G
@@ -298,7 +293,7 @@ def _med_liv(a: argparse.Namespace, sted: Sted, t: Terreng, av: dict, i_ruter: b
     """Dyr, båter, reisebok, kart og level.dat. Gir startpunktet."""
     o, G, omr, inn = sted.o, sted.G, sted.omr, Innhold.fra(sted.o)
     ut = o.mappe("ut")
-    arbeid = ut / (arbeidsmappe(o) + ("_prove" if a.bare_ruter else ""))  # kontrollen leser herfra etterpå
+    arbeid = ut / (o.arbeidsmappe + ("_prove" if a.bare_ruter else ""))  # kontrollen leser herfra etterpå
     arbeid.mkdir(exist_ok=True)
     halve = {k: v[:: 2 // t.steg, :: 2 // t.steg] for k, v in t.lag.items() if k in HALVE}
     halve["vekt"] = upsample(sted.havdyp, sted.cg, Grid(G.w, G.n, G.W // 2, G.H // 2, 2 * G.s, omr.proj)) > 0.02

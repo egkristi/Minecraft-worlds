@@ -9,28 +9,85 @@
   const UKJENT = "Valgt punkt", MAKS_ADRESSE = 7000;  // GitHub avviser lengre adresser enn omtrent 8000 tegn
 
   // ------------------------------------------------------------ steder og lenker
+  // Det kartet kan vise og skjule: knappen, og navnetypene fra stedsnavnregisteret som hører til.
+  const GRUPPER = {
+    bygd: ["Bygder", "By", "Tettsted", "Tettbebyggelse", "Bygdelag (bygd)", "Grend", "Kirke", "Ferjekai", "Flyplass"],
+    fjell: ["Fjell", "Fjell", "Topp", "Ås", "Isbre", "Dal"],
+    vann: ["Sjø og vann", "Fjord", "Sund i sjø", "Øy i sjø", "Vik i sjø", "Nes i sjø", "Vann", "Tjern", "Fyrlykt"],
+    oppdrett: ["Oppdrettsanlegg"],
+    liv: ["Dyr og båter"],
+    rute: ["Båtruter"],
+  };
+  const gruppe = slag => Object.keys(GRUPPER).find(g => GRUPPER[g].includes(slag, 1));
+
   // Oppføringene i kart/*.json som {navn, x, y, z, id, til}. til er utsiktspunktet kommandoen går til.
   const fraSted = q => ({navn: q[0] + (q[1] ? " / " + q[1] : ""), x: q[3], y: q[4], z: q[5], id: q[7]});
-  const fraLiv = ([navn, x, z, ...til]) => ({navn, x, y: til[1] || 60, z, til: til.length == 3 ? til : null, liv: true});
+  const fraLiv = ([navn, x, z, ...r]) =>
+    ({navn, x, y: r[1] || 60, z, til: r.length >= 3 ? r.slice(0, 3) : null, id: r[3] || 0, liv: true});
+  const livgruppe = q => String(q[6] || "").startsWith("anlegg-") ? "oppdrett" : "liv";
 
-  // Flere båter kan ligge ved samme kai, så lenker til dyr og båter har navnet med.
+  // Et sted har nummeret i stedsnavnregisteret, et anlegg nummeret i Akvakulturregisteret og en båt navnet på ruta. De er de
+  // samme i neste utgave av verdenen. Kart fra før det har bare navn og koordinater på dyr og båter.
   const nokkel = p => String(p.id || p.x + "," + p.z + (p.liv ? "," + encodeURIComponent(p.navn) : ""));
 
   const lesNavn = t => { try { return decodeURIComponent(t); } catch { return ""; } };
 
-  // Det en lenke peker på, eller null. Et punkt som er et sted eller et dyr, får navnet, høyden og utsiktspunktet tilbake.
+  // Det en lenke peker på, eller null når det ikke finnes i denne utgaven. Et punkt som er et sted eller et dyr, får navnet,
+  // høyden og utsiktspunktet tilbake. flyttet er sann når det samme anlegget eller den samme båten er et annet sted nå.
   function finnPunkt(d, tekst) {
     if (/^\d+$/.test(tekst)) {
       const q = d.steder.find(q => q[7] == tekst);
       return q ? fraSted(q) : null;
     }
+    if (/^[a-z][a-z0-9-]*$/.test(tekst)) {
+      const q = d.liv.find(q => q[6] == tekst);
+      return q ? fraLiv(q) : null;
+    }
     const m = /^(\d+),(\d+)(?:,(.*))?$/.exec(tekst);
     if (!m) return null;
     const x = +m[1], z = +m[2];
     if (x >= d.bredde || z >= d.hoyde) return null;
-    const her = d.liv.filter(q => q[1] == x && q[2] == z), liv = her.find(q => q[0] == lesNavn(m[3] || "")) || her[0];
-    const sted = !m[3] && d.steder.find(q => q[3] == x && q[5] == z);
-    return sted ? fraSted(sted) : liv ? fraLiv(liv) : {navn: UKJENT, x, y: 318, z};
+    const navn = lesNavn(m[3] || ""), her = d.liv.filter(q => q[1] == x && q[2] == z);
+    const liv = her.find(q => q[0] == navn) || her[0];
+    if (liv && (m[3] || !d.steder.some(q => q[3] == x && q[5] == z))) return fraLiv(liv);
+    if (m[3]) {  // en gammel lenke til noe som har flyttet seg, eller som ikke er der lenger
+      const samme = d.liv.filter(q => q[0] == navn);
+      return samme.length == 1 ? {...fraLiv(samme[0]), flyttet: true} : null;
+    }
+    const sted = d.steder.find(q => q[3] == x && q[5] == z);
+    return sted ? fraSted(sted) : {navn: UKJENT, x, y: 318, z};
+  }
+
+  // ------------------------------------------------------------ søk
+  // Navnet på det nærmeste stedet som ikke er et nes, en vik eller mindre.
+  function naer(d, x, z) {
+    let best = null, r = Infinity;
+    for (const q of d.steder) {
+      const a = (q[3] - x) ** 2 + (q[5] - z) ** 2;
+      if (q[6] <= 3 && a < r) [best, r] = [q[0], a];
+    }
+    return best;
+  }
+
+  // Alt som er synlig og passer med teksten, som {navn, under, punkt, rute}. Uten tekst kommer de største stedene og rutene.
+  function sok(d, tekst, vis, maks = 120) {
+    const k = tekst.trim().toLowerCase(), passer = (...t) => t.join(" ").toLowerCase().includes(k), ut = [];
+    const ruter = d.ruter || [], baat = r => d.liv.find(q => q[0] == r.navn);
+    for (const q of d.steder)
+      if (vis[gruppe(q[2])] && (k ? passer(q[0], q[1]) : q[6] <= 2))
+        ut.push({navn: q[0], under: [q[1], q[2]].filter(Boolean).join(", "), punkt: fraSted(q)});
+    if (vis.rute) for (const r of ruter) {
+      const stopp = r.stopp.map(q => q[0]), b = baat(r);
+      if (passer(r.navn, "båtrute", ...stopp))
+        ut.push({navn: r.navn, under: "Båtrute: " + stopp.join(", "), punkt: b ? fraLiv(b) : null, rute: r});
+    }
+    if (k) for (const q of d.liv) {
+      const g = livgruppe(q);
+      if (!vis[g] || (vis.rute && ruter.some(r => r.navn == q[0])) || !passer(q[0], q[6] || "")) continue;
+      const sted = naer(d, q[1], q[2]), nr = g == "oppdrett" ? "Lokalitet " + q[6].slice(7) : "";
+      ut.push({navn: q[0], under: [nr, sted && "Ved " + sted].filter(Boolean).join(", "), punkt: fraLiv(q)});
+    }
+    return ut.slice(0, maks);
   }
 
   // ------------------------------------------------------------ forslag
@@ -82,7 +139,7 @@
     return adresse.length <= MAKS_ADRESSE || !tegnet ? {adresse, vedlegg: false} : {adresse: lag(true), vedlegg: true};
   }
 
-  const ut = {LINJER, UKJENT, fraSted, fraLiv, nokkel, finnPunkt, lagForslag, geojson, sak};
+  const ut = {LINJER, UKJENT, GRUPPER, gruppe, livgruppe, fraSted, fraLiv, nokkel, finnPunkt, sok, lagForslag, geojson, sak};
   if (typeof module == "object") module.exports = ut;
   else rot.Kartlogikk = ut;
 })(this);

@@ -99,6 +99,11 @@ class Oppsett:
         return f"{self.data.get('mappe', self.verden)}_1-{self['bygging.meter_per_blokk']:g}"
 
     @property
+    def arbeidsmappe(self) -> str:
+        """Mappen i ut med det som er halvferdig, og kartlagene kontrollen leser etterpå."""
+        return f"_{self.verden}"
+
+    @property
     def versjon(self) -> Versjon:
         m = self["minecraft"]
         return Versjon(m["versjon"], m["dataversjon"], m["datapakkeformat"], m["bunn_y"], m["topp_y"])

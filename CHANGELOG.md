@@ -9,6 +9,8 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 ### Lagt til
 
 - `kontroller` finner regionfiler som mangler, er endret eller ikke skulle vært der. `verden.json` har en liste over filene, med et avtrykk av innholdet i hver. Båtruter som står i oppsettet, men ikke ble bygget, stopper også en publisering.
+- Søket i nettkartet finner båtruter, oppdrettsanlegg, dyr og båter. Anlegg finnes også på lokalitetsnummeret. Oppdrettsanleggene har et eget lag.
+- Lenker til oppdrettsanlegg og rutebåter bruker lokalitetsnummeret og navnet på ruta, så de virker også når en ny utgave flytter dem.
 - En verden som er for stor for minnet, deles i ruter av seg selv. Mindre verdener kan deles med `bygging.ruter`, så de kan bygges på en maskin med lite minne. (AP-43)
 - Alle steder kan ha dyr, båter, reisebok og nettkart, ikke bare en ramme. (AP-43)
 - `--dem`, `--ortofoto`, `--spawn` og `--saves` virker også for Rognsund. (AP-43)
@@ -48,6 +50,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- `minecraft-worlds kart <verden>` leser regionfilene til den ferdige verdenen, og virker for alle steder. Før gjaldt den bare øyer, og tok høydene fra kartdataene. Kartbildet finner den selv, eller det oppgis med `--bilde`.
 - **Ett program bygger alle verdenene.** En øy, en kommune og flere øyer i en ramme bygges av `bygger.py`. Før var det to programmer, og bare det ene kunne bygge i ruter eller sette ut dyr og båter. Pollen, den oppdiktede øya og de to byggerutene av Rognsund er uendret, kontrollert mot fasitene. (AP-43)
 - Hvor mye fjelltopper dempes, står i `verden.yaml` med `landskap.demp_topper`. Før var det fast i koden og gjaldt bare Rognsund. (AP-43)
 - `bygging.fro` gjelder også verdener som bygges i ruter. (AP-43)
@@ -94,6 +97,8 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske vann i byen er borte, og tjernet som finnes, står.
 
+- Nettkartet viste steder som ikke er i verdenen, for eksempel Øksfjord kirke midt i sjøen ved Stjernøya. Nå er et sted med bare når landet det hører til, er bygget. 83 av 359 steder er borte fra kartet over Stjernøya, 465 av 912 fra Seiland, 227 av 1131 fra Sørøya og 1000 av 4567 fra Rognsund. Finnes stedet i en av de andre verdenene, viser kartet veien dit.
+- En lenke til et dyr, en båt eller et anlegg som ikke finnes i den nye utgaven, ga et punkt i høyde 318. Nå går den dit det er flyttet, eller sier at det er borte.
 - Et reisemål i en region som manglet, sto som «fri plass» i kvalitetsrapporten. Nå står det at det ikke kunne måles, og publiseringen stoppes.
 - En båtrute på et sted uten rutelinjer i kartet stoppet byggingen. Nå går den rett mellom stoppene, utenom land.
 - Trær står ikke lenger på stier, og løv erstatter ikke bakken ved siden av treet. Over stier og veier henger løvet så høyt at det er plass til å gå under.

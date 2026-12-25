@@ -8,7 +8,8 @@ from datetime import timedelta
 import pytest
 
 from minecraft_worlds import alt, bygger, bygging, fasit, kommando, kvalitet
-from minecraft_worlds.kilder import oyeblikksbilde
+from minecraft_worlds.kart import nettkart
+from minecraft_worlds.kilder import oyeblikksbilde, stedsnavn
 from minecraft_worlds.kilder.cache import Cache, IkkeHentet
 from minecraft_worlds.steder import Rammen
 from provested import DAG
@@ -178,6 +179,8 @@ def test_en_verden_i_ruter_bygges_uten_nett(i_ruter):
 @pytest.mark.treg
 def test_kontrollen_maaler_en_verden_i_ruter(i_ruter, monkeypatch):
     p, b = i_ruter
+    fjell = lambda g, valg: [(g.w + g.W * g.s / 2, g.n - g.H * g.s / 2, {"name": "Midtfjell", "sami": "", "kind": "Fjell", "id": 1})]  # fmt: skip
+    monkeypatch.setattr(stedsnavn, "navn", fjell)
     verden = bygg_ruter(p, b, "a")
     _, o = p.oppsett("--ut", str(p.rot / "a"), verden="i_ruter")
     o.data["mapper"]["dokumentasjon"] = str(p.rot / "a")
@@ -189,6 +192,10 @@ def test_kontrollen_maaler_en_verden_i_ruter(i_ruter, monkeypatch):
                 "| Skjøter som går øst–vest, i sjøbunnen | 1 skjøter |", "| Terreng, kyst | nhm_dtm | 100,0 % av landet |",
                 "| Dybder | emodnet |", "Ingen reserver ble brukt.", "Ingenting i kontrollen hindrer en publisering."):  # fmt: skip
         assert rad in tekst, tekst
+    fra_bygget = json.loads((p.rot / "a" / "kart" / "i_ruter.json").read_text("utf8"))
+    o.data["mapper"]["nettkart"] = str(p.rot / "a" / "kart2")
+    assert nettkart.lag(o) == 1 and fra_bygget["steder"][0][0] == "Midtfjell"
+    assert json.loads((p.rot / "a" / "kart2" / "i_ruter.json").read_text("utf8")) == fra_bygget
     maal = lambda: (kvalitet.kontroller(o), (p.rot / "a" / "kvalitet.md").read_text("utf8"))
     r = verden / "region"
     (r / "r.1.1.mca").rename(r / "r.7.7.mca")  # en som mangler, og en som ikke skulle vært der

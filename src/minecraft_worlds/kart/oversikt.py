@@ -58,10 +58,10 @@ def oversikt(omr, oppsett, tekster, kilder, G, cg, dem, ov, names, world, ut, tm
         dem,
         names,
         png,
-        ut=kartmappe,
-        tillegg=d["liv"],
-        ruter=d["ruter"],
-        bakke=ov,
+        kartmappe,
+        ov,
+        d["liv"],
+        d["ruter"],
     )
     beskrivelse = f"{tekster['beskrivelse']} " if "beskrivelse" in tekster else ""
     ingress = f"{omr.navn} 1:{G.s:g}. {beskrivelse}Nord er opp (negativ Z)."
