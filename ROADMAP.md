@@ -47,6 +47,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-50 Favoritter og GPX](#ap-50-favoritter-og-gpx) | v2.7 | Liten | Klar |
 | [AP-51 Fotopunkter med riktig synsretning](#ap-51-fotopunkter-med-riktig-synsretning) | v2.7 | Middels | Venter på bilder |
 | [AP-52 Tegn et nytt sted i kartet](#ap-52-tegn-et-nytt-sted-i-kartet) | v2.7 | Middels | Etter AP-44 |
+| [AP-54 Avvikene i kartet](#ap-54-avvikene-i-kartet) | v2.7 | Middels | Klar |
 | [AP-23 Pollen i 1:1](#ap-23-pollen-i-11) | v3.0 | Middels | Klar |
 | [AP-24 Reise mellom 1:4 og 1:1](#ap-24-reise-mellom-14-og-11) | v3.0 | Middels | Etter AP-23 |
 | [AP-25 Resten av bygdene](#ap-25-resten-av-bygdene) | v3.0 | Stor | Etter AP-24 |
@@ -59,9 +60,9 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
+**Foreslått start:** [AP-05](#ap-05-de-tre-øyene-på-nytt), så de siste rettelsene kommer ut til dem som spiller. Deretter [AP-54](#ap-54-avvikene-i-kartet), [AP-08](#ap-08-passasjer-på-rutebåtene) og [AP-49](#ap-49-reiseplanlegger) for dem, og [AP-44](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
 
-De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx).
+De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger), [AP-50](#ap-50-favoritter-og-gpx) og [AP-54](#ap-54-avvikene-i-kartet). [AP-08](#ap-08-passasjer-på-rutebåtene) endrer bare båtene, og kan også tas nå.
 
 ## v2.2: Kode og definisjoner hver for seg
 
@@ -338,13 +339,19 @@ Mer naturlig bevegelse, og båter du kan reise med.
 
 **Størrelse:** Middels. **Status:** Klar. **Trenger:** En spiller til siste prøve.
 
+**Grunnlag:** Bare 7 av de 22 stoppene har en kai innen 50 meter. Ved Sør-Tverrfjord ligger båten 720 meter fra land. En rundtur tar fra 1 time og 28 minutter til 4 timer og 51 minutter. Målt i [docs/kvalitet.md](docs/kvalitet.md#båter-og-kaier). Båtene beveger seg bare når en spiller er i nærheten, så ingen vet når den neste kommer.
+
 **Leveranse**
 
-- Først et forsøk: kan en spiller sitte på en modell som flyttes av datapakken, i begge serverversjonene?
-- Hvis ja: på- og avstigning ved kai, og ruteoversikt i reiseboka.
+- Stoppene flyttes til en kartlagt kai når det er en der. Finnes det ingen, får stoppet et sted å gå i land, med robåt.
+- En felles klokke: båten er der ruteplanen sier etter tiden i verdenen, også når ingen har vært i nærheten.
+- Et forsøk: kan en spiller sitte på en modell som flyttes av datapakken, i begge serverversjonene?
+- Hvis ja: på- og avstigning, og ruteoversikt i reiseboka. For den som ikke vil vente, en kommando til neste stopp.
 
 **Ferdig når**
 
+- [ ] `kontroller` finner et sted å gå i land innen 50 meter fra alle stoppene, og `docs/kvalitet.md` viser det.
+- [ ] En båt ingen har vært i nærheten av, er samme sted som en som er fulgt hele tiden. Prøvd i begge serverne.
 - [ ] En spiller har reist med AltafjordXpressen mellom to kaier uten å falle av.
 - [ ] Hvis forsøket feiler, er årsaken dokumentert og ideen flyttet til mod.
 
@@ -620,6 +627,7 @@ Kartet som egen attraksjon.
 **Leveranse**
 
 - Veksling til vanlig kart på samme utsnitt.
+- En skyveknapp mellom Minecraft og satellittbildet verdenen er farget etter.
 - Bilder knyttet til steder, med kilde og år.
 
 **Ferdig når**
@@ -632,18 +640,19 @@ Kartet som egen attraksjon.
 
 **Størrelse:** Middels. **Status:** Klar.
 
-**Grunnlag:** Sju ruter har til sammen 14 stopp, og seks av dem deles av flere ruter. Båtene stopper ikke der stedsnavnet står: avstanden er 464 meter i Pollen, 643 på Altneset, 761 i Store Kvalfjord, 1866 i Sør-Tverrfjord og 2449 i Alta.
+**Grunnlag:** Sju ruter har til sammen 14 stopp, og seks av dem deles av flere ruter. Båtene stopper ikke der stedsnavnet står: avstanden er 464 meter i Pollen, 643 på Altneset, 761 i Store Kvalfjord, 1866 i Sør-Tverrfjord og 2449 i Alta. Rutene er to nett: Sør-Tverrfjord, Sandland og Loppa for seg, og de 11 andre for seg. Av 182 reiser fra ett stopp til et annet kan 116 gjøres med båt.
 
 **Leveranse**
 
 - Kartdataene får tidsplanen for hver rute, og kaia som eget punkt med navn og høyde.
-- Søk fra sted til sted i kartet, med overganger, reisetid i spillet og kommando til riktig kai.
-- Neste avgang, hvis båtene viser seg å holde samme takt. De beveger seg bare der spillere er i nærheten.
+- Søk fra sted til sted i kartet, med gange til kaia, overganger, reisetid i spillet og kommando til riktig kai.
+- Går det ingen båt, sier kartet det, og viser hvor langt det er å ro eller gå.
+- Neste avgang, når båtene har felles klokke fra [AP-08](#ap-08-passasjer-på-rutebåtene).
 
 **Ferdig når**
 
 - [ ] Alta til Pollen gir AltafjordXpressen, bytte og Skyssbåt Rognsund, med samme tider som i datapakken.
-- [ ] En test regner ut alle reisene mellom de 14 stoppene.
+- [ ] En test regner ut alle reisene mellom de 14 stoppene, og finner de 66 som mangler båt.
 
 ### AP-50 Favoritter og GPX
 
@@ -691,6 +700,25 @@ Kartet som egen attraksjon.
 **Ferdig når**
 
 - [ ] Filene fra kartet bygges uten endringer, prøvd i en test for hver form.
+
+### AP-54 Avvikene i kartet
+
+**Mål:** Se hvor verdenen ikke stemmer med kartet, og hva noen har gått over for hånd.
+
+**Størrelse:** Middels. **Status:** Klar.
+
+**Grunnlag:** `kontroller` måler allerede bekker, hus, veier, broer, kaier og stopp i de ferdige blokkene. Rapporten viser bare summene, så ingen ser hvor feilene er.
+
+**Leveranse**
+
+- `kontroller` skriver en fil med hvert avvik: slag, sted, størrelse og kilden det er målt mot.
+- Et eget lag i nettkartet: hus i vann, bekker som stopper, brudd på veier, bygninger med feil størrelse, kaier uten land og stopp uten kai. Med kommando dit, og «Meld feil her».
+- Områder noen har kontrollert for hånd, med dato, fra en fil i mappen til verdenen.
+
+**Ferdig når**
+
+- [ ] Hvert slag har like mange avvik i kartet som i `docs/kvalitet.md`.
+- [ ] En test viser at et avvik er borte fra laget når det er rettet i verdenen.
 
 ## v3.0: Bygdene i 1:1
 

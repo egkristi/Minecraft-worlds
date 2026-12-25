@@ -97,6 +97,7 @@ Rognsund 1:4
 | Idé | Pakke |
 |---|---|
 | Være passasjer fra Alta til Kvalfjord | [AP-08](ROADMAP.md#ap-08-passasjer-på-rutebåtene) |
+| Felles klokke, så rutebåtene er på riktig sted når du kommer | [AP-08](ROADMAP.md#ap-08-passasjer-på-rutebåtene) |
 | Tankskip og flere fiskefartøy med riktige proporsjoner | [AP-11](ROADMAP.md#ap-11-flere-fartøy) |
 | Fiskebåter på de registrerte fiskeplassene | [AP-47](ROADMAP.md#ap-47-fiskebåter-og-fisk-på-de-registrerte-plassene) |
 | Oppdrettsanlegg der de ligger | Ferdig, ikke utgitt |
@@ -136,6 +137,10 @@ Rognsund 1:4
 | Favoritter, egne merker og GPX-spor inn og ut | [AP-50](ROADMAP.md#ap-50-favoritter-og-gpx) |
 | Stå der et historisk bilde ble tatt, og se samme vei | [AP-51](ROADMAP.md#ap-51-fotopunkter-med-riktig-synsretning) |
 | Tegne et område og få en ferdig definisjon | [AP-52](ROADMAP.md#ap-52-tegn-et-nytt-sted-i-kartet) |
+| Se hvor verdenen ikke stemmer med kartet, og hva som er kontrollert for hånd | [AP-54](ROADMAP.md#ap-54-avvikene-i-kartet) |
+| Skyve mellom Minecraft og satellittbildet | [AP-22](ROADMAP.md#ap-22-vanlig-kart-og-bilder-i-samme-visning) |
+| Laste ned en liten verden av et utsnitt i kartet | – |
+| Se en egen rettelse slik den blir i verdenen, før den sendes | – |
 | Forslag til turer, med navn og gradering fra Turrutebasen | – |
 | Vise kilde, alder og nøyaktighet for stedet du trykker på | – |
 | Verdenen i 3D i nettleseren | – |
@@ -156,6 +161,11 @@ Rognsund 1:4
 | Fortellinger om steder, fjell og natur i reiseboka | [AP-31](ROADMAP.md#ap-31-oppdrag-og-fortellinger-i-reiseboka) |
 | Oppdagelsesoppdrag og avkryssing av besøkte steder | [AP-31](ROADMAP.md#ap-31-oppdrag-og-fortellinger-i-reiseboka) |
 | Historiske båtruter og fiskeplasser der de er dokumentert | [AP-31](ROADMAP.md#ap-31-oppdrag-og-fortellinger-i-reiseboka) |
+| Fortellinger med lyd fra folk på stedet. Krever en ressurspakke, og tillatelse fra dem som forteller | – |
+| Guidede turer som går av seg selv mellom utsiktspunktene | – |
+| Redningsoppdrag på fjorden | – |
+| Dykke ned til vrak som er dokumentert | Etter [AP-16](ROADMAP.md#ap-16-strand-og-undervannslandskap) |
+| Fiske med artene som er registrert på plassen | Etter [AP-47](ROADMAP.md#ap-47-fiskebåter-og-fisk-på-de-registrerte-plassene) |
 | Bygdene slik de var før evakueringen og nedbrenningen i 1944 | [AP-30](ROADMAP.md#ap-30-en-bygd-før-1944) |
 | Bedrock-utgave der sjøen utenfor kartet, dyr, båter og ruter er med. I dag blir bare landskapet med, se [docs/bedrock.md](docs/bedrock.md) | – |
 | Offentlig server | [AP-27](ROADMAP.md#ap-27-offentlig-server) |
@@ -170,6 +180,7 @@ Rognsund 1:4
 | Finne feilplasserte objekter ved å sammenligne kilder, og lage forslag til rettelser | – |
 | Kvalitetskontroll også for verdener som bygges i ett stykke, som de tre øyene og Grimstad | – |
 | Hus, veier og bekker uten vann, trær og hull der de ikke skal være | [AP-53](CHANGELOG.md) |
+| Sju oppdrettsanlegg i Kvænangen ligger i åpen sjø i Rognsund, for landet rundt dem er ikke bygget. De kan utelates, eller landet kan tas med | – |
 | Høyden på store bygninger fra overflatemodellen. I dag er alle like høye. Medianen er 7,3 m i Hammerfest og 7,1 m i Alta, og én av tjue er over 13 m | – |
 | Automatisk innlasting i støttede Minecraft-versjoner | [AP-03](CHANGELOG.md) |
 | Måling av bildefrekvens i en vanlig klient | [AP-06](ROADMAP.md#ap-06-prøve-i-vanlig-klient) |
@@ -219,4 +230,4 @@ Vilkår, oppløsning og hva som er prøvd, står i [docs/kilder.md](docs/kilder.
 
 ## Opphav
 
-Mange av ideene kommer fra tre gjennomganger gjort med ChatGPT 22., 23. og 24. desember 2026. Funnene i den siste er kontrollert mot koden, og rettelsene står i [CHANGELOG.md](CHANGELOG.md). Originaltekstene til de to første, med vurderinger, ligger i [versjon `4931c8d` av denne filen](https://github.com/egkristi/Minecraft-worlds/blob/4931c8d/IDEAS.md).
+Mange av ideene kommer fra fire gjennomganger gjort med ChatGPT 22. til 25. desember 2026. Funnene i de to siste er kontrollert mot koden, og rettelsene står i [CHANGELOG.md](CHANGELOG.md). Originaltekstene til de to første, med vurderinger, ligger i [versjon `4931c8d` av denne filen](https://github.com/egkristi/Minecraft-worlds/blob/4931c8d/IDEAS.md).
