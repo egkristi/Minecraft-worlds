@@ -60,6 +60,7 @@ class Landskap:
     occupied: np.ndarray = field(init=False)  # vann, bilveier og hus
     vei: np.ndarray = field(init=False)  # bilveier og rullebaner, også over vann
     sti: np.ndarray = field(init=False)
+    hus: np.ndarray = field(init=False)
 
     objekter: list = field(default_factory=list)
     skilt: list = field(default_factory=list)

@@ -8,7 +8,7 @@ import pytest
 from shapely.geometry import LineString, box
 
 from minecraft_worlds.minecraft.blokker import B
-from minecraft_worlds.motor import terreng, vann, veier
+from minecraft_worlds.motor import bygninger, terreng, vann, veier
 from minecraft_worlds.motor.kartlag import Kartlag
 from minecraft_worlds.motor.landskap import NOWATER, Landskap
 from minecraft_worlds.motor.rutenett import Grid
@@ -65,6 +65,34 @@ def test_veien_gaar_over_en_bekk():
     assert L.fall[40, 100] == 0 and L.fall[45, 100] == 1, "fossen renner ikke over veien"
     assert (L.water[:, 100] > L.ground[:, 100]).all(), "bekken er hel"
     assert L.vei[40, 50:150].all() and L.sti[20, 50:150].all() and not L.sti[40].any()
+
+
+def test_hus_flyttes_av_veien_og_ut_av_bekken():
+    L = flatt(([(20, 80), (180, 80)], {"highway": "service"}))
+    L.kart.poly["building"] = [
+        firkant(30, 79, 33, 82),  # på veien
+        firkant(99, 20, 102, 23),  # i bekken
+        firkant(60, 60, 63, 63),  # står fritt
+        firkant(120, 65, 135, 95),  # 7200 m², med veien tvers gjennom
+    ]
+    L.kart.hustype = ["bolig", "hytte", "bolig", "storbygg"]
+    veier.veier(L)
+    assert bygninger.hus(L) == 4
+    assert not (L.hus & (L.vei | L.riv)).any()
+    assert L.hus[60:63, 60:63].all(), "det som står fritt, flyttes ikke"
+    fra, bekk = L.hus[70:90, 25:40], L.hus[15:28, 95:107]
+    assert fra.sum() == 9 and bekk.sum() == 9, "husene er like store"
+    r, k = np.nonzero(bekk)
+    assert abs(k.mean() + 95 - 100) <= 2 and r.mean() + 15 == 21, "bare så langt som det må"
+    assert L.hus[65:95, 120:135].sum() == 30 * 15 - 15, "veien går gjennom det store bygget"
+    assert (L.water[:, 100] > L.ground[:, 100]).all()
+
+
+def test_et_hus_uten_ledig_plass_blir_staaende():
+    fp = np.ones((2, 2), bool)
+    tomt, stengt = np.zeros((20, 20), bool), np.ones((20, 20), bool)
+    z, x, igjen = bygninger.ledig_plass(fp, 9, 9, stengt, tomt, tomt, 2)
+    assert (z, x) == (9, 9) and igjen.all()
 
 
 def test_en_flat_tomt_under_et_hoyt_bygg_er_ikke_vann():

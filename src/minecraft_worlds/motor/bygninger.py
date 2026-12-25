@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Hus: takflater i laserdata, og husene i verdenen."""
 
+import math
+
 import numpy as np
 from scipy import ndimage as ndi
 
@@ -8,6 +10,7 @@ from ..minecraft.blokker import B
 from .landskap import NOWATER
 
 DEKKET = 0.6  # målte tak må dekke så mye av grunnflaten i kartet. Ellers brukes flaten fra kartet
+FLYTT_M = 8  # så langt kan et hus flyttes for ikke å stå på en vei eller i en bekk
 FLATT_TAK_M2 = 700  # så store bygninger har som regel flatt tak
 
 
@@ -128,6 +131,29 @@ def koble(tak, punkt, flater=()):
     return tak, typ
 
 
+def ledig_plass(fp, z0: int, x0: int, stengt, hus, see, r: int) -> tuple[int, int, np.ndarray]:
+    """(z0, x0, cellene) for et hus som ikke står på vei eller i vann.
+
+    Huset flyttes så lite som mulig, og ikke mer enn r blokker. Blir det likevel stående på noe, tas de cellene ut av huset,
+    så lenge det er noe igjen av det."""
+    h, w = fp.shape
+    H, W = stengt.shape
+    if not (fp & stengt[z0 : z0 + h, x0 : x0 + w]).any():
+        return z0, x0, fp
+    best = (float("inf"), z0, x0)
+    for dz in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            z, x = z0 + dz, x0 + dx
+            if z < 1 or x < 1 or z + h >= H or x + w >= W:
+                continue
+            u = np.s_[z : z + h, x : x + w]
+            pris = 100 * (fp & stengt[u]).sum() + 40 * (fp & hus[u]).sum() + 3 * (fp & see[u]).sum()
+            best = min(best, (float(pris + math.hypot(dz, dx)), z, x))
+    _, z, x = best
+    igjen = fp & ~stengt[z : z + h, x : x + w]
+    return z, x, igjen if igjen.sum() >= 4 else fp
+
+
 def hus(L):
     """Bygger husene med vegger og saltak. Gir antallet."""
     from rasterio.features import rasterize
@@ -140,6 +166,8 @@ def hus(L):
         B[k] for k in ("white_concrete", "red_terracotta", "white_concrete", "yellow_terracotta", "light_gray_concrete")
     ]
     nh = 0
+    L.hus = np.zeros(g.shape, bool)
+    stengt = L.vei | L.sti | L.lake | L.riv
     hustype = osm.hustype
     for k, p in enumerate(osm.poly.get("building", [])):
         if p.is_empty:
@@ -155,6 +183,12 @@ def hus(L):
         ).astype(bool)
         if fp.sum() < 4:
             fp[:] = True
+        # et stort bygg har flaten fra kartet, og flyttes ikke mer enn det rutenettet kan ha forskjøvet det
+        z0, x0, fp = ledig_plass(
+            fp, z0, x0, stengt, L.hus, see, 1 if p.area > FLATT_TAK_M2 else max(2, round(FLYTT_M / s))
+        )
+        z1, x1 = z0 + fp.shape[0], x0 + fp.shape[1]
+        L.hus[z0:z1, x0:x1] |= fp
         y = max(hav, int(np.median(ground[z0:z1, x0:x1])))
         inner = ndi.binary_erosion(fp)
         zz, xx = np.nonzero(fp)

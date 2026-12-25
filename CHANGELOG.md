@@ -71,6 +71,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
+- Hus står ikke lenger på veier eller i bekker. De flyttes så lite som mulig, og ikke mer enn 8 m. Er det ikke plass, går veien foran, og huset mister de rutene.
 - Veier og stier går over bekkene. Før stoppet veien på den ene siden og fortsatte på den andre. Nå har den et dekke i samme høyde, og vannet renner under, som i en stikkrenne.
 - Bekkene når fram. Før ble en beregnet bekk kuttet 60 m fra elva i kartet, og noen stoppet på stranda. Nå går den helt inn i elva, vannet eller havet, og fortsetter der elva i kartet slutter. Den følger det laveste terrenget, og graver seg gjennom veifyllinger på inntil 6 m, så vannet ikke renner oppover.
 - Store bygninger har riktig form, størrelse og retning. Taket på en hall eller et kjøpesenter ble ikke funnet i laserdataene, og bygget ble en liten boks. Nå brukes grunnflaten i N50 når de målte takene dekker mindre enn 60 % av den. Bygninger over 700 m² har flatt tak.
