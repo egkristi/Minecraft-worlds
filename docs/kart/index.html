@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kart over Rognsund i Minecraft</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{--natt:#0f2030;--sjo:#1f4a6b;--skum:#eaf2f4;--lyng:#c9793f}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--natt);color:var(--skum);font:16px/1.45 system-ui,sans-serif}
+body{display:grid;grid-template-columns:320px 1fr}
+#kart{background:#12213f;height:100vh}
+aside{padding:20px;display:flex;flex-direction:column;gap:14px;height:100vh;min-width:0;overflow-y:auto}aside>div{flex:none}
+h1{font-size:22px;line-height:1.2;margin:0}label{font-size:14px;display:block;margin-bottom:4px}
+select,input{width:100%;font:inherit;padding:9px 10px;border-radius:6px;border:1px solid #47687f;background:#16304a;color:inherit}
+ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:80px}
+li button{width:100%;text-align:left;font:inherit;background:none;border:0;border-bottom:1px solid #24435b;color:inherit;padding:8px 4px;cursor:pointer}
+li button:hover,li button:focus-visible{background:var(--sjo)}li small{display:block;color:#a9c3cf}
+#valgt{background:#16304a;border-left:4px solid var(--lyng);border-radius:4px;padding:10px 12px;min-height:92px}
+#valgt ol{margin:8px 0;padding-left:20px}#valgt li{margin:4px 0}#valgt small{display:block;color:#a9c3cf;margin-top:4px}#valgt label{margin-top:8px}
+#profil svg{display:block;width:100%;margin:8px 0 4px;border-bottom:1px solid #a9c3cf}#profil polygon{fill:#8fb87a}#profil{font-size:14px}
+#valgt code{display:block;overflow-wrap:anywhere;font-size:15px;margin:4px 0}#kopier{font:inherit;padding:7px 12px;border:0;border-radius:6px;background:var(--lyng);color:#1b1005;cursor:pointer}
+.merke{background:none;border:0;color:#fff;font:600 13px system-ui;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000;white-space:nowrap}.merke i{font-weight:400;color:#ffd8a8}.merke i.anlegg{color:#9fe8c0}
+.leaflet-container{font:inherit}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:55vh auto}#kart{height:55vh;order:-1}aside{height:auto}ul{max-height:40vh}}
+a{color:#ffd8a8}.rad{display:flex;flex-wrap:wrap;gap:6px}.rad button,#valgt button{font:inherit;font-size:14px;padding:6px 10px;border-radius:6px;border:1px solid #47687f;background:#16304a;color:inherit;cursor:pointer}
+.rad button[aria-pressed=true]{background:var(--skum);color:var(--natt)}#valgt #kopier{background:var(--lyng);color:#1b1005;border-color:var(--lyng)}#valgt .rad{margin-top:8px}
+:focus-visible{outline:3px solid #ffd8a8;outline-offset:2px}#rett{font-size:14px}#rett select{margin:6px 0}#rett p{margin:8px 0 0}
+#mine{flex:none;font-size:14px}#mine summary{cursor:pointer;padding:4px 0}#mine p{margin:6px 0;color:#a9c3cf}#mine p:empty{display:none}#mine ul{max-height:26vh;min-height:0;margin:6px 0}#mine li{display:flex;gap:4px;align-items:baseline;border-bottom:1px solid #24435b}#mine li button{border:0;padding:6px 4px;overflow-wrap:anywhere}#mine li button+button{width:auto;flex:none;overflow-wrap:normal;color:#ffd8a8;text-decoration:underline}
+#forslag{background:#16304a;border-radius:4px;padding:10px 12px;font-size:14px}#forslag ul{max-height:22vh;min-height:0;margin:6px 0}#forslag li{display:flex;gap:8px;align-items:baseline;justify-content:space-between;border-bottom:1px solid #24435b;padding:4px 0}
+#forslag li span{overflow-wrap:anywhere;min-width:0}#forslag li button{width:auto;border:0;color:#ffd8a8;text-decoration:underline;padding:4px}
+@media(max-width:760px){aside{padding:14px}}
+</style></head><body>
+<aside><div><a href="../">Til forsiden</a><h1>Kart over verdenene</h1></div>
+<div><label for="verden">Verden</label><select id="verden"></select></div>
+<div><label for="sok">Søk på sted, båt, anlegg, GPS eller blokk</label><input id="sok" type="search" autocomplete="off" placeholder="Pollen, 70.34 22.83 eller 9301 14440"></div>
+<div class="rad" id="filter" role="group" aria-label="Vis i kartet"></div>
+<div id="valgt" aria-live="polite"></div>
+<div id="forslag" hidden></div>
+<details id="mine"><summary></summary><p>Ligger bare i denne nettleseren, og sendes ikke noe sted.</p><ul id="mineliste"></ul><p id="minehjelp" role="status"></p><div class="rad"><button id="aapne">Åpne GPX-fil</button><button id="gpx">Last ned som GPX</button></div><input id="gpxfil" type="file" accept=".gpx,application/gpx+xml" hidden></details>
+<ul id="liste"></ul></aside><div id="kart"></div>
+<script src="lib/leaflet.js"></script>
+<script src="lib/proj4.js"></script>
+<script src="kartlogikk.js"></script>
+<script>
+const VERDENER={rognsund:"Rognsund (alt i ett)",stjernoya:"Stjernøya",seiland:"Seiland",soroya:"Sørøya"},$=i=>document.getElementById(i);
+const kart=L.map("kart",{crs:L.CRS.Simple,minZoom:-5,maxZoom:2,zoomSnap:.25,attributionControl:true});kart.attributionControl.setPrefix(false).addAttribution('Kart: Minecraft-worlds, <a href="https://github.com/egkristi/Minecraft-worlds#-lisens-og-kilder">CC BY 4.0</a>. Data: © Kartverket, Fiskeridirektoratet, Copernicus/EOX, EMODnet');
+const TEKST="Trykk i kartet eller på et sted, så får du kommandoen som tar deg dit i spillet.";
+let d,bilde,verden,lag=L.layerGroup().addTo(kart),ruter=L.layerGroup().addTo(kart),avvikLag=L.layerGroup().addTo(kart),punkt,valg=null,maal=null,reiseFra=null,klokke="",reiseLag=L.layerGroup().addTo(kart),strek,linje=null,forslagLag=L.layerGroup().addTo(kart);
+const K=Kartlogikk,forslag=Object.fromEntries(Object.keys(VERDENER).map(v=>[v,[]])),SLAG={skilt:"Feil navn eller manglende skilt",hus:"Et hus mangler",fjern_hus:"Et hus skal bort",kai:"En kai mangler",veg:"En vei mangler",annet:"Noe annet"};
+const {GRUPPER,gruppe}=K,vis=Object.fromEntries(Object.keys(GRUPPER).map(g=>[g,g!="avvik"])),KARTENE={};
+const ll=(x,z)=>[-z,x],esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const gps=(x,z)=>{const p=proj4(d.proj,"WGS84",[d.nv[0]+(x+.5)*d.s,d.nv[1]-(z+.5)*d.s]);return[p[1],p[0]]},blokk=(la,lo)=>{const p=proj4("WGS84",d.proj,[lo,la]);return[Math.floor((p[0]-d.nv[0])/d.s),Math.floor((d.nv[1]-p[1])/d.s)]};
+const inne=(x,z)=>x>=0&&z>=0&&x<d.bredde&&z<d.hoyde;
+function nullstill(){valg=null;maal=null;reiseFra=null;reiseLag.clearLayers();sluttLinje();if(punkt)punkt.remove();if(strek)strek.remove();punkt=strek=null;$("valgt").textContent=TEKST}
+function velg(navn,x,y,z,o={}){if(linje){leggPunkt(x,z);return}if(reiseFra&&!o.stille){const f=reiseFra;reiseFra=null;visReise(f,{navn,x,y,z});return}reiseLag.clearLayers();if(maal&&!o.stille){const m=Math.hypot(x-maal.x,z-maal.z)*d.s;if(strek)strek.remove();strek=L.polyline([ll(maal.x,maal.z),ll(x,z)],{color:"#ffd8a8",dashArray:"6 6"}).addTo(kart);
+  $("valgt").innerHTML=`<strong>${m<1000?Math.round(m)+" m":(m/1000).toFixed(1).replace(".",",")+" km"}</strong><br>${esc(maal.navn)} til ${esc(navn)}<br>${Math.round(m/d.s)} blokker<div id="profil"></div><div class="rad"><button id="ferdig">Avslutt måling</button></div>`;$("ferdig").onclick=nullstill;visProfil(maal,{x,z});return}
+ valg={navn,x,y,z};const [la,lo]=gps(x,z),t=o.til||[x,y,z],tp=`/tp @s ${t[0]} ${t[1]} ${t[2]}`;
+ $("valgt").innerHTML=`<strong>${esc(navn)}</strong>${o.under?"<br>"+esc(o.under):""}<code>${tp}</code>${la.toFixed(5)}, ${lo.toFixed(5)}<br><a href="https://www.openstreetmap.org/?mlat=${la.toFixed(5)}&mlon=${lo.toFixed(5)}#map=14/${la.toFixed(5)}/${lo.toFixed(5)}" target="_blank" rel="noopener">Se stedet på et vanlig kart</a><div class="rad"><button id="kopier">Kopier kommandoen</button><button id="lenke">Kopier lenke</button>${d.land?'<button id="reis">Reis herfra</button>':""}<button id="mal">Mål avstand herfra</button><button id="lagre">Lagre stedet</button><button id="feil">Meld feil her</button></div><div id="rett"></div>`;
+ const kop=(id,f)=>$(id).onclick=async e=>{try{await navigator.clipboard.writeText(f());e.target.textContent="Kopiert"}catch{e.target.textContent="Marker og kopier selv"}};
+ const h="#"+verden+"/"+(o.nokkel||x+","+z);kop("kopier",()=>tp);kop("lenke",()=>location.href.split("#")[0]+h);history.replaceState(null,"",h);
+ $("mal").onclick=()=>{maal=valg;$("valgt").textContent=`Måler fra ${navn}. Trykk på et annet sted.`};$("feil").onclick=meld;$("lagre").onclick=()=>lagreSted(navn,la,lo);if(d.land)$("reis").onclick=()=>{reiseFra=valg;$("valgt").textContent=`Reiser fra ${navn}. Trykk på stedet du vil til, eller søk etter det.`};
+ if(punkt)punkt.remove();if(strek)strek.remove();punkt=L.circleMarker(ll(x,z),{radius:8,color:"#c9793f",weight:4,fill:false}).addTo(kart);if(o.flytt)kart.setView(ll(x,z),Math.max(kart.getZoom(),-1.5))}
+const velgPunkt=(p,o={})=>velg(p.navn,p.x,p.y,p.z,{...o,nokkel:K.nokkel(p),til:p.til,under:p.under});
+// Terrenget langs linja som måles. Høydene hentes første gang noen måler i en verden.
+async function visProfil(a,b){const n=d,v=verden,u=$("profil");if(!n.hoyder||!window.DecompressionStream)return;if(!n.hoydene)try{const r=await fetch(`kart/hoyder/${v}.bin`);if(!r.ok)throw 0;n.hoydene=K.lesHoyder(n.hoyder,new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream("deflate"))).arrayBuffer()))}catch{return}
+ if(u!==$("profil"))return;const p=K.profil(n.hoydene,a,b,n.s),m=v=>Math.round(v).toLocaleString("nb-NO")+" m",topp=Math.max(p.hoyest,20),q=p.punkter.map(([x,y])=>`${(x/(p.lengde||1)*260).toFixed(1)},${(70-y/topp*64).toFixed(1)}`).join(" ");
+ u.innerHTML=`<svg viewBox="0 0 260 72" role="img" aria-label="Høydeprofil"><polygon points="0,70 ${q} 260,70"/></svg>Høyeste punkt ${m(p.hoyest)} over havet. Opp ${m(p.opp)} og ned ${m(p.ned)}. Det bratteste er ${Math.round(p.brattest)}°.`}
+// ---- reiser med rutebåtene. Tidene er minutter i spillet, etter planen båtene følger.
+const km=v=>{const m=v*d.s;return m<1000?Math.max(10,Math.round(m/10)*10)+" m":(m/1000).toFixed(1).replace(".",",")+" km"},til2=(v,fart)=>K.varighet(v/fart);
+function visReise(fra,til){const r=K.reise(d,fra,til,K.lesKlokke(klokke)),b=r.baat,gaa=r.gaa!=null&&(!b||r.gaa/K.GANGE<b.steg),ut=[],kjent=K.lesKlokke(klokke)!=null;reiseLag.clearLayers();
+ let sum="",egen="";if(gaa){sum=`Omtrent ${til2(r.gaa,K.GANGE)} til fots.`;ut.push(`Gå ${km(r.gaa)}.${b?" Det er raskere enn å ta båten.":""}`)}
+ else if(b){sum=`Omtrent ${K.varighet(b.steg)} i spillet.`;b.deler.forEach((q,i)=>{const k=q.kai.join(" ");
+   ut.push(i?`Bytt i ${esc(q.fra)}.`:`Gå til kaia i ${esc(q.fra)}, ${km(r.til_kai)}.`,`<b>${esc(q.rute)}</b> mot ${esc(q.mot)}. ${kjent?`Går om ${K.varighet(q.gaar)}`:`Går hvert ${K.minutter(q.hvert)}. minutt`}, og bruker ${K.varighet(q.framme-q.gaar)} til ${esc(q.til)}.<code>/tp @s ${k}</code>`);
+   L.polyline(K.strekning(d.ruter[q.nr],q.kai,q.i_land).map(p=>ll(...p)),{color:"#ffd8a8",weight:4,interactive:false}).addTo(reiseLag)});ut.push(`Gå ${km(r.fra_kai)} til ${esc(til.navn)}.`);if(r.ro!=null)egen=`Med egen robåt er det ${km(r.ro)}, omtrent ${til2(r.ro,K.ROING)}.`}
+ else sum=r.ro!=null?`Det går ingen rutebåt dit. Det er ${km(r.ro)} å ro, omtrent ${til2(r.ro,K.ROING)}.`:"Det går ingen rutebåt dit, og stedet ligger ikke ved sjøen eller på samme land.";
+ $("valgt").innerHTML=`<strong>${esc(fra.navn)} til ${esc(til.navn)}</strong><br>${sum}${ut.length?`<ol>${ut.map(t=>`<li>${t}</li>`).join("")}</ol>`:""}${egen}${b?`<label for="klokke">Båtklokka</label><input id="klokke" value="${esc(klokke)}" placeholder="3 t 25 min" aria-describedby="klokkehjelp"><small id="klokkehjelp">Stå ved et stopp og trykk på «Neste båt herfra» i reiseboka, så ser du hva den er. Da får du vite når båten går.</small>`:""}<div class="rad"><button id="snu">Motsatt vei</button><button id="ferdig">Avslutt reisen</button></div>`;
+ for(const p of [fra,til])L.circleMarker(ll(p.x,p.z),{radius:8,color:"#c9793f",weight:4,fill:false,interactive:false}).addTo(reiseLag);if(punkt)punkt.remove();punkt=null;kart.fitBounds(L.latLngBounds([fra,til].map(p=>ll(p.x,p.z))).pad(.25));
+ if(b)$("klokke").onchange=e=>{klokke=e.target.value;visReise(fra,til)};$("snu").onclick=()=>visReise(til,fra);$("ferdig").onclick=nullstill}
+// ---- egne steder og GPX-spor. De har GPS-koordinater, så de er de samme i alle verdenene.
+const mineLag=L.layerGroup().addTo(kart);let mine=(()=>{try{return K.lesMine(localStorage.getItem("mine"))}catch{return K.lesMine("")}})();
+function lagreSted(navn,lat,lon){$("rett").innerHTML='<label for="mittnavn">Hva skal det hete?</label><input id="mittnavn" maxlength="80"><div class="rad" style="margin-top:8px"><button id="lagreny">Lagre</button></div>';$("mittnavn").value=navn==K.UKJENT?"":navn;$("mittnavn").focus();
+ $("lagreny").onclick=()=>{mine.steder.push({navn:$("mittnavn").value.trim()||K.UKJENT,lat:+lat.toFixed(6),lon:+lon.toFixed(6)});endretMine();$("rett").innerHTML="<p role=status>Lagret i «Mine steder og spor».</p>";$("mine").open=true}}
+function endretMine(melding=""){try{localStorage.setItem("mine",JSON.stringify(mine))}catch{melding="Nettleseren har ikke plass til å huske dette. Last det ned som GPX, så har du det."}$("minehjelp").textContent=melding;visMine()}
+const sporetHer=q=>q.punkter.map(p=>blokk(...p)).some(p=>inne(...p));
+function visMine(){const u=$("mineliste"),n=mine.steder.length+mine.spor.length;mineLag.clearLayers();u.replaceChildren();$("mine").firstChild.textContent="Mine steder og spor"+(n?` (${n})`:"");$("gpx").hidden=!n;if(!d)return;
+ const rad=(navn,under,vis,liste,i)=>{const l=document.createElement("li"),b=document.createElement("button"),f=document.createElement("button");b.innerHTML=esc(navn)+`<small>${esc(under)}</small>`;b.onclick=vis;f.textContent="Slett";f.setAttribute("aria-label","Slett "+navn);f.onclick=()=>{liste.splice(i,1);endretMine()};l.append(b,f);u.append(l)};
+ mine.steder.forEach((q,i)=>{const p=blokk(q.lat,q.lon),her=inne(...p),vis=()=>her?velg(q.navn,p[0],318,p[1],{flytt:1}):$("minehjelp").textContent=`${q.navn} er utenfor ${VERDENER[verden]}.`;rad(q.navn,her?`Blokk ${p[0]}, ${p[1]}`:"Utenfor denne verdenen",vis,mine.steder,i);if(her)L.circleMarker(ll(...p),{radius:7,color:"#ffe14d",weight:3,fillOpacity:.4}).bindTooltip(esc(q.navn)).on("click",vis).addTo(mineLag)});
+ mine.spor.forEach((q,i)=>{const her=sporetHer(q),p=q.punkter.map(p=>ll(...blokk(...p)));let m=0;for(let k=1;k<p.length;k++)m+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);rad(q.navn,her?`Spor, ${km(m)}`:"Spor utenfor denne verdenen",()=>her?kart.fitBounds(L.latLngBounds(p).pad(.2)):$("minehjelp").textContent=`${q.navn} er utenfor ${VERDENER[verden]}.`,mine.spor,i);if(her)L.polyline(p,{color:"#ffe14d",weight:3}).bindTooltip(esc(q.navn),{sticky:true}).on("click",e=>kart.fire("click",e)).addTo(mineLag)})}
+$("aapne").onclick=()=>$("gpxfil").click();$("gpxfil").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const g=K.lesGpx(await f.text());mine.steder.push(...g.steder);mine.spor.push(...g.spor.map(q=>({...q,punkter:K.forenkle(q.punkter)})));const n=[g.steder.length&&g.steder.length+" steder",g.spor.length&&g.spor.length+" spor"].filter(Boolean).join(" og ");endretMine(`Åpnet ${n} fra ${f.name}.`);const s=g.spor.find(sporetHer);if(s)kart.fitBounds(L.latLngBounds(s.punkter.map(p=>ll(...blokk(...p)))).pad(.2))}catch(x){$("minehjelp").textContent=x.message}};
+$("gpx").onclick=()=>lastNed(K.lagGpx(mine),"mine-steder.gpx","application/gpx+xml");
+function lastNed(tekst,navn,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([tekst],{type}));a.download=navn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
+// ---- forslag: rettelser som kan bygges rett inn, og observasjoner i vanlig tekst. Hver verden har sin egen liste.
+function meld(){const her=valg;$("rett").innerHTML=`<label for="slag">Hva er galt?</label><select id="slag">${Object.entries(SLAG).map(([k,t])=>`<option value="${k}">${t}</option>`).join("")}</select><input id="tekst" maxlength="500"><p id="hjelp" role="status"></p><div class="rad"><button id="legg"></button></div>`;
+ const vis=()=>{const t=$("slag").value,l=K.LINJER.includes(t);$("tekst").placeholder={skilt:"Navnet som skal stå på skiltet",annet:"Hva er galt?"}[t]||"Beskriv kort, om du vil";$("tekst").setAttribute("aria-label",$("tekst").placeholder);$("legg").textContent=l?"Tegn "+(t=="kai"?"kaia":"veien"):"Legg til";$("hjelp").textContent=l?"Du tegner fra punktet du har valgt.":""};
+ $("slag").onchange=vis;vis();
+ $("legg").onclick=()=>{const t=$("slag").value,b=$("tekst").value;if(K.LINJER.includes(t))startLinje(t,b,her);else leggTil(t,b,her.navn,[[her.x,her.z]])}}
+function leggTil(slag,tekst,sted,punkter){try{forslag[verden].push(K.lagForslag(slag,tekst,sted,punkter,gps))}catch(e){$("hjelp").textContent=e.message;return false}visForslag();if($("rett"))$("rett").innerHTML="<p role=status>Lagt til i forslagene under.</p>";return true}
+function startLinje(slag,tekst,her){linje={slag,tekst,sted:her.navn,punkter:[[her.x,her.z]],strek:L.polyline([],{color:"#c9793f",weight:4,interactive:false}).addTo(kart)};visLinje()}
+function leggPunkt(x,z){linje.punkter.push([x,z]);visLinje()}
+function sluttLinje(){if(linje)linje.strek.remove();linje=null}
+function visLinje(){const {punkter:p,slag}=linje;linje.strek.setLatLngs(p.map(q=>ll(...q)));$("rett").innerHTML=`<p id="hjelp" role="status">${p.length<2?"Trykk i kartet der "+(slag=="kai"?"kaia":"veien")+" går videre.":p.length+" punkter. Trykk videre, eller avslutt."}</p><div class="rad"><button id="ferdig"${p.length<2?" disabled":""}>Ferdig</button><button id="angre"${p.length<2?" disabled":""}>Angre punkt</button><button id="avbryt">Avbryt</button></div>`;
+ $("ferdig").onclick=()=>{const q=linje;if(leggTil(q.slag,q.tekst,q.sted,q.punkter))sluttLinje()};$("angre").onclick=()=>{linje.punkter.pop();visLinje()};$("avbryt").onclick=()=>{sluttLinje();meld()}}
+function visForslag(){const f=forslag[verden],u=$("forslag");u.hidden=!f.length;forslagLag.clearLayers();if(!f.length){u.replaceChildren();return}
+ const antall=f.filter(q=>q.rettelse).length;u.innerHTML=`<strong>${f.length} forslag for ${esc(d.navn)}</strong><ul>${f.map((q,i)=>`<li><span>${esc([SLAG[q.slag],q.tekst||q.sted].filter(Boolean).join(": "))}</span><button data-i="${i}" aria-label="Fjern forslag ${i+1}">Fjern</button></li>`).join("")}</ul><div class="rad"><button id="send">Send på GitHub</button>${antall?'<button id="last">Last ned som GeoJSON</button>':""}</div>`;
+ for(const b of u.querySelectorAll("[data-i]"))b.onclick=()=>{f.splice(+b.dataset.i,1);visForslag()};
+ const hent=()=>lastNed(K.geojson(f),`rettelser-${verden}.geojson`,"application/geo+json");
+ if(antall)$("last").onclick=hent;$("send").onclick=()=>{const s=K.sak(f,d.navn);if(s.vedlegg)hent();open(s.adresse,"_blank","noopener")};
+ const stil={color:"#c9793f",weight:4,interactive:false},pos=([lo,la])=>ll(...blokk(la,lo));
+ for(const q of f){const g=q.rettelse&&q.rettelse.geometry;if(g&&g.type=="LineString")L.polyline(g.coordinates.map(pos),stil).addTo(forslagLag);else L.circleMarker(pos([q.lon,q.lat]),{...stil,radius:5}).addTo(forslagLag)}}
+function tegn(){lag.clearLayers();if(!d)return;const z=kart.getZoom(),b=kart.getBounds(),tatt=[];const maks=z<-3.5?1:z<-2.5?2:z<-1.5?3:z<-.5?4:6;
+ for(const q0 of d.steder){const [n,s,k,x,,zz,v]=q0;if(v>maks||!vis[gruppe(k)])continue;const p=ll(x,zz);if(!b.contains(p))continue;const q=kart.latLngToContainerPoint(p),w=n.length*7.5;if(tatt.some(t=>Math.abs(t[0]-q.x)<(t[2]+w)/2+8&&Math.abs(t[1]-q.y)<20))continue;tatt.push([q.x,q.y,w]);if(tatt.length>160)break;
+  L.marker(p,{icon:L.divIcon({className:"merke",html:esc(n),iconSize:[w,16]}),title:s||n}).on("click",()=>velgPunkt(K.fraSted(q0))).addTo(lag)}
+ for(const q of d.liv){const [n,x,zz]=q,g=K.livgruppe(q),p=ll(x,zz),anlegg=g=="oppdrett",trykk=()=>velgPunkt(K.fraLiv(q));if(!vis[g]||!b.contains(p))continue;
+  if(anlegg)L.circleMarker(p,{radius:5,color:"#9fe8c0",weight:2,fillOpacity:.25}).bindTooltip(esc(n)).on("click",trykk).addTo(lag);
+  if(z>=(anlegg?-1.5:-3))L.marker(p,{icon:L.divIcon({className:"merke",html:`<i${anlegg?' class="anlegg"':""}>${esc(n)}</i>`,iconSize:[90,16],iconAnchor:anlegg?[45,-6]:[45,8]})}).on("click",trykk).addTo(lag)}}
+// Avvikene kontrollen fant, og områdene noen har gått over for hånd. Filen hentes først når laget slås på.
+async function visAvvik(){avvikLag.clearLayers();if(!vis.avvik||!d)return;const n=d,v=verden;if(!n.avvik)try{const r=await fetch(`kart/avvik/${v}.json`);if(!r.ok)throw 0;n.avvik=await r.json()}catch{if(d==n)$("valgt").textContent=`Avvikene i ${VERDENER[v]} er ikke målt ennå.`;return}
+ if(d!=n||!vis.avvik)return;for(const o of n.avvik.omrader)L.polygon(o.flate.map(q=>ll(...q)),{color:"#9fe8c0",weight:2,fillOpacity:.08}).bindTooltip(esc(`Kontrollert ${o.dato}: ${o.merknad}`),{sticky:true}).on("click",e=>kart.fire("click",e)).addTo(avvikLag);
+ for(const q of n.avvik.avvik){const p=K.fraAvvik(n.avvik,q);L.circleMarker(ll(p.x,p.z),{radius:6,color:"#ff8f8f",weight:2,fillOpacity:.35}).bindTooltip(esc(p.navn+": "+q[4])).on("click",()=>velgPunkt(p)).addTo(avvikLag)}finn()}
+function tegnRuter(){ruter.clearLayers();if(d&&vis.rute)for(const r of d.ruter||[])L.polyline(r.linje.map(q=>ll(...q)),{color:"#fff",weight:2,opacity:.65,dashArray:"2 6"}).bindTooltip(esc(r.navn),{sticky:true}).addTo(ruter)}
+function tall(q){const m=q.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[°nN]?\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)\s*[°eEøØ]?\s*$/);if(!m)return null;const a=+m[1].replace(",","."),b=+m[2].replace(",",".");const p=a>55&&a<75&&b>15&&b<35?blokk(a,b):[Math.floor(a),Math.floor(b)];return p}
+function finn(){const q=$("sok").value.trim(),u=$("liste");u.replaceChildren();if(!d)return;const rad=(t,s,f)=>{const l=document.createElement("li"),b=document.createElement("button");b.innerHTML=esc(t)+`<small>${esc(s)}</small>`;b.onclick=f;l.append(b);u.append(l)};
+ const p=q&&tall(q);if(p){if(inne(...p))rad(`Blokk ${p[0]}, ${p[1]}`,gps(...p).map(v=>v.toFixed(5)).join(", "),()=>velg(K.UKJENT,p[0],318,p[1],{flytt:1}));else rad("Utenfor kartet","Prøv en annen verden",()=>{});return}
+ const t=K.sok(d,q,vis);for(const s of t)rad(s.navn,s.under,()=>s.rute?velgRute(s):velgPunkt(s.punkt,{flytt:1}));if(t.length)return;
+ rad("Ingen treff i "+VERDENER[verden],"Prøv en annen skrivemåte eller slå på flere kategorier",()=>{});if(q.length>1)iAndre(m=>K.sok(m,q,vis,5),(v,s)=>{if(s.punkt&&$("sok").value.trim()==q)rad(s.navn,`${s.under}. Åpne i ${VERDENER[v]}`,()=>location.hash=v+"/"+K.nokkel(s.punkt))})}
+function velgRute(s){if(s.punkt)velgPunkt(s.punkt);kart.fitBounds(L.latLngBounds(s.rute.linje.map(q=>ll(...q))).pad(.1))}
+const hentKart=v=>KARTENE[v]??=fetch(`kart/${v}.json`).then(r=>r.json()).catch(e=>{delete KARTENE[v];throw e});
+// Det finn(kartet) gir i de andre verdenene. En verden som ikke kan hentes, hoppes over.
+async function iAndre(finn,vis){for(const v in VERDENER)if(v!=verden)try{for(const s of finn(await hentKart(v)))vis(v,s)}catch{}}
+async function last(v,sted){const n=await hentKart(v);nullstill();d=n;verden=v;if(bilde)bilde.remove();const b=[[-d.hoyde,0],[0,d.bredde]];bilde=L.imageOverlay(`kart/${v}.jpg`,b).addTo(kart);kart.setMaxBounds(L.latLngBounds(b).pad(.3));kart.fitBounds(b);for(const b of $("filter").children)b.hidden=b.dataset.g=="oppdrett"?!d.liv.some(q=>K.livgruppe(q)=="oppdrett"):b.dataset.g=="liv"?!d.liv.length:b.dataset.g=="rute"&&!(d.ruter||[]).length;tegn();tegnRuter();visAvvik();visMine();finn();history.replaceState(null,"","#"+v+(sted?"/"+sted:""));
+ visForslag();if(sted){const p=K.finnPunkt(d,sted);if(p){velgPunkt(p,{flytt:1});if(p.flyttet)$("rett").innerHTML="<p role=status>Dette er flyttet siden lenken ble laget. Her er det nå.</p>"}else borte(sted)}}
+function borte(sted){$("valgt").textContent=`Det lenken peker på, finnes ikke i denne utgaven av ${VERDENER[verden]}. Søk etter navnet i stedet.`;if(/,/.test(sted))return;
+ iAndre(m=>[K.finnPunkt(m,sted)].filter(Boolean),(v,p)=>{const b=document.createElement("button");b.textContent=`Åpne ${p.navn} i ${VERDENER[v]}`;b.onclick=()=>location.hash=v+"/"+sted;const r=document.createElement("div");r.className="rad";r.append(b);if(location.hash=="#"+verden+"/"+sted)$("valgt").append(r)})}
+kart.on("moveend",tegn).on("click",e=>{const x=Math.floor(e.latlng.lng),z=Math.floor(-e.latlng.lat);if(d&&inne(x,z))velg(K.UKJENT,x,318,z)});
+for(const [k,t] of Object.entries(VERDENER))$("verden").add(new Option(t,k));$("verden").onchange=e=>last(e.target.value);$("sok").oninput=finn;
+for(const g in GRUPPER){const b=document.createElement("button");b.textContent=GRUPPER[g][0];b.setAttribute("aria-pressed",!!vis[g]);b.dataset.g=g;b.onclick=()=>{vis[g]=!vis[g];b.setAttribute("aria-pressed",!!vis[g]);tegn();tegnRuter();visAvvik();finn()};$("filter").append(b)}
+function start(){const [h,s]=location.hash.slice(1).split("/"),v=VERDENER[h]?h:"rognsund";$("verden").value=v;last(v,s)}addEventListener("hashchange",start);start();
+</script></body></html>
