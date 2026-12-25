@@ -42,17 +42,37 @@ I_RUTER = (
         "bygging: {meter_per_blokk: 1}", "bygging: {meter_per_blokk: 4, ruter: {regioner: 1, overlapp_blokker: 64}}"
     )
 )
+# Den samme rammen med dyr, båter og reisebok, til prøven i de offisielle serverne. Havet er i sør.
+I_SPILLET = (
+    I_RUTER.replace("navn: I ruter", "navn: Prøve") + "liv: liv.yaml\nbatruter: ruter.yaml\nreisemal: reisemal.yaml\n"
+)
+LIV = """skjema: 1
+omrader: {fjorden: [{lat: 70.23814, lon: 22.73947, radius_m: 1500}]}
+hvaler: [{art: knolhval, omrade: fjorden, antall: 1, hopper: true}]
+niser: [{omrade: fjorden, grupper: 1}]
+bater: [{modell: sjark_bla, omrade: fjorden, antall: 1, klaring_blokker: 16, fart: 0.6, strekning_blokker: 300}]
+rein: [{lat: 70.25875, lon: 22.73955, radius_m: 1000, flokker: 1}]
+"""
+RUTER = """skjema: 1
+stopp:
+  vest: {navn: Vestre, lat: 70.24308, lon: 22.70504}
+  ost: {navn: Østre, lat: 70.24439, lon: 22.77924}
+ruter: [{navn: Prøvebåten, modell: hurtigbat, fart: 1.9, antall: 1, stopp: [vest, ost]}]
+"""
+REISEMAL = "skjema: 1\npunkter: [{navn: Midt i, lat: 70.25875, lon: 22.73955}]\n"
 REGLER = "skjema: 1\nfiler:\n  - regler:\n      - {type: Myr, lag: arealdekke, flate: wetland}\n"
 
 
 def lag(rot: Path) -> None:
     """Skriver konfigurasjonen og definisjonene av stedene."""
     (rot / "configuration.yaml").write_text((ROT / "configuration.yaml").read_text("utf8"), encoding="utf8")
-    for navn, verden in (("sted", VERDEN), ("i_ruter", I_RUTER)):
+    for navn, verden in (("sted", VERDEN), ("i_ruter", I_RUTER), ("i_spillet", I_SPILLET)):
         m = rot / "verdener" / navn
         m.mkdir(parents=True)
         (m / "verden.yaml").write_text(verden, encoding="utf8")
         (m / "grunnkart.yaml").write_text(REGLER, encoding="utf8")
+    for fil, tekst in (("liv", LIV), ("ruter", RUTER), ("reisemal", REISEMAL)):
+        (rot / "verdener/i_spillet" / f"{fil}.yaml").write_text(tekst, encoding="utf8")
 
 
 class Prosjekt:

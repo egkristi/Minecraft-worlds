@@ -23,7 +23,6 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-44 Landskapsregler som ikke er laget for Finnmark](#ap-44-landskapsregler-som-ikke-er-laget-for-finnmark) | v2.2 | Stor | Etter AP-43 |
 | [AP-45 Tre steder som ikke ligner Finnmark](#ap-45-tre-steder-som-ikke-ligner-finnmark) | v2.2 | Middels | Etter AP-44 |
 | [AP-46 Nettstedet samlet i docs](#ap-46-nettstedet-samlet-i-docs) | v2.2 | Liten | Klar |
-| [AP-03 Automatisk innlasting i Minecraft](#ap-03-automatisk-innlasting-i-minecraft) | v2.3 | Middels | Klar |
 | [AP-04 Jevn sjøbunn mellom byggerutene](#ap-04-jevn-sjøbunn-mellom-byggerutene) | v2.3 | Liten | Klar |
 | [AP-05 De tre øyene på nytt](#ap-05-de-tre-øyene-på-nytt) | v2.3 | Middels | Klar |
 | [AP-06 Prøve i vanlig klient](#ap-06-prøve-i-vanlig-klient) | v2.3 | Liten | Venter på noen som spiller |
@@ -61,7 +60,7 @@ Numrene er faste og brukes ikke om igjen. AP-33 er delt i AP-37 til AP-40, og AP
 | [AP-32 Utgaver for overlevelse og undervisning](#ap-32-utgaver-for-overlevelse-og-undervisning) | v4.0 | Stor | Venter på valg |
 | [AP-34 Bygge bare det som er endret](#ap-34-bygge-bare-det-som-er-endret) | Grunnarbeid | Middels | Klar |
 
-**Foreslått start:** [AP-03](#ap-03-automatisk-innlasting-i-minecraft). Den tas før [AP-43](#ap-43-samlede-områder-i-motoren) og resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg), for AP-43 bygger alt på nytt.
+**Foreslått start:** [AP-43](#ap-43-samlede-områder-i-motoren), og så resten av [v2.2](#v22-kode-og-definisjoner-hver-for-seg).
 
 De andre pakkene i v2.3 og senere venter til v2.2 er ferdig, fordi de endrer kode som skal flyttes. Unntak er det som ikke berører generatoren: [AP-06](#ap-06-prøve-i-vanlig-klient), [AP-07](#ap-07-utgivelser-med-sjekksum), [AP-21](#ap-21-høydeprofil-mellom-to-punkter), [AP-49](#ap-49-reiseplanlegger) og [AP-50](#ap-50-favoritter-og-gpx).
 
@@ -289,21 +288,6 @@ Verktøyet, fasitene og testene er ferdige, se [docs/fasit.md](docs/fasit.md). D
 ## v2.3: Trygt grunnlag
 
 Retter det som er halvferdig, og gjør det tryggere å bygge videre.
-
-### AP-03 Automatisk innlasting i Minecraft
-
-**Mål:** Hver endring skal prøves i spillet, ikke bare i testene.
-
-**Størrelse:** Middels. **Status:** Klar. Eieren godtok [Mojangs EULA](https://aka.ms/MinecraftEULA) for testene på GitHub 25. desember 2026.
-
-**Leveranse**
-
-- GitHub Actions bygger en liten prøveverden med dyr og båter og åpner den i de offisielle serverne for 1.21.1 og nyeste støttede versjon.
-- Datapakken lastes, og en hval, en rutebåt og en rein flytter seg.
-
-**Ferdig når**
-
-- [ ] Kjøringen feiler ved chunkfeil, eller når en funksjon som skal virke i versjonen, ikke lastes.
 
 ### AP-04 Jevn sjøbunn mellom byggerutene
 

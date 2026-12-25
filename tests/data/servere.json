@@ -1,0 +1,9 @@
+{
+  "om": "De offisielle serverne verdenene prøves i. Filene hentes fra Mojang og ligger ikke her. Java må være så ny som den nyeste av dem krever.",
+  "adresse": "https://piston-data.mojang.com/v1/objects/{sha1}/server.jar",
+  "eula": "https://aka.ms/MinecraftEULA",
+  "servere": [
+    {"versjon": "1.21.1", "sha1": "59353fb40c36d304f2035d51e7d6e6baa98dc05c", "kan_ikke": "_ny"},
+    {"versjon": "26.4.1", "sha1": "20079a472e74225dc17f924ae69eb7710b372f58", "kan_ikke": "_gammel"}
+  ]
+}

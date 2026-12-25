@@ -4,3 +4,4 @@ pakket/
 __pycache__/
 *.pyc
 .testgrunnlag/
+.servere/

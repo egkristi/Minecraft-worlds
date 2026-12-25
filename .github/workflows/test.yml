@@ -35,3 +35,20 @@ jobs:
       - run: uv sync
       - run: lscpu | grep "Model name"; uv run python tests/testgrunnlag.py
       - run: uv run pytest -rs                    # viser hva som er hoppet over, og hvorfor
+  spill:                                      # åpner en liten verden i de offisielle serverne, se docs/spillprove.md
+    if: github.repository_owner == 'egkristi' # eieren godtok Mojangs EULA for disse testene 25. desember 2026
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MINECRAFT_EULA: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: {python-version: "3.12"}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .servere
+          key: servere-${{ hashFiles('tests/data/servere.json') }}
+      - run: uv sync
+      - run: uv run python tests/minecraftserver.py
+      - run: uv run pytest tests/spill -rs

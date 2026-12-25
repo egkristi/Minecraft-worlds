@@ -185,6 +185,7 @@ flowchart LR
 | [`docs/fasit.md`](docs/fasit.md) | Slik kontrolleres det at en verden er uendret |
 | [`docs/konfigurasjon.md`](docs/konfigurasjon.md) | Hva som kan velges, og hvilken verdi som vinner |
 | [`docs/datasett.md`](docs/datasett.md) | Alle åpne datasett i Geonorge som kan brukes i en verden |
+| [`docs/spillprove.md`](docs/spillprove.md) | Slik prøves verdenen i de offisielle Minecraft-serverne |
 | [`docs/bedrock.md`](docs/bedrock.md) | Slik gjør du om en verden til Bedrock Edition, og hva som blir med |
 | [`docs/rettelser.md`](docs/rettelser.md) | Slik retter du et hus, en vei eller et skilt |
 | [`docs/lag.md`](docs/lag.md) | Hvilke kartlag motoren bruker, og hvordan du bytter kilde |

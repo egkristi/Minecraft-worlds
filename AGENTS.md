@@ -21,7 +21,7 @@ Koden og definisjonene skilles i [v2.2](ROADMAP.md#v22-kode-og-definisjoner-hver
 | Innhold | I dag | Etter v2.2 |
 |---|---|---|
 | Kode | `src/minecraft_worlds/` | Som i dag |
-| Tester | `tests/`: `enhet/`, `fasit/` og `nett/` | Som i dag |
+| Tester | `tests/`: `enhet/`, `fasit/`, `spill/` og `nett/` | Som i dag |
 | Områder | `verdener/<navn>/` | Som i dag |
 | Felles konfigurasjon | `configuration.yaml` | Som i dag |
 | Kartkilder og tabeller | `src/minecraft_worlds/landprofiler/norge/` | Som i dag |
@@ -45,6 +45,7 @@ uv run python tests/testgrunnlag.py        # henter det frosne testgrunnlaget, �
 uv run pytest -m "not nett and not treg"   # raske tester, og Pollen mot fasiten. Rundt tre minutter
 uv run pytest                              # også to oppdiktede verdener. Rundt ti minutter
 uv run pytest -m nett                      # spør de ekte karttjenestene. Sjelden nødvendig
+uv run pytest tests/spill                  # åpner en verden i de offisielle serverne. Se docs/spillprove.md før første gang
 uv run ruff check && uv run ruff format    # regler og formatering
 uv run mypy                                # typesjekk
 
@@ -57,6 +58,7 @@ uv run minecraft-worlds bygg stjernoya --utsnitt 70.3415,22.8356,1000    # bygge
 - **Bruk et lite utsnitt når du prøver noe.** Hele Rognsund tar rundt halvannen time, og cachen er på mange gigabyte. Seiland og Sørøya trenger 10–12 GB minne.
 - Bygg til en egen mappe med `--ut`, så du ikke blander prøver med ferdige verdener.
 - Testene bruker ikke nettet. Sier fasiten «ulik» når du ikke ventet det, har du endret verdenen. Les [docs/fasit.md](docs/fasit.md) før du lager en ny.
+- Endrer du datapakken, enhetene eller hvilke blokker som brukes, kjør `tests/spill`. **Sett ikke `MINECRAFT_EULA` på vegne av noen.** Det er den som kjører testene, som godtar vilkårene.
 - Oppdater dette avsnittet i samme commit som en kommando endres.
 
 ## Arbeidsgang

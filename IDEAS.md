@@ -171,7 +171,7 @@ Rognsund 1:4
 | Kvalitetskontroll også for verdener som bygges i ett stykke, som de tre øyene og Grimstad | – |
 | Hus, veier og bekker uten vann, trær og hull der de ikke skal være | [AP-53](CHANGELOG.md) |
 | Høyden på store bygninger fra overflatemodellen. I dag er alle like høye. Medianen er 7,3 m i Hammerfest og 7,1 m i Alta, og én av tjue er over 13 m | – |
-| Automatisk innlasting i støttede Minecraft-versjoner | [AP-03](ROADMAP.md#ap-03-automatisk-innlasting-i-minecraft) |
+| Automatisk innlasting i støttede Minecraft-versjoner | [AP-03](CHANGELOG.md) |
 | Måling av bildefrekvens i en vanlig klient | [AP-06](ROADMAP.md#ap-06-prøve-i-vanlig-klient) |
 | Ferdige verdener som utgivelser med sjekksum | [AP-07](ROADMAP.md#ap-07-utgivelser-med-sjekksum) |
 | Et byggemanifest som viser nøyaktig hva verdenen er bygget av | [AP-01](CHANGELOG.md) |

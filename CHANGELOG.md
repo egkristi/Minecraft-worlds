@@ -8,6 +8,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- Hver endring prøves i de offisielle Minecraft-serverne for 1.21.1 og 26.4.1. GitHub bygger en liten verden, laster alle chunkene, sammenligner 200 blokker, og følger en hval, en rutebåt og en rein. Se `docs/spillprove.md`. (AP-03)
 - Kartlaget `grunnflater`: omrisset av store bygninger, fra N50.
 - `kontroller` leser alle de ferdige blokkene, og måler bekker, vann, bygninger, veier, broer, trær, dyr, kaier, reisemål, skjøter i begge retninger, og hvor mye hver kilde dekket. Dyr eller reisemål inne i en blokk, og ødelagte regionfiler, stopper en publisering. Rognsund tar rundt 11 minutter med to prosesser. (AP-02)
 - `verden.json` viser nøyaktig hva verdenen er bygget av: konfigurasjonen, filene, koden og kartdataene fra hver kilde med dato. `hent` sier fra når en ferdig verden er bygget av eldre kartdata. Eldre verdener virker som før. (AP-01)
@@ -86,6 +87,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske vann i byen er borte, og tjernet som finnes, står.
 
+- En båtrute på et sted uten rutelinjer i kartet stoppet byggingen. Nå går den rett mellom stoppene, utenom land.
 - Trær står ikke lenger på stier, og løv erstatter ikke bakken ved siden av treet. Over stier og veier henger løvet så høyt at det er plass til å gå under.
 - Hus står ikke lenger på veier eller i bekker. De flyttes så lite som mulig, og ikke mer enn 8 m. Er det ikke plass, går veien foran, og huset mister de rutene.
 - Veier og stier går over bekkene. Før stoppet veien på den ene siden og fortsatte på den andre. Nå har den et dekke i samme høyde, og vannet renner under, som i en stikkrenne.
