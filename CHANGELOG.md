@@ -43,6 +43,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
+- **Ny utgave av Rognsund på Google Drive og i nettkartet, 25. desember 2026.** Oppdrettsanleggene ligger der de er registrert, dyrene på land står på bakken, og Skyssbåt Rognsund går ikke lenger over land. Terreng og koordinater er som i utgaven fra 23. desember. Prøvd i serverne for 1.21.1 og 26.4.1.
 - `kontroller` måler avstanden til land fra kystlinja. Før ble kartkanten også regnet som land.
 - **Kjør `hent` før `bygg`.** `bygg` leser bare kartdataene `hent` har lagret, og bruker aldri nettet. Mangler noe, stopper den og viser kommandoen som trengs. Samme kartdata og samme kode gir da samme verden. (AP-42)
 - Tjenester som ber om lengre ventetid med `Retry-After`, får det. (AP-41)
@@ -68,7 +69,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Rettet
 
-- Sauer, kaniner, rein og sel står på bakken i de ferdige blokkene. Før sto 108 av 383 inne i en blokk, i lufta eller over vann, for plasseringen brukte høyder i halv oppløsning. Tre laks sto i sjøbunnen. Gjelder nye bygg av Rognsund.
+- Sauer, kaniner, rein og sel står på bakken i de ferdige blokkene. Før sto 108 av 383 inne i en blokk, i lufta eller over vann, for plasseringen brukte høyder i halv oppløsning. Tre laks sto i sjøbunnen.
 - Et bygg i ruter som ble avbrutt og gjenopptatt, mistet krediteringen av kildene de ferdige rutene var laget av. `KILDER.txt` og `verden.json` nevner nå alle.
 - Et ugyldig `--utsnitt` ga en feil som ikke sa hva som var galt. Nå står det hvordan det skal skrives.
 - Var OpenStreetMap eneste kilde til et lag og ikke svarte, manglet laget uten at det sto i loggen. (AP-41)

@@ -325,7 +325,7 @@ Retter det som er halvferdig, og gjør det tryggere å bygge videre.
 
 **Mål:** Hver endring skal prøves i spillet, ikke bare i testene.
 
-**Størrelse:** Middels. **Status:** Klar.
+**Størrelse:** Middels. **Status:** Klar. Eieren godtok [Mojangs EULA](https://aka.ms/MinecraftEULA) for testene på GitHub 25. desember 2026.
 
 **Leveranse**
 

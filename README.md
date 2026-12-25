@@ -39,7 +39,7 @@ Stjernøya, Seiland og Sørøya ligger der de skal i forhold til hverandre, med 
 
 Hvalene svømmer, kommer opp for å puste og blåser. Noen knølhvaler og spekkhoggere hopper. Niser går i små grupper, sel hviler på skjærene, måker kretser over kaiene, ørna sirkler over sundet, og reinen går og beiter på vidda.
 
-AltafjordXpressen, Skyssbåt Rognsund, VargsundXpressen, fergen mellom Øksfjord og Hasvik, båtene i Loppa og kystskipet følger **rutelinjene i Kartverkets N50** og legger til ved kaiene. Dyr, sjarker, seilbåter og oppdrettsanlegg er **plassert på måfå**.
+AltafjordXpressen, Skyssbåt Rognsund, VargsundXpressen, fergen mellom Øksfjord og Hasvik, båtene i Loppa og kystskipet følger **rutelinjene i Kartverkets N50** og legger til ved kaiene. De 52 oppdrettsanleggene ligger der de er **registrert hos Fiskeridirektoratet**. Dyr, sjarker og seilbåter er **plassert på måfå**.
 
 Reiseboka har også en side for lys og vær: midnattssol, mørketid, nordlys og uvær. Dyrene og båtene stoppes med `/function rognsund_liv:stopp` og startes igjen med `/function rognsund_liv:start`. Bare det som er lastet inn rundt deg, beveger seg.
 

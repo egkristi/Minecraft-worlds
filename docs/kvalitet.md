@@ -1,10 +1,10 @@
 # Kvalitetsrapport for Rognsund
 
-Målt 25.12.2026 på byggeversjon `67cc441c9aa4`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
+Målt 25.12.2026 på byggeversjon `b209b19ca408`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
 
 27 648 × 27 136 blokker, 4 690 541 trær, 24 296 hus og 3 850 skilt. Én blokk er 4 meter.
 
-**Må rettes før verdenen publiseres:** 103 dyr på land står feil, Skyssbåt Rognsund.
+Ingenting i kontrollen hindrer en publisering.
 
 ## Terreng
 
@@ -66,10 +66,10 @@ Hver kartlagte vei og sti er fulgt med ett punkt for hver blokk. En bro er hel n
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Dyr på land | 385 dyr | 103 står feil: 21 rein inne i noe, 21 sel i løse lufta, 21 sau inne i noe, 15 sel over vann, 9 kanin inne i noe, 8 sel inne i noe, 7 rein i løse lufta, 1 rein over vann |
-| Fisk og delfiner | 329 dyr | alle står riktig |
+| Dyr på land | 380 dyr | alle står riktig |
+| Fisk og delfiner | 1 817 dyr | alle står riktig |
 | Reisemål i reiseboka | 32 steder | alle har fri plass. Lengste vei ned er 25 blokker |
-| Utsiktspunkter for dyr og båter | 168 steder | alle har fri plass. Lengste vei ned er 9 blokker |
+| Utsiktspunkter for dyr og båter | 215 steder | alle har fri plass. Lengste vei ned er 24 blokker |
 
 Et dyr på land skal ha fast grunn under seg, og ikke stå inne i en blokk eller i vann. Et reisemål må ha plass til en spiller.
 
@@ -77,13 +77,14 @@ Et dyr på land skal ha fast grunn under seg, og ikke stå inne i en blokk eller
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Rute: AltafjordXpressen | 15 986 steg, 115 km fram og tilbake | hele skroget over sjø, minst 2 blokker vann og 25 m til land |
-| Rute: Skyssbåt Rognsund | 10 484 steg, 60 km fram og tilbake | over land i 102 steg, 606 m til sammen, først ved x=17725 z=14688 |
-| Rute: VargsundXpressen | 25 452 steg, 190 km fram og tilbake | hele skroget over sjø, minst 2 blokker vann og 16 m til land |
-| Rute: Ferge Øksfjord–Hasvik | 12 996 steg, 56 km fram og tilbake | hele skroget over sjø, minst 3 blokker vann og 57 m til land |
-| Rute: Hurtigbåt Øksfjord–Bergsfjord | 10 672 steg, 78 km fram og tilbake | hele skroget over sjø, minst 3 blokker vann og 40 m til land |
-| Rute: Båt til Loppa | 7 058 steg, 40 km fram og tilbake | hele skroget over sjø, minst 3 blokker vann og 34 m til land |
-| Rute: Kystskip | 34 968 steg, 153 km fram og tilbake | hele skroget over sjø, minst 6 blokker vann og 86 m til land |
+| Oppdrettsanlegg | 52 anlegg, 553 merder | median 4 m fra midtpunktet i registeret, 90 % innenfor 76 m. 2 merder er utelatt, for de ligger ved land, på grunt vann eller i kanten av kartet |
+| Rute: AltafjordXpressen | 16 020 steg, 116 km fram og tilbake | hele skroget over sjø, minst 2 blokker vann og 43 m til land, 116 m til nærmeste merd |
+| Rute: Skyssbåt Rognsund | 10 514 steg, 60 km fram og tilbake | hele skroget over sjø, minst 2 blokker vann og 49 m til land, 117 m til nærmeste merd |
+| Rute: VargsundXpressen | 25 476 steg, 190 km fram og tilbake | hele skroget over sjø, minst 2 blokker vann og 43 m til land, 132 m til nærmeste merd |
+| Rute: Ferge Øksfjord–Hasvik | 12 996 steg, 56 km fram og tilbake | hele skroget over sjø, minst 3 blokker vann og 57 m til land, 3 295 m til nærmeste merd |
+| Rute: Hurtigbåt Øksfjord–Bergsfjord | 10 672 steg, 78 km fram og tilbake | hele skroget over sjø, minst 3 blokker vann og 40 m til land, 2 580 m til nærmeste merd |
+| Rute: Båt til Loppa | 7 060 steg, 40 km fram og tilbake | hele skroget over sjø, minst 3 blokker vann og 47 m til land, 544 m til nærmeste merd |
+| Rute: Kystskip | 34 968 steg, 153 km fram og tilbake | hele skroget over sjø, minst 6 blokker vann og 86 m til land, 2 603 m til nærmeste merd |
 | Kaier | 441 kaier | 436 henger sammen med land. 5 gjør ikke det, det lengste stykket er 11 m |
 | Stopp på båtrutene | 22 stopp | 7 har en kai innen 50 m, median 26 m fra skroget. Det er 64 m til land som median, og 720 m på det meste, ved Sør-Tverrfjord. Uten kai: Hammerfest, Kvalfjord, Loppa, Nuvsvåg, Pollen, Sandland, Storekorsnes, Sør-Tverrfjord, Øksfjord |
 
@@ -112,4 +113,4 @@ Høydene er lest i 1 m for 44,7 % av landet, og i 4 m for resten. Der dybden ikk
 - Troms er ikke med. Landet slutter ved fylkesgrensen.
 - Utenfor kanten i øst, der innlandet er kuttet bort, har sjøbunnen trappetrinn mellom byggerutene.
 - Noen store bygninger og flate tomter er blitt vann, og en fjerdedel av bekkene stopper før havet. Se AP-53 i ROADMAP.md.
-- Dyr, småbåter og oppdrettsanlegg er plassert på måfå. Neste utgave har anleggene der de er registrert, og dyrene på bakken.
+- Dyr og småbåter er plassert på måfå.
