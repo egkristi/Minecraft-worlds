@@ -165,7 +165,6 @@ def hus(L):
     walls = [
         B[k] for k in ("white_concrete", "red_terracotta", "white_concrete", "yellow_terracotta", "light_gray_concrete")
     ]
-    nh = 0
     L.hus = np.zeros(g.shape, bool)
     stengt = L.vei | L.sti | L.lake | L.riv
     hustype = osm.hustype
@@ -244,6 +243,6 @@ def hus(L):
             for i in range(hw + 5, hw + 7):
                 add(tx_, y + i, tz_, B["deepslate_tiles"])
             add(x0, y + hw + 7, z0, B["deepslate_tiles"])
-        nh += 1
+        L.bygde_hus.append(k)
 
-    return nh
+    return len(L.bygde_hus)

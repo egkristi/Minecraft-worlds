@@ -160,7 +160,7 @@ flowchart LR
 - **De tre enkeltverdenene er bygget før** veiene, bygningstypene og forbedringene av berg og naust. Rognsund-verdenen har alt.
 - **Noen flate tomter er blitt vann.** Det gjelder industrianlegget på Melkøya, Leirvika ved Hammerfest og store bygninger i Alta sentrum. En fjerdedel av bekkene stopper før de når havet. Dette er [rettet i koden](CHANGELOG.md), og blir borte når verdenen bygges på nytt.
 
-[Kvalitetsrapporten](docs/kvalitet.md) viser hvor godt Rognsund stemmer med uavhengige kartdata, målt i de ferdige blokkene.
+[Kvalitetsrapporten](docs/kvalitet/rognsund.md) viser hvor godt Rognsund stemmer med uavhengige kartdata, målt i de ferdige blokkene.
 
 ## 📁 Innhold
 

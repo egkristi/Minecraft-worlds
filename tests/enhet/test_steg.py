@@ -135,6 +135,7 @@ def test_alt_tar_stegene_i_rekkefolge_og_stopper_naar_noe_ikke_gaar(prosjekt, mo
     monkeypatch.setattr(bygging, "les_stedet", lambda a: o)
     monkeypatch.setattr(alt.henting, "kjor", lambda a, o: steg.append("hent") or kode)
     monkeypatch.setattr(alt.bygging, "kjor", lambda a, o: steg.append("bygg") or prosjekt.rot / "ut/sted_1-1")
+    monkeypatch.setattr(alt.kvalitet, "kontroller", lambda o: steg.append("kontroller") or 0)
     monkeypatch.setattr(alt.pakking, "main", lambda argv: steg.append("pakk"))
     kode = 0
     assert kommando.main(["alt", "sted"]) == 0 and steg == ["hent", "bygg", "pakk"]
@@ -187,7 +188,7 @@ def test_kontrollen_maaler_en_verden_i_ruter(i_ruter, monkeypatch):
     monkeypatch.setattr(oyeblikksbilde, "apne", lambda o, sted, siste=False: oyeblikksbilde.Frossen(p.cache, b))
     spurt = p.tjener.telling()
     assert kvalitet.kontroller(o) == 0 and p.tjener.telling() == spurt
-    tekst = (p.rot / "a" / "kvalitet.md").read_text("utf8")
+    tekst = (p.rot / "a" / "kvalitet" / "i_ruter.md").read_text("utf8")
     for rad in ("| Regionfiler | 4 filer | alle er der, hele og uendret |", "| Skjøter som går nord–sør, på land | 1 skjøter |",
                 "| Skjøter som går øst–vest, i sjøbunnen | 1 skjøter |", "| Terreng, kyst | nhm_dtm | 100,0 % av landet |",
                 "| Dybder | emodnet |", "Ingen reserver ble brukt.", "Ingenting i kontrollen hindrer en publisering."):  # fmt: skip
@@ -196,7 +197,7 @@ def test_kontrollen_maaler_en_verden_i_ruter(i_ruter, monkeypatch):
     o.data["mapper"]["nettkart"] = str(p.rot / "a" / "kart2")
     assert nettkart.lag(o) == 1 and fra_bygget["steder"][0][0] == "Midtfjell"
     assert json.loads((p.rot / "a" / "kart2" / "i_ruter.json").read_text("utf8")) == fra_bygget
-    maal = lambda: (kvalitet.kontroller(o), (p.rot / "a" / "kvalitet.md").read_text("utf8"))
+    maal = lambda: (kvalitet.kontroller(o), (p.rot / "a" / "kvalitet" / "i_ruter.md").read_text("utf8"))
     r = verden / "region"
     (r / "r.1.1.mca").rename(r / "r.7.7.mca")  # en som mangler, og en som ikke skulle vært der
     kode, tekst = maal()
@@ -210,7 +211,7 @@ def test_kontrollen_maaler_en_verden_i_ruter(i_ruter, monkeypatch):
     q = verden / "region" / "r.0.0.mca"
     q.write_bytes(q.read_bytes()[:200_000])  # en fil som ble kuttet da den ble kopiert
     assert kvalitet.kontroller(o) == 1
-    assert "r.0.0.mca kan ikke leses" in (p.rot / "a" / "kvalitet.md").read_text("utf8")
+    assert "r.0.0.mca kan ikke leses" in (p.rot / "a" / "kvalitet" / "i_ruter.md").read_text("utf8")
 
 
 @pytest.mark.treg

@@ -77,7 +77,9 @@ def test_hus_flyttes_av_veien_og_ut_av_bekken():
     ]
     L.kart.hustype = ["bolig", "hytte", "bolig", "storbygg"]
     veier.veier(L)
-    assert bygninger.hus(L) == 4
+    L.kart.poly["building"].insert(0, firkant(-60, 20, -57, 23))  # utenfor rutenettet
+    L.kart.hustype.insert(0, "bolig")
+    assert bygninger.hus(L) == 4 and L.bygde_hus == [1, 2, 3, 4], "bare hus som er bygget, telles"
     assert not (L.hus & (L.vei | L.riv)).any()
     assert L.hus[60:63, 60:63].all(), "det som står fritt, flyttes ikke"
     fra, bekk = L.hus[70:90, 25:40], L.hus[15:28, 95:107]

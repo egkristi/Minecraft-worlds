@@ -22,7 +22,7 @@ from ..logg import log
 from ..motor import terreng
 from ..motor.kartlag import Kartlag
 from ..motor.omrade import Valg
-from ..motor.rutenett import Grid, main_island, near_grid, til_lokal
+from ..motor.rutenett import LAND_M, Grid, main_island, near_grid, til_lokal
 from ..motor.ruter import MAKS_KOLONNER
 from ..utsnitt import les_utsnitt
 from .sted import Naer, Sted
@@ -53,7 +53,7 @@ class Utsnittet(Sted):
         kjent, hoyder = True, np.zeros(cg.shape, np.float32)
         try:
             hoyder = terreng.overview(cg, self.finn, self.finn.crs)
-            land = hoyder > 0.3
+            land = hoyder > LAND_M
         except (
             IPlanen
         ):  # planen lages før noe er hentet. Da regnes alt som land, og anslaget blir for høyt og ikke for lavt

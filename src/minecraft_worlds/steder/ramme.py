@@ -24,7 +24,7 @@ from ..konfigurasjon.definisjon import omrade
 from ..logg import log
 from ..motor import terreng
 from ..motor.omrade import Valg
-from ..motor.rutenett import Grid, til_lokal, upsample
+from ..motor.rutenett import LAND_M, Grid, til_lokal, upsample
 from .sted import Naer, Sted
 
 CELLE = 50.0  # meter i oversikten
@@ -70,7 +70,7 @@ class Rammen(Sted):
         cg = Grid(x0 - 5000, y1 + 5000, int((x1 - x0 + 10000) / c), int((y1 - y0 + 10000) / c), c, self.omr.proj)
         innhenting.oversikt(cg, finn)
         dem = terreng.overview(cg, finn, finn.crs)
-        land = dem > 0.3
+        land = dem > LAND_M
         lab, _ = ndi.label(land, np.ones((3, 3)))
         T = til_lokal(self.omr.proj)
         celle = lambda q: tuple(int(v) for v in cg.cell(*T.transform(q["lon"], q["lat"])))

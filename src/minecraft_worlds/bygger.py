@@ -183,7 +183,7 @@ def _i_ett(sted: Sted, arbeid: Path, verden: Path) -> Terreng:
     objekter = objekter[(objekter[:, 0] >= 0) & (objekter[:, 2] >= 0) & (objekter[:, 0] < G.W) & (objekter[:, 2] < G.H)]
     regioner = [(x, z) for z in range(G.H // 512) for x in range(G.W // 512)]
     skrevet = _skriv(arbeid, verden, lagene, objekter, L.skilt, regioner, (0, 0), (bunn, topp), o)
-    antall = [_stammer(objekter), len(lag.poly["building"]), len(L.skilt)]
+    antall = [_stammer(objekter), len(L.bygde_hus), len(L.skilt)]
     return Terreng(verden, arbeid, lagene, 1, objekter, antall, skrevet, kart, bunn, topp, utvidet)
 
 
@@ -240,7 +240,8 @@ def _i_ruter(sted: Sted, deling: R.Deling, halv: Halvferdig, bare: list[str] | N
             for x in range(r.w // 512)
             if sted.skrives(vekt[z * 512 : z * 512 + 512, x * 512 : x * 512 + 512])
         ]
-        hus = sum(bool(r.inne(*r.g.cell(p.centroid.x, p.centroid.y))) for p in lag.poly["building"])
+        midten = [lag.poly["building"][k].centroid for k in L.bygde_hus]
+        hus = sum(bool(r.inne(*r.g.cell(p.x, p.y))) for p in midten)
         del L, D
         skrevet = _skriv(halv.arbeid, halv.verden, lagene, objekter, skilt, regioner, (r.i, r.j), (bunn, topp), o)
         for v in hele.values():
@@ -322,7 +323,8 @@ def _uten_liv(a: argparse.Namespace, sted: Sted, t: Terreng, av: dict, bilder: P
     sy = _overst(t, sx, sz) + 1
     navn = f"{omr.navn} 1:{G.s:g}"
     level_dat(t.verden, navn, (sx, sy, sz), t.bunn, t.topp, sted.havbunn, G.W, G.H, t.utvidet, hav=omr.hav, versjon=o.versjon)  # fmt: skip
-    manifest(t.verden, omr, G, (sx, sy, sz), o, brukte(sted.kilder), {"regioner": t.regioner}, av)
+    antall = dict(zip(("trær", "hus", "skilt"), t.antall))
+    manifest(t.verden, omr, G, (sx, sy, sz), o, brukte(sted.kilder), {"antall": antall, "regioner": t.regioner}, av)
     objekter = t.objekter if t.objekter is not None else np.zeros((0, 4), np.int32)
     bilde = preview(lag, objekter, bilder.with_name(f"{bilder.name}_kart.png"))
     q = min(bilde.size)

@@ -6,6 +6,8 @@ import math
 import numpy as np
 from scipy import ndimage as ndi
 
+LAND_M = 0.3  # høyere enn dette er land i oversikten over høydene
+
 
 class Grid:
     """x øst, z sør. (w, n) er nordvestre hjørne i lokale meter, s er meter per blokk, og proj er kartprojeksjonen."""
@@ -38,6 +40,11 @@ def main_island(land, g, punkt):
         raise RuntimeError("Fant ikke noe land i høydemodellen.")
     l = lab[cz, cx] if 0 <= cz < g.H and 0 <= cx < g.W else 0
     return lab == (l or np.argmax(np.bincount(lab.ravel())[1:]) + 1)
+
+
+def naermeste_land(land: np.ndarray) -> np.ndarray:
+    """(rad, kolonne) for den nærmeste cellen med land, for hver celle i et rutenett."""
+    return ndi.distance_transform_edt(~land, return_distances=False, return_indices=True)
 
 
 def near_grid(mask, g, cg, pad):

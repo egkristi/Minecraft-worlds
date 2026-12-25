@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Måler en ferdig verden mot uavhengige kartdata og skriver en rapport. Gjelder rammer.
+"""Måler en ferdig verden mot uavhengige kartdata, og skriver en rapport i docs/kvalitet/.
 
     minecraft-worlds kontroller <verden>
 
@@ -8,7 +8,6 @@ de er en ekte kontroll. Båtene i rute følges steg for steg, slik kommandoene i
 """
 
 import argparse
-import json
 import math
 import time
 from collections import Counter
@@ -17,7 +16,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.spatial import cKDTree
 
-from ..konfigurasjon import Konfigurasjonsfeil, Oppsett
+from ..konfigurasjon import Oppsett
 from ..liv import modeller
 from ..liv.definisjon import Innhold
 from ..liv.seilas import seilas, skrog
@@ -83,12 +82,13 @@ def _terreng(f: Ferdig) -> list[Rad]:
     ut, s = [_filene(f)], f.G.s
     if f.n50:
         hp = f.n50.hoyder
-        hp = hp[_innenfor(f, hp) & (hp[:, 2] < 1000)]
+        demp = f.o.data.get("landskap", {}).get("demp_topper")
+        hp = hp[_innenfor(f, hp) & (hp[:, 2] < (demp["over_moh"] if demp else np.inf))]
         av = terreng.hoydeavvik(f.bakke, hp, f.hav, s)
-        paa = f.i_oversikten(f.sted.hele_oyer, hp[:, 0], hp[:, 1]) > 0
-        for navn, m in (("Øyene, 1 m laserdata", paa), ("Fastlandet, grovere data", ~paa)):
+        fint = f.i_oversikten(f.sted.detalj, hp[:, 0], hp[:, 1]) > 0
+        for navn, m in (("1 m", fint), ("4 m", ~fint)):
             if m.any():
-                ut.append(Rad(f"Høyde. {navn}", f"{tall(int(m.sum()))} høydepunkter", f"median {tall(np.median(av[m]), 1)} m, 95 % innenfor {tall(np.percentile(av[m], 95), 1)} m"))  # fmt: skip
+                ut.append(Rad(f"Høyde, lest i {navn}", f"{tall(int(m.sum()))} høydepunkter", f"median {tall(np.median(av[m]), 1)} m, 95 % innenfor {tall(np.percentile(av[m], 95), 1)} m"))  # fmt: skip
         ky = f.n50.kyst
         ky = ky[_innenfor(f, ky)][::3]
         if len(ky):
@@ -330,7 +330,7 @@ def _kildene(f: Ferdig) -> str:
 
 
 FORKLARING = {
-    "Terreng": "Høydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. Høydepunkter over 1000 meter er utelatt, fordi fastlandstoppene er dempet for å få plass. En skjøt er god når spranget over den er like stort som like ved.",
+    "Terreng": "Høydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge terrenget. N50 er selv tegnet for målestokk 1:50 000, så noe av avviket i kystlinja ligger der. En skjøt er god når spranget over den er like stort som like ved.",
     "Vann": "Vannet følges fra blokk til blokk. En bekk må nå havet eller kanten av kartet uten å gå oppover. Én blokk opp kan være avrunding.",
     "Bygninger": "Bygningspunktene er fra Matrikkelen, og er brukt til å plassere husene. Grunnflatene er fra N50. De er brukt der laserdataene ikke har hele taket, så de viser om husene er bygget riktig, ikke om kartet stemmer.",
     "Veier": "Hver kartlagte vei og sti er fulgt med ett punkt for hver blokk. En bro er hel når det er dekke over alt vannet.",
@@ -351,24 +351,25 @@ def main(argv=None) -> int:
 
 def kontroller(o: Oppsett) -> int:
     """Måler verdenen og skriver rapporten. Gir 1 når noe er feil."""
-    if o["utsnitt.type"] != "ramme":
-        raise Konfigurasjonsfeil(f"{o['navn']} bygges i ett stykke. Kontrollen virker bare for verdener i ruter ennå.")
     f = les(o)
     deler = {
         "Terreng": _terreng(f), "Vann": _vann(f), "Bygninger": _hus(f), "Veier": _veier(f), "Trær": _traer(f),
         "Dyr og reisemål": _dyr(f), "Båter og kaier": _baater(f),
     }  # fmt: skip
     t, feil = _tekst(f, deler, _kildene(f)), [q for r in deler.values() for rad in r for q in rad.feil]
-    (o.mappe("dokumentasjon") / "kvalitet.md").write_text(t, encoding="utf8")
+    fil = o.mappe("dokumentasjon") / "kvalitet" / f"{o.verden}.md"
+    fil.parent.mkdir(parents=True, exist_ok=True)
+    fil.write_text(t, encoding="utf8")
     print(t)
     return int(bool(feil))
 
 
 def _tekst(f: Ferdig, deler: dict[str, list[Rad]], kilder: str) -> str:
-    v = json.loads((f.verden / "verden.json").read_text(encoding="utf8"))
-    an, G = v["antall"], f.G
+    v, G = f.manifest, f.G
+    an = v.get("antall")  # mangler i øyene som er bygget før desember 2026
     t = f"# Kvalitetsrapport for {f.o['navn']}\n\nMålt {time.strftime('%d.%m.%Y')} på byggeversjon `{v['generator']}`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.\n\n"
-    t += f"{tall(G.W)} × {tall(G.H)} blokker, {tall(an['trær'])} trær, {tall(an['hus'])} hus og {tall(an['skilt'])} skilt. Én blokk er {G.s:g} meter.\n\n"
+    antall = f", {tall(an['trær'])} trær, {tall(an['hus'])} hus og {tall(an['skilt'])} skilt" if an else ""
+    t += f"{tall(G.W)} × {tall(G.H)} blokker{antall}. Én blokk er {G.s:g} meter.\n\n"
     feil = [q for r in deler.values() for rad in r for q in rad.feil]
     t += f"**Må rettes før verdenen publiseres:** {', '.join(feil)}.\n" if feil else "Ingenting i kontrollen hindrer en publisering.\n"  # fmt: skip
     for navn, rader in deler.items():

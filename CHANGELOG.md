@@ -8,6 +8,7 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Lagt til
 
+- `kontroller` måler alle verdener, ikke bare en ramme. Hver har sin rapport i `docs/kvalitet/`. `alt` kontrollerer også øyer og kommuner før de pakkes.
 - `kontroller` finner regionfiler som mangler, er endret eller ikke skulle vært der. `verden.json` har en liste over filene, med et avtrykk av innholdet i hver. Båtruter som står i oppsettet, men ikke ble bygget, stopper også en publisering.
 - Søket i nettkartet finner båtruter, oppdrettsanlegg, dyr og båter. Anlegg finnes også på lokalitetsnummeret. Oppdrettsanleggene har et eget lag.
 - Lenker til oppdrettsanlegg og rutebåter bruker lokalitetsnummeret og navnet på ruta, så de virker også når en ny utgave flytter dem.
@@ -97,6 +98,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 Også prøvd i 4 km² av Grimstad, som ikke ligner Finnmark: 0,07 km² falske vann i byen er borte, og tjernet som finnes, står.
 
+- Stjernøya manglet kartdata for Loppa og Hasvik, for bare Alta sto i oppsettet. Nå har vestsiden 18 hus til, veiene og stiene sine, og 30 vann på til sammen 0,99 km² finnes i kartet. Funnet av kvalitetskontrollen, som nå også måler øyene.
+- En kai, molo eller bro ved land som ikke er bygget, sto alene ute i havet. Ved Stjernøya var det en kai 3,6 km fra land.
+- Antall hus i `verden.json` og kvalitetsrapporten er de som er bygget. Før ble også hus på land utenfor verdenen talt med: 701 for Stjernøya, som har 148.
 - Nettkartet viste steder som ikke er i verdenen, for eksempel Øksfjord kirke midt i sjøen ved Stjernøya. Nå er et sted med bare når landet det hører til, er bygget. 83 av 359 steder er borte fra kartet over Stjernøya, 465 av 912 fra Seiland, 227 av 1131 fra Sørøya og 1000 av 4567 fra Rognsund. Finnes stedet i en av de andre verdenene, viser kartet veien dit.
 - En lenke til et dyr, en båt eller et anlegg som ikke finnes i den nye utgaven, ga et punkt i høyde 318. Nå går den dit det er flyttet, eller sier at det er borte.
 - Et reisemål i en region som manglet, sto som «fri plass» i kvalitetsrapporten. Nå står det at det ikke kunne måles, og publiseringen stoppes.

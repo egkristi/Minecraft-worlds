@@ -312,7 +312,7 @@ Retter det som er halvferdig, og gjør det tryggere å bygge videre.
 
 **Ferdig når**
 
-- [ ] Resultatene står i `docs/kvalitet.md`, og feil er ført opp som egne pakker.
+- [ ] Resultatene står i `docs/kvalitet/`, og feil er ført opp som egne pakker.
 
 ### AP-07 Utgivelser med sjekksum
 
@@ -339,7 +339,7 @@ Mer naturlig bevegelse, og båter du kan reise med.
 
 **Størrelse:** Middels. **Status:** Klar. **Trenger:** En spiller til siste prøve.
 
-**Grunnlag:** Bare 7 av de 22 stoppene har en kai innen 50 meter. Ved Sør-Tverrfjord ligger båten 720 meter fra land. En rundtur tar fra 1 time og 28 minutter til 4 timer og 51 minutter. Målt i [docs/kvalitet.md](docs/kvalitet.md#båter-og-kaier). Båtene beveger seg bare når en spiller er i nærheten, så ingen vet når den neste kommer.
+**Grunnlag:** Bare 7 av de 22 stoppene har en kai innen 50 meter. Ved Sør-Tverrfjord ligger båten 720 meter fra land. En rundtur tar fra 1 time og 28 minutter til 4 timer og 51 minutter. Målt i [docs/kvalitet/rognsund.md](docs/kvalitet/rognsund.md#båter-og-kaier). Båtene beveger seg bare når en spiller er i nærheten, så ingen vet når den neste kommer.
 
 **Leveranse**
 
@@ -350,7 +350,7 @@ Mer naturlig bevegelse, og båter du kan reise med.
 
 **Ferdig når**
 
-- [ ] `kontroller` finner et sted å gå i land innen 50 meter fra alle stoppene, og `docs/kvalitet.md` viser det.
+- [ ] `kontroller` finner et sted å gå i land innen 50 meter fra alle stoppene, og `docs/kvalitet/rognsund.md` viser det.
 - [ ] En båt ingen har vært i nærheten av, er samme sted som en som er fulgt hele tiden. Prøvd i begge serverne.
 - [ ] En spiller har reist med AltafjordXpressen mellom to kaier uten å falle av.
 - [ ] Hvis forsøket feiler, er årsaken dokumentert og ideen flyttet til mod.
@@ -717,7 +717,7 @@ Kartet som egen attraksjon.
 
 **Ferdig når**
 
-- [ ] Hvert slag har like mange avvik i kartet som i `docs/kvalitet.md`.
+- [ ] Hvert slag har like mange avvik i kartet som i rapporten i `docs/kvalitet/`.
 - [ ] En test viser at et avvik er borte fra laget når det er rettet i verdenen.
 
 ## v3.0: Bygdene i 1:1

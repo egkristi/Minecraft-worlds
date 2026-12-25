@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..bygger import har_liv
 from ..kilder import oyeblikksbilde
 from ..kilder.cache import Cache
 from ..kilder.kart import Kart
@@ -15,7 +16,7 @@ from ..konfigurasjon import Konfigurasjonsfeil, Oppsett
 from ..logg import log
 from ..motor.landskap import NOWATER
 from ..motor.rutenett import Grid
-from ..steder import Rammen, Sted
+from ..steder import Sted, finn
 from . import dyr, maaling, n50, veier
 from .terreng import Kyst
 
@@ -23,7 +24,7 @@ from .terreng import Kyst
 @dataclass
 class Ferdig:
     o: Oppsett
-    sted: Rammen
+    sted: Sted
     kart: Kart
     rot: Cache
     data: dict  # det byggingen la igjen i arbeidsmappen: steder, dyr og båter, anlegg og ruter
@@ -78,13 +79,17 @@ def i_oversikten(sted: Sted, lag: np.ndarray, x, z) -> np.ndarray:
 
 def les(o: Oppsett) -> Ferdig:
     """Leser verdenen i ut, og øyeblikksbildet den er bygget av."""
-    arbeid = o.mappe("ut") / o.arbeidsmappe / "kart.json"
     verden = o.mappe("ut") / o.verdensmappe
-    if not arbeid.exists() or not (verden / "region").is_dir():
+    if not (verden / "region").is_dir() or not (verden / "verden.json").exists():
         raise Konfigurasjonsfeil(f"Fant ikke en ferdig {o['navn']} i {o.mappe('ut')}. Bygg den først.")
-    d = json.loads(arbeid.read_text(encoding="utf8"))
+    d: dict = {"steder": [], "liv": [], "ruter": []}
+    if har_liv(o):
+        arbeid = o.mappe("ut") / o.arbeidsmappe / "kart.json"
+        if not arbeid.exists():
+            raise Konfigurasjonsfeil(f"Mangler {arbeid}, som byggingen legger igjen. Bygg {o['navn']} på nytt.")
+        d = json.loads(arbeid.read_text(encoding="utf8"))
     rot = oyeblikksbilde.apne(o, oyeblikksbilde.HELE, siste=None)
-    sted = Rammen(o, rot)
+    sted = finn(o, rot)
     kart = sted.kart()
     G, hav = sted.G, sted.omr.hav
     kilde = sted.kilder.objekter.get("n50")

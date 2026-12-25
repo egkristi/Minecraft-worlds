@@ -178,7 +178,6 @@ Rognsund 1:4
 | Kontroll av bekker, bygninger, dyr og gjenopptatt bygging | [AP-02](CHANGELOG.md) |
 | Kontroll av kaier, veier, vegetasjon, reisemål og kildenes dekning og alder | [AP-02](CHANGELOG.md) |
 | Finne feilplasserte objekter ved å sammenligne kilder, og lage forslag til rettelser | – |
-| Kvalitetskontroll også for verdener som bygges i ett stykke, som de tre øyene og Grimstad | – |
 | Hus, veier og bekker uten vann, trær og hull der de ikke skal være | [AP-53](CHANGELOG.md) |
 | Sju oppdrettsanlegg i Kvænangen ligger i åpen sjø i Rognsund, for landet rundt dem er ikke bygget. De kan utelates, eller landet kan tas med | – |
 | Høyden på store bygninger fra overflatemodellen. I dag er alle like høye. Medianen er 7,3 m i Hammerfest og 7,1 m i Alta, og én av tjue er over 13 m | – |

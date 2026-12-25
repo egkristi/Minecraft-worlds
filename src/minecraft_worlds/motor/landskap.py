@@ -61,6 +61,7 @@ class Landskap:
     vei: np.ndarray = field(init=False)  # bilveier og rullebaner, også over vann
     sti: np.ndarray = field(init=False)
     hus: np.ndarray = field(init=False)
+    bygde_hus: list[int] = field(default_factory=list)  # numrene i kart.poly["building"] til husene som fikk plass
 
     objekter: list = field(default_factory=list)
     skilt: list = field(default_factory=list)

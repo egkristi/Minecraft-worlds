@@ -19,10 +19,9 @@ def main(argv=None) -> int:
     if a.bare_terreng or a.bare_ruter:
         log("Et prøvebygg kontrolleres og pakkes ikke")
         return 0
-    if o["utsnitt.type"] == "ramme":
-        if feil := kvalitet.kontroller(o):
-            return feil
-    else:
-        log("Kontrollen virker bare for verdener som bygges i ruter ennå")
+    if a.utsnitt:
+        log("Et utsnitt kontrolleres ikke, for bekker og veier slutter ved kanten")
+    elif feil := kvalitet.kontroller(o):
+        return feil
     pakking.main([str(verden), str(o.mappe("ut") / "pakket"), "--en"])
     return 0

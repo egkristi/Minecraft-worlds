@@ -10,15 +10,13 @@ import math
 from pathlib import Path
 
 import numpy as np
-from scipy import ndimage as ndi
 
 from ..kilder import oyeblikksbilde
 from ..konfigurasjon import Konfigurasjonsfeil, Oppsett
 from ..logg import log
-from ..motor.rutenett import Grid
+from ..motor.rutenett import LAND_M, Grid, naermeste_land
 from ..valg import legg_til, oppsett_fra
 
-LAND_M = 0.3  # høyere enn dette er land i oversikten
 VIS = {
     "By": 1,
     "Tettsted": 1,
@@ -54,7 +52,7 @@ class Steder:
 
     def __init__(self, G: Grid, cg: Grid, hoyder: np.ndarray, bakke: dict[str, np.ndarray]):
         self.G, self.cg, self.bakke = G, cg, bakke
-        self.til_land = ndi.distance_transform_edt(hoyder <= LAND_M, return_distances=False, return_indices=True)
+        self.til_land = naermeste_land(hoyder > LAND_M)
 
     def _utsnitt(self, x: float, z: float, r: int) -> tuple[np.ndarray, np.ndarray]:
         """Bakken og vannet innenfor r halve blokker."""

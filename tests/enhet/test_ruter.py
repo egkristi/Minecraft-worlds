@@ -3,12 +3,14 @@
 
 import numpy as np
 import pytest
+from shapely.geometry import LineString
 
-from minecraft_worlds import bygger
+from minecraft_worlds import bygger, kvalitet
 from minecraft_worlds.kilder import oyeblikksbilde
 from minecraft_worlds.minecraft import flate
 from minecraft_worlds.motor import ruter, terreng
 from minecraft_worlds.motor.rutenett import Grid
+from minecraft_worlds.steder import Sted
 from provested import les_enheter
 
 
@@ -85,6 +87,17 @@ def bygg(p, ut, verden, ruter=None):
     return bygger.bygg(a, o, oyeblikksbilde.Frossen(p.cache, b))
 
 
+def test_kaier_ved_land_som_ikke_er_bygget_er_ikke_med():
+    """Stjernøya hadde en kai fra Seiland, alene ute i havet. En bro fra øya blir med, selv om den andre enden mangler."""
+    s = Sted()
+    s.cg, s.hoyder = Grid(0, 1000, 40, 20, 50.0, "p"), np.zeros((20, 40), np.float32)
+    s.hoyder[8:12, 4:10] = s.hoyder[8:12, 30:36] = 20
+    s.med = s.hoyder > 0
+    s.med[:, 20:] = False
+    her, der, bro = LineString([(500, 500), (540, 500)]), LineString([(1450, 500), (1480, 500)]), LineString([(480, 500), (1520, 500)])  # fmt: skip
+    assert [s._ved_landet(q) for q in (her, der, bro)] == [True, False, True]
+
+
 @pytest.mark.treg
 def test_en_oy_i_ruter_er_lik_en_i_ett_stykke(prosjekt):
     (en, G), (delt, H) = bygg(prosjekt, "en", "ved_kysten"), bygg(prosjekt, "delt", "ved_kysten", RUTER)
@@ -109,3 +122,16 @@ def test_dyr_og_baater_i_et_sted_som_ikke_er_en_ramme(prosjekt):
     slag = {t for e in les_enheter(verden) for t in e.get("Tags", [])}
     assert {"rs_hval", "rs_rute0", "rs_rein"} <= slag
     assert (verden / "datapacks/ved_kysten_liv/pack.mcmeta").exists()
+
+
+@pytest.mark.treg
+def test_kontrollen_maaler_et_sted_som_ikke_er_en_ramme(prosjekt, monkeypatch):
+    bygg(prosjekt, "maalt", "ved_kysten")
+    _, o = prosjekt.oppsett("--ut", str(prosjekt.rot / "maalt"), verden="ved_kysten")
+    o.data["mapper"]["dokumentasjon"] = str(prosjekt.rot / "docs")
+    _, b, _ = prosjekt.hent(verden="ved_kysten")
+    monkeypatch.setattr(oyeblikksbilde, "apne", lambda *a, **k: oyeblikksbilde.Frossen(prosjekt.cache, b))
+    assert kvalitet.kontroller(o) == 0
+    tekst = (prosjekt.rot / "docs/kvalitet/ved_kysten.md").read_text("utf8")
+    assert "# Kvalitetsrapport for Ved kysten" in tekst and "| 4 filer | alle er der, hele og uendret |" in tekst
+    assert "0 hus og" in tekst and "Høydene er lest i 1 m for 100,0 % av landet" in tekst

@@ -3,6 +3,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cached_property
 
 import numpy as np
 from shapely import STRtree
@@ -21,7 +22,7 @@ from ..motor.kontrakt import kontroller
 from ..motor.landskap import Landskap
 from ..motor.omrade import Omrade, Punkt, Valg
 from ..motor.rangering import Terskler
-from ..motor.rutenett import Grid, near_grid
+from ..motor.rutenett import LAND_M, Grid, naermeste_land, near_grid
 from ..motor.ruter import Deling
 
 
@@ -126,7 +127,18 @@ class Sted:
         lag.hustype = ["ukjent"] * len(kjent) + [slag[i] for i in nye]
         lag.pts += [q for q in self.navn if w < q[0] < e and s < q[1] < n]
         self.klipp(lag)
+        lag.line = [(l, t) for l, t in lag.line if not ("man_made" in t or "bro" in t) or self._ved_landet(l)]
         return lag
+
+    @cached_property
+    def _naermest(self) -> np.ndarray:
+        return naermeste_land(self.hoyder > LAND_M)
+
+    def _ved_landet(self, linje) -> bool:
+        """Hører en kai, molo eller bro til land som er med? Ellers ville den stått alene ute i havet."""
+        x, z = self.cg.cell(*np.array(linje.coords)[:, :2].T)
+        x, z = (np.clip(v.astype(int), 0, n - 1) for v, n in ((x, self.cg.W), (z, self.cg.H)))
+        return bool(self.med[tuple(self._naermest[:, z, x])].any())
 
     def klipp(self, lag: Kartlag) -> None:
         """Tar bort det som er utenfor grensen til stedet."""

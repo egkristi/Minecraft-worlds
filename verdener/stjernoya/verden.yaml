@@ -2,7 +2,7 @@
 skjema: 1
 navn: Stjernøya
 mappe: Stjernoya
-kommuner: ["5601"]                  # Alta
+kommuner: ["5601", "5614", "5616"]  # Alta, Loppa og Hasvik
 utsnitt:
   type: oy                          # landet som henger sammen med punktet
   punkt: {lat: 70.30, lon: 22.66}
