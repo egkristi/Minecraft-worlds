@@ -26,8 +26,8 @@
 Stjernøya, Seiland og Sørøya ligger der de skal i forhold til hverandre, med **Rognsundet**, **Sørøysundet** og hele **Altafjorden** inn til Alta og Kåfjord mellom seg. I vest er hele **Loppa** med, ut til Brynnilen og grensen mot Troms. Du kan ta båten fra Pollen, krysse sundet til Hakkstabben og fortsette til Alta eller Hammerfest.
 
 - **27 648 × 27 136 blokker**, 111 × 109 km i virkeligheten
-- **4106 km² land.** Stjernøya, Seiland, Sørøya, Loppa og Silda har full detalj. Fastlandet er grovere og følger med i et belte langs fjordene
-- **4,7 millioner trær**, **23 407 hus** og **3850 skilt** på norsk og samisk
+- **3960 km² land.** Stjernøya, Seiland, Sørøya, Loppa og Silda har full detalj. Fastlandet er grovere og følger med i et belte langs fjordene
+- **4,7 millioner trær**, **23 407 hus** og **3848 skilt** på norsk og samisk
 - **Veier, broer, kaier og moloer** fra Kartverket
 - **Rutebåter i virkelige ruter**, blant dem AltafjordXpressen
 - **Reisebok** i sekken fra start, med klikkbar teleportering
@@ -39,7 +39,7 @@ Stjernøya, Seiland og Sørøya ligger der de skal i forhold til hverandre, med 
 
 Hvalene svømmer, kommer opp for å puste og blåser. Noen knølhvaler og spekkhoggere hopper. Niser går i små grupper, sel hviler på skjærene, måker kretser over kaiene, ørna sirkler over sundet, og reinen går og beiter på vidda.
 
-AltafjordXpressen, Skyssbåt Rognsund, VargsundXpressen, fergen mellom Øksfjord og Hasvik, båtene i Loppa og kystskipet følger **rutelinjene i Kartverkets N50** og legger til ved kaiene. De 52 oppdrettsanleggene ligger der de er **registrert hos Fiskeridirektoratet**. Dyr, sjarker og seilbåter er **plassert på måfå**.
+AltafjordXpressen, Skyssbåt Rognsund, VargsundXpressen, fergen mellom Øksfjord og Hasvik, båtene i Loppa og kystskipet følger **rutelinjene i Kartverkets N50** og legger til ved kaiene. De 45 oppdrettsanleggene ligger der de er **registrert hos Fiskeridirektoratet**. Dyr, sjarker og seilbåter er **plassert på måfå**.
 
 Reiseboka har også en side for lys og vær: midnattssol, mørketid, nordlys og uvær. Dyrene og båtene stoppes med `/function rognsund_liv:stopp` og startes igjen med `/function rognsund_liv:start`. Rutebåtene følger en klokke, og er der ruteplanen sier når du kommer. Reiseboka viser når neste båt går. Dyr og andre båter beveger seg bare der verdenen er lastet inn rundt deg.
 

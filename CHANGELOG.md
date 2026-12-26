@@ -67,7 +67,9 @@ Alt som er gjort i prosjektet, nyeste øverst. Formatet følger [Keep a Changelo
 
 ### Endret
 
-- Stjernøya, Seiland og Sørøya er bygget på nytt, og har hele vann. Vann som ikke finnes i kartet, gikk fra 9 til 1 på Seiland og fra 12 til 1 på Sørøya. Koordinatene er de samme.
+- Alle fire verdenene er bygget på nytt og lagt på Google Drive 26. desember 2026, og er åpnet i serverne for 1.21.1 og 26.4.1. Koordinatene er de samme.
+  - Vann og tjern er hele på Stjernøya, Seiland og Sørøya. Vann som ikke finnes i kartet, gikk fra 9 til 1 på Seiland og fra 12 til 1 på Sørøya.
+  - Rognsund har 45 oppdrettsanlegg med 482 merder. De sju som er borte, ligger ved land i Troms som ikke er bygget. Verdenen tar 8 GB på disken, og er 639 MB å laste ned.
 - Forsiden, bildene og kartet ligger samlet under `docs/`. Adressene er de samme, og lenker folk har delt til steder i kartet, virker fortsatt. Menyen i kartet lages av verdenene som har kart, og viser hvor store de er. (AP-46)
 - `minecraft-worlds kart <verden>` leser regionfilene til den ferdige verdenen, og virker for alle steder. Før gjaldt den bare øyer, og tok høydene fra kartdataene. Kartbildet finner den selv, eller det oppgis med `--bilde`.
 - **Ett program bygger alle verdenene.** En øy, en kommune og flere øyer i en ramme bygges av `bygger.py`. Før var det to programmer, og bare det ene kunne bygge i ruter eller sette ut dyr og båter. Pollen, den oppdiktede øya og de to byggerutene av Rognsund er uendret, kontrollert mot fasitene. (AP-43)

@@ -1,8 +1,8 @@
 # Kvalitetsrapport for Rognsund
 
-Målt 25.12.2026 på byggeversjon `8cc1fa8ab1d5`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
+Målt 26.12.2026 på byggeversjon `92f7b0d2996a`, i de ferdige blokkene. Lages av `minecraft-worlds kontroller`.
 
-27 648 × 27 136 blokker, 4 686 916 trær, 23 407 hus og 3 850 skilt. Én blokk er 4 meter.
+27 648 × 27 136 blokker, 4 686 055 trær, 23 407 hus og 3 848 skilt. Én blokk er 4 meter.
 
 Ingenting i kontrollen hindrer en publisering.
 
@@ -25,7 +25,7 @@ Høydene og kystlinja er sammenlignet med N50, som ikke er brukt til å bygge te
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Bekker og elver | 2 753 km | 99,7 % renner ned til havet eller ut av kartet. 0,1 % må opp én blokk, og 0,0 % mer enn det, det meste 15 blokker ved x=23850 z=18338 |
+| Bekker og elver | 2 752 km | 99,7 % renner ned til havet eller ut av kartet. 0,1 % må opp én blokk, og 0,0 % mer enn det, det meste 15 blokker ved x=23850 z=18338 |
 | Bekker som stopper | 22 vannløp | 0,2 % av lengden når ikke havet. 0 av dem ender i et vann uten utløp. Det lengste slutter ved x=24857 z=23554 |
 | Vann over 5 000 m² som ikke er i kartet | 14 vann | 0,15 km² til sammen. Det største er 3,4 hektar, ved x=3635 z=13898 |
 
@@ -59,17 +59,17 @@ Hver kartlagte vei og sti er fulgt med ett punkt for hver blokk. En bro er hel n
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Trær på feil sted | 4 686 882 trær | 0 i hus, 0 i vann, 2 midt på en bilvei og 1 midt på en sti |
-| Løv på feil sted | 239 035 297 kolonner land | 3 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
+| Trær på feil sted | 4 686 021 trær | 0 i hus, 0 i vann, 2 midt på en bilvei og 1 midt på en sti |
+| Løv på feil sted | 238 932 727 kolonner land | 3 inne i et hus. 0 har løv der det øverste jordlaget skulle vært (0,0 %) |
 
 ## Dyr og reisemål
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Dyr på land | 368 dyr | alle står riktig |
-| Fisk og delfiner | 1 817 dyr | alle står riktig |
+| Dyr på land | 384 dyr | alle står riktig |
+| Fisk og delfiner | 1 600 dyr | alle står riktig |
 | Reisemål i reiseboka | 32 steder | alle har fri plass. Lengste vei ned er 25 blokker |
-| Utsiktspunkter for dyr og båter | 215 steder | alle har fri plass. Lengste vei ned er 11 blokker |
+| Utsiktspunkter for dyr og båter | 208 steder | alle har fri plass. Lengste vei ned er 11 blokker |
 
 Et dyr på land skal ha fast grunn under seg, og ikke stå inne i en blokk eller i vann. Et reisemål må ha plass til en spiller.
 
@@ -77,7 +77,7 @@ Et dyr på land skal ha fast grunn under seg, og ikke stå inne i en blokk eller
 
 | Kontroll | Omfang | Resultat |
 |---|---|---|
-| Oppdrettsanlegg | 52 anlegg, 553 merder | median 4 m fra midtpunktet i registeret, 90 % innenfor 76 m. 2 merder er utelatt, for de ligger ved land, på grunt vann eller i kanten av kartet |
+| Oppdrettsanlegg | 45 anlegg, 482 merder | median 4 m fra midtpunktet i registeret, 90 % innenfor 72 m |
 | Rute: AltafjordXpressen | 16 749 steg, 117 km fram og tilbake | hele skroget over sjø, minst 1 blokker vann og 11 m til land, 125 m til nærmeste merd |
 | Rute: Skyssbåt Rognsund | 11 033 steg, 61 km fram og tilbake | hele skroget over sjø, minst 1 blokker vann og 8 m til land, 243 m til nærmeste merd |
 | Rute: VargsundXpressen | 25 833 steg, 191 km fram og tilbake | hele skroget over sjø, minst 2 blokker vann og 18 m til land, 131 m til nærmeste merd |
